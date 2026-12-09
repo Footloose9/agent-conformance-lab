@@ -1,8 +1,39 @@
-# OpenClaw Conformance Lab
+# Agent Conformance Lab
+
+Independent public research into the reproducibility, correctness, reliability and interoperability of AI agent frameworks, local inference engines and execution protocols. Formerly **OpenClaw Conformance Lab**: this is the same repository, with its history and existing evidence preserved. It is not an official upstream project or a production agent service.
+
+## Research lanes
+
+| Lane | Upstream / scope | Evidence status |
+| --- | --- | --- |
+| OpenClaw and ACPX | [OpenClaw](https://github.com/openclaw/openclaw); existing scoped reproductions and compatibility studies below | Existing evidence retained; deployment holds remain |
+| Hermes Agent | [Nous Research / Hermes Agent](https://github.com/NousResearch/hermes-agent) | Research lane established; no conformance claims yet |
+| Cross-agent interoperability | MCP, ACP, ACPX; discovery, schema changes, execution lifecycle, cancellation, recovery and error propagation | Proposed; source-bound reproductions required |
+| Local inference | Ollama, llama.cpp and other relevant public runtimes; provider behavior, resource use and model portability | Proposed; measurements required |
+| Additional frameworks and tools | Codex and other compatible public integrations where evidence justifies inclusion | Case-by-case; no blanket admission |
+
+## Research and contribution discipline
+
+- Search upstream code, issues and open/merged pull requests before opening a new investigation; prefer improving existing work over duplicating it.
+- Pin exact public upstream revisions, dependency versions, platforms and evidence. Distinguish observed behavior, hypotheses, synthetic fixtures, real integration tests and production acceptance.
+- Reproduce failures and compare against an unmodified baseline. Retain adverse results and uncertainty. Do not claim general conformance from scoped tests.
+- Keep upstream notices and applicable licenses with reused material. Hermes Agent's source is MIT-licensed, with a separate third-party OAuth credential and fork notice in its [LICENSE](https://github.com/NousResearch/hermes-agent/blob/main/LICENSE); source reuse does not grant access to upstream registered OAuth clients. Follow its [contribution guide](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md). Check licensing of each dependency and independently authored contribution separately.
+- Keep all credentials, private configurations, user data, proprietary implementations and sensitive diagnostic artifacts out of this public repository. Report vulnerabilities through upstream private disclosure channels.
+- Use existing manual, resource-bounded public CI policies. No automatic schedules, paid runners, production accounts or live credentials by default.
+- Treat Public Integrity checks as advisory evidence of Git-object/path hygiene, not proof of correctness, provenance, redistribution rights or approval. Upstream publication, merge and release require distinct review.
+- Keep domain-specific evidence distinct; use shared harnesses only where interfaces and acceptance criteria genuinely align.
+
+## Initial Hermes investigation
+
+Start with source-only discovery of the current public Hermes Agent MCP and provider interfaces. Identify existing upstream tests and reported problems, select a reproducible public workload, pin its source and compare observed behavior with documented contracts. Do not copy private deployments or local conversation data. No Hermes runtime test, patch or new dependency is asserted by this mission update.
+
+---
+
+## Retained OpenClaw research and validation history
 
 Public, independent reproduction and regression-testing workspace for a proposed OpenClaw model-catalog retry fix. This is **not** the official OpenClaw repository, a production Gateway, or a source of operational authority.
 
-## Scope
+### Scope
 
 - Official upstream: https://github.com/openclaw/openclaw
 - Pinned upstream commit: `cf5cf7a8c609d8b26bd81495634eda973a2e4742`
@@ -12,7 +43,7 @@ Public, independent reproduction and regression-testing workspace for a proposed
 
 The manual GitHub Actions workflow fetches that public upstream revision at runtime. The committed repository contains only the patch, minimal test harness, synthetic logging/listener/error stand-ins, fixed dependency manifest, and test instructions. No credentials, real user data, proprietary application source, wallets, or production configurations are needed. Upstream OpenClaw material is MIT-licensed; see `UPSTREAM_OPENCLAW_LICENSE.txt`.
 
-## Run policy
+### Run policy
 
 The workflow is **manual-only** (`workflow_dispatch`), uses a standard GitHub-hosted `ubuntu-24.04` runner, read-only contents permission, a ten-minute job timeout, no live credentials, and short-lived report artifacts. Standard GitHub-hosted runners in public repositories are free under GitHub's published policy; see `COST_AND_EXECUTION_POLICY.md`.
 
@@ -20,7 +51,7 @@ The first workflow checks exact patch applicability and six actual Vitest tests 
 
 Any contribution or pull request to the upstream OpenClaw project requires distinct review and authorization. This repository neither signs ledger transactions nor performs production operations.
 
-## Extended upstream validation (manual, resource-bounded)
+### Extended upstream validation (manual, resource-bounded)
 
 The additional workflow at `.github/workflows/openclaw-upstream-cloud-validation.yml` uses a verified pnpm 12.15.0 Linux binary and the exact upstream commit and patch. It offers three manually selected gates: `dependency-preflight` (strict frozen lockfile/supply-chain check), `typecheck` (actual upstream TypeScript compiler and source graph, not structural stubs), and `gateway` (the upstream model-catalog freshness integration test that starts test-only Gateway infrastructure). Each gate uses a standard free public Ubuntu runner, has a 20-minute job ceiling, requires no credentials, and retains diagnostic artifacts for seven days.
 
