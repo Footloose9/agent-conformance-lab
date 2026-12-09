@@ -51,3 +51,7 @@
 !patches/acpx-cli-model-intent-r029.patch
 !patches/acpx-cli-model-intent-r030.patch
 !patches/openclaw-catalog-retry-r018.patch
+!docs/
+!docs/index.html
+!docs/site.css
+!docs/.nojekyll
