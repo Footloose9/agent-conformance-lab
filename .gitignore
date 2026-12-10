@@ -51,3 +51,9 @@
 !patches/acpx-cli-model-intent-r029.patch
 !patches/acpx-cli-model-intent-r030.patch
 !patches/openclaw-catalog-retry-r018.patch
+!harness/acpx/acpx-old-owner-live-wire.public.test.ts
+!harness/acpx/acpx-r032-new-client-old-owner.public.test.ts
+!harness/acpx/acpx-r032-old-executable-owner.public.fixture.ts
+!harness/acpx/acpx-r033-owner-capability.public.test.ts
+!harness/acpx/acpx-r034-owner-lifecycle.public.test.ts
+!patches/acpx-cli-owner-capability-r033.patch
