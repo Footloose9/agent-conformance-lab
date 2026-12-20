@@ -127,6 +127,27 @@ class LocalProcessAdapterTests(unittest.TestCase):
         self.assertEqual(result.failures[0]["kind"], "adapter_exception")
         self.assertEqual(result.failures[0]["phase"], "prepare")
 
+    def test_malformed_policy_types_are_rejected_at_construction(self) -> None:
+        for kwargs in (
+            {"timeout_seconds": "fast"},
+            {"max_stdout_bytes": 0},
+            {"max_stderr_bytes": True},
+            {"allow_execution": "yes"},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    self.adapter("print('{}')", **kwargs)
+
+    def test_direct_invalid_timeout_is_invalidated(self) -> None:
+        adapter = self.adapter("print('{}')")
+        prepared = request(timeout_seconds=1)
+        adapter.prepare(prepared)
+
+        result = adapter.execute(request(timeout_seconds=0))
+
+        self.assertEqual(result.status, RunStatus.INVALIDATED)
+        self.assertEqual(result.failures[0]["kind"], "invalid_timeout")
+
 
 if __name__ == "__main__":
     unittest.main()
