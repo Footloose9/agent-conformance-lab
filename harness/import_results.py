@@ -38,9 +38,12 @@ def _as_result(value: Any) -> RunResult:
     except ValueError as error:
         raise ResultImportError(f"unsupported result status: {value['status']}") from error
 
+    subject = value.get("subject", {})
     metrics = value.get("metrics", {})
     failures = value.get("failures", [])
     receipts = value.get("receipts", {})
+    if not isinstance(subject, Mapping):
+        raise ResultImportError("result subject must be an object")
     if not isinstance(metrics, Mapping):
         raise ResultImportError("result metrics must be an object")
     if not isinstance(failures, list) or any(not isinstance(item, Mapping) for item in failures):
@@ -53,6 +56,7 @@ def _as_result(value: Any) -> RunResult:
         adapter_id=value["adapter_id"],
         adapter_revision=value["adapter_revision"],
         status=status,
+        subject=dict(subject),
         metrics=dict(metrics),
         failures=tuple(dict(item) for item in failures),
         receipts=dict(receipts),
