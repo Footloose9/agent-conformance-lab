@@ -8,6 +8,8 @@ on:
       - benchmarks/source-registry-v1.json
       - adapters/**
       - docs/PROTOCOL_TRACK.md
+      - docs/PUBLICATION_BOUNDARY.md
+      - README.md
       - schemas/**
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
@@ -33,6 +35,8 @@ on:
       - benchmarks/source-registry-v1.json
       - adapters/**
       - docs/PROTOCOL_TRACK.md
+      - docs/PUBLICATION_BOUNDARY.md
+      - README.md
       - schemas/**
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
