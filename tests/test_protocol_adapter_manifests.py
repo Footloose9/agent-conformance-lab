@@ -1,3 +1,4 @@
+import json
 import importlib.util
 import unittest
 from pathlib import Path
@@ -17,7 +18,7 @@ class ProtocolAdapterManifestTests(unittest.TestCase):
         path = ROOT / "adapters" / "protocol-mcp-conformance.v1.json"
         validator.validate_manifest(path)
         self.assertEqual(
-            __import__("json").loads(path.read_text())["adapter"]["status"],
+            json.loads(path.read_text())["adapter"]["status"],
             "proposed",
         )
 
