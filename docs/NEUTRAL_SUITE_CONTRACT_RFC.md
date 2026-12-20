@@ -1,0 +1,156 @@
+# Neutral Suite Contract RFC
+
+Status: proposed public design; not a certification, implementation, or provider endorsement.
+
+## Purpose
+
+Define the neutral contract used by Agent Conformance Lab to compare models, agents, tools, transports, and execution environments without making any concrete vendor, protocol, runtime, or hosting arrangement part of the core.
+
+The lab is an evidence system. It records bounded observations and reproducible results; it does not certify a model, provider, agent, repository, legal claim, or private system.
+
+## Architectural boundary
+
+The public core contains only:
+
+- scenario definitions;
+- adapter interfaces;
+- run and result schemas;
+- provenance and licensing records;
+- deterministic replay controls;
+- synthetic fixtures and negative controls;
+- comparison and publication rules.
+
+Concrete integrations are replaceable extensions. They may include model APIs, local runtimes, agent protocols, tool transports, operating systems, accelerators, or hosted services, but none is required by the neutral core.
+
+## Contract objects
+
+### Scenario
+
+A versioned task definition containing:
+
+- scenario identifier and revision;
+- task objective;
+- input fixture references;
+- allowed capabilities;
+- prohibited effects;
+- expected observations or oracle rules;
+- timeout and resource bounds;
+- evidence classification.
+
+### Adapter
+
+A declared interface that connects one concrete system to the neutral runner.
+
+An adapter must state:
+
+- adapter identity and revision;
+- supported capabilities;
+- transport and protocol details;
+- authentication requirements, if any;
+- side effects;
+- environment requirements;
+- failure and cancellation behavior;
+- license and attribution requirements.
+
+### Run
+
+An immutable execution manifest containing:
+
+- scenario revision;
+- adapter revision;
+- model or agent identity as supplied by the adapter;
+- runtime and environment metadata;
+- configuration fingerprint;
+- input fixture hashes;
+- start and completion observations;
+- whether network, credentials, filesystem, device, or external-state access was enabled.
+
+### Result
+
+A bounded outcome containing:
+
+- pass, fail, refused, incomplete, uncertain, or not-comparable status;
+- structured observations;
+- output hashes or sanitized output;
+- timing and resource measurements where available;
+- failure classification;
+- provenance links;
+- reproducibility status;
+- limitations.
+
+A result must never be converted into a ranking when the compared runs are not comparable.
+
+## Evidence classes
+
+Every claim and result uses one of:
+
+- observed: directly recorded from a stated source or execution;
+- reproduced: independently rerun under stated conditions;
+- derived: calculated from recorded evidence;
+- proposed: design or expected behavior not yet demonstrated;
+- unknown: insufficient evidence.
+
+A passing workflow is evidence about that workflow and revision only. It is not authority to deploy, merge, publish, sign, trade, or alter external state.
+
+## Agnostic comparison rules
+
+The suite must:
+
+1. compare exact revisions, not mutable names;
+2. preserve provider and runtime identity without making them normative;
+3. separate capability, reliability, latency, cost, resource use, and safety dimensions;
+4. distinguish refusal from failure and failure from uncertain outcome;
+5. record missing or incomparable data explicitly;
+6. reject unqualified leaderboard claims;
+7. publish methodology and negative controls with every result set;
+8. keep benchmark-data rights separate from source-code licensing.
+
+## Initial benchmark families
+
+The first neutral families should be:
+
+- deterministic reasoning and transformation;
+- structured tool invocation;
+- agent lifecycle and cancellation;
+- error propagation and recovery;
+- repository archaeology;
+- evidence provenance and citation;
+- resource and latency measurement;
+- refusal and boundary behavior.
+
+The first implementation should use synthetic fixtures and offline adapters before adding live or credentialed integrations.
+
+## Public/private boundary
+
+The public suite must not contain:
+
+- credentials or private keys;
+- private prompts or conversations;
+- unrestricted endpoints;
+- private raw traces;
+- proprietary orchestration logic;
+- Fabrica Ultima's novel architecture;
+- automatic mutation of external systems.
+
+## Acceptance criteria
+
+This RFC is ready for implementation when:
+
+1. machine-readable schemas exist for scenario, adapter, run, result, and provenance objects;
+2. one provider-independent synthetic benchmark passes deterministically;
+3. at least one concrete integration operates only through an adapter;
+4. CI validates schema integrity and provenance completeness;
+5. negative controls cover altered inputs, missing provenance, refusal, timeout, and uncertain outcomes;
+6. the publication layer refuses incomparable results;
+7. licensing and attribution requirements are represented in the result manifest.
+
+## Non-goals
+
+This RFC does not define:
+
+- a universal model leaderboard;
+- a preferred provider or protocol;
+- a production agent runtime;
+- a certification authority;
+- a deployment system;
+- a permission to use private software or private data.
