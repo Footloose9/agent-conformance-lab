@@ -89,12 +89,18 @@ def validate_catalog(path: Path) -> None:
         if revision is not None and (not isinstance(revision, str) or not revision):
             error(f"{p}.source_revision", "must be a non-empty string or null")
 
+        qualification = source["qualification_status"]
+        if not isinstance(qualification, str) or not qualification.strip():
+            error(f"{p}.qualification_status", "must be a non-empty string")
+
         refs = source["source_refs"]
         if not isinstance(refs, list) or not refs:
             error(f"{p}.source_refs", "must be a non-empty array")
         for ref_index, ref in enumerate(refs):
-            if not isinstance(ref, str) or not URI.fullmatch(ref):
-                error(f"{p}.source_refs[{ref_index}]", "must be an http(s) URL")
+            if not isinstance(ref, str) or not ref.strip():
+                error(f"{p}.source_refs[{ref_index}]", "must be a non-empty string")
+            if qualification != "SYNTHETIC_ONLY" and not URI.fullmatch(ref):
+                error(f"{p}.source_refs[{ref_index}]", "external sources must use an http(s) URL")
 
         status = source["license_status"]
         if status not in LICENSE_STATUSES:
