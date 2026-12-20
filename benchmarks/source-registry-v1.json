@@ -119,7 +119,8 @@
       "limitations": [
         "Browser tasks may create network or external-state effects.",
         "No live execution is authorized by this catalog entry."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.swebench.swe-bench",
@@ -139,7 +140,8 @@
       "limitations": [
         "Task data, repository licenses, and execution isolation require review.",
         "A task score is scoped to the declared task and environment."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.harbor.harbor",
@@ -159,7 +161,8 @@
       "limitations": [
         "No runner integration is admitted yet.",
         "Resource, network, and isolation guarantees require qualification."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.harbor.terminal-bench",
@@ -179,7 +182,8 @@
       "limitations": [
         "Task and environment revisions must be pinned before comparison.",
         "No host mutation or credential use is implied."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.modelcontextprotocol.conformance",
@@ -274,7 +278,8 @@
       "limitations": [
         "State transitions and tool policy must be preserved in any adapter.",
         "No live tool side effects are implied."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.ethz.agentdojo",
@@ -294,7 +299,8 @@
       "limitations": [
         "Security data and task terms require review before redistribution.",
         "Results are scoped to the declared defenses, tasks, and evaluator."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.nvidia.garak",
@@ -314,7 +320,8 @@
       "limitations": [
         "Probe results are not a complete security assessment.",
         "Target permissions, rate limits, and data handling require explicit policy."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     },
     {
       "source_id": "upstream.opentelemetry.genai-semconv",
@@ -334,10 +341,11 @@
       "limitations": [
         "Telemetry conventions do not establish correctness or complete lifecycle visibility.",
         "Sensitive content must remain redacted or externally referenced."
-      ]
+      ],
+      "qualification_status": "DISCOVERY_ONLY"
     }
   ],
   "reviewed_on": "2026-12-20",
   "catalog_method": "Primary repository, README, license, and recent commit review; exact revisions recorded; no source code or benchmark data copied.",
-  "registry_commit_note": "Six upstream foundations qualified for adapter or TCK review with explicit licensing and operational limitations."
+  "registry_commit_note": "Six upstream foundations qualified for adapter or TCK review; remaining discoveries remain explicitly unqualified pending revision, licensing, and operational review."
 }
