@@ -12,11 +12,13 @@ on:
       - tools/validate_adapter_manifest.py
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
+      - tools/run_synthetic_adapter.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
       - tests/test_run_result_validator.py
       - tests/test_trace_event_validator.py
+      - tests/test_synthetic_adapter.py
       - examples/adapter-manifest.v1.example.json
       - examples/run-result.v1.example.json
       - examples/trace-event.v1.example.json
@@ -32,6 +34,8 @@ on:
       - tools/validate_adapter_manifest.py
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
+      - tools/run_synthetic_adapter.py
+      - tests/test_synthetic_adapter.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
@@ -96,3 +100,15 @@ jobs:
         run: >-
           python3 -m unittest discover -s tests
           -p 'test_trace_event_validator.py' -v
+
+      - name: Dogfood synthetic adapter
+        run: |
+          output_dir="$(mktemp -d)"
+          python3 tools/run_synthetic_adapter.py --output-dir "$output_dir"
+          python3 tools/validate_run_result.py "$output_dir/run-result.json"
+          python3 tools/validate_trace_event.py "$output_dir/trace-event.json"
+
+      - name: Run synthetic adapter tests
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_synthetic_adapter.py' -v
