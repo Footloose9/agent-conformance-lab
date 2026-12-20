@@ -17,6 +17,10 @@ def payload(status: str = "completed") -> dict[str, object]:
             "adapter_id": "adapter.imported",
             "adapter_revision": "r1",
             "status": status,
+            "subject": {
+                "model_id": "public-model",
+                "model_revision": "weights-r1",
+            },
             "metrics": {"quality": 0.75},
             "failures": [],
             "receipts": {"source_hash": "sha256:source"},
@@ -42,6 +46,20 @@ class ImportTests(unittest.TestCase):
             records = list(store.read())
             self.assertEqual(records[0]["record_id"], record_id)
             self.assertEqual(records[0]["result"]["run_id"], "run-imported")
+
+    def test_import_preserves_subject_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            import_payload(payload(), store)
+
+            imported_subject = list(store.read())[0]["result"]["subject"]
+            self.assertEqual(
+                imported_subject,
+                {
+                    "model_id": "public-model",
+                    "model_revision": "weights-r1",
+                },
+            )
 
     def test_import_preserves_non_success_status(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
