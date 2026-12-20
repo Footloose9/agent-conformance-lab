@@ -19,9 +19,9 @@ Do not create a parallel schema family. The following are already present on mai
 | Run and result | [run-result schema](../schemas/run-result-v1.schema.json), [runner](../harness/runner.py), [benchmark executor](../harness/benchmark_executor.py) | Reconcile wire and runtime representations without silently rewriting historical evidence |
 | Provenance and storage | [provenance](../harness/provenance.py), [result store](../harness/result_store.py) | Bind source, rights, configuration and comparison contexts to stored results |
 | Source registry | [registry](../benchmarks/source-registry-v1.json) | Separate discovery from qualified imports |
-| Comparison | [comparison contract](COMPARISON_CONTRACT.md) | Declared compatibility only, not verified comparability or a score |
+| Comparison | [comparison contract](COMPARISON_CONTRACT.md) | `declared_context_aligned` is distinct from `comparable`; the latter fails closed until result-to-context evidence binding is qualified |
 
-The existing [federated architecture](FEDERATED_SUITE_ARCHITECTURE.md) and [observatory design](MODEL_BENCHMARK_OBSERVATORY.md) remain the organizing documents. This change extends CI coverage of existing Python tests (including synthetic loopback and subprocess fixtures) and strengthens malformed comparison-context refusal. It does not introduce external provider calls or a new benchmark schema.
+The existing [federated architecture](FEDERATED_SUITE_ARCHITECTURE.md) and [observatory design](MODEL_BENCHMARK_OBSERVATORY.md) remain the organizing documents. This change extends CI coverage of existing Python tests (including synthetic loopback and subprocess fixtures) and strengthens malformed comparison-context refusal. It does not introduce external provider calls or a new benchmark schema. The comparison decision now distinguishes declared equality from evidence-backed qualification; it does not grant qualification based on supplied metadata alone.
 
 ## Architectural boundary
 

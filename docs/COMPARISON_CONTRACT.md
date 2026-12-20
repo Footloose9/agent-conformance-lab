@@ -20,15 +20,26 @@ A comparison decision checks equality of:
 - execution environment;
 - aggregation policy.
 
-Each result must also carry a nonempty open subject identity mapping. The
-subject may identify a model, runtime, device, simulator, human-review process,
-or another future subject class. A missing subject makes the result
-non-comparable rather than silently substituting an adapter or provider name.
+Each result must declare a nonempty `subject_id` and `source_revision`, using the
+existing wire-result identity fields. Older runtime model records may use the
+`model_id` and `model_revision` pair until migration. The subject can be any
+class, not only a model. Arbitrary nonempty metadata is not an identity.
+
+Each policy/environment mapping must be explicitly declared. An empty mapping
+or `applicability: unknown` does not establish alignment. A declaration of
+`applicability: not_applicable` must include a nonempty reason; equality of such
+declarations does not prove they are true.
 
 ## Decision semantics
 
-A comparable decision means only that the declared contexts are aligned for
-direct comparison. It does not mean:
+`declared_context_aligned` reports equality of structurally valid declared
+contexts. It is not independent evidence that those contexts governed execution.
+`comparable` remains false until a separate result-to-context evidence binding
+is implemented and qualified. No numeric result or public ranking may rely on
+declared alignment alone. Qualification must bind the exact task, configuration,
+scorer, subject and metric semantics to the actual result and provenance.
+
+Even an aligned declaration does not mean:
 
 - the subjects are equivalent;
 - either run is successful;

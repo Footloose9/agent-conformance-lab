@@ -1,7 +1,8 @@
 """Provider-neutral compatibility checks for direct result comparison.
 
-This module decides whether two observations have aligned comparison context. It
-does not calculate scores, averages, ranks, winners, or universal metrics.
+This module checks declared comparison-context alignment. It cannot verify that
+those declarations describe an actual run and never grants comparison or
+publication qualification.
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ class ComparisonDecision:
     comparable: bool
     reasons: tuple[str, ...] = ()
     compared_fields: tuple[str, ...] = ()
+    declared_context_aligned: bool = False
 
 
 _COMPARISON_FIELDS = (
@@ -96,6 +98,14 @@ def validate_context(context: ComparisonContext) -> list[str]:
         value = getattr(context, name)
         if not isinstance(value, Mapping):
             errors.append(f"{name} must be a mapping")
+        elif not value:
+            errors.append(f"{name} is undeclared")
+        elif value.get("applicability") == "unknown":
+            errors.append(f"{name} applicability is unknown")
+        elif value.get("applicability") == "not_applicable":
+            reason = value.get("reason")
+            if not isinstance(reason, str) or not reason.strip():
+                errors.append(f"{name} not_applicable requires a reason")
 
     if errors:
         return errors
@@ -129,20 +139,34 @@ def validate_context(context: ComparisonContext) -> list[str]:
     return errors
 
 
+def _has_declared_subject_identity(subject: Mapping[str, Any]) -> bool:
+    # Match the existing public wire identity. Retain the older model-specific
+    # pair for runtime records that have not yet migrated to the wire form.
+    if "subject_id" in subject or "source_revision" in subject:
+        fields = ("subject_id", "source_revision")
+    else:
+        fields = ("model_id", "model_revision")
+    return all(isinstance(subject.get(key), str) and subject[key].strip()
+               for key in fields)
+
+
 def compare_results(
     left: RunResult,
     right: RunResult,
     left_context: ComparisonContext,
     right_context: ComparisonContext,
 ) -> ComparisonDecision:
-    """Return compatibility only; never produce a score or ranking."""
+    """Return declared alignment only; independent evidence binding is absent."""
 
     reasons: list[str] = []
     for label, value in (
         ("left_result", left),
         ("right_result", right),
     ):
-        errors = validate_result(value)
+        try:
+            errors = validate_result(value)
+        except (TypeError, ValueError, RecursionError):
+            errors = ["malformed or excessively nested result"]
         reasons.extend(f"{label}:{error}" for error in errors)
 
     for label, value in (
@@ -155,10 +179,10 @@ def compare_results(
     if reasons:
         return ComparisonDecision(False, tuple(reasons), _COMPARISON_FIELDS)
 
-    if not left.subject:
-        reasons.append("left result has no subject identity")
-    if not right.subject:
-        reasons.append("right result has no subject identity")
+    if not _has_declared_subject_identity(left.subject):
+        reasons.append("left result has no declared subject identity/revision")
+    if not _has_declared_subject_identity(right.subject):
+        reasons.append("right result has no declared subject identity/revision")
 
     left_values = left_context.as_mapping()
     right_values = right_context.as_mapping()
@@ -170,8 +194,13 @@ def compare_results(
         ):
             reasons.append(f"{field_name} mismatch")
 
+    aligned = not reasons
+    # Equal caller-supplied declarations cannot bind a context to an executed
+    # run. No consumer may promote alignment to qualified comparability.
+    reasons.append("independent result-to-context evidence binding not established")
     return ComparisonDecision(
-        comparable=not reasons,
+        comparable=False,
         reasons=tuple(reasons),
         compared_fields=_COMPARISON_FIELDS,
+        declared_context_aligned=aligned,
     )
