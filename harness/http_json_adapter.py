@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import json
+import re
 from numbers import Real
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError, URLError
@@ -63,6 +64,7 @@ class HttpJsonConfig:
     response_parser: ResponseParser = _identity_response_parser
     timeout_seconds: float = 30.0
     max_response_bytes: int = 1_048_576
+    max_request_bytes: int = 1_048_576
     allow_network: bool = False
 
 
@@ -81,7 +83,7 @@ class HttpJsonAdapter:
         if parsed.username or parsed.password:
             raise ValueError("endpoint_url must not contain userinfo")
         for key, _value in parse_qsl(parsed.query, keep_blank_values=True):
-            if find_secret_paths({key: "redacted"}):
+            if find_secret_paths({key: "redacted"}) or _credential_like_name(key):
                 raise ValueError("credential-like endpoint query fields are not permitted")
 
         if not isinstance(self.config.subject, Mapping):
@@ -99,7 +101,9 @@ class HttpJsonAdapter:
             for key, value in self.config.headers.items()
         ):
             raise ValueError("headers must map strings to strings")
-        if find_secret_paths({"headers": self.config.headers}):
+        if find_secret_paths({"headers": self.config.headers}) or any(
+            _credential_like_name(key) for key in self.config.headers
+        ):
             raise ValueError("credential-like headers are not permitted")
         if not callable(self.config.request_builder) or not callable(
             self.config.response_parser
@@ -111,12 +115,12 @@ class HttpJsonAdapter:
             or self.config.timeout_seconds <= 0
         ):
             raise ValueError("timeout_seconds must be a positive number")
-        if (
-            isinstance(self.config.max_response_bytes, bool)
-            or not isinstance(self.config.max_response_bytes, int)
-            or self.config.max_response_bytes <= 0
+        for name, value in (
+            ("max_response_bytes", self.config.max_response_bytes),
+            ("max_request_bytes", self.config.max_request_bytes),
         ):
-            raise ValueError("max_response_bytes must be a positive integer")
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
         if not isinstance(self.config.allow_network, bool):
             raise ValueError("allow_network must be boolean")
 
@@ -161,11 +165,14 @@ class HttpJsonAdapter:
             body = self.config.request_builder(request)
             if find_secret_paths({"body": body}):
                 raise ValueError("credential-like request fields are not permitted")
-            self._prepared_payload = json.dumps(
+            payload = json.dumps(
                 body,
                 sort_keys=True,
                 separators=(",", ":"),
             ).encode("utf-8")
+            if len(payload) > self.config.max_request_bytes:
+                raise ValueError("request_limit_exceeded")
+            self._prepared_payload = payload
         except ValueError:
             raise
         except (TypeError, json.JSONDecodeError):
@@ -243,6 +250,19 @@ class HttpJsonAdapter:
             "response_bytes": len(raw),
             "timeout_seconds": float(timeout),
         }
+        if isinstance(http_status, int) and not 200 <= http_status < 300:
+            return self._result(
+                request,
+                RunStatus.FAILED,
+                failures=(
+                    {
+                        "kind": "http_status",
+                        "phase": "execute",
+                        "http_status": http_status,
+                    },
+                ),
+                receipts=receipts,
+            )
         if len(raw) > self.config.max_response_bytes:
             return self._result(
                 request,
@@ -327,6 +347,12 @@ class HttpJsonAdapter:
             receipts=dict(receipts or {}),
             output_reference=output_reference,
         )
+
+
+def _credential_like_name(value: str) -> bool:
+    normalized = re.sub(r"[^a-z0-9]", "", value.lower())
+    markers = ("secret", "token", "password", "credential", "apikey", "authorization", "cookie", "privatekey", "sessionid")
+    return any(marker in normalized for marker in markers)
 
 
 def _sha256_bytes(value: bytes) -> str:
