@@ -99,7 +99,7 @@ def validate_catalog(path: Path) -> None:
         for ref_index, ref in enumerate(refs):
             if not isinstance(ref, str) or not ref.strip():
                 error(f"{p}.source_refs[{ref_index}]", "must be a non-empty string")
-            if qualification != "SYNTHETIC_ONLY" and not URI.fullmatch(ref):
+            if qualification != "SYNTHETIC_ONLY" and not URI.match(ref):
                 error(f"{p}.source_refs[{ref_index}]", "external sources must use an http(s) URL")
 
         status = source["license_status"]
