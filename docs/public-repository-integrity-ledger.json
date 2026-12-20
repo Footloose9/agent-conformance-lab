@@ -1,0 +1,204 @@
+{
+  "ledger_name": "Footloose9 public repository conformance snapshot",
+  "ledger_revision": "r001",
+  "observed_at": "2026-12-20",
+  "scope": {
+    "included": "Public repositories owned by Footloose9 that were visible through the authenticated GitHub account.",
+    "excluded": [
+      "Private repositories",
+      "The ACPX fork as an upstream-derived repository",
+      "Claims about software behavior not established by a source revision or reproduction"
+    ],
+    "purpose": "Track evidence and adoption work without assigning a universal integrity or quality score."
+  },
+  "method": [
+    "Enumerated repositories through the GitHub account connection.",
+    "Verified visibility, ownership, default branch, and fork lineage through repository metadata.",
+    "Read public README material where available.",
+    "Checked open pull-request search results for the original public repositories.",
+    "Created repository-local adoption issues only for original public repositories."
+  ],
+  "records": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "neutral benchmark and adapter-contract research",
+      "observed_claim_state": "observed",
+      "evidence": [
+        "https://github.com/Footloose9/agent-conformance-lab",
+        "https://github.com/Footloose9/agent-conformance-lab/blob/main/README.md"
+      ],
+      "conformance_action": {
+        "status": "working-standard-open",
+        "url": "https://github.com/Footloose9/agent-conformance-lab/pull/7",
+        "notes": "Provider-, model-, runtime-, protocol-, hosting-, language-, modality-, and hardware-neutral standard proposed in draft PR."
+      },
+      "limitations": [
+        "The standard is not a certification.",
+        "Concrete adapter execution and imported-result workflows remain future work."
+      ]
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "independent cross-domain research lab",
+      "observed_claim_state": "observed",
+      "evidence": [
+        "https://github.com/Footloose9/hyperfabric-evolution",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/main/README.md",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/main/CONTRIBUTING.md",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/main/SECURITY.md"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/hyperfabric-evolution/issues/147",
+        "notes": "Review must preserve distinctions among synthetic, manual read-only, proposed, and deployed claims."
+      },
+      "limitations": [
+        "This ledger does not independently reproduce the repository's research lanes.",
+        "Existing README caveats are not a substitute for lane-specific evidence."
+      ]
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "jurisdiction-aware legal research and document-preparation project",
+      "observed_claim_state": "observed",
+      "evidence": [
+        "https://github.com/Footloose9/pro-se-legal-assistant",
+        "https://github.com/Footloose9/pro-se-legal-assistant/blob/main/README.md",
+        "https://github.com/Footloose9/pro-se-legal-assistant/blob/main/CONTRIBUTING.md",
+        "https://github.com/Footloose9/pro-se-legal-assistant/blob/main/SECURITY.md"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/pro-se-legal-assistant/issues/23",
+        "notes": "Review must keep source discovery, citation extraction, authority verification, analysis, and document preparation separate."
+      },
+      "limitations": [
+        "No released legal service or jurisdiction is certified by this ledger.",
+        "Legal-source correctness requires source-specific verification."
+      ]
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "scientific atlas and reproducible computation",
+      "observed_claim_state": "observed",
+      "evidence": [
+        "https://github.com/Footloose9/scientia-universalis",
+        "https://github.com/Footloose9/scientia-universalis/blob/main/README.md",
+        "https://github.com/Footloose9/scientia-universalis/blob/main/CONTRIBUTING.md",
+        "https://github.com/Footloose9/scientia-universalis/blob/main/LICENSE"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/scientia-universalis/issues/1",
+        "notes": "Review must preserve source revision, assumptions, units, uncertainty, and cross-domain transformation limits."
+      },
+      "limitations": [
+        "An atlas entry is not thereby an independently verified scientific conclusion.",
+        "This snapshot does not reproduce every computation or proof."
+      ]
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "read-only Git archaeology and evidence fingerprinting",
+      "observed_claim_state": "observed",
+      "evidence": [
+        "https://github.com/Footloose9/clawmas-repository-archaeologist",
+        "https://github.com/Footloose9/clawmas-repository-archaeologist/blob/main/README.md",
+        "https://github.com/Footloose9/clawmas-repository-archaeologist/blob/main/LICENSE"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/clawmas-repository-archaeologist/issues/1",
+        "notes": "Review must preserve read-only behavior, non-execution of repository content, and the distinction between tested tool and qualified agent entry."
+      },
+      "limitations": [
+        "The README itself states that OpenClaw qualification remains incomplete.",
+        "A repository report does not authorize deletion, merging, or rewriting."
+      ]
+    },
+    {
+      "repository": "Footloose9/GuyFawkesGunpowderPlot",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "public project and research/presentation surface",
+      "observed_claim_state": "partially-observed",
+      "evidence": [
+        "https://github.com/Footloose9/GuyFawkesGunpowderPlot",
+        "https://github.com/Footloose9/GuyFawkesGunpowderPlot/blob/main/README.md"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/GuyFawkesGunpowderPlot/issues/1",
+        "notes": "A project-specific provenance and contribution declaration is requested before stronger public claims are made."
+      },
+      "limitations": [
+        "The README is minimal.",
+        "No independent capability or provenance conclusion is drawn from repository existence alone."
+      ]
+    },
+    {
+      "repository": "Footloose9/footloose9.github.io",
+      "lineage": "original",
+      "visibility": "public",
+      "role": "public presentation surface",
+      "observed_claim_state": "partially-observed",
+      "evidence": [
+        "https://github.com/Footloose9/footloose9.github.io"
+      ],
+      "conformance_action": {
+        "status": "adoption-review-open",
+        "url": "https://github.com/Footloose9/footloose9.github.io/issues/2",
+        "notes": "The site should identify source revisions and distinguish demonstrations, research results, proposals, and deployed capabilities."
+      },
+      "limitations": [
+        "The root README is empty or not informative in the inspected response.",
+        "Site content was not treated as independently verified evidence."
+      ]
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "lineage": "fork",
+      "upstream": "openclaw/acpx",
+      "visibility": "public",
+      "role": "upstream-derived ACP client",
+      "observed_claim_state": "lineage-observed",
+      "evidence": [
+        "https://github.com/Footloose9/acpx",
+        "https://github.com/openclaw/acpx"
+      ],
+      "conformance_action": {
+        "status": "excluded-from-direct-adoption-change",
+        "notes": "Preserve upstream fork fidelity. Evaluate ACPX through neutral adapters and upstream contribution channels rather than adding estate-specific governance to the fork."
+      },
+      "limitations": [
+        "Fork lineage does not establish that local changes are upstream accepted.",
+        "Protocol specificity is expected here and is not a violation of an agnostic observatory core."
+      ]
+    }
+  ],
+  "integrity_conclusion": {
+    "classification": "working snapshot, not certification",
+    "confirmed": [
+      "The listed repositories are public and owned by Footloose9 at the observation point.",
+      "ACPX is an upstream-derived fork.",
+      "A neutral conformance standard and repository-local adoption work items now exist."
+    ],
+    "not_established": [
+      "Universal conformance across the estate.",
+      "Independent correctness of every project claim.",
+      "Operational qualification of every adapter, agent, benchmark, legal workflow, or research result.",
+      "Any conclusion about private repositories."
+    ],
+    "next_review": "Re-run manually after each adoption PR or material repository-identity change."
+  }
+}
