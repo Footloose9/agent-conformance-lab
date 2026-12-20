@@ -34,8 +34,9 @@ declarations does not prove they are true.
 
 `declared_context_aligned` reports equality of structurally valid declared
 contexts. It is not independent evidence that those contexts governed execution.
-`comparable` remains false until a separate result-to-context evidence binding
-is implemented and qualified. No numeric result or public ranking may rely on
+`comparable` remains false until full result-to-context evidence binding is
+independently qualified. The generic executor now captures a narrower content
+binding; this does not establish actual execution conditions. No numeric result or public ranking may rely on
 declared alignment alone. Qualification must bind the exact task, configuration,
 scorer, subject and metric semantics to the actual result and provenance.
 
@@ -56,3 +57,28 @@ Adapters may differ in transport and implementation. They may be compared only
 when their declared behavior and normalization context match. Vendor names,
 protocol names, and runtime names are extension data; the comparison contract
 does not maintain a closed allowlist.
+
+## Capturing and verifying execution content
+
+The generic `execute_manifest` path captures finite canonical JSON SHA-256
+identities of the request and full task (including expected outcome and resource
+limits) before adapter execution. It retains fingerprints of the persisted
+result, evaluation, and available transient observation after execution. If the
+before/after request/task snapshots differ or data cannot be bound, the result is retained but its
+binding is absent. This does not alter the adapter lifecycle or scorer.
+
+`append_execution_evidence` verifies the captured content and persists it in the
+existing append-only result store's provenance, without copying raw task data or
+transient observation into new fields. This is opt-in; old records remain valid
+but unbound. The caller must retain the returned record ID independently and
+supply the expected manifest/task to `verify_execution_evidence`, which validates
+the full store chain and the pinned request/task/result/evaluation binding.
+
+A successful verification means the pinned record and declared execution
+content agree. It is **not** independent execution authentication, proof of
+actual model weights or runtime configuration, observation replay, a rights
+clearance, or comparative qualification. Digests are not anonymization and
+must not be published without separate data review. External and live provider
+results still require independently qualified measurement and context binding.
+The verification verdict explicitly keeps `execution_authenticity_verified`
+and `comparable` false.

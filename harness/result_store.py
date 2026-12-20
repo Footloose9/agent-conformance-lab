@@ -62,6 +62,11 @@ def _result_mapping(result: RunResult) -> dict[str, Any]:
     }
 
 
+def result_snapshot(result: RunResult) -> dict[str, Any]:
+    """Return the canonical persisted result fields; exclude transient observation."""
+    return _result_mapping(result)
+
+
 def _validated_record(
     record: Any,
     line_number: int,
