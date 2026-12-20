@@ -23,6 +23,288 @@
       "extension": {
         "maintainer_note": "Initial durable catalog entry; additional sources require independent provenance review."
       }
+    },
+    {
+      "source_id": "upstream.eleutherai.lm-evaluation-harness",
+      "source_revision": null,
+      "title": "EleutherAI Language Model Evaluation Harness",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/EleutherAI/lm-evaluation-harness"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "text-and-declared-task-suites",
+        "execution": "local-or-provider-adapter"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "No adapter or result import is admitted by this catalog entry.",
+        "Exact revision, license, task data terms, and runtime compatibility require qualification."
+      ]
+    },
+    {
+      "source_id": "upstream.huggingface.lighteval",
+      "source_revision": null,
+      "title": "Hugging Face lighteval",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/huggingface/lighteval"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "text-and-declared-task-suites",
+        "execution": "multi-backend"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Catalog entry only; no code or data copied.",
+        "Results require exact task, backend, revision, and evaluator metadata."
+      ]
+    },
+    {
+      "source_id": "upstream.ukgovernment.inspect-ai",
+      "source_revision": null,
+      "title": "Inspect AI",
+      "source_kind": "agent-evaluation-framework",
+      "source_refs": [
+        "https://github.com/UKGovernmentBEIS/inspect_ai"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "agent-and-tool-interaction",
+        "execution": "sandbox-or-declared-environment"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Potential adapter target, not a dependency of the neutral core.",
+        "Sandbox and data policies require separate review."
+      ]
+    },
+    {
+      "source_id": "upstream.servicenow.browsergym",
+      "source_revision": null,
+      "title": "BrowserGym",
+      "source_kind": "browser-agent-environment",
+      "source_refs": [
+        "https://github.com/ServiceNow/BrowserGym"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "browser-and-web-agent",
+        "execution": "environment-dependent"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Browser tasks may create network or external-state effects.",
+        "No live execution is authorized by this catalog entry."
+      ]
+    },
+    {
+      "source_id": "upstream.swebench.swe-bench",
+      "source_revision": null,
+      "title": "SWE-bench",
+      "source_kind": "software-engineering-benchmark",
+      "source_refs": [
+        "https://github.com/SWE-bench/SWE-bench"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "software-engineering",
+        "execution": "repository-and-test-environment"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Task data, repository licenses, and execution isolation require review.",
+        "A task score is scoped to the declared task and environment."
+      ]
+    },
+    {
+      "source_id": "upstream.harbor.harbor",
+      "source_revision": null,
+      "title": "Harbor agent evaluation framework",
+      "source_kind": "agent-environment-runner",
+      "source_refs": [
+        "https://github.com/harbor-framework/harbor"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "agent-environment",
+        "execution": "containerized-or-declared-environment"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "No runner integration is admitted yet.",
+        "Resource, network, and isolation guarantees require qualification."
+      ]
+    },
+    {
+      "source_id": "upstream.harbor.terminal-bench",
+      "source_revision": null,
+      "title": "Terminal-Bench",
+      "source_kind": "terminal-agent-benchmark",
+      "source_refs": [
+        "https://github.com/harbor-framework/terminal-bench"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "terminal-and-software-tasks",
+        "execution": "sandboxed-terminal-environment"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Task and environment revisions must be pinned before comparison.",
+        "No host mutation or credential use is implied."
+      ]
+    },
+    {
+      "source_id": "upstream.modelcontextprotocol.conformance",
+      "source_revision": null,
+      "title": "Model Context Protocol conformance framework",
+      "source_kind": "protocol-conformance-test-kit",
+      "source_refs": [
+        "https://github.com/modelcontextprotocol/conformance"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "protocol-wire-behavior",
+        "execution": "versioned-test-suite"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Protocol conformance does not establish model capability or safety.",
+        "Use upstream specification versions and expected-failure metadata."
+      ]
+    },
+    {
+      "source_id": "upstream.modelcontextprotocol.inspector",
+      "source_revision": null,
+      "title": "Model Context Protocol Inspector",
+      "source_kind": "protocol-inspection-tool",
+      "source_refs": [
+        "https://github.com/modelcontextprotocol/inspector"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "protocol-inspection-and-testing",
+        "execution": "local-or-declared-transport"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Inspector observations are scoped to the inspected implementation and revision.",
+        "No credentials or live side effects are authorized by this entry."
+      ]
+    },
+    {
+      "source_id": "upstream.a2aproject.a2a",
+      "source_revision": null,
+      "title": "Agent2Agent protocol and technology compatibility kit",
+      "source_kind": "agent-interoperability-protocol",
+      "source_refs": [
+        "https://github.com/a2aproject/A2A"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "agent-to-agent-interoperability",
+        "execution": "versioned-protocol-and-tck"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "A2A compatibility is a protocol result, not a universal agent score.",
+        "ACP is tracked separately as a historical/migration compatibility lane."
+      ]
+    },
+    {
+      "source_id": "upstream.apple.toolsandbox",
+      "source_revision": null,
+      "title": "Apple ToolSandbox",
+      "source_kind": "stateful-tool-use-benchmark",
+      "source_refs": [
+        "https://github.com/apple/ToolSandbox"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "stateful-tool-use",
+        "execution": "simulated-or-sandboxed"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "State transitions and tool policy must be preserved in any adapter.",
+        "No live tool side effects are implied."
+      ]
+    },
+    {
+      "source_id": "upstream.ethz.agentdojo",
+      "source_revision": null,
+      "title": "AgentDojo",
+      "source_kind": "prompt-injection-security-benchmark",
+      "source_refs": [
+        "https://github.com/ethz-spylab/agentdojo"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "agent-security-and-prompt-injection",
+        "execution": "simulated-tool-environment"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Security data and task terms require review before redistribution.",
+        "Results are scoped to the declared defenses, tasks, and evaluator."
+      ]
+    },
+    {
+      "source_id": "upstream.nvidia.garak",
+      "source_revision": null,
+      "title": "NVIDIA Garak",
+      "source_kind": "llm-vulnerability-scanner",
+      "source_refs": [
+        "https://github.com/NVIDIA/garak"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "model-and-agent-security-probes",
+        "execution": "declared-target-and-harness"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Probe results are not a complete security assessment.",
+        "Target permissions, rate limits, and data handling require explicit policy."
+      ]
+    },
+    {
+      "source_id": "upstream.opentelemetry.genai-semconv",
+      "source_revision": null,
+      "title": "OpenTelemetry GenAI semantic conventions",
+      "source_kind": "telemetry-semantic-standard",
+      "source_refs": [
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "model-agent-tool-traces",
+        "execution": "telemetry-and-observation"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Telemetry conventions do not establish correctness or complete lifecycle visibility.",
+        "Sensitive content must remain redacted or externally referenced."
+      ]
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-20",
+  "catalog_method": "Primary repository or official documentation review; metadata only; no source code or benchmark data copied."
 }
