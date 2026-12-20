@@ -1,0 +1,40 @@
+{
+  "qualification_id": "local-process-adapter",
+  "qualification_revision": "r1",
+  "adapter": {
+    "adapter_id": "local-process.json",
+    "adapter_revision": "r1",
+    "transport_family": "local-process",
+    "capabilities": [
+      "structured-json-stdin",
+      "structured-json-stdout"
+    ],
+    "execution_policy": {
+      "shell": false,
+      "environment": "explicit-replacement",
+      "credential_lookup": false,
+      "execution_default": "disabled",
+      "timeout_enforced": true,
+      "direct_child_termination_on_timeout": true,
+      "raw_output_retention": false
+    },
+    "provenance": {
+      "source": "agent-conformance-lab",
+      "source_revision": "r1",
+      "maintenance_status": "open-source-replaceable-adapter"
+    }
+  },
+  "limitations": [
+    "qualification uses local synthetic process fixtures only",
+    "no model capability or provider correctness is established",
+    "direct-child termination is not process-tree containment",
+    "output byte checks are not an operating-system memory sandbox",
+    "no network endpoint or credential was used"
+  ],
+  "qualification_suite": {
+    "suite_id": "local-process-adapter-tests",
+    "suite_revision": "r1",
+    "mode": "offline-synthetic",
+    "network_access": false
+  }
+}
