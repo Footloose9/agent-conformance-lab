@@ -54,6 +54,7 @@ def _result_mapping(result: RunResult) -> dict[str, Any]:
         "adapter_id": result.adapter_id,
         "adapter_revision": result.adapter_revision,
         "status": result.status.value,
+        "subject": dict(result.subject),
         "metrics": dict(result.metrics),
         "failures": [dict(item) for item in result.failures],
         "receipts": dict(result.receipts),
