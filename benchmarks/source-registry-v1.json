@@ -387,7 +387,7 @@
         "https://github.com/open-compass/opencompass/blob/d29f7fbbb1494466cb057b58c730d6acbc3ac5a1/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "knowledge-reasoning-coding-science-long-context-safety",
         "execution": "local-or-api-adapter"
@@ -423,7 +423,7 @@
         "https://github.com/stanford-crfm/helm/blob/63754d05db6f874e41a395880fb573890a13e791/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "text-and-multimodal-foundation-model-evaluation",
         "execution": "declared-scenario-and-model-adapter"
@@ -459,7 +459,7 @@
         "https://github.com/LiveBench/LiveBench/blob/964ac1607a7f0a21505fdb385bba76880cd279ab/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "general-llm-capability",
         "execution": "versioned-task-and-evaluator"
@@ -495,7 +495,7 @@
         "https://github.com/promptfoo/promptfoo/blob/974ae7774a2c245226003a6322ba4eef5cb2bd73/LICENSE"
       ],
       "license": "MIT",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "prompt-agent-retrieval-security-evaluation",
         "execution": "declared-target-and-test-config"
@@ -567,7 +567,7 @@
         "https://github.com/evalplus/evalplus/blob/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "generated-code-correctness",
         "execution": "sandboxed-code-evaluator"
@@ -603,7 +603,7 @@
         "https://github.com/bigcode-project/bigcode-evaluation-harness/blob/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "code-generation",
         "execution": "sandboxed-code-evaluator"
@@ -639,7 +639,7 @@
         "https://github.com/google/BIG-bench/blob/092b196c1f8f14a54bbc62f24759d43bde46dd3b/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "historical-language-model-capability",
         "execution": "historical-task-and-evaluator"
@@ -675,7 +675,7 @@
         "https://github.com/openai/human-eval/blob/b9453e8f1865df0a0057a1383767caa400acfbcf/LICENSE"
       ],
       "license": "MIT",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "historical-code-generation-correctness",
         "execution": "sandboxed-code-evaluator"
@@ -711,7 +711,7 @@
         "https://github.com/allenai/olmes/blob/5a51f502d463b8cdc4a2dcad7d7096c41ff1197e/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "language-model-evaluation-methodology",
         "execution": "declared-model-and-task-runner"
@@ -783,7 +783,7 @@
         "https://github.com/open-compass/VLMEvalKit/blob/3af744d122d4fff02dbd3edd663b34ca78957e7a/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "vision-language-evaluation",
         "execution": "declared-multimodal-adapter"
@@ -819,7 +819,7 @@
         "https://github.com/mlcommons/inference/blob/a2d775dfc1a7a770f89ad32a179c4f7645e1f7e8/LICENSE.md"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "inference-throughput-latency",
         "execution": "declared-hardware-runtime-workload"
@@ -855,7 +855,7 @@
         "https://github.com/huggingface/optimum-benchmark/blob/853aa4fb163e14f4254424098964fabca81dab48/LICENSE"
       ],
       "license": "Apache-2.0",
-      "license_status": "PINNED_GITHUB_LICENSE_METADATA",
+      "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "runtime-memory-latency-throughput",
         "execution": "declared-hardware-runtime-backend"
