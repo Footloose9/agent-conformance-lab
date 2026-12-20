@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/benchmark-source-catalog-v1.schema.json",
+  "title": "Benchmark and Conformance Source Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-conformance-lab.benchmark-source-catalog.v1"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "catalog_method": {
+      "type": "string"
+    },
+    "registry_commit_note": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "source_revision",
+          "title",
+          "source_kind",
+          "source_refs",
+          "license",
+          "license_status",
+          "evidence_status",
+          "limitations",
+          "qualification_status"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]+$"
+          },
+          "source_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license_status": {
+            "enum": [
+              "OBSERVED_LICENSE_FILE",
+              "REVIEW_REQUIRED",
+              "TRANSITION_REQUIRES_REVIEW",
+              "NOT_APPLICABLE",
+              "UNKNOWN"
+            ]
+          },
+          "scope": {
+            "type": "object"
+          },
+          "evidence_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qualification_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maintenance_evidence": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "extension": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
