@@ -1,0 +1,72 @@
+{
+  "schema_version": "agent-conformance-lab.adapter-manifest.v1",
+  "adapter": {
+    "id": "protocol.a2a-tck",
+    "version": "0.1.0",
+    "kind": "protocol",
+    "status": "proposed",
+    "maintainer": "Agent Conformance Lab contributors"
+  },
+  "subject": {
+    "source_id": "upstream.a2aproject.a2a-tck",
+    "source_revision": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+    "source_refs": [
+      "https://github.com/a2aproject/a2a-tck",
+      "https://github.com/a2aproject/A2A/tree/bdd9c9edfaeb11c33714fee059bd73c65ddda4d9"
+    ],
+    "title": "A2A Protocol Technology Compatibility Kit",
+    "subject_kind": "protocol-conformance-test-kit"
+  },
+  "interface": {
+    "contract_version": "agent-conformance-lab.adapter-manifest.v1",
+    "input_modalities": [
+      "declared-A2A-agent-under-test"
+    ],
+    "output_artifacts": [
+      "typed-run-result",
+      "normalized-trace",
+      "compatibility-report-reference"
+    ],
+    "declared_protocols": [
+      "A2A"
+    ],
+    "notes": "Proposed adapter. The TCK revision is pinned above and the A2A protocol reference is pinned to bdd9c9edfaeb11c33714fee059bd73c65ddda4d9. Transport selection and RFC 2119 requirement level must be recorded for every run."
+  },
+  "execution": {
+    "mode": "manual-opt-in",
+    "network": "declared",
+    "credentials": "manual",
+    "side_effects": [
+      "may contact only an explicitly declared system under test",
+      "must not use production credentials by default",
+      "must preserve MUST, SHOULD, and MAY outcomes separately"
+    ],
+    "isolation": "dedicated sandbox or bounded test environment"
+  },
+  "evidence": {
+    "status": "proposed",
+    "test_commands": [
+      "not yet implemented"
+    ],
+    "limitations": [
+      "A2A compatibility is a protocol result, not an intelligence, safety, or general interoperability score.",
+      "Transport coverage must identify gRPC, JSON-RPC, or HTTP+JSON explicitly.",
+      "No credentials, live targets, or result imports are included by this manifest."
+    ]
+  },
+  "governance": {
+    "license_status": "observed",
+    "license_expression": "Apache-2.0",
+    "public_artifacts": [
+      "adapter manifest",
+      "future sanitized run result",
+      "future compatibility report reference"
+    ],
+    "excluded_material": [
+      "production credentials",
+      "raw private prompts or tool results",
+      "unreviewed upstream code or benchmark data"
+    ],
+    "integrity_status": "not-reviewed"
+  }
+}
