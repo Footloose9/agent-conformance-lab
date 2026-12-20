@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/trace-event-v1.schema.json",
+  "title": "Neutral Agent Conformance Trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-conformance-lab.trace-event.v1"
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "run_id",
+        "publication_status",
+        "redaction_policy"
+      ],
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_status": {
+          "enum": [
+            "public-sanitized",
+            "private",
+            "unpublished"
+          ]
+        },
+        "redaction_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "parent_trace_id": {
+          "type": "string"
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "sequence",
+          "kind",
+          "timestamp",
+          "status",
+          "actor",
+          "visibility",
+          "data"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "run-start",
+              "adapter-start",
+              "model-request",
+              "model-response",
+              "tool-request",
+              "tool-response",
+              "protocol-message",
+              "scorer-result",
+              "failure",
+              "run-end",
+              "redaction"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "emitted",
+              "failed",
+              "redacted"
+            ]
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model",
+                  "agent",
+                  "tool",
+                  "runner",
+                  "evaluator",
+                  "protocol",
+                  "system",
+                  "unknown"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "sanitized",
+              "private",
+              "excluded"
+            ]
+          },
+          "parent_event_id": {
+            "type": "string"
+          },
+          "content_ref": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          },
+          "attributes": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
