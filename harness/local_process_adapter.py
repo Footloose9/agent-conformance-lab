@@ -41,6 +41,7 @@ class LocalProcessConfig:
     command: tuple[str, ...]
     adapter_id: str = "local-process.json"
     adapter_revision: str = "r1"
+    subject: Mapping[str, Any] = field(default_factory=dict)
     working_directory: str | None = None
     environment: Mapping[str, str] = field(default_factory=dict)
     timeout_seconds: float = 30.0
@@ -66,6 +67,10 @@ class LocalProcessAdapter:
             raise ValueError("adapter_id must be a nonempty string")
         if not isinstance(self.config.adapter_revision, str) or not self.config.adapter_revision.strip():
             raise ValueError("adapter_revision must be a nonempty string")
+        if not isinstance(self.config.subject, Mapping):
+            raise ValueError("subject must be a mapping")
+        if find_secret_paths({"subject": self.config.subject}):
+            raise ValueError("credential-like subject fields are not permitted")
         if self.config.working_directory is not None and not isinstance(
             self.config.working_directory, str
         ):
@@ -295,6 +300,7 @@ class LocalProcessAdapter:
             adapter_id=self.config.adapter_id,
             adapter_revision=self.config.adapter_revision,
             status=status,
+            subject=dict(self.config.subject),
             failures=tuple(failures),
             receipts=dict(receipts or {}),
             output_reference=output_reference,
