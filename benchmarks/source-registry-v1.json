@@ -375,9 +375,513 @@
       ],
       "qualification_status": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW",
       "maintenance_evidence": "Recent public commit observed 2026-11-18; README documents transport-specific compatibility tests, RFC requirement levels, agent-card discovery, and machine-readable reports."
+    },
+    {
+      "source_id": "upstream.open-compass.opencompass",
+      "source_revision": "d29f7fbbb1494466cb057b58c730d6acbc3ac5a1",
+      "title": "OpenCompass",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/open-compass/opencompass",
+        "https://github.com/open-compass/opencompass/tree/d29f7fbbb1494466cb057b58c730d6acbc3ac5a1",
+        "https://github.com/open-compass/opencompass/blob/d29f7fbbb1494466cb057b58c730d6acbc3ac5a1/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "knowledge-reasoning-coding-science-long-context-safety",
+        "execution": "local-or-api-adapter"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Individual datasets, prompts, and metric definitions require review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-18T08:33:18Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "2921c35b9cd19403701a3cfff34431b70020a844",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-18T08:33:18Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.stanford-crfm.helm",
+      "source_revision": "63754d05db6f874e41a395880fb573890a13e791",
+      "title": "Stanford HELM",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/stanford-crfm/helm",
+        "https://github.com/stanford-crfm/helm/tree/63754d05db6f874e41a395880fb573890a13e791",
+        "https://github.com/stanford-crfm/helm/blob/63754d05db6f874e41a395880fb573890a13e791/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "text-and-multimodal-foundation-model-evaluation",
+        "execution": "declared-scenario-and-model-adapter"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Scenario revisions, metrics and model access terms must be qualified.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-09-01T01:33:19Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "310ad3656cced9c6a4d968d92fab807fe0dace46",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-09-01T01:33:19Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.livebench.livebench",
+      "source_revision": "964ac1607a7f0a21505fdb385bba76880cd279ab",
+      "title": "LiveBench",
+      "source_kind": "benchmark-task-suite",
+      "source_refs": [
+        "https://github.com/LiveBench/LiveBench",
+        "https://github.com/LiveBench/LiveBench/tree/964ac1607a7f0a21505fdb385bba76880cd279ab",
+        "https://github.com/LiveBench/LiveBench/blob/964ac1607a7f0a21505fdb385bba76880cd279ab/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "general-llm-capability",
+        "execution": "versioned-task-and-evaluator"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Contamination and freshness claims require independent evaluation; time-dependent task versions cannot be conflated.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-16T21:19:29Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "11069edd79019f7dafbe3138841cf289209270dd",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-16T21:19:29Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.promptfoo.promptfoo",
+      "source_revision": "974ae7774a2c245226003a6322ba4eef5cb2bd73",
+      "title": "Promptfoo",
+      "source_kind": "evaluation-and-security-framework",
+      "source_refs": [
+        "https://github.com/promptfoo/promptfoo",
+        "https://github.com/promptfoo/promptfoo/tree/974ae7774a2c245226003a6322ba4eef5cb2bd73",
+        "https://github.com/promptfoo/promptfoo/blob/974ae7774a2c245226003a6322ba4eef5cb2bd73/LICENSE"
+      ],
+      "license": "MIT",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "prompt-agent-retrieval-security-evaluation",
+        "execution": "declared-target-and-test-config"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Security probes require target authorization and explicit effects; ordinary evals remain separate from red-team results.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-20T21:19:14Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "af3fa111d9303b3041d225fb851534e50a4bbec2",
+          "license_spdx_metadata_at_pin": "MIT",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-20T21:19:14Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.openai.evals",
+      "source_revision": "8eac7a7de5215c907fbddc30efdaf316913eccdd",
+      "title": "OpenAI Evals",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/openai/evals",
+        "https://github.com/openai/evals/tree/8eac7a7de5215c907fbddc30efdaf316913eccdd",
+        "https://github.com/openai/evals/blob/8eac7a7de5215c907fbddc30efdaf316913eccdd/LICENSE.md"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "llm-and-system-evaluation",
+        "execution": "declared-evaluator-and-result-source"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Pinned license classifier is NOASSERTION; no code or task reuse until rights review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY_LICENSE_HOLD",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-04-14T15:29:57Z",
+          "license_path_at_pin": "LICENSE.md",
+          "license_blob_sha": "405cc0eb38b5f0fafdf33bacacc3b16c14e3d2b4",
+          "license_spdx_metadata_at_pin": "NOASSERTION",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-04-14T15:29:57Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.evalplus.evalplus",
+      "source_revision": "26d6d00bb1fd0fa37f39c99d5290da67891d1c5e",
+      "title": "EvalPlus",
+      "source_kind": "code-evaluation-suite",
+      "source_refs": [
+        "https://github.com/evalplus/evalplus",
+        "https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e",
+        "https://github.com/evalplus/evalplus/blob/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "generated-code-correctness",
+        "execution": "sandboxed-code-evaluator"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Generated code execution requires isolated authorized evaluation; task and test-data terms are separate.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2025-10-02T22:56:38Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "97b358ff02b6d6dd385db5157b070dc607ca6e45",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2025-10-02T22:56:38Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.bigcode-project.bigcode-evaluation-harness",
+      "source_revision": "8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd",
+      "title": "BigCode Evaluation Harness",
+      "source_kind": "code-evaluation-framework",
+      "source_refs": [
+        "https://github.com/bigcode-project/bigcode-evaluation-harness",
+        "https://github.com/bigcode-project/bigcode-evaluation-harness/tree/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd",
+        "https://github.com/bigcode-project/bigcode-evaluation-harness/blob/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "code-generation",
+        "execution": "sandboxed-code-evaluator"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Code execution, task licenses and version-specific metric definitions require separate review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2025-07-22T13:18:09Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "8dada3edaf50dbc082c9a125058f25def75e625a",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2025-07-22T13:18:09Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.google.big-bench",
+      "source_revision": "092b196c1f8f14a54bbc62f24759d43bde46dd3b",
+      "title": "BIG-bench",
+      "source_kind": "historical-benchmark-suite",
+      "source_refs": [
+        "https://github.com/google/BIG-bench",
+        "https://github.com/google/BIG-bench/tree/092b196c1f8f14a54bbc62f24759d43bde46dd3b",
+        "https://github.com/google/BIG-bench/blob/092b196c1f8f14a54bbc62f24759d43bde46dd3b/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "historical-language-model-capability",
+        "execution": "historical-task-and-evaluator"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "The repository is archived; retain for historical comparison, not as a maintained runner.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "HISTORICAL_REFERENCE_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": true,
+          "pushed_at": "2024-07-19T11:57:37Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=true; pushed_at=2024-07-19T11:57:37Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.openai.human-eval",
+      "source_revision": "b9453e8f1865df0a0057a1383767caa400acfbcf",
+      "title": "HumanEval",
+      "source_kind": "code-evaluation-suite",
+      "source_refs": [
+        "https://github.com/openai/human-eval",
+        "https://github.com/openai/human-eval/tree/b9453e8f1865df0a0057a1383767caa400acfbcf",
+        "https://github.com/openai/human-eval/blob/b9453e8f1865df0a0057a1383767caa400acfbcf/LICENSE"
+      ],
+      "license": "MIT",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "historical-code-generation-correctness",
+        "execution": "sandboxed-code-evaluator"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Keep historical benchmark versions separate; evaluate generated code only within a qualified sandbox.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-10-16T19:05:13Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "4f14854c3243516f3de1487a60f14882874d7e3a",
+          "license_spdx_metadata_at_pin": "MIT",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-10-16T19:05:13Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.allenai.olmes",
+      "source_revision": "5a51f502d463b8cdc4a2dcad7d7096c41ff1197e",
+      "title": "OLMES",
+      "source_kind": "model-evaluation-framework",
+      "source_refs": [
+        "https://github.com/allenai/olmes",
+        "https://github.com/allenai/olmes/tree/5a51f502d463b8cdc4a2dcad7d7096c41ff1197e",
+        "https://github.com/allenai/olmes/blob/5a51f502d463b8cdc4a2dcad7d7096c41ff1197e/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "language-model-evaluation-methodology",
+        "execution": "declared-model-and-task-runner"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Exact evaluation methodology, dataset rights and runner behavior require review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-03-24T17:47:10Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "9b259bdfcf9022e7f4999a318ab7261300644e11",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-03-24T17:47:10Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.evolvinglmms-lab.lmms-eval",
+      "source_revision": "b328f2b282eca509fe9f78a15b29748cf48a404a",
+      "title": "LMMs-Eval",
+      "source_kind": "multimodal-evaluation-framework",
+      "source_refs": [
+        "https://github.com/EvolvingLMMs-Lab/lmms-eval",
+        "https://github.com/EvolvingLMMs-Lab/lmms-eval/tree/b328f2b282eca509fe9f78a15b29748cf48a404a",
+        "https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/b328f2b282eca509fe9f78a15b29748cf48a404a/LICENSE"
+      ],
+      "license": null,
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "text-image-video-audio",
+        "execution": "declared-multimodal-adapter"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Pinned license classifier is NOASSERTION; rights remain HOLD and modality-specific dataset terms require review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY_LICENSE_HOLD",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-16T11:17:17Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "5b1927d25c54a0d5419cdfd8ca1fff1aaab61a97",
+          "license_spdx_metadata_at_pin": "NOASSERTION",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-16T11:17:17Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.open-compass.vlmevalkit",
+      "source_revision": "3af744d122d4fff02dbd3edd663b34ca78957e7a",
+      "title": "VLMEvalKit",
+      "source_kind": "multimodal-evaluation-framework",
+      "source_refs": [
+        "https://github.com/open-compass/VLMEvalKit",
+        "https://github.com/open-compass/VLMEvalKit/tree/3af744d122d4fff02dbd3edd663b34ca78957e7a",
+        "https://github.com/open-compass/VLMEvalKit/blob/3af744d122d4fff02dbd3edd663b34ca78957e7a/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "vision-language-evaluation",
+        "execution": "declared-multimodal-adapter"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Benchmark datasets and multimodal model interfaces require separately scoped rights and compatibility review.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-18T09:34:47Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "d67ab032b78b96a9ac3fa03cfe62baf4d78b61dc",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-18T09:34:47Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.mlcommons.inference",
+      "source_revision": "a2d775dfc1a7a770f89ad32a179c4f7645e1f7e8",
+      "title": "MLPerf Inference reference implementations",
+      "source_kind": "resource-benchmark-framework",
+      "source_refs": [
+        "https://github.com/mlcommons/inference",
+        "https://github.com/mlcommons/inference/tree/a2d775dfc1a7a770f89ad32a179c4f7645e1f7e8",
+        "https://github.com/mlcommons/inference/blob/a2d775dfc1a7a770f89ad32a179c4f7645e1f7e8/LICENSE.md"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "inference-throughput-latency",
+        "execution": "declared-hardware-runtime-workload"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Reference implementations do not establish submitted MLPerf compliance or hardware-independent model performance.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-12-08T17:22:40Z",
+          "license_path_at_pin": "LICENSE.md",
+          "license_blob_sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-12-08T17:22:40Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.huggingface.optimum-benchmark",
+      "source_revision": "853aa4fb163e14f4254424098964fabca81dab48",
+      "title": "Optimum Benchmark",
+      "source_kind": "resource-benchmark-framework",
+      "source_refs": [
+        "https://github.com/huggingface/optimum-benchmark",
+        "https://github.com/huggingface/optimum-benchmark/tree/853aa4fb163e14f4254424098964fabca81dab48",
+        "https://github.com/huggingface/optimum-benchmark/blob/853aa4fb163e14f4254424098964fabca81dab48/LICENSE"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "runtime-memory-latency-throughput",
+        "execution": "declared-hardware-runtime-backend"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Resource measurements depend on runtime, hardware, precision and model revision; no backend selected.",
+        "Root license classifier is a metadata signal, not component, dependency, dataset, model-weight, or redistribution clearance.",
+        "No installation, execution, dependency admission, source import, result import, or live provider call is qualified."
+      ],
+      "qualification_status": "DISCOVERY_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-20",
+          "archived": false,
+          "pushed_at": "2026-11-10T13:07:21Z",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "license_spdx_metadata_at_pin": "Apache-2.0",
+          "method": "GitHub repository metadata, exact default-branch commit resolution, license endpoint pinned to commit"
+        }
+      },
+      "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-11-10T13:07:21Z; observed 2026-12-20. This is not a maintenance or security certification."
     }
   ],
   "reviewed_on": "2026-12-20",
-  "catalog_method": "Primary repository, README, license, and recent commit review; exact revisions recorded; no source code or benchmark data copied.",
-  "registry_commit_note": "Thirteen upstream foundations plus the pinned A2A TCK now have explicit adapter/TCK review states; protocol results remain separate from capability, safety, and universal interoperability claims."
+  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied.",
+  "registry_commit_note": "Previous adapter/TCK review states preserved. R002 adds fourteen foundations as discovery-only, rights-held or historical-only records, spanning capability, code, multimodal, interaction and resource evaluation. This is a bounded inventory, not exhaustive coverage or approval for execution."
 }
