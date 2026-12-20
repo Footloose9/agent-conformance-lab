@@ -1,0 +1,39 @@
+{
+  "qualification_id": "ollama-chat",
+  "qualification_revision": "r1",
+  "adapter": {
+    "adapter_id": "ollama-chat.json",
+    "adapter_revision": "r1",
+    "transport_family": "http-json",
+    "capabilities": [
+      "structured-json-http"
+    ],
+    "execution_policy": {
+      "network": "explicit opt-in",
+      "credential_lookup": false,
+      "credential_fields_in_public_config": false,
+      "timeout_enforced": true,
+      "response_limit_enforced": true,
+      "raw_output_retention": false
+    },
+    "provenance": {
+      "source": "agent-conformance-lab",
+      "source_revision": "r1",
+      "maintenance_status": "open-source-replaceable-adapter"
+    }
+  },
+  "protocol": "ollama-native-/api/chat",
+  "limitations": [
+    "qualification covers request and response transformation only",
+    "no provider correctness or model capability is established",
+    "no credential mechanism is included",
+    "streaming, tool-call, multimodal, and provider-specific extensions require separate qualification",
+    "no external endpoint was contacted"
+  ],
+  "qualification_suite": {
+    "suite_id": "ollama-chat-tests",
+    "suite_revision": "r1",
+    "mode": "offline-transform-fixture",
+    "network_access": false
+  }
+}
