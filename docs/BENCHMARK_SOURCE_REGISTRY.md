@@ -4,6 +4,24 @@ The source registry records what a benchmark or result source declares about
 itself. It is an evidence index, not a leaderboard, certification system,
 license oracle, or endorsement list.
 
+## Durable catalog
+
+The committed catalog is:
+
+```text
+benchmarks/source-registry-v1.json
+```
+
+Its structure is defined by
+`docs/benchmark-source-registry.schema.json`. The catalog is ordinary
+version-controlled JSON: it can be reviewed, diffed, pinned to a repository
+commit, and consumed offline. Loading it never retrieves a source reference.
+
+The initial entry is the repository's own synthetic benchmark fixture. It is
+included to qualify the catalog path, not to imply that the fixture measures
+real-model capability. Additional sources must be added with their exact
+identity, declared scope, limitations, and independent provenance review.
+
 ## Source identity
 
 Each entry is keyed by the exact pair:
@@ -13,7 +31,7 @@ Each entry is keyed by the exact pair:
 
 A display title is descriptive and never substitutes for the pinned identity.
 A new revision is a new registry entry. Reusing an identity for different
-content is rejected by the in-memory registry.
+content is rejected by the registry and catalog validator.
 
 ## Accepted source metadata
 
@@ -51,6 +69,5 @@ contain tokens, passwords, private keys, cookies, unrestricted credentials, or
 private result material. Source references are declarations only; they are not
 fetched by the registry.
 
-The registry is currently an in-memory validation and identity layer. Durable
-catalog storage, source retrieval, public-result import, license review, and
-scorecard generation remain separate workflows.
+The catalog loader is local-only and read-only. Public-result import, license
+review, source retrieval, and scorecard generation remain separate workflows.

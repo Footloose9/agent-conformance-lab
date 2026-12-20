@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/docs/benchmark-source-registry.schema.json",
+  "title": "Agent Conformance Lab benchmark source catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sources"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "agent-conformance-lab.benchmark-source-catalog.v1"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_revision",
+        "title",
+        "source_kind",
+        "source_refs",
+        "license",
+        "scope",
+        "evidence_status",
+        "limitations",
+        "extension"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "source_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "license": {
+          "type": ["string", "null"],
+          "maxLength": 240
+        },
+        "scope": {
+          "type": "object"
+        },
+        "evidence_status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "extension": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

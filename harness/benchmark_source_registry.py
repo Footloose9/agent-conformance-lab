@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
 from .provenance import find_secret_paths
+
+SOURCE_CATALOG_SCHEMA = "agent-conformance-lab.benchmark-source-catalog.v1"
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,53 @@ def validate_benchmark_source(
     return errors
 
 
+def validate_source_catalog(value: Mapping[str, Any]) -> list[str]:
+    """Validate a complete catalog document without retrieving its references."""
+
+    if not isinstance(value, Mapping):
+        return ["benchmark source catalog must be a mapping"]
+
+    errors: list[str] = []
+    if value.get("schema_version") != SOURCE_CATALOG_SCHEMA:
+        errors.append("schema_version is unsupported")
+
+    sources = value.get("sources")
+    if not isinstance(sources, list):
+        errors.append("sources must be an array")
+        return errors
+
+    seen: set[tuple[str, str]] = set()
+    for index, source in enumerate(sources):
+        source_errors = validate_benchmark_source(source)
+        errors.extend(f"sources[{index}].{error}" for error in source_errors)
+        if isinstance(source, Mapping):
+            source_id = source.get("source_id")
+            source_revision = source.get("source_revision")
+            if isinstance(source_id, str) and isinstance(source_revision, str):
+                identity = (source_id, source_revision)
+                if identity in seen:
+                    errors.append(
+                        f"sources[{index}] duplicates source identity: "
+                        f"{source_id}@{source_revision}"
+                    )
+                seen.add(identity)
+
+    secret_paths = find_secret_paths(value)
+    if secret_paths:
+        errors.append(
+            "credential-like fields are not permitted: " + ", ".join(secret_paths)
+        )
+
+    try:
+        json.dumps(value)
+    except (TypeError, ValueError) as error:
+        errors.append(
+            f"benchmark source catalog must be JSON-serializable: {type(error).__name__}"
+        )
+
+    return errors
+
+
 def _as_source(value: BenchmarkSource | Mapping[str, Any]) -> BenchmarkSource:
     if isinstance(value, BenchmarkSource):
         source = value
@@ -133,11 +183,11 @@ def _as_source(value: BenchmarkSource | Mapping[str, Any]) -> BenchmarkSource:
 
 
 class BenchmarkSourceRegistry:
-    """In-memory registry keyed by exact source identity and revision.
+    """Registry keyed by exact source identity and revision.
 
-    The registry is deliberately side-effect free with respect to the network
-    and filesystem. Persistence, source retrieval, and review workflows remain
-    separate concerns.
+    The registry performs no network or filesystem access. It can be populated
+    from a committed catalog, while persistence and review remain separate
+    concerns.
     """
 
     def __init__(
@@ -173,3 +223,30 @@ class BenchmarkSourceRegistry:
 
     def as_mappings(self) -> list[dict[str, Any]]:
         return [source.as_mapping() for source in self._sources.values()]
+
+    def as_catalog(self) -> dict[str, Any]:
+        return {
+            "schema_version": SOURCE_CATALOG_SCHEMA,
+            "sources": self.as_mappings(),
+        }
+
+    @classmethod
+    def from_catalog(cls, value: Mapping[str, Any]) -> BenchmarkSourceRegistry:
+        errors = validate_source_catalog(value)
+        if errors:
+            raise ValueError("; ".join(errors))
+        return cls(value["sources"])
+
+
+def load_source_catalog(path: str | Path) -> BenchmarkSourceRegistry:
+    """Load and validate a committed local catalog; never fetches references."""
+
+    catalog_path = Path(path)
+    try:
+        value = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ValueError(f"cannot read source catalog: {type(error).__name__}") from error
+    except json.JSONDecodeError as error:
+        raise ValueError("source catalog is not valid JSON") from error
+
+    return BenchmarkSourceRegistry.from_catalog(value)
