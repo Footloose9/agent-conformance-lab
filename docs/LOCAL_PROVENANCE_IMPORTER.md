@@ -11,6 +11,7 @@ The input must contain:
 - `result.adapter_id`;
 - `result.adapter_revision`;
 - `result.status`;
+- optional `result.subject` identity mapping, preserved exactly as declared after validation;
 - optional named metrics, failures, receipts, and opaque output reference;
 - `provenance.source`;
 - `provenance.source_revision`;
@@ -36,7 +37,7 @@ The importer:
 - does not verify the external claim;
 - does not invoke an adapter;
 - does not infer missing revision, date, or classification;
-- preserves non-success statuses;
-- rejects unsupported statuses and credential-like provenance fields.
+- preserves declared subject identity and non-success statuses;
+- rejects unsupported statuses and credential-like fields.
 
 Source verification and benchmark comparison remain separate review stages.
