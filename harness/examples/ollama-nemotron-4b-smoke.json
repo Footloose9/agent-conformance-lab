@@ -1,20 +1,24 @@
 {
   "schema_version": "1.0",
-  "run_id": "launchpad-ollama-nemotron-4b-smoke-r001",
+  "run_id": "launchpad-local-model-smoke-r001",
   "observed_at_utc": "2026-12-20T00:00:00Z",
   "classification": "MEASURED_LOCAL",
   "model": {
-    "provider": "NVIDIA",
-    "model_id": "nemotron-3-nano:4b-hermes-64k",
-    "revision": "ollama-tag-resolution-required",
+    "publisher_label": "public-model-publisher",
+    "model_id": "local-model-tag-placeholder",
+    "revision": "runtime-resolution-required",
     "quantization": null,
-    "context_window_tokens": 65536
+    "modalities": ["text"],
+    "context_window_tokens": null
   },
   "interface": {
-    "kind": "ollama",
-    "runtime_label": "launchpad-ollama",
-    "runtime_revision": "ollama-version-required",
-    "endpoint_label": "launchpad-local"
+    "adapter_id": "reference.local-transport",
+    "adapter_revision": "adapter-revision-required",
+    "transport_family": "local-process-or-transport",
+    "runtime_label": "local-runtime-label",
+    "runtime_revision": "runtime-version-required",
+    "endpoint_label": "local-endpoint",
+    "capabilities": ["text-generation"]
   },
   "benchmark": {
     "suite_id": "agent-conformance-smoke",
@@ -25,10 +29,10 @@
     "scoring_revision": "smoke-scoring-r001"
   },
   "execution": {
-    "os": "Windows",
-    "architecture": "x86_64",
-    "hardware_label": "launchpad-hardware-revision-required",
-    "runtime_versions": {"ollama": "version-required"},
+    "os": "host-os-required",
+    "architecture": "host-architecture-required",
+    "hardware_label": "host-hardware-revision-required",
+    "runtime_versions": {},
     "seed": 0,
     "temperature": 0,
     "max_output_tokens": 512,
