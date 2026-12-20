@@ -22,7 +22,9 @@
       ],
       "extension": {
         "maintainer_note": "Initial durable catalog entry; additional sources require independent provenance review."
-      }
+      },
+      "license_status": "NOT_APPLICABLE",
+      "qualification_status": "SYNTHETIC_ONLY"
     },
     {
       "source_id": "upstream.eleutherai.lm-evaluation-harness",
