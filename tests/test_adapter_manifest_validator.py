@@ -53,12 +53,7 @@ def manifest(**overrides):
             "excluded_material": ["credentials", "private traces"],
         },
     }
-    for key, value in overrides.items():
-        if isinstance(value, dict) and isinstance(value.get("__merge__"), dict):
-            value = value["__merge__"]
-            value = {**manifest_value[key], **value}
-        else:
-            value = value
+    value.update(overrides)
     return value
 
 
