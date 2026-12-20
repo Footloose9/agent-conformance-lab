@@ -19,6 +19,7 @@ The core does not privilege, require, or rank any named provider, protocol, runt
 The neutral benchmark, adapter, comparison, provenance, and result-store layers must remain independent of concrete protocol names. A new provider, runtime, transport, modality, or future system must be addable as an adapter or imported-result source without changing the core contract. Concrete transformations are isolated, explicitly qualified, and never promoted to universal semantics.
 
 The versioned [neutral adapter manifest](docs/ADAPTER_MANIFEST.md) is the extension boundary for benchmarks, protocols, runners, scorers, telemetry sources, models, agents, and tools. It records pinned subject provenance, interface shape, execution policy, side effects, evidence, and publication boundaries without making any named provider or protocol canonical.
+The versioned [typed run-result contract](docs/RUN_RESULT.md) preserves success, failure, timeout, refusal, cancellation, partial, infrastructure-error, and not-run outcomes with cohort, evaluator, artifact, and replay metadata.
 
 ## Research and contribution discipline
 

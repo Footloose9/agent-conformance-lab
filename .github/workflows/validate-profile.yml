@@ -10,10 +10,13 @@ on:
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
       - tools/validate_adapter_manifest.py
+      - tools/validate_run_result.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
+      - tests/test_run_result_validator.py
       - examples/adapter-manifest.v1.example.json
+      - examples/run-result.v1.example.json
       - .github/workflows/validate-profile.yml
   pull_request:
     paths:
@@ -24,10 +27,13 @@ on:
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
       - tools/validate_adapter_manifest.py
+      - tools/validate_run_result.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
+      - tests/test_run_result_validator.py
       - examples/adapter-manifest.v1.example.json
+      - examples/run-result.v1.example.json
       - .github/workflows/validate-profile.yml
 
 permissions:
@@ -68,3 +74,11 @@ jobs:
         run: >-
           python3 -m unittest discover -s tests
           -p 'test_adapter_manifest_validator.py' -v
+
+      - name: Validate run result example
+        run: python3 tools/validate_run_result.py examples/run-result.v1.example.json
+
+      - name: Run run result tests
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_run_result_validator.py' -v
