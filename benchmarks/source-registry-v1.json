@@ -350,9 +350,34 @@
         "Sensitive content must remain redacted or externally referenced."
       ],
       "qualification_status": "DISCOVERY_ONLY"
+    },
+    {
+      "source_id": "upstream.a2aproject.a2a-tck",
+      "source_revision": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+      "title": "A2A Protocol Technology Compatibility Kit",
+      "source_kind": "protocol-conformance-test-kit",
+      "source_refs": [
+        "https://github.com/a2aproject/a2a-tck"
+      ],
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
+      "scope": {
+        "modality": "agent-to-agent-interoperability",
+        "execution": "declared-transport-test-runner"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Compatibility results are scoped to the exact A2A protocol and TCK revisions.",
+        "The TCK exercises declared gRPC, JSON-RPC, and HTTP+JSON transports; transport coverage must be recorded per run.",
+        "A TCK result is not an intelligence, safety, or general interoperability score.",
+        "No live system, credential, or network side effect is authorized by this catalog entry.",
+        "No result import or code dependency is admitted yet."
+      ],
+      "qualification_status": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-11-18; README documents transport-specific compatibility tests, RFC requirement levels, agent-card discovery, and machine-readable reports."
     }
   ],
   "reviewed_on": "2026-12-20",
   "catalog_method": "Primary repository, README, license, and recent commit review; exact revisions recorded; no source code or benchmark data copied.",
-  "registry_commit_note": "Thirteen upstream foundations now have pinned revisions and explicit adapter/TCK review states; ToolSandbox remains license-held and all entries remain scoped evidence rather than universal rankings."
+  "registry_commit_note": "Thirteen upstream foundations plus the pinned A2A TCK now have explicit adapter/TCK review states; protocol results remain separate from capability, safety, and universal interoperability claims."
 }
