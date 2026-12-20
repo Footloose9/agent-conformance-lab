@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from harness.benchmark_source_registry import (
+    SOURCE_CATALOG_SCHEMA,
     BenchmarkSource,
     BenchmarkSourceRegistry,
+    load_source_catalog,
     validate_benchmark_source,
+    validate_source_catalog,
 )
+
+
+CATALOG = Path(__file__).parents[1] / "benchmarks" / "source-registry-v1.json"
 
 
 def source(**changes: object) -> dict[str, object]:
@@ -27,6 +36,20 @@ def source(**changes: object) -> dict[str, object]:
 
 
 class BenchmarkSourceRegistryTests(unittest.TestCase):
+    def test_committed_catalog_is_valid_and_loadable(self) -> None:
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+
+        self.assertEqual(catalog["schema_version"], SOURCE_CATALOG_SCHEMA)
+        self.assertEqual(validate_source_catalog(catalog), [])
+
+        registry = load_source_catalog(CATALOG)
+
+        self.assertGreaterEqual(len(registry), 1)
+        self.assertEqual(
+            registry.as_catalog(),
+            catalog,
+        )
+
     def test_unknown_source_kind_and_status_are_valid(self) -> None:
         declared = BenchmarkSource(**source())
         self.assertEqual(validate_benchmark_source(declared), [])
@@ -48,6 +71,18 @@ class BenchmarkSourceRegistryTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             registry.register(source())
+
+    def test_catalog_duplicate_identity_is_rejected(self) -> None:
+        catalog = {
+            "schema_version": SOURCE_CATALOG_SCHEMA,
+            "sources": [source(), source()],
+        }
+
+        errors = validate_source_catalog(catalog)
+
+        self.assertTrue(any("duplicates source identity" in error for error in errors))
+        with self.assertRaises(ValueError):
+            BenchmarkSourceRegistry.from_catalog(catalog)
 
     def test_missing_identity_and_revision_are_rejected(self) -> None:
         invalid = source(source_id="", source_revision="")
