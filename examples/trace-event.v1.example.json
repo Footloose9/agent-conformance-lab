@@ -1,0 +1,79 @@
+{
+  "schema_version": "agent-conformance-lab.trace-event.v1",
+  "trace": {
+    "trace_id": "trace-example-0001",
+    "run_id": "example-run-0001",
+    "publication_status": "public-sanitized",
+    "redaction_policy": "No credentials, raw private content, or sensitive tool arguments; references use public digests."
+  },
+  "events": [
+    {
+      "event_id": "evt-001",
+      "sequence": 1,
+      "kind": "run-start",
+      "timestamp": "2026-12-20T00:00:00Z",
+      "status": "emitted",
+      "actor": {
+        "kind": "runner",
+        "id": "example-runner",
+        "version": "0.1.0"
+      },
+      "visibility": "public",
+      "data": {
+        "adapter_id": "example.synthetic-adapter"
+      }
+    },
+    {
+      "event_id": "evt-002",
+      "sequence": 2,
+      "kind": "adapter-start",
+      "timestamp": "2026-12-20T00:00:00Z",
+      "status": "observed",
+      "actor": {
+        "kind": "agent",
+        "id": "example.synthetic-adapter",
+        "version": "0.1.0"
+      },
+      "visibility": "public",
+      "parent_event_id": "evt-001",
+      "data": {
+        "subject_id": "agent-conformance-lab.synthetic-v1"
+      }
+    },
+    {
+      "event_id": "evt-003",
+      "sequence": 3,
+      "kind": "scorer-result",
+      "timestamp": "2026-12-20T00:00:00Z",
+      "status": "observed",
+      "actor": {
+        "kind": "evaluator",
+        "id": "example-fixture-evaluator",
+        "version": "r1"
+      },
+      "visibility": "public",
+      "parent_event_id": "evt-002",
+      "data": {
+        "metric_name": "fixture_cases_passed",
+        "value": 1
+      }
+    },
+    {
+      "event_id": "evt-004",
+      "sequence": 4,
+      "kind": "run-end",
+      "timestamp": "2026-12-20T00:00:00Z",
+      "status": "emitted",
+      "actor": {
+        "kind": "runner",
+        "id": "example-runner",
+        "version": "0.1.0"
+      },
+      "visibility": "public",
+      "parent_event_id": "evt-003",
+      "data": {
+        "outcome": "success"
+      }
+    }
+  ]
+}
