@@ -69,6 +69,15 @@ class SourceRegistryValidatorTests(unittest.TestCase):
         with self.assertRaises(validator.CatalogError):
             validator.validate_catalog(path)
 
+    def test_synthetic_local_reference_is_allowed(self):
+        value = source(
+            source_refs=["benchmarks/synthetic-v1/manifest.json"],
+            license=None,
+            license_status="NOT_APPLICABLE",
+            qualification_status="SYNTHETIC_ONLY",
+        )
+        validator.validate_catalog(self.write_catalog([value]))
+
     def test_secret_marker_fails(self):
         path = self.write_catalog([source(limitations=["ghp_" + "A" * 40])])
         with self.assertRaises(validator.CatalogError):
