@@ -102,6 +102,39 @@ Continuous means append-only and event-driven:
 
 No Windows Task Scheduler, automatic paid schedule, hidden API usage, or production credential is required. Workflows remain manual or explicitly dispatched until cost and resource policies are separately qualified.
 
+## Upstream discovery and qualification
+
+The [benchmark source catalog](../benchmarks/source-registry-v1.json) is the
+durable discovery index, not a score store or dependency manifest. Discovery
+waves use named project documentation and GitHub repository search across
+capability, historical, code, agent/tool interaction, protocol, multimodal,
+security, and resource-measurement families. Include older or archived
+benchmarks as historical references; do not rank sources by repository stars,
+recency, vendor, or a claim of performance.
+
+For each newly discovered source, record the canonical owner/repository,
+exact commit, immutable source links, observed archival status, and root
+license metadata at that commit. Keep unresolved licenses on HOLD; do not
+infer component, dataset, model-weight or redistribution rights from a root
+license classifier. Preserve previous source revisions and review states.
+
+R002 adds fourteen source pins to the existing sixteen catalog entries. The
+wave includes text/capability, generated code, interaction/security,
+multimodal, historical and resource benchmark foundations. Two new sources
+have unresolved root license classifications; BIG-bench is cataloged as
+historical because GitHub reports it archived. These are metadata observations,
+not independent README, component, dataset, runner or performance qualification.
+
+Prioritize a concrete adapter or import review by workload fit, reproducibility,
+rights, and the ability to isolate execution. The next capability review should
+compare the existing lm-evaluation-harness and lighteval foundations with the
+new OpenCompass and HELM entries, selecting a small explicitly permitted task
+before code or dataset reuse. Multimodal and resource tests remain their own
+tracks. A new upstream commit or task revision triggers a new scoped review,
+not execution or automatic dependency promotion; unsupported sources stay in
+the index. This process may be repeated in coverage waves without a paid
+inference schedule.
+
 ## Initial local cohort
 
 The Launchpad currently exposes several local model tags. They are an initial test cohort, not a permanent leaderboard. Every run records the exact model identity, resolved revision, adapter identity, runtime revision, and hardware conditions.
