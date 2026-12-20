@@ -59,8 +59,8 @@ def validate_manifest(manifest: Any) -> list[str]:
             errors.append("$.observed_at_utc is not a valid ISO-8601 timestamp")
 
     for section, fields in {
-        "model": ("provider", "model_id", "revision"),
-        "interface": ("kind", "runtime_label"),
+        "model": ("model_id", "revision"),
+        "interface": ("adapter_id", "adapter_revision", "transport_family", "runtime_label"),
         "benchmark": ("suite_id", "suite_revision", "harness_id", "harness_revision"),
         "execution": ("os", "architecture", "seed", "temperature", "max_output_tokens"),
         "provenance": ("source_class", "source_urls"),
