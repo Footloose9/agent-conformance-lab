@@ -6,11 +6,17 @@ Independent public research into the reproducibility, correctness, reliability a
 
 | Lane | Upstream / scope | Evidence status |
 | --- | --- | --- |
-| OpenClaw and ACPX | [OpenClaw](https://github.com/openclaw/openclaw); existing scoped reproductions and compatibility studies below | Existing evidence retained; deployment holds remain |
-| Hermes Agent | [Nous Research / Hermes Agent](https://github.com/NousResearch/hermes-agent) | Research lane established; no conformance claims yet |
-| Cross-agent interoperability | MCP, ACP, ACPX; discovery, schema changes, execution lifecycle, cancellation, recovery and error propagation | Proposed; source-bound reproductions required |
-| Local inference | Ollama, llama.cpp and other relevant public runtimes; provider behavior, resource use and model portability | Proposed; measurements required |
-| Additional frameworks and tools | Codex and other compatible public integrations where evidence justifies inclusion | Case-by-case; no blanket admission |
+| OpenClaw and ACPX | Existing scoped reproductions and compatibility studies | Existing evidence retained; deployment holds remain |
+| Hermes Agent | Public agent framework and provider interfaces | Research lane established; no conformance claims yet |
+| Cross-agent interoperability | MCP, ACP, ACPX and future interaction protocols; discovery, schema changes, execution lifecycle, cancellation, recovery and error propagation | Proposed; source-bound reproductions required |
+| Model and runtime interoperability | Any public or private-declared runtime, transport, model family or execution environment that can satisfy the neutral contract | Proposed; measurements required |
+| Additional frameworks and tools | Any integration admitted by evidence and the neutral contract | Case-by-case; no blanket admission |
+
+The core does not privilege, require, or rank any named provider, protocol, runtime, model family, operating system, accelerator, or hosting arrangement. Named integrations in the repository are replaceable extension examples used to test the contract; they are not the definition of the lab.
+
+## Agnostic core boundary
+
+The neutral benchmark, adapter, comparison, provenance, and result-store layers must remain independent of concrete protocol names. A new provider, runtime, transport, modality, or future system must be addable as an adapter or imported-result source without changing the core contract. Concrete transformations are isolated, explicitly qualified, and never promoted to universal semantics.
 
 ## Research and contribution discipline
 
