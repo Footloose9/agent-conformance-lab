@@ -144,7 +144,7 @@ class AppendOnlyResultStore:
             existing = list(self.read()) if self.path.exists() else []
             previous_record_id = existing[-1]["record_id"] if existing else None
             payload: dict[str, Any] = {
-                "schema": "agent-conformance-lab.result.v1",
+                "schema": RESULT_SCHEMA,
                 "recorded_at": recorded_at,
                 "previous_record_id": previous_record_id,
                 "result": result_value,
