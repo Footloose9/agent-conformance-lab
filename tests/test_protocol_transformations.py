@@ -11,6 +11,8 @@ from harness.protocol_transformations import (
     build_ollama_generate_request,
     build_openai_compatible_chat_request,
     create_ollama_chat_adapter,
+    create_ollama_generate_adapter,
+    create_openai_compatible_chat_adapter,
     parse_ollama_chat_response,
     parse_ollama_generate_response,
     parse_openai_compatible_chat_response,
