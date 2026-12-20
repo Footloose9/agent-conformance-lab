@@ -80,6 +80,7 @@ class SyntheticBenchmarkAdapter:
             adapter_id=self.descriptor.adapter_id,
             adapter_revision=self.descriptor.adapter_revision,
             status=status,
+            observation=output if status is RunStatus.COMPLETED else None,
             failures=failures,
             receipts=receipts,
         )
@@ -149,7 +150,11 @@ def _evaluate(
             reason="status_not_completed",
         )
 
-    observed = result.receipts.get("synthetic_observation")
+    observed = (
+        result.observation
+        if result.observation is not None
+        else result.receipts.get("synthetic_observation")
+    )
     return EvaluationResult(
         task_id=task.task_id,
         task_revision=task.task_revision,
