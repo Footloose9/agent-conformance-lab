@@ -10,7 +10,9 @@
       "publication_status": "implemented",
       "canonicality": "canonical",
       "evidence_status": "README-and-history-reviewed",
-      "next_action": "add shared profile and apply cross-repository contracts"
+      "next_action": "add shared profile and apply cross-repository contracts",
+      "profile_status": "merged",
+      "profile_commit": "79b8bc04348f1c7f6a9ad547ecad952a4a096dc7"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
@@ -18,7 +20,9 @@
       "publication_status": "proposed",
       "canonicality": "public-research",
       "evidence_status": "README-reviewed",
-      "next_action": "add profile; declare evidence and public/private boundary"
+      "next_action": "add profile; declare evidence and public/private boundary",
+      "profile_status": "merged",
+      "profile_commit": "bacb9e6f2a9d50b759d7109bd8056f41eafa27cf"
     },
     {
       "repository": "Footloose9/acpx",
@@ -26,7 +30,9 @@
       "publication_status": "proposed",
       "canonicality": "public-research",
       "evidence_status": "README-reviewed",
-      "next_action": "add profile; keep protocol integration as an adapter"
+      "next_action": "add profile; keep protocol integration as an adapter",
+      "profile_status": "merged",
+      "profile_commit": "5df7f599b414446189c7f85d160def8781d4577e"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
@@ -34,7 +40,9 @@
       "publication_status": "adapter-ready",
       "canonicality": "public-research",
       "evidence_status": "README-reviewed",
-      "next_action": "add profile; expose deterministic adapter and evidence contract"
+      "next_action": "add profile; expose deterministic adapter and evidence contract",
+      "profile_status": "merged",
+      "profile_commit": "dc744623b0c91fd906321ac03ee5d2069bc57206"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
@@ -42,7 +50,9 @@
       "publication_status": "proposed",
       "canonicality": "public-research",
       "evidence_status": "README-reviewed",
-      "next_action": "add profile; declare jurisdiction, time, authority, and human review limits"
+      "next_action": "add profile; declare jurisdiction, time, authority, and human review limits",
+      "profile_status": "merged",
+      "profile_commit": "3e68ba1984b3b3b1006520a4722aa518a818ac1c"
     },
     {
       "repository": "Footloose9/scientia-universalis",
@@ -50,7 +60,9 @@
       "publication_status": "proposed",
       "canonicality": "public-research",
       "evidence_status": "README-reviewed",
-      "next_action": "add profile; map source, revision, uncertainty, and unit metadata"
+      "next_action": "add profile; map source, revision, uncertainty, and unit metadata",
+      "profile_status": "merged",
+      "profile_commit": "adda00c0a587ca0fe2823c6326a4508e2b2c558d"
     },
     {
       "repository": "Footloose9/GuyFawkesGunpowderPlot",
@@ -58,7 +70,9 @@
       "publication_status": "unknown",
       "canonicality": "unknown",
       "evidence_status": "minimal-README-reviewed",
-      "next_action": "establish identity, purpose, license, status, and contribution path before suite admission"
+      "next_action": "establish identity, purpose, license, status, and contribution path before suite admission",
+      "profile_status": "merged",
+      "profile_commit": "4ebc228e840da6cfd79af8a6075f6b8490b84cea"
     },
     {
       "repository": "Footloose9/footloose9.github.io",
@@ -66,12 +80,15 @@
       "publication_status": "proposed",
       "canonicality": "derived",
       "evidence_status": "repository-metadata-reviewed",
-      "next_action": "separate generated publication outputs from canonical source repositories"
+      "next_action": "separate generated publication outputs from canonical source repositories",
+      "profile_status": "merged",
+      "profile_commit": "6218ea58f7b59f54e6ef63d8bb3c1d07afb71a93"
     }
   ],
   "exclusions": [
     "Private repositories are not included in this public registry.",
     "A registry record does not establish conformance, correctness, authority, or readiness.",
     "No repository is renamed, merged, deleted, or made public by this registry."
-  ]
+  ],
+  "registry_commit_note": "Profile status synchronized after verified public merges."
 }
