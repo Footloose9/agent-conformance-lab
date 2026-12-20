@@ -192,8 +192,12 @@ def load_json(path: Path) -> Any:
         fail(str(path), f"invalid JSON: {exc}")
 
 
-def validate_repository(root: Path, expected_repository: str | None = None) -> None:
-    schema_path = root / "schemas" / "conformance-profile-v1.schema.json"
+def validate_repository(
+    root: Path,
+    expected_repository: str | None = None,
+    schema_path: Path | None = None,
+) -> None:
+    schema_path = schema_path or (root / "schemas" / "conformance-profile-v1.schema.json")
     profile_path = root / "conformance-profile.json"
     publication_path = root / "PUBLICATION_STATUS.md"
 
@@ -221,9 +225,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--repository", help="expected owner/name identity")
+    parser.add_argument(
+        "--schema",
+        type=Path,
+        help="optional schema path; defaults to schemas/conformance-profile-v1.schema.json under --root",
+    )
     args = parser.parse_args(argv)
     try:
-        validate_repository(args.root.resolve(), args.repository)
+        validate_repository(
+            args.root.resolve(),
+            args.repository,
+            args.schema.resolve() if args.schema else None,
+        )
     except ValidationError as exc:
         print(f"PROFILE INVALID: {exc}", file=sys.stderr)
         return 1
