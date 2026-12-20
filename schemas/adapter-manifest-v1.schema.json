@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/adapter-manifest-v1.schema.json",
+  "title": "Neutral Adapter Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter",
+    "subject",
+    "interface",
+    "execution",
+    "evidence",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-conformance-lab.adapter-manifest.v1"
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "kind",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "benchmark",
+            "protocol",
+            "runner",
+            "scorer",
+            "telemetry",
+            "model",
+            "agent",
+            "tool",
+            "other"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "experimental",
+            "qualified",
+            "deprecated"
+          ]
+        },
+        "maintainer": {
+          "type": "string"
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_revision",
+        "source_refs",
+        "title",
+        "subject_kind"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "input_modalities",
+        "output_artifacts"
+      ],
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_modalities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "declared_protocols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "network",
+        "credentials",
+        "side_effects"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "offline",
+            "sandboxed",
+            "manual-opt-in",
+            "live-declared"
+          ]
+        },
+        "network": {
+          "enum": [
+            "disabled",
+            "restricted",
+            "declared",
+            "unrestricted"
+          ]
+        },
+        "credentials": {
+          "enum": [
+            "none",
+            "declared",
+            "manual"
+          ]
+        },
+        "side_effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "isolation": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "test_commands",
+        "limitations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "observed",
+            "reproduced",
+            "proposed",
+            "unknown"
+          ]
+        },
+        "test_commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "result_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "license_status",
+        "public_artifacts",
+        "excluded_material"
+      ],
+      "properties": {
+        "license_status": {
+          "enum": [
+            "observed",
+            "review-required",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "license_expression": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "public_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_material": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "integrity_status": {
+          "enum": [
+            "not-reviewed",
+            "advisory-reviewed",
+            "reviewed",
+            "unknown"
+          ]
+        }
+      }
+    }
+  }
+}
