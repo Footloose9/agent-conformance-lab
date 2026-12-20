@@ -18,6 +18,9 @@ from .adapter_contract import RunResult, RunStatus, validate_result, validate_re
 from .provenance import Provenance, find_secret_paths, validate_provenance
 
 
+RESULT_SCHEMA = "agent-conformance-lab.result.v2"
+
+
 class ResultStoreError(ValueError):
     """Raised when a result or evidence record cannot be safely stored."""
 
@@ -77,7 +80,7 @@ def _validated_record(
     if payload.get("previous_record_id") != expected_previous:
         raise ResultStoreError(f"line {line_number}: record chain does not match")
 
-    if payload.get("schema") != "agent-conformance-lab.result.v1":
+    if payload.get("schema") != RESULT_SCHEMA:
         raise ResultStoreError(f"line {line_number}: unsupported record schema")
 
     if not isinstance(payload.get("recorded_at"), str) or not payload["recorded_at"].strip():
