@@ -2,7 +2,7 @@
   "qualification_id": "ollama-generate",
   "qualification_revision": "r1",
   "adapter": {
-    "adapter_id": "ollama-generate.json",
+    "adapter_id": "ollama.generate.json",
     "adapter_revision": "r1",
     "transport_family": "http-json",
     "capabilities": [
