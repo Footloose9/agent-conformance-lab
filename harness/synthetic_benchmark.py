@@ -80,6 +80,7 @@ class SyntheticBenchmarkAdapter:
             adapter_id=self.descriptor.adapter_id,
             adapter_revision=self.descriptor.adapter_revision,
             status=status,
+            observation=output if status is RunStatus.COMPLETED else None,
             failures=failures,
             receipts=receipts,
         )
