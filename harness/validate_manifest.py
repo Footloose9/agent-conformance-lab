@@ -19,7 +19,7 @@ REQUIRED_TOP_LEVEL = {
     "schema_version", "run_id", "observed_at_utc", "model", "interface",
     "benchmark", "execution", "provenance",
 }
-SECRET_KEY = re.compile(r"(secret|token|password|credential|api[_-]?key|private[_-]?key)", re.I)
+SECRET_KEY = re.compile(r"(?:^|\\.)(?:secret|token|password|credential|access[_-]?token|refresh[_-]?token|api[_-]?key|private[_-]?key)$", re.I)
 SECRET_VALUE = re.compile(r"(^|\b)(sk-[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]|Bearer\s+\S+)", re.I)
 UTC_TIMESTAMP = re.compile(r"Z$")
 
