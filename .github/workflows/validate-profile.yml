@@ -34,6 +34,8 @@ on:
       - tools/validate_adapter_manifest.py
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
+      - tools/run_synthetic_adapter.py
+      - tests/test_synthetic_adapter.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
