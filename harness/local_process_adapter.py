@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import json
+from numbers import Real
 import subprocess
 from typing import Any, Mapping, Sequence
 
@@ -57,7 +58,7 @@ class LocalProcessAdapter:
         self._validate_config()
 
     def _validate_config(self) -> None:
-        if not self.config.command or any(
+        if not isinstance(self.config.command, (tuple, list)) or not self.config.command or any(
             not isinstance(item, str) or not item.strip() for item in self.config.command
         ):
             raise ValueError("command must be a nonempty argv sequence")
@@ -76,10 +77,20 @@ class LocalProcessAdapter:
             raise ValueError("environment must map strings to strings")
         if find_secret_paths({"environment": self.config.environment}):
             raise ValueError("credential-like environment names are not permitted")
-        if self.config.timeout_seconds <= 0:
-            raise ValueError("timeout_seconds must be positive")
-        if self.config.max_stdout_bytes <= 0 or self.config.max_stderr_bytes <= 0:
-            raise ValueError("output limits must be positive")
+        if (
+            isinstance(self.config.timeout_seconds, bool)
+            or not isinstance(self.config.timeout_seconds, Real)
+            or self.config.timeout_seconds <= 0
+        ):
+            raise ValueError("timeout_seconds must be a positive number")
+        for name, value in (
+            ("max_stdout_bytes", self.config.max_stdout_bytes),
+            ("max_stderr_bytes", self.config.max_stderr_bytes),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+        if not isinstance(self.config.allow_execution, bool):
+            raise ValueError("allow_execution must be boolean")
 
     def discover(self) -> AdapterDescriptor:
         return AdapterDescriptor(
@@ -147,7 +158,22 @@ class LocalProcessAdapter:
                 failures=({"kind": "execution_disabled", "phase": "execute"},),
             )
 
-        timeout = request.timeout_seconds or self.config.timeout_seconds
+        timeout = (
+            request.timeout_seconds
+            if request.timeout_seconds is not None
+            else self.config.timeout_seconds
+        )
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, Real)
+            or timeout <= 0
+        ):
+            return self._result(
+                request,
+                RunStatus.INVALIDATED,
+                failures=({"kind": "invalid_timeout", "phase": "execute"},),
+            )
+
         try:
             process = subprocess.Popen(
                 self.config.command,
@@ -174,7 +200,7 @@ class LocalProcessAdapter:
         try:
             stdout, stderr = process.communicate(
                 input=self._prepared_payload,
-                timeout=timeout,
+                timeout=float(timeout),
             )
         except subprocess.TimeoutExpired:
             process.kill()
@@ -182,11 +208,11 @@ class LocalProcessAdapter:
             return self._result(
                 request,
                 RunStatus.TIMED_OUT,
-                receipts=self._receipts(stdout, stderr, None, timeout),
+                receipts=self._receipts(stdout, stderr, None, float(timeout)),
                 output_reference=self._output_reference(stdout),
             )
 
-        receipts = self._receipts(stdout, stderr, process.returncode, timeout)
+        receipts = self._receipts(stdout, stderr, process.returncode, float(timeout))
         if len(stdout) > self.config.max_stdout_bytes:
             return self._result(
                 request,
