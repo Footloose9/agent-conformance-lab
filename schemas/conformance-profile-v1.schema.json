@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/conformance-profile-v1.schema.json",
+  "title": "Public Repository Conformance Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "lineage",
+    "license",
+    "boundary",
+    "interfaces",
+    "evidence",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-conformance-lab.repository-conformance-profile.v1"
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_name",
+        "default_branch",
+        "visibility",
+        "role",
+        "publication_status",
+        "canonicality"
+      ],
+      "properties": {
+        "full_name": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private",
+            "internal",
+            "unknown"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_status": {
+          "enum": [
+            "implemented",
+            "adapter-ready",
+            "cataloged",
+            "proposed",
+            "archival",
+            "private",
+            "excluded",
+            "unknown"
+          ]
+        },
+        "canonicality": {
+          "enum": [
+            "canonical",
+            "public-research",
+            "derived",
+            "noncanonical",
+            "archive",
+            "private",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "upstream_refs",
+        "reviewed_commit"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "original",
+            "fork",
+            "mirror",
+            "archive",
+            "generated-site",
+            "research-companion",
+            "unknown"
+          ]
+        },
+        "upstream_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "local_changes_summary": {
+          "type": "string"
+        },
+        "reviewed_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{7,64}$"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spdx_expression",
+        "license_file",
+        "reuse_status"
+      ],
+      "properties": {
+        "spdx_expression": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reuse_status": {
+          "enum": [
+            "qualified",
+            "declared-unverified",
+            "missing",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "public_artifacts",
+        "excluded_material",
+        "side_effect_policy"
+      ],
+      "properties": {
+        "public_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_material": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "private_dependency": {
+          "type": "boolean"
+        },
+        "side_effect_policy": {
+          "enum": [
+            "offline",
+            "read-only",
+            "sandboxed",
+            "manual-opt-in",
+            "live-declared",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "evidence_status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "cli",
+              "library",
+              "dataset",
+              "runner",
+              "website",
+              "workflow",
+              "other"
+            ]
+          },
+          "version_or_revision": {
+            "type": "string"
+          },
+          "evidence_status": {
+            "enum": [
+              "observed",
+              "reproduced",
+              "proposed",
+              "unknown"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classes",
+        "test_commands",
+        "limitations"
+      ],
+      "properties": {
+        "classes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "observed",
+              "reproduced",
+              "derived",
+              "proposed",
+              "unknown",
+              "contradicted"
+            ]
+          }
+        },
+        "test_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_reviewed_commit": {
+          "type": "string"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "security_policy",
+        "contributing",
+        "citation",
+        "integrity_review"
+      ],
+      "properties": {
+        "security_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contributing": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "citation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "codeowners": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "integrity_review": {
+          "enum": [
+            "not-reviewed",
+            "advisory-reviewed",
+            "reviewed",
+            "unknown"
+          ]
+        }
+      }
+    }
+  }
+}

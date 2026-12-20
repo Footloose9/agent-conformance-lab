@@ -1,0 +1,77 @@
+{
+  "schema_version": "agent-conformance-lab.public-repository-registry.v1",
+  "reviewed_on": "2026-12-20",
+  "review_method": "GitHub repository metadata and public README review; no private source inspection",
+  "scope": "Footloose9 public repositories proposed for suite participation",
+  "records": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "role": "neutral conformance and evidence core",
+      "publication_status": "implemented",
+      "canonicality": "canonical",
+      "evidence_status": "README-and-history-reviewed",
+      "next_action": "add shared profile and apply cross-repository contracts"
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "role": "public research umbrella and interoperability dogfooding",
+      "publication_status": "proposed",
+      "canonicality": "public-research",
+      "evidence_status": "README-reviewed",
+      "next_action": "add profile; declare evidence and public/private boundary"
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "role": "ACP client and agent-launch compatibility surface",
+      "publication_status": "proposed",
+      "canonicality": "public-research",
+      "evidence_status": "README-reviewed",
+      "next_action": "add profile; keep protocol integration as an adapter"
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "role": "read-only repository archaeology benchmark and evidence producer",
+      "publication_status": "adapter-ready",
+      "canonicality": "public-research",
+      "evidence_status": "README-reviewed",
+      "next_action": "add profile; expose deterministic adapter and evidence contract"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "role": "legal research domain track",
+      "publication_status": "proposed",
+      "canonicality": "public-research",
+      "evidence_status": "README-reviewed",
+      "next_action": "add profile; declare jurisdiction, time, authority, and human review limits"
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "role": "scientific evidence and knowledge-atlas track",
+      "publication_status": "proposed",
+      "canonicality": "public-research",
+      "evidence_status": "README-reviewed",
+      "next_action": "add profile; map source, revision, uncertainty, and unit metadata"
+    },
+    {
+      "repository": "Footloose9/GuyFawkesGunpowderPlot",
+      "role": "unclassified public repository",
+      "publication_status": "unknown",
+      "canonicality": "unknown",
+      "evidence_status": "minimal-README-reviewed",
+      "next_action": "establish identity, purpose, license, status, and contribution path before suite admission"
+    },
+    {
+      "repository": "Footloose9/footloose9.github.io",
+      "role": "public publication and navigation surface",
+      "publication_status": "proposed",
+      "canonicality": "derived",
+      "evidence_status": "repository-metadata-reviewed",
+      "next_action": "separate generated publication outputs from canonical source repositories"
+    }
+  ],
+  "exclusions": [
+    "Private repositories are not included in this public registry.",
+    "A registry record does not establish conformance, correctness, authority, or readiness.",
+    "No repository is renamed, merged, deleted, or made public by this registry."
+  ]
+}
