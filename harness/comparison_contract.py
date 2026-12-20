@@ -97,18 +97,35 @@ def validate_context(context: ComparisonContext) -> list[str]:
         if not isinstance(value, Mapping):
             errors.append(f"{name} must be a mapping")
 
+    if errors:
+        return errors
+
     value = context.as_mapping()
-    secret_paths = find_secret_paths(value)
+    try:
+        # Refuse non-finite values, cycles, and unsupported JSON objects.
+        json.dumps(value, allow_nan=False, sort_keys=True)
+    except (TypeError, ValueError, RecursionError):
+        return ["comparison context must be finite JSON-serializable data"]
+
+    def string_keys(node: Any) -> bool:
+        if isinstance(node, Mapping):
+            return all(isinstance(key, str) and string_keys(item)
+                       for key, item in node.items())
+        if isinstance(node, (list, tuple)):
+            return all(string_keys(item) for item in node)
+        return True
+
+    try:
+        if not string_keys(value):
+            return ["comparison context object keys must be strings"]
+        secret_paths = find_secret_paths(value)
+    except RecursionError:
+        return ["comparison context nesting exceeds validation limits"]
     if secret_paths:
         errors.append(
             "credential-like comparison fields are not permitted: "
             + ", ".join(secret_paths)
         )
-    try:
-        json.dumps(value)
-    except (TypeError, ValueError):
-        errors.append("comparison context must be JSON-serializable")
-
     return errors
 
 
@@ -135,11 +152,7 @@ def compare_results(
         errors = validate_context(value)
         reasons.extend(f"{label}:{error}" for error in errors)
 
-    if not isinstance(left, RunResult) or not isinstance(right, RunResult):
-        return ComparisonDecision(False, tuple(reasons), _COMPARISON_FIELDS)
-    if not isinstance(left_context, ComparisonContext) or not isinstance(
-        right_context, ComparisonContext
-    ):
+    if reasons:
         return ComparisonDecision(False, tuple(reasons), _COMPARISON_FIELDS)
 
     if not left.subject:
@@ -150,7 +163,11 @@ def compare_results(
     left_values = left_context.as_mapping()
     right_values = right_context.as_mapping()
     for field_name in _COMPARISON_FIELDS:
-        if left_values[field_name] != right_values[field_name]:
+        # Python equality conflates booleans and numbers. Compare canonical
+        # JSON representations rather than Python's coercive equality.
+        if json.dumps(left_values[field_name], sort_keys=True, allow_nan=False) != json.dumps(
+            right_values[field_name], sort_keys=True, allow_nan=False
+        ):
             reasons.append(f"{field_name} mismatch")
 
     return ComparisonDecision(

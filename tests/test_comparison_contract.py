@@ -106,6 +106,32 @@ class ComparisonContractTests(unittest.TestCase):
         invalid = context(prompt_settings={"apiKey": "not-allowed"})
         self.assertTrue(validate_context(invalid))
 
+    def test_malformed_context_refuses_without_exception(self) -> None:
+        for malformed in (None, 42, "not-a-mapping", [("x", 1)]):
+            with self.subTest(malformed=malformed):
+                invalid = context(prompt_settings=malformed)
+                self.assertTrue(validate_context(invalid))
+                self.assertFalse(compare_results(result(), result(), invalid, context()).comparable)
+
+    def test_nonfinite_and_nonstring_keys_refuse(self) -> None:
+        for settings in ({"temperature": float("nan")}, {"temperature": float("inf")}, {1: "value"}):
+            with self.subTest(settings=settings):
+                invalid = context(generation_settings=settings)
+                self.assertFalse(compare_results(result(), result(), invalid, invalid).comparable)
+
+    def test_bool_and_numeric_settings_are_distinct(self) -> None:
+        self.assertFalse(compare_results(
+            result(), result(),
+            context(generation_settings={"flag": True}),
+            context(generation_settings={"flag": 1}),
+        ).comparable)
+
+    def test_cyclic_context_refuses(self) -> None:
+        cycle = {}
+        cycle["self"] = cycle
+        invalid = context(prompt_settings=cycle)
+        self.assertFalse(compare_results(result(), result(), invalid, invalid).comparable)
+
 
 if __name__ == "__main__":
     unittest.main()

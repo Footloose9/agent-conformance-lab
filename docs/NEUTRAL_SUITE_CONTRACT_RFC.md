@@ -1,12 +1,27 @@
 # Neutral Suite Contract RFC
 
-Status: proposed public design; not a certification, implementation, or provider endorsement.
+Status: proposed consolidation and gap review of existing public contracts; not a certification or provider endorsement.
 
 ## Purpose
 
 Define the neutral contract used by Agent Conformance Lab to compare models, agents, tools, transports, and execution environments without making any concrete vendor, protocol, runtime, or hosting arrangement part of the core.
 
 The lab is an evidence system. It records bounded observations and reproducible results; it does not certify a model, provider, agent, repository, legal claim, or private system.
+
+## Existing implementation crosswalk
+
+Do not create a parallel schema family. The following are already present on main at the reviewed commit 7f73282166699712f9043e340018f773db723e9a.
+
+| Responsibility | Existing source | Remaining qualification |
+| --- | --- | --- |
+| Scenario and benchmark definition | [benchmark manifest](benchmark-manifest.schema.json), [benchmark contract](../harness/benchmark_contract.py) | Versioned task, fixture and evaluator binding across imported and executed runs |
+| Adapter | [adapter manifest](../schemas/adapter-manifest-v1.schema.json), [adapter lifecycle](ADAPTER_CONTRACT.md) | Concrete integrations need independent, scoped qualification |
+| Run and result | [run-result schema](../schemas/run-result-v1.schema.json), [runner](../harness/runner.py), [benchmark executor](../harness/benchmark_executor.py) | Reconcile wire and runtime representations without silently rewriting historical evidence |
+| Provenance and storage | [provenance](../harness/provenance.py), [result store](../harness/result_store.py) | Bind source, rights, configuration and comparison contexts to stored results |
+| Source registry | [registry](../benchmarks/source-registry-v1.json) | Separate discovery from qualified imports |
+| Comparison | [comparison contract](COMPARISON_CONTRACT.md) | Declared compatibility only, not verified comparability or a score |
+
+The existing [federated architecture](FEDERATED_SUITE_ARCHITECTURE.md) and [observatory design](MODEL_BENCHMARK_OBSERVATORY.md) remain the organizing documents. This change extends CI coverage of existing Python tests (including synthetic loopback and subprocess fixtures) and strengthens malformed comparison-context refusal. It does not introduce external provider calls or a new benchmark schema.
 
 ## Architectural boundary
 
@@ -129,12 +144,12 @@ The public suite must not contain:
 - unrestricted endpoints;
 - private raw traces;
 - proprietary orchestration logic;
-- Fabrica Ultima's novel architecture;
+- unreleased private architecture;
 - automatic mutation of external systems.
 
 ## Acceptance criteria
 
-This RFC is ready for implementation when:
+The existing implementation is ready for broader qualification when:
 
 1. machine-readable schemas exist for scenario, adapter, run, result, and provenance objects;
 2. one provider-independent synthetic benchmark passes deterministically;
