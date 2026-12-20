@@ -1,0 +1,75 @@
+{
+  "schema_version": "agent-conformance-lab.repository-conformance-profile.v1",
+  "repository": {
+    "full_name": "Footloose9/agent-conformance-lab",
+    "default_branch": "main",
+    "visibility": "public",
+    "role": "neutral conformance and evidence core",
+    "publication_status": "implemented",
+    "canonicality": "canonical"
+  },
+  "lineage": {
+    "kind": "original",
+    "upstream_refs": [],
+    "local_changes_summary": "Independent public research repository; named integrations remain replaceable extensions.",
+    "reviewed_commit": "6250e78aaed3f1d7f1a248d2f2cdbf044cb0e191"
+  },
+  "license": {
+    "spdx_expression": null,
+    "license_file": null,
+    "reuse_status": "unknown",
+    "notes": "License qualification remains a separate repository-governance task."
+  },
+  "boundary": {
+    "public_artifacts": [
+      "schemas",
+      "synthetic fixtures",
+      "sanitized manifests",
+      "scoped reports"
+    ],
+    "excluded_material": [
+      "credentials",
+      "private prompts",
+      "private conversations",
+      "wallet material",
+      "unrestricted endpoints",
+      "private raw traces"
+    ],
+    "private_dependency": false,
+    "side_effect_policy": "offline"
+  },
+  "interfaces": [
+    {
+      "name": "neutral conformance and evidence contracts",
+      "kind": "library",
+      "version_or_revision": "repository-defined",
+      "evidence_status": "observed",
+      "notes": "Concrete providers, transports, and protocols remain replaceable."
+    }
+  ],
+  "evidence": {
+    "classes": [
+      "observed",
+      "reproduced",
+      "derived",
+      "proposed",
+      "unknown"
+    ],
+    "test_commands": [
+      "python3 tools/validate_repository_profile.py --repository Footloose9/agent-conformance-lab",
+      "python3 -m unittest discover -s tests -p 'test_repository_profile_validator.py' -v"
+    ],
+    "last_reviewed_commit": "6250e78aaed3f1d7f1a248d2f2cdbf044cb0e191",
+    "limitations": [
+      "This profile is a declaration and does not certify correctness, security, interoperability, or authority.",
+      "External benchmark and protocol integrations remain separately qualified."
+    ]
+  },
+  "governance": {
+    "security_policy": null,
+    "contributing": null,
+    "citation": null,
+    "codeowners": null,
+    "integrity_review": "not-reviewed"
+  }
+}
