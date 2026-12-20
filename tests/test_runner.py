@@ -57,9 +57,9 @@ class FakeAdapter:
             raise self.close_error
 
 
-def request(**kwargs: object) -> RunRequest:
+def request(run_id: str = "run-1", **kwargs: object) -> RunRequest:
     return RunRequest(
-        run_id="run-1",
+        run_id=run_id,
         manifest={"model": {"model_id": "m", "revision": "r"}},
         task={"task_id": "t"},
         **kwargs,
