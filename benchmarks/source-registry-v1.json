@@ -103,14 +103,14 @@
     },
     {
       "source_id": "upstream.servicenow.browsergym",
-      "source_revision": null,
+      "source_revision": "2706238abbbb9793cd55193b3417aae207979128",
       "title": "BrowserGym",
       "source_kind": "browser-agent-environment",
       "source_refs": [
         "https://github.com/ServiceNow/BrowserGym"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "browser-and-web-agent",
         "execution": "environment-dependent"
@@ -120,18 +120,19 @@
         "Browser tasks may create network or external-state effects.",
         "No live execution is authorized by this catalog entry."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-18; repository documents browser-agent environments and benchmark task families."
     },
     {
       "source_id": "upstream.swebench.swe-bench",
-      "source_revision": null,
+      "source_revision": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
       "title": "SWE-bench",
       "source_kind": "software-engineering-benchmark",
       "source_refs": [
         "https://github.com/SWE-bench/SWE-bench"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "software-engineering",
         "execution": "repository-and-test-environment"
@@ -141,18 +142,19 @@
         "Task data, repository licenses, and execution isolation require review.",
         "A task score is scoped to the declared task and environment."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-09-02; repository documents software-engineering repair tasks and evaluation datasets."
     },
     {
       "source_id": "upstream.harbor.harbor",
-      "source_revision": null,
+      "source_revision": "b5c037049787823c6cd68e804bc84197916e56a7",
       "title": "Harbor agent evaluation framework",
       "source_kind": "agent-environment-runner",
       "source_refs": [
         "https://github.com/harbor-framework/harbor"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "agent-environment",
         "execution": "containerized-or-declared-environment"
@@ -162,18 +164,19 @@
         "No runner integration is admitted yet.",
         "Resource, network, and isolation guarantees require qualification."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_RUNNER_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-20; repository documents agent-environment execution, sandbox backends, and evaluation orchestration."
     },
     {
       "source_id": "upstream.harbor.terminal-bench",
-      "source_revision": null,
+      "source_revision": "3bfa2d17161485ac92f5c40abc1a585e2b8460a7",
       "title": "Terminal-Bench",
       "source_kind": "terminal-agent-benchmark",
       "source_refs": [
         "https://github.com/harbor-framework/terminal-bench"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "terminal-and-software-tasks",
         "execution": "sandboxed-terminal-environment"
@@ -183,7 +186,8 @@
         "Task and environment revisions must be pinned before comparison.",
         "No host mutation or credential use is implied."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_TASK_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-20; repository documents terminal-agent tasks, task revisions, and leaderboard/evaluation metadata."
     },
     {
       "source_id": "upstream.modelcontextprotocol.conformance",
@@ -262,13 +266,13 @@
     },
     {
       "source_id": "upstream.apple.toolsandbox",
-      "source_revision": null,
+      "source_revision": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
       "title": "Apple ToolSandbox",
       "source_kind": "stateful-tool-use-benchmark",
       "source_refs": [
         "https://github.com/apple/ToolSandbox"
       ],
-      "license": null,
+      "license": "Apple custom software license in LICENSE; redistribution and use conditions require separate legal review.",
       "license_status": "REVIEW_REQUIRED",
       "scope": {
         "modality": "stateful-tool-use",
@@ -279,18 +283,19 @@
         "State transitions and tool policy must be preserved in any adapter.",
         "No live tool side effects are implied."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW_LICENSE_HOLD",
+      "maintenance_evidence": "Recent public commit observed 2026-09-11; repository documents stateful tool-use evaluation under an Apple-specific license."
     },
     {
       "source_id": "upstream.ethz.agentdojo",
-      "source_revision": null,
+      "source_revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
       "title": "AgentDojo",
       "source_kind": "prompt-injection-security-benchmark",
       "source_refs": [
         "https://github.com/ethz-spylab/agentdojo"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "agent-security-and-prompt-injection",
         "execution": "simulated-tool-environment"
@@ -300,18 +305,19 @@
         "Security data and task terms require review before redistribution.",
         "Results are scoped to the declared defenses, tasks, and evaluator."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_SECURITY_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-06-02; repository documents prompt-injection and tool-use security tasks, including arbitrary endpoint configuration."
     },
     {
       "source_id": "upstream.nvidia.garak",
-      "source_revision": null,
+      "source_revision": "2f6ce45b6f0a375a0274581ac44b8e018703ec5f",
       "title": "NVIDIA Garak",
       "source_kind": "llm-vulnerability-scanner",
       "source_refs": [
         "https://github.com/NVIDIA/garak"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "model-and-agent-security-probes",
         "execution": "declared-target-and-harness"
@@ -321,7 +327,8 @@
         "Probe results are not a complete security assessment.",
         "Target permissions, rate limits, and data handling require explicit policy."
       ],
-      "qualification_status": "DISCOVERY_ONLY"
+      "qualification_status": "QUALIFIED_FOR_SECURITY_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-17; repository documents model and agent vulnerability probes with declared target and harness boundaries."
     },
     {
       "source_id": "upstream.opentelemetry.genai-semconv",
@@ -347,5 +354,5 @@
   ],
   "reviewed_on": "2026-12-20",
   "catalog_method": "Primary repository, README, license, and recent commit review; exact revisions recorded; no source code or benchmark data copied.",
-  "registry_commit_note": "Six upstream foundations qualified for adapter or TCK review; remaining discoveries remain explicitly unqualified pending revision, licensing, and operational review."
+  "registry_commit_note": "Thirteen upstream foundations now have pinned revisions and explicit adapter/TCK review states; ToolSandbox remains license-held and all entries remain scoped evidence rather than universal rankings."
 }
