@@ -5,9 +5,13 @@ on:
     paths:
       - conformance-profile.json
       - PUBLICATION_STATUS.md
+      - benchmarks/source-registry-v1.json
       - schemas/conformance-profile-v1.schema.json
+      - schemas/benchmark-source-catalog-v1.schema.json
       - tools/validate_repository_profile.py
+      - tools/validate_source_registry.py
       - tests/test_repository_profile_validator.py
+      - tests/test_source_registry_validator.py
       - .github/workflows/validate-profile.yml
   pull_request:
     paths:
@@ -36,5 +40,15 @@ jobs:
       - name: Validate profile declaration
         run: python3 tools/validate_repository_profile.py --repository Footloose9/agent-conformance-lab
 
+      - name: Validate source registry
+        run: python3 tools/validate_source_registry.py
+
       - name: Run adversarial validator tests
-        run: python3 -m unittest discover -s tests -p 'test_repository_profile_validator.py' -v
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_repository_profile_validator.py' -v
+
+      - name: Run source registry tests
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_source_registry_validator.py' -v
