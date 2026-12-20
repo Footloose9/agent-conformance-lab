@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import json
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import threading
@@ -9,7 +11,19 @@ import unittest
 
 from harness.adapter_contract import RunRequest, RunStatus
 from harness.http_json_adapter import HttpJsonAdapter, HttpJsonConfig
+from harness.qualification_manifest import (
+    validate_descriptor_match,
+    validate_qualification_manifest,
+)
 from harness.runner import run
+
+
+QUALIFICATION = (
+    Path(__file__).resolve().parents[1]
+    / "adapters"
+    / "http-json-v1"
+    / "qualification.json"
+)
 
 
 def request(*, timeout_seconds: float | None = None) -> RunRequest:
@@ -55,6 +69,15 @@ def mock_server(
 
 
 class HttpJsonAdapterTests(unittest.TestCase):
+    def test_qualification_manifest_matches_descriptor_without_network(self) -> None:
+        value = json.loads(QUALIFICATION.read_text(encoding="utf-8"))
+        adapter = HttpJsonAdapter(
+            HttpJsonConfig("http://127.0.0.1:1/invoke")
+        )
+
+        self.assertEqual(validate_qualification_manifest(value), [])
+        self.assertEqual(validate_descriptor_match(value, adapter.discover()), [])
+
     def test_network_is_disabled_by_default(self) -> None:
         adapter = HttpJsonAdapter(
             HttpJsonConfig("http://127.0.0.1:1/invoke")
