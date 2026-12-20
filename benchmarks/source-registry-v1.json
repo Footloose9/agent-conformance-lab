@@ -26,14 +26,14 @@
     },
     {
       "source_id": "upstream.eleutherai.lm-evaluation-harness",
-      "source_revision": null,
+      "source_revision": "2b2c5eab4806f2f54d4131289a6eadb01eb50d69",
       "title": "EleutherAI Language Model Evaluation Harness",
       "source_kind": "model-evaluation-framework",
       "source_refs": [
         "https://github.com/EleutherAI/lm-evaluation-harness"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "text-and-declared-task-suites",
         "execution": "local-or-provider-adapter"
@@ -41,19 +41,24 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "No adapter or result import is admitted by this catalog entry.",
-        "Exact revision, license, task data terms, and runtime compatibility require qualification."
-      ]
+        "Exact revision, license, task data terms, and runtime compatibility require qualification.",
+        "Task and dataset licenses must be reviewed per task.",
+        "Scores remain tied to exact task, prompt, backend, revision, and evaluator settings.",
+        "No result import or code dependency is admitted yet."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-18; README documents plugin backends, filters, metrics, aggregations, local and API evaluation."
     },
     {
       "source_id": "upstream.huggingface.lighteval",
-      "source_revision": null,
+      "source_revision": "b97a6533bec22c4184b88526366fdf5d73d502c9",
       "title": "Hugging Face lighteval",
       "source_kind": "model-evaluation-framework",
       "source_refs": [
         "https://github.com/huggingface/lighteval"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "text-and-declared-task-suites",
         "execution": "multi-backend"
@@ -61,19 +66,24 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "Catalog entry only; no code or data copied.",
-        "Results require exact task, backend, revision, and evaluator metadata."
-      ]
+        "Results require exact task, backend, revision, and evaluator metadata.",
+        "README states Windows is untested; initial adapter qualification should target declared Linux/macOS environments.",
+        "Task and dataset licenses must be reviewed per task.",
+        "No result import or code dependency is admitted yet."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-10-29; README documents multi-backend evaluation, custom tasks/metrics, and detailed results."
     },
     {
       "source_id": "upstream.ukgovernment.inspect-ai",
-      "source_revision": null,
+      "source_revision": "4c57ffad654a341886b8277ee85c81548bafb2cc",
       "title": "Inspect AI",
       "source_kind": "agent-evaluation-framework",
       "source_refs": [
         "https://github.com/UKGovernmentBEIS/inspect_ai"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "agent-and-tool-interaction",
         "execution": "sandbox-or-declared-environment"
@@ -81,8 +91,13 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "Potential adapter target, not a dependency of the neutral core.",
-        "Sandbox and data policies require separate review."
-      ]
+        "Sandbox and data policies require separate review.",
+        "Live provider and environment behavior must be separated from offline checks.",
+        "Agent, tool, and sandbox side effects require explicit policy and isolation.",
+        "No result import or code dependency is admitted yet."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Recent public commit observed 2026-12-20; commit records provider, media, logging, sandbox, and test boundaries."
     },
     {
       "source_id": "upstream.servicenow.browsergym",
@@ -166,14 +181,14 @@
     },
     {
       "source_id": "upstream.modelcontextprotocol.conformance",
-      "source_revision": null,
+      "source_revision": "42652fa94e5797dab97380c765564ecb2d4ccbbe",
       "title": "Model Context Protocol conformance framework",
       "source_kind": "protocol-conformance-test-kit",
       "source_refs": [
         "https://github.com/modelcontextprotocol/conformance"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MCP licensing transition: Apache-2.0 for new code and specification contributions; CC-BY-4.0 for documentation contributions; legacy MIT contributions may remain under their original terms.",
+      "license_status": "TRANSITION_REQUIRES_REVIEW",
       "scope": {
         "modality": "protocol-wire-behavior",
         "execution": "versioned-test-suite"
@@ -181,19 +196,24 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "Protocol conformance does not establish model capability or safety.",
-        "Use upstream specification versions and expected-failure metadata."
-      ]
+        "Use upstream specification versions and expected-failure metadata.",
+        "Use exact MCP specification revision and conformance requirements.",
+        "Do not flatten protocol conformance into capability or safety claims.",
+        "Licensing and attribution must be reviewed before code or documentation reuse."
+      ],
+      "qualification_status": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW",
+      "maintenance_evidence": "Version 0.2.0 release commit observed 2026-12-17; README documents version-targeted client/server suites, scenarios, expected failures, and wire captures."
     },
     {
       "source_id": "upstream.modelcontextprotocol.inspector",
-      "source_revision": null,
+      "source_revision": "635d44578c626287ecc31344199f28aaa1372c36",
       "title": "Model Context Protocol Inspector",
       "source_kind": "protocol-inspection-tool",
       "source_refs": [
         "https://github.com/modelcontextprotocol/inspector"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "MCP licensing transition: Apache-2.0 for new code and specification contributions; CC-BY-4.0 for documentation contributions; legacy MIT contributions may remain under their original terms.",
+      "license_status": "TRANSITION_REQUIRES_REVIEW",
       "scope": {
         "modality": "protocol-inspection-and-testing",
         "execution": "local-or-declared-transport"
@@ -201,19 +221,24 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "Inspector observations are scoped to the inspected implementation and revision.",
-        "No credentials or live side effects are authorized by this entry."
-      ]
+        "No credentials or live side effects are authorized by this entry.",
+        "Inspector manages OAuth tokens, client secrets, and stdio environment values; never run qualification with production secrets.",
+        "Inspection findings are scoped to the inspected implementation and revision.",
+        "Licensing and attribution must be reviewed before code or documentation reuse."
+      ],
+      "qualification_status": "QUALIFIED_FOR_INSPECTION_ADAPTER_REVIEW",
+      "maintenance_evidence": "v2.20.0 release merge observed 2026-12-18; README documents web, CLI, TUI, and mcpdo inspection surfaces."
     },
     {
       "source_id": "upstream.a2aproject.a2a",
-      "source_revision": null,
+      "source_revision": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
       "title": "Agent2Agent protocol and technology compatibility kit",
       "source_kind": "agent-interoperability-protocol",
       "source_refs": [
         "https://github.com/a2aproject/A2A"
       ],
-      "license": null,
-      "license_status": "REVIEW_REQUIRED",
+      "license": "Apache-2.0",
+      "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
         "modality": "agent-to-agent-interoperability",
         "execution": "versioned-protocol-and-tck"
@@ -221,8 +246,13 @@
       "evidence_status": "CATALOGED_DISCOVERY",
       "limitations": [
         "A2A compatibility is a protocol result, not a universal agent score.",
-        "ACP is tracked separately as a historical/migration compatibility lane."
-      ]
+        "ACP is tracked separately as a historical/migration compatibility lane.",
+        "A2A compatibility is a protocol result, not an intelligence, safety, or general interoperability score.",
+        "Use the exact protocol and TCK revisions in every run.",
+        "ACP remains a separate compatibility/migration lane."
+      ],
+      "qualification_status": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW",
+      "maintenance_evidence": "Recent public documentation commit observed 2026-12-15; README identifies A2A as an open agent-to-agent interoperability protocol and documents SDK/discovery/collaboration scope."
     },
     {
       "source_id": "upstream.apple.toolsandbox",
@@ -306,5 +336,6 @@
     }
   ],
   "reviewed_on": "2026-12-20",
-  "catalog_method": "Primary repository or official documentation review; metadata only; no source code or benchmark data copied."
+  "catalog_method": "Primary repository, README, license, and recent commit review; exact revisions recorded; no source code or benchmark data copied.",
+  "registry_commit_note": "Six upstream foundations qualified for adapter or TCK review with explicit licensing and operational limitations."
 }
