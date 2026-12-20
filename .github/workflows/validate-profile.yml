@@ -1,0 +1,40 @@
+name: Validate repository profile
+
+on:
+  push:
+    paths:
+      - conformance-profile.json
+      - PUBLICATION_STATUS.md
+      - schemas/conformance-profile-v1.schema.json
+      - tools/validate_repository_profile.py
+      - tests/test_repository_profile_validator.py
+      - .github/workflows/validate-profile.yml
+  pull_request:
+    paths:
+      - conformance-profile.json
+      - PUBLICATION_STATUS.md
+      - schemas/conformance-profile-v1.schema.json
+      - tools/validate_repository_profile.py
+      - tests/test_repository_profile_validator.py
+      - .github/workflows/validate-profile.yml
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    name: repository-profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Validate profile declaration
+        run: python3 tools/validate_repository_profile.py --repository Footloose9/agent-conformance-lab
+
+      - name: Run adversarial validator tests
+        run: python3 -m unittest discover -s tests -p 'test_repository_profile_validator.py' -v
