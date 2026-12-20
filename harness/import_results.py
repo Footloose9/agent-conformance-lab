@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .adapter_contract import RunResult, RunStatus, validate_result
+from .benchmark_source_registry import BenchmarkSourceRegistry
 from .provenance import Provenance, validate_provenance
 from .result_store import AppendOnlyResultStore, ResultStoreError
 
@@ -68,6 +69,43 @@ def _as_result(value: Any) -> RunResult:
     return result
 
 
+def _validate_registered_public_provenance(
+    payload: Mapping[str, Any],
+    registry: BenchmarkSourceRegistry,
+) -> None:
+    provenance = payload.get("provenance")
+    if not isinstance(provenance, Mapping):
+        raise ResultImportError("provenance must be an object")
+
+    source_id = provenance.get("source_id")
+    source_ref = provenance.get("source_ref")
+    source_revision = provenance.get("source_revision")
+
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise ResultImportError(
+            "public provenance.source_id must be a nonempty string"
+        )
+    if not isinstance(source_ref, str) or not source_ref.strip():
+        raise ResultImportError(
+            "public provenance.source_ref must be a nonempty string"
+        )
+    if not isinstance(source_revision, str) or not source_revision.strip():
+        raise ResultImportError(
+            "public provenance.source_revision must be a nonempty string"
+        )
+
+    registered = registry.get(source_id, source_revision)
+    if registered is None:
+        raise ResultImportError(
+            "public provenance source identity is not registered: "
+            f"{source_id}@{source_revision}"
+        )
+    if source_ref not in registered.source_refs:
+        raise ResultImportError(
+            "public provenance.source_ref is not listed for the registered source"
+        )
+
+
 def import_payload(
     payload: Mapping[str, Any],
     store: AppendOnlyResultStore,
@@ -111,6 +149,29 @@ def import_payload(
         ),
         recorded_at=timestamp,
     )
+
+
+def import_public_payload(
+    payload: Mapping[str, Any],
+    store: AppendOnlyResultStore,
+    registry: BenchmarkSourceRegistry,
+    *,
+    recorded_at: str | None = None,
+) -> str:
+    """Import a declared public result bound to an exact catalog source.
+
+    This validates the source identity and source reference locally. It does
+    not retrieve or verify the external source and does not make the result
+    comparable to any other result.
+    """
+
+    if not isinstance(registry, BenchmarkSourceRegistry):
+        raise ResultImportError("registry must be a BenchmarkSourceRegistry")
+    if not isinstance(payload, Mapping):
+        raise ResultImportError("import payload must be an object")
+
+    _validate_registered_public_provenance(payload, registry)
+    return import_payload(payload, store, recorded_at=recorded_at)
 
 
 def import_json_file(input_path: str | Path, store_path: str | Path) -> str:
