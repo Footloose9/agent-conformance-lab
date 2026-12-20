@@ -93,6 +93,15 @@ class SourceRegistryValidatorTests(unittest.TestCase):
         )
         validator.validate_catalog(self.write_catalog([value]))
 
+    def test_discovery_only_source_may_have_null_revision(self):
+        value = source(
+            source_revision=None,
+            qualification_status="DISCOVERY_ONLY",
+            license=None,
+            license_status="REVIEW_REQUIRED",
+        )
+        validator.validate_catalog(self.write_catalog([value]))
+
 
 if __name__ == "__main__":
     unittest.main()
