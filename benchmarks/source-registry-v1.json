@@ -1,0 +1,28 @@
+{
+  "schema_version": "agent-conformance-lab.benchmark-source-catalog.v1",
+  "sources": [
+    {
+      "source_id": "agent-conformance-lab.synthetic-v1",
+      "source_revision": "manifest-r1",
+      "title": "Agent Conformance Lab synthetic benchmark fixture",
+      "source_kind": "synthetic-benchmark",
+      "source_refs": [
+        "benchmarks/synthetic-v1/manifest.json"
+      ],
+      "license": null,
+      "scope": {
+        "modality": "structured-data",
+        "execution": "offline-fixture"
+      },
+      "evidence_status": "SYNTHETIC_FIXTURE",
+      "limitations": [
+        "synthetic tasks do not establish real-model capability",
+        "license and external reuse permissions require separate review",
+        "no external source was contacted"
+      ],
+      "extension": {
+        "maintainer_note": "Initial durable catalog entry; additional sources require independent provenance review."
+      }
+    }
+  ]
+}
