@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 import unittest
 
 from harness.adapter_contract import RunRequest, RunStatus
+from harness.qualification_manifest import validate_descriptor_match, validate_qualification_manifest
 from harness.protocol_transformations import (
     build_ollama_chat_request,
     build_ollama_generate_request,
@@ -22,7 +25,40 @@ def request(task_input: dict[str, object]) -> RunRequest:
     )
 
 
+QUALIFICATION_FILES = (
+    ("adapters/ollama-chat-v1/qualification.json", create_ollama_chat_adapter),
+    ("adapters/ollama-generate-v1/qualification.json", create_ollama_generate_adapter),
+    ("adapters/openai-compatible-chat-v1/qualification.json", create_openai_compatible_chat_adapter),
+)
+
+
 class ProtocolTransformationTests(unittest.TestCase):
+    def test_qualification_manifests_match_concrete_descriptors(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for relative_path, factory in QUALIFICATION_FILES:
+            with self.subTest(relative_path=relative_path):
+                value = json.loads((root / relative_path).read_text(encoding="utf-8"))
+                if "ollama-chat" in relative_path:
+                    adapter = factory(
+                        "http://127.0.0.1:1/api/chat",
+                        model_id="model-r1",
+                    )
+                elif "ollama-generate" in relative_path:
+                    adapter = factory(
+                        "http://127.0.0.1:1/api/generate",
+                        model_id="model-r1",
+                    )
+                else:
+                    adapter = factory(
+                        "http://127.0.0.1:1/v1/chat/completions",
+                        model_id="model-r1",
+                    )
+                self.assertEqual(validate_qualification_manifest(value), [])
+                self.assertEqual(
+                    validate_descriptor_match(value, adapter.discover()),
+                    [],
+                )
+
     def test_ollama_chat_builder_is_non_streaming_and_preserves_messages(self) -> None:
         body = build_ollama_chat_request(
             request(
