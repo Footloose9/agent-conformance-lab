@@ -11,19 +11,16 @@ on:
       - docs/PUBLICATION_BOUNDARY.md
       - README.md
       - schemas/**
+      - harness/**
+      - tests/**
+      - docs/NEUTRAL_SUITE_CONTRACT_RFC.md
+      - docs/COMPARISON_CONTRACT.md
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
       - tools/validate_adapter_manifest.py
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
       - tools/run_synthetic_adapter.py
-      - tests/test_repository_profile_validator.py
-      - tests/test_source_registry_validator.py
-      - tests/test_adapter_manifest_validator.py
-      - tests/test_run_result_validator.py
-      - tests/test_trace_event_validator.py
-      - tests/test_synthetic_adapter.py
-      - tests/test_protocol_adapter_manifests.py
       - examples/adapter-manifest.v1.example.json
       - examples/run-result.v1.example.json
       - examples/trace-event.v1.example.json
@@ -38,19 +35,16 @@ on:
       - docs/PUBLICATION_BOUNDARY.md
       - README.md
       - schemas/**
+      - harness/**
+      - tests/**
+      - docs/NEUTRAL_SUITE_CONTRACT_RFC.md
+      - docs/COMPARISON_CONTRACT.md
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
       - tools/validate_adapter_manifest.py
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
       - tools/run_synthetic_adapter.py
-      - tests/test_repository_profile_validator.py
-      - tests/test_source_registry_validator.py
-      - tests/test_adapter_manifest_validator.py
-      - tests/test_run_result_validator.py
-      - tests/test_trace_event_validator.py
-      - tests/test_synthetic_adapter.py
-      - tests/test_protocol_adapter_manifests.py
       - examples/adapter-manifest.v1.example.json
       - examples/run-result.v1.example.json
       - examples/trace-event.v1.example.json
@@ -77,16 +71,6 @@ jobs:
       - name: Validate source registry
         run: python3 tools/validate_source_registry.py
 
-      - name: Run repository profile tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_repository_profile_validator.py' -v
-
-      - name: Run source registry tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_source_registry_validator.py' -v
-
       - name: Validate adapter manifest example
         run: python3 tools/validate_adapter_manifest.py examples/adapter-manifest.v1.example.json
 
@@ -96,31 +80,11 @@ jobs:
       - name: Validate A2A adapter manifest
         run: python3 tools/validate_adapter_manifest.py adapters/protocol-a2a-tck.v1.json
 
-      - name: Run adapter manifest tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_adapter_manifest_validator.py' -v
-
-      - name: Run protocol adapter manifest tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_protocol_adapter_manifests.py' -v
-
       - name: Validate run result example
         run: python3 tools/validate_run_result.py examples/run-result.v1.example.json
 
-      - name: Run run result tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_run_result_validator.py' -v
-
       - name: Validate trace example
         run: python3 tools/validate_trace_event.py examples/trace-event.v1.example.json
-
-      - name: Run trace tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_trace_event_validator.py' -v
 
       - name: Dogfood synthetic adapter
         run: |
@@ -129,7 +93,5 @@ jobs:
           python3 tools/validate_run_result.py "$output_dir/run-result.json"
           python3 tools/validate_trace_event.py "$output_dir/trace-event.json"
 
-      - name: Run synthetic adapter tests
-        run: >-
-          python3 -m unittest discover -s tests
-          -p 'test_synthetic_adapter.py' -v
+      - name: Run complete Python conformance suite (synthetic and loopback)
+        run: python3 -m unittest discover -s tests -v

@@ -41,7 +41,7 @@ def result(subject: dict[str, object] | None = None) -> RunResult:
 
 
 class ComparisonContractTests(unittest.TestCase):
-    def test_aligned_distinct_subjects_are_comparable(self) -> None:
+    def test_aligned_distinct_subjects_do_not_grant_comparability(self) -> None:
         decision = compare_results(
             result({"model_id": "a", "model_revision": "r1"}),
             result({"model_id": "b", "model_revision": "r1"}),
@@ -49,7 +49,8 @@ class ComparisonContractTests(unittest.TestCase):
             context(),
         )
 
-        self.assertTrue(decision.comparable)
+        self.assertTrue(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
         self.assertFalse(hasattr(decision, "score"))
         self.assertIn("generation_settings", decision.compared_fields)
 
@@ -61,6 +62,7 @@ class ComparisonContractTests(unittest.TestCase):
             context(benchmark_revision="r2"),
         )
 
+        self.assertFalse(decision.declared_context_aligned)
         self.assertFalse(decision.comparable)
         self.assertIn("benchmark_revision mismatch", decision.reasons)
 
@@ -72,6 +74,7 @@ class ComparisonContractTests(unittest.TestCase):
             context(generation_settings={"temperature": 1}),
         )
 
+        self.assertFalse(decision.declared_context_aligned)
         self.assertFalse(decision.comparable)
         self.assertIn("generation_settings mismatch", decision.reasons)
 
@@ -83,8 +86,9 @@ class ComparisonContractTests(unittest.TestCase):
             context(),
         )
 
+        self.assertFalse(decision.declared_context_aligned)
         self.assertFalse(decision.comparable)
-        self.assertIn("left result has no subject identity", decision.reasons)
+        self.assertIn("left result has no declared subject identity/revision", decision.reasons)
 
     def test_non_success_status_is_not_rewritten(self) -> None:
         left = result()
@@ -99,12 +103,88 @@ class ComparisonContractTests(unittest.TestCase):
 
         decision = compare_results(left, right, context(), context())
 
-        self.assertTrue(decision.comparable)
+        self.assertTrue(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
         self.assertEqual(right.status, RunStatus.REFUSED)
+
+    def test_matching_empty_declarations_do_not_establish_alignment(self) -> None:
+        incomplete = context(prompt_settings={})
+        decision = compare_results(result(), result(), incomplete, incomplete)
+        self.assertFalse(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
+        self.assertIn("left_context:prompt_settings is undeclared", decision.reasons)
+
+    def test_arbitrary_subject_metadata_is_not_identity(self) -> None:
+        decision = compare_results(result({"note": "unidentified"}), result(), context(), context())
+        self.assertFalse(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
+
+    def test_non_model_subject_identity_uses_existing_wire_fields(self) -> None:
+        decision = compare_results(
+            result({"subject_id": "simulator-a", "source_revision": "r1"}),
+            result({"subject_id": "simulator-b", "source_revision": "r2"}),
+            context(), context(),
+        )
+        self.assertTrue(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
+
+    def test_unknown_and_not_applicable_declarations_are_distinct(self) -> None:
+        unknown = context(tool_policy={"applicability": "unknown"})
+        self.assertFalse(compare_results(result(), result(), unknown, unknown).declared_context_aligned)
+        missing_reason = context(tool_policy={"applicability": "not_applicable"})
+        self.assertFalse(compare_results(result(), result(), missing_reason, missing_reason).declared_context_aligned)
+        explicit = context(tool_policy={"applicability": "not_applicable", "reason": "offline fixture"})
+        decision = compare_results(result(), result(), explicit, explicit)
+        self.assertTrue(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
+
+    def test_unverified_receipts_and_metrics_do_not_grant_comparability(self) -> None:
+        a = RunResult("a", "adapter", "r1", RunStatus.COMPLETED,
+                      subject={"subject_id": "a", "source_revision": "r1"},
+                      metrics={"accuracy": 0.9}, receipts={"context_verified": True})
+        b = RunResult("b", "adapter", "r1", RunStatus.COMPLETED,
+                      subject={"subject_id": "b", "source_revision": "r1"},
+                      metrics={"latency": 0.9}, receipts={"context_verified": True})
+        decision = compare_results(a, b, context(), context())
+        self.assertTrue(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
+
+    def test_cyclic_subject_refuses_without_exception(self) -> None:
+        cycle = {}
+        cycle["self"] = cycle
+        decision = compare_results(result(cycle), result(), context(), context())
+        self.assertFalse(decision.declared_context_aligned)
+        self.assertFalse(decision.comparable)
 
     def test_credential_like_context_is_rejected(self) -> None:
         invalid = context(prompt_settings={"apiKey": "not-allowed"})
         self.assertTrue(validate_context(invalid))
+
+    def test_malformed_context_refuses_without_exception(self) -> None:
+        for malformed in (None, 42, "not-a-mapping", [("x", 1)]):
+            with self.subTest(malformed=malformed):
+                invalid = context(prompt_settings=malformed)
+                self.assertTrue(validate_context(invalid))
+                self.assertFalse(compare_results(result(), result(), invalid, context()).declared_context_aligned)
+
+    def test_nonfinite_and_nonstring_keys_refuse(self) -> None:
+        for settings in ({"temperature": float("nan")}, {"temperature": float("inf")}, {1: "value"}):
+            with self.subTest(settings=settings):
+                invalid = context(generation_settings=settings)
+                self.assertFalse(compare_results(result(), result(), invalid, invalid).declared_context_aligned)
+
+    def test_bool_and_numeric_settings_are_distinct(self) -> None:
+        self.assertFalse(compare_results(
+            result(), result(),
+            context(generation_settings={"flag": True}),
+            context(generation_settings={"flag": 1}),
+        ).declared_context_aligned)
+
+    def test_cyclic_context_refuses(self) -> None:
+        cycle = {}
+        cycle["self"] = cycle
+        invalid = context(prompt_settings=cycle)
+        self.assertFalse(compare_results(result(), result(), invalid, invalid).comparable)
 
 
 if __name__ == "__main__":

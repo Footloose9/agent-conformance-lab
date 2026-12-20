@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
+import tempfile
 import sys
 import unittest
 
@@ -11,7 +13,10 @@ from harness.adapter_contract import (
     RunStatus,
 )
 from harness.benchmark_contract import BenchmarkManifest, BenchmarkTask
-from harness.benchmark_executor import execute_manifest
+from harness.benchmark_executor import (
+    append_execution_evidence, execute_manifest, verify_execution_evidence,
+)
+from harness.result_store import AppendOnlyResultStore
 from harness.local_process_adapter import LocalProcessAdapter, LocalProcessConfig
 from harness.synthetic_benchmark import SyntheticBenchmarkAdapter, load_manifest
 
@@ -70,6 +75,83 @@ class ObservationlessAdapter:
 
 
 class GenericBenchmarkExecutorTests(unittest.TestCase):
+    def test_content_binding_round_trip_uses_existing_result_store(self) -> None:
+        manifest = load_manifest(MANIFEST)
+        execution = execute_manifest(manifest, SyntheticBenchmarkAdapter)[0]
+        self.assertIsNotNone(execution.binding)
+        provenance = {"source": "synthetic", "source_revision": "r1",
+                      "observed_at": "fixture", "classification": "reproduced"}
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            record_id = append_execution_evidence(store, manifest, execution,
+                                                  provenance, recorded_at="fixture")
+            verification = verify_execution_evidence(store, record_id, manifest,
+                                                     execution.task.task_id)
+            self.assertTrue(verification["content_binding_verified"])
+            self.assertFalse(verification["execution_authenticity_verified"])
+            self.assertFalse(verification["comparable"])
+            self.assertEqual(verification["observation_digest"],
+                             execution.binding.observation_digest)
+            record = list(store.read())[0]
+            self.assertNotIn("observation", record["result"])
+            self.assertNotIn("input", record["provenance"]["execution_binding"])
+            with self.assertRaises(ValueError):
+                verify_execution_evidence(store, record_id, manifest, "classification.fixed")
+            with self.assertRaises(ValueError):
+                verify_execution_evidence(store, "sha256:" + "0" * 64,
+                                          manifest, execution.task.task_id)
+            modified = replace(manifest, tasks=(replace(execution.task,
+                               expected_output={"different": True}),))
+            with self.assertRaises(ValueError):
+                verify_execution_evidence(store, record_id, modified, execution.task.task_id)
+            # A raw append produces a valid hash chain, but no captured binding.
+            unbound = store.append(execution.result, provenance, recorded_at="later")
+            with self.assertRaisesRegex(ValueError, "no supported execution binding"):
+                verify_execution_evidence(store, unbound, manifest, execution.task.task_id)
+            # A valid new chain record cannot silently transplant old binding metadata.
+            transplanted = store.append(replace(execution.result, metrics={"changed": 1.0}),
+                                       record["provenance"], recorded_at="later")
+            with self.assertRaisesRegex(ValueError, "differs from binding"):
+                verify_execution_evidence(store, transplanted, manifest, execution.task.task_id)
+
+    def test_execution_binding_refuses_altered_evaluation(self) -> None:
+        manifest = load_manifest(MANIFEST)
+        execution = execute_manifest(manifest, SyntheticBenchmarkAdapter)[0]
+        changed = replace(execution, evaluation=replace(execution.evaluation,
+                          metrics={"exact_structure_match": 0.0}))
+        provenance = {"source": "synthetic", "source_revision": "r1",
+                      "observed_at": "fixture", "classification": "reproduced"}
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            with self.assertRaisesRegex(ValueError, "differs from captured binding"):
+                append_execution_evidence(store, manifest, changed, provenance,
+                                          recorded_at="fixture")
+            self.assertFalse(store.path.exists())
+
+    def test_request_mutation_does_not_create_a_binding(self) -> None:
+        class MutatingAdapter(SyntheticBenchmarkAdapter):
+            def prepare(self, request: RunRequest) -> None:
+                request.task["input"]["altered"] = True
+
+        manifest = load_manifest(MANIFEST)
+        execution = execute_manifest(manifest, MutatingAdapter)[0]
+        self.assertIsNone(execution.binding)
+
+    def test_non_success_record_retains_unscored_evidence(self) -> None:
+        manifest = load_manifest(MANIFEST)
+        execution = next(item for item in execute_manifest(manifest, SyntheticBenchmarkAdapter)
+                         if item.task.task_id == "refusal.boundary")
+        provenance = {"source": "synthetic", "source_revision": "r1",
+                      "observed_at": "fixture", "classification": "reproduced"}
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            record_id = append_execution_evidence(store, manifest, execution,
+                                                  provenance, recorded_at="fixture")
+            self.assertTrue(verify_execution_evidence(store, record_id, manifest,
+                                                     execution.task.task_id)["content_binding_verified"])
+            self.assertFalse(execution.evaluation.scoreable)
+            self.assertIsNone(execution.binding.observation_digest)
+
     def test_synthetic_manifest_runs_through_generic_executor(self) -> None:
         manifest = load_manifest(MANIFEST)
         executions = execute_manifest(manifest, SyntheticBenchmarkAdapter)
