@@ -14,7 +14,9 @@
       "profile_status": "merged",
       "profile_commit": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
       "license_spdx": null,
-      "license_status": "unknown"
+      "license_status": "unknown",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
@@ -26,7 +28,9 @@
       "profile_status": "merged",
       "profile_commit": "11cfedc075031c99175b567091e68ee3a3869dbd",
       "license_spdx": "MIT",
-      "license_status": "declared-unverified"
+      "license_status": "declared-unverified",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "97b36b4f7f6265df4ec55ccc6693e948f9920054"
     },
     {
       "repository": "Footloose9/acpx",
@@ -38,7 +42,9 @@
       "profile_status": "merged",
       "profile_commit": "92b1f572236a2930fec5525e5d5d13ebedf069fc",
       "license_spdx": "MIT",
-      "license_status": "declared-unverified"
+      "license_status": "declared-unverified",
+      "profile_validation_ci": "profile-passed-general-ci-pending",
+      "validation_workflow_commit": "ce266da68199c77e75fd47bca36b619c8bf0ff1c"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
@@ -50,7 +56,9 @@
       "profile_status": "merged",
       "profile_commit": "6e4fe3bdb4f362c5c674793ac7d04156bfa8981a",
       "license_spdx": "MIT",
-      "license_status": "declared-unverified"
+      "license_status": "declared-unverified",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "a74761e9e147a049a090a939e7454f7b2c8e3c3c"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
@@ -62,7 +70,9 @@
       "profile_status": "merged",
       "profile_commit": "3e68ba1984b3b3b1006520a4722aa518a818ac1c",
       "license_spdx": null,
-      "license_status": "unknown"
+      "license_status": "unknown",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "3088bba62e88be756344ae731d41736f97f691d1"
     },
     {
       "repository": "Footloose9/scientia-universalis",
@@ -74,7 +84,9 @@
       "profile_status": "merged",
       "profile_commit": "d34a98313e37f8116096046dc7365d6bde5621aa",
       "license_spdx": "Apache-2.0",
-      "license_status": "declared-unverified"
+      "license_status": "declared-unverified",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "c1ca32c9b66a12b042770a3e3918eb3777c22fbb"
     },
     {
       "repository": "Footloose9/GuyFawkesGunpowderPlot",
@@ -86,7 +98,9 @@
       "profile_status": "merged",
       "profile_commit": "4ebc228e840da6cfd79af8a6075f6b8490b84cea",
       "license_spdx": null,
-      "license_status": "unknown"
+      "license_status": "unknown",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "22eb1298a376104aaa2f20446695143cf57e083b"
     },
     {
       "repository": "Footloose9/footloose9.github.io",
@@ -98,7 +112,9 @@
       "profile_status": "merged",
       "profile_commit": "6218ea58f7b59f54e6ef63d8bb3c1d07afb71a93",
       "license_spdx": null,
-      "license_status": "unknown"
+      "license_status": "unknown",
+      "profile_validation_ci": "passed",
+      "validation_workflow_commit": "a78bf9ad6d432de206758e93aaecb105d91e4436"
     }
   ],
   "exclusions": [
@@ -106,5 +122,5 @@
     "A registry record does not establish conformance, correctness, authority, or readiness.",
     "No repository is renamed, merged, deleted, or made public by this registry."
   ],
-  "registry_commit_note": "Synchronized after reusable validation and direct root-license audit."
+  "registry_commit_note": "Synchronized after reusable profile-validation adoption; ACPX general CI remains explicitly pending."
 }
