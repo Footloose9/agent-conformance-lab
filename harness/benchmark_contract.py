@@ -7,7 +7,11 @@ provider, runtime, transport, or universal aggregate score.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from numbers import Real
 from typing import Any, Mapping
+
+from .adapter_contract import RunStatus
+from .provenance import find_secret_paths
 
 
 @dataclass(frozen=True)
@@ -58,15 +62,34 @@ def validate_task_mapping(value: Any) -> list[str]:
     if not isinstance(value.get("input"), Mapping):
         errors.append("input must be an object")
 
-    expected_status = value.get("expected_status")
-    if expected_status is not None:
+    has_output = "expected_output" in value
+    has_status = "expected_status" in value
+    if has_output == has_status:
+        errors.append("task must declare exactly one of expected_output or expected_status")
+
+    if has_status:
+        expected_status = value.get("expected_status")
         errors.extend(_required_string(expected_status, "expected_status"))
+        if expected_status not in {item.value for item in RunStatus}:
+            errors.append("expected_status must be a supported RunStatus value")
 
-    if not isinstance(value.get("resource_limits", {}), Mapping):
+    resource_limits = value.get("resource_limits", {})
+    if not isinstance(resource_limits, Mapping):
         errors.append("resource_limits must be an object")
+    else:
+        timeout = resource_limits.get("timeout_seconds")
+        if timeout is not None and (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, Real)
+            or timeout <= 0
+        ):
+            errors.append("resource_limits.timeout_seconds must be positive or null")
 
-    if "expected_output" not in value and expected_status is None:
-        errors.append("task must declare expected_output or expected_status")
+    secret_paths = find_secret_paths(value)
+    if secret_paths:
+        errors.append(
+            "credential-like fields are not permitted: " + ", ".join(secret_paths)
+        )
 
     return errors
 
@@ -90,11 +113,24 @@ def validate_manifest_mapping(value: Any) -> list[str]:
     if not isinstance(tasks, list) or not tasks:
         errors.append("tasks must be a nonempty array")
     else:
+        seen_ids: set[str] = set()
         for index, task in enumerate(tasks):
             errors.extend(
                 f"tasks[{index}].{error}"
                 for error in validate_task_mapping(task)
             )
+            if isinstance(task, Mapping) and isinstance(task.get("task_id"), str):
+                task_id = task["task_id"]
+                if task_id in seen_ids:
+                    errors.append(f"tasks[{index}].task_id is duplicated: {task_id}")
+                seen_ids.add(task_id)
+
+    manifest_secret_paths = find_secret_paths(value)
+    if manifest_secret_paths:
+        errors.append(
+            "credential-like fields are not permitted: "
+            + ", ".join(manifest_secret_paths)
+        )
 
     return errors
 
