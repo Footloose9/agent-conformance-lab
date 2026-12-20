@@ -16,12 +16,15 @@ caller explicitly sets `allow_execution=true`. The adapter:
 - rejects credential-like environment names and request fields;
 - requires a declared working directory when one is needed;
 - enforces a positive timeout and kills the direct child on timeout;
-- limits captured stdout and stderr;
+- rejects captured stdout and stderr above declared byte limits;
 - emits only hashes, sizes, exit status, and sanitized lifecycle failures;
 - never places raw stdout or stderr in `RunResult`.
 
-The adapter does not claim process-tree containment. A runtime that requires
-stronger containment must provide a different adapter or execution sandbox.
+The byte checks occur after `communicate` has collected the direct child's
+streams. They are an output-retention contract, not an operating-system memory
+sandbox. The adapter does not claim process-tree containment. A runtime that
+requires stronger containment must provide a different adapter or execution
+sandbox.
 
 ## Wire contract
 
