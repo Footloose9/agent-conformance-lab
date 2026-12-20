@@ -19,10 +19,12 @@ from .adapter_contract import (
     RunStatus,
     validate_descriptor,
     validate_request,
+    validate_result,
 )
 
 _UNKNOWN_ADAPTER = "unidentified"
 _UNKNOWN_REVISION = "unresolved"
+_UNKNOWN_RUN = "unidentified-run"
 
 
 def _failure(kind: str, phase: str, **details: Any) -> dict[str, Any]:
@@ -30,13 +32,18 @@ def _failure(kind: str, phase: str, **details: Any) -> dict[str, Any]:
 
 
 def _new_result(
-    request: RunRequest,
+    request: Any,
     status: RunStatus,
     descriptor: AdapterDescriptor | None = None,
     failures: tuple[dict[str, Any], ...] = (),
 ) -> RunResult:
+    run_id = (
+        request.run_id
+        if isinstance(request, RunRequest) and isinstance(request.run_id, str)
+        else _UNKNOWN_RUN
+    )
     return RunResult(
-        run_id=request.run_id,
+        run_id=run_id,
         adapter_id=descriptor.adapter_id if descriptor else _UNKNOWN_ADAPTER,
         adapter_revision=descriptor.adapter_revision if descriptor else _UNKNOWN_REVISION,
         status=status,
@@ -59,23 +66,140 @@ def _result_identity_errors(
     request: RunRequest,
     descriptor: AdapterDescriptor,
 ) -> list[str]:
-    errors: list[str] = []
-    if result.run_id != request.run_id:
+    errors = validate_result(result)
+    if isinstance(request, RunRequest) and result.run_id != request.run_id:
         errors.append("result run_id does not match request")
     if result.adapter_id != descriptor.adapter_id:
         errors.append("result adapter_id does not match descriptor")
     if result.adapter_revision != descriptor.adapter_revision:
         errors.append("result adapter_revision does not match descriptor")
-    if not isinstance(result.status, RunStatus):
-        errors.append("result status must be a RunStatus")
     return errors
 
 
 def _invalidated(result: RunResult, errors: list[str]) -> RunResult:
-    failures = tuple(result.failures) + (
+    existing = result.failures if isinstance(result.failures, (tuple, list)) else ()
+    failures = tuple(existing) + (
         _failure("contract_violation", "result", errors=tuple(errors)),
     )
     return replace(result, status=RunStatus.INVALIDATED, failures=failures)
+
+
+def _run_lifecycle(
+    adapter: BenchmarkAdapter,
+    request: Any,
+) -> tuple[RunResult, AdapterDescriptor | None]:
+    descriptor: AdapterDescriptor | None = None
+
+    try:
+        descriptor = adapter.discover()
+    except Exception as error:
+        return (
+            _new_result(
+                request,
+                RunStatus.FAILED,
+                failures=(_exception_failure("discover", error),),
+            ),
+            descriptor,
+        )
+
+    descriptor_errors = validate_descriptor(descriptor)
+    if descriptor_errors:
+        return (
+            _new_result(
+                request,
+                RunStatus.INVALIDATED,
+                descriptor if isinstance(descriptor, AdapterDescriptor) else None,
+                (_failure("contract_violation", "discover", errors=tuple(descriptor_errors)),),
+            ),
+            descriptor if isinstance(descriptor, AdapterDescriptor) else None,
+        )
+
+    request_errors = validate_request(request)
+    if request_errors:
+        return (
+            _new_result(
+                request,
+                RunStatus.INVALIDATED,
+                descriptor,
+                (_failure("invalid_request", "prepare", errors=tuple(request_errors)),),
+            ),
+            descriptor,
+        )
+
+    if request.cancellation_requested:
+        return _new_result(request, RunStatus.CANCELLED, descriptor), descriptor
+
+    try:
+        adapter.prepare(request)
+    except Exception as error:
+        return (
+            _new_result(
+                request,
+                RunStatus.FAILED,
+                descriptor,
+                (_exception_failure("prepare", error),),
+            ),
+            descriptor,
+        )
+
+    if request.cancellation_requested:
+        return _new_result(request, RunStatus.CANCELLED, descriptor), descriptor
+
+    try:
+        executed = adapter.execute(request)
+    except Exception as error:
+        return (
+            _new_result(
+                request,
+                RunStatus.FAILED,
+                descriptor,
+                (_exception_failure("execute", error),),
+            ),
+            descriptor,
+        )
+
+    if not isinstance(executed, RunResult):
+        return (
+            _new_result(
+                request,
+                RunStatus.INVALIDATED,
+                descriptor,
+                (
+                    _failure(
+                        "contract_violation",
+                        "execute",
+                        errors=("execute must return RunResult",),
+                    ),
+                ),
+            ),
+            descriptor,
+        )
+
+    identity_errors = _result_identity_errors(executed, request, descriptor)
+    if identity_errors:
+        return _invalidated(executed, identity_errors), descriptor
+
+    try:
+        collected = adapter.collect(executed)
+    except Exception as error:
+        existing = executed.failures if isinstance(executed.failures, (tuple, list)) else ()
+        return (
+            replace(
+                executed,
+                status=RunStatus.FAILED,
+                failures=tuple(existing) + (_exception_failure("collect", error),),
+            ),
+            descriptor,
+        )
+
+    if not isinstance(collected, RunResult):
+        return _invalidated(executed, ["collect must return RunResult"]), descriptor
+
+    identity_errors = _result_identity_errors(collected, request, descriptor)
+    if identity_errors:
+        return _invalidated(collected, identity_errors), descriptor
+
+    return collected, descriptor
 
 
 def run(adapter: BenchmarkAdapter, request: RunRequest) -> RunResult:
@@ -88,148 +212,24 @@ def run(adapter: BenchmarkAdapter, request: RunRequest) -> RunResult:
     """
 
     descriptor: AdapterDescriptor | None = None
-    outcome: RunResult | None = None
-    close_error: Exception | None = None
+    try:
+        outcome, descriptor = _run_lifecycle(adapter, request)
+    except Exception as error:
+        outcome = _new_result(
+            request,
+            RunStatus.FAILED,
+            descriptor,
+            (_exception_failure("runner", error),),
+        )
 
     try:
-        try:
-            descriptor = adapter.discover()
-        except Exception as error:
-            outcome = _new_result(
-                request,
-                RunStatus.FAILED,
-                failures=(_exception_failure("discover", error),),
-            )
-            return outcome
+        adapter.close()
+    except Exception as error:
+        existing = outcome.failures if isinstance(outcome.failures, (tuple, list)) else ()
+        outcome = replace(
+            outcome,
+            status=RunStatus.FAILED,
+            failures=tuple(existing) + (_exception_failure("close", error),),
+        )
 
-        if not isinstance(descriptor, AdapterDescriptor):
-            outcome = _new_result(
-                request,
-                RunStatus.INVALIDATED,
-                failures=(
-                    _failure(
-                        "contract_violation",
-                        "discover",
-                        errors=("discover must return AdapterDescriptor",),
-                    ),
-                ),
-            )
-            return outcome
-
-        descriptor_errors = validate_descriptor(descriptor)
-        if descriptor_errors:
-            outcome = _new_result(
-                request,
-                RunStatus.INVALIDATED,
-                descriptor,
-                (_failure("contract_violation", "discover", errors=tuple(descriptor_errors)),),
-            )
-            return outcome
-
-        request_errors = validate_request(request)
-        if request_errors:
-            outcome = _new_result(
-                request,
-                RunStatus.INVALIDATED,
-                descriptor,
-                (_failure("invalid_request", "prepare", errors=tuple(request_errors)),),
-            )
-            return outcome
-
-        if request.cancellation_requested:
-            outcome = _new_result(request, RunStatus.CANCELLED, descriptor)
-            return outcome
-
-        try:
-            adapter.prepare(request)
-        except Exception as error:
-            outcome = _new_result(
-                request,
-                RunStatus.FAILED,
-                descriptor,
-                (_exception_failure("prepare", error),),
-            )
-            return outcome
-
-        if request.cancellation_requested:
-            outcome = _new_result(request, RunStatus.CANCELLED, descriptor)
-            return outcome
-
-        try:
-            executed = adapter.execute(request)
-        except Exception as error:
-            outcome = _new_result(
-                request,
-                RunStatus.FAILED,
-                descriptor,
-                (_exception_failure("execute", error),),
-            )
-            return outcome
-
-        if not isinstance(executed, RunResult):
-            outcome = _new_result(
-                request,
-                RunStatus.INVALIDATED,
-                descriptor,
-                (
-                    _failure(
-                        "contract_violation",
-                        "execute",
-                        errors=("execute must return RunResult",),
-                    ),
-                ),
-            )
-            return outcome
-
-        identity_errors = _result_identity_errors(executed, request, descriptor)
-        if identity_errors:
-            outcome = _invalidated(executed, identity_errors)
-            return outcome
-
-        try:
-            collected = adapter.collect(executed)
-        except Exception as error:
-            outcome = replace(
-                executed,
-                status=RunStatus.FAILED,
-                failures=executed.failures + (_exception_failure("collect", error),),
-            )
-            return outcome
-
-        if not isinstance(collected, RunResult):
-            outcome = _invalidated(executed, ["collect must return RunResult"])
-            return outcome
-
-        identity_errors = _result_identity_errors(collected, request, descriptor)
-        if identity_errors:
-            outcome = _invalidated(collected, identity_errors)
-            return outcome
-
-        outcome = collected
-        return outcome
-    finally:
-        try:
-            adapter.close()
-        except Exception as error:
-            close_error = error
-
-        if close_error is not None:
-            failure = _exception_failure("close", close_error)
-            if outcome is None:
-                outcome = _new_result(
-                    request,
-                    RunStatus.FAILED,
-                    descriptor,
-                    (failure,),
-                )
-            else:
-                outcome = replace(
-                    outcome,
-                    status=RunStatus.FAILED,
-                    failures=outcome.failures + (failure,),
-                )
-
-        # The return in the try block is evaluated after finally, so callers
-        # receive cleanup failures as part of the neutral result.
-        if outcome is not None:
-            return outcome
+    return outcome
