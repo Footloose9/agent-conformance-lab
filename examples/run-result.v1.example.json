@@ -1,0 +1,61 @@
+{
+  "schema_version": "agent-conformance-lab.run-result.v1",
+  "run": {
+    "run_id": "example-run-0001",
+    "adapter_id": "example.synthetic-adapter",
+    "adapter_version": "0.1.0",
+    "status": "success",
+    "attempt": 1
+  },
+  "subject": {
+    "subject_id": "agent-conformance-lab.synthetic-v1",
+    "source_revision": "manifest-r1",
+    "source_refs": [
+      "https://github.com/Footloose9/agent-conformance-lab"
+    ],
+    "model_id": "example-model",
+    "model_revision": "fixture-r1",
+    "configuration_digest": "sha256:example-configuration"
+  },
+  "cohort": {
+    "id": "synthetic-offline-fixtures-v1",
+    "definition": "Offline synthetic fixtures only; not comparable to real-model runs.",
+    "dimensions": {
+      "execution": "offline",
+      "modality": "structured-task"
+    }
+  },
+  "evaluator": {
+    "kind": "deterministic",
+    "id": "example-fixture-evaluator",
+    "revision": "r1"
+  },
+  "outcomes": {
+    "metrics": [
+      {
+        "name": "fixture_cases_passed",
+        "value": 1,
+        "unit": "count",
+        "status": "observed"
+      }
+    ],
+    "failures": [],
+    "artifacts": [
+      {
+        "name": "normalized-result.json",
+        "digest": "sha256:example-result",
+        "media_type": "application/json",
+        "visibility": "public"
+      }
+    ]
+  },
+  "provenance": {
+    "generated_by": "example-fixture-runner",
+    "created_at": "2026-12-20T00:00:00Z",
+    "replay_status": "replayable",
+    "run_manifest_digest": "sha256:example-run-manifest",
+    "inputs": [
+      "benchmarks/synthetic-v1/manifest.json"
+    ]
+  }
+}
