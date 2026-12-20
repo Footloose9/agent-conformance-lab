@@ -6,6 +6,8 @@ on:
       - conformance-profile.json
       - PUBLICATION_STATUS.md
       - benchmarks/source-registry-v1.json
+      - adapters/**
+      - docs/PROTOCOL_TRACK.md
       - schemas/**
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
@@ -19,6 +21,7 @@ on:
       - tests/test_run_result_validator.py
       - tests/test_trace_event_validator.py
       - tests/test_synthetic_adapter.py
+      - tests/test_protocol_adapter_manifests.py
       - examples/adapter-manifest.v1.example.json
       - examples/run-result.v1.example.json
       - examples/trace-event.v1.example.json
@@ -28,6 +31,8 @@ on:
       - conformance-profile.json
       - PUBLICATION_STATUS.md
       - benchmarks/source-registry-v1.json
+      - adapters/**
+      - docs/PROTOCOL_TRACK.md
       - schemas/**
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
@@ -35,12 +40,13 @@ on:
       - tools/validate_run_result.py
       - tools/validate_trace_event.py
       - tools/run_synthetic_adapter.py
-      - tests/test_synthetic_adapter.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
       - tests/test_adapter_manifest_validator.py
       - tests/test_run_result_validator.py
       - tests/test_trace_event_validator.py
+      - tests/test_synthetic_adapter.py
+      - tests/test_protocol_adapter_manifests.py
       - examples/adapter-manifest.v1.example.json
       - examples/run-result.v1.example.json
       - examples/trace-event.v1.example.json
@@ -80,10 +86,21 @@ jobs:
       - name: Validate adapter manifest example
         run: python3 tools/validate_adapter_manifest.py examples/adapter-manifest.v1.example.json
 
+      - name: Validate MCP adapter manifest
+        run: python3 tools/validate_adapter_manifest.py adapters/protocol-mcp-conformance.v1.json
+
+      - name: Validate A2A adapter manifest
+        run: python3 tools/validate_adapter_manifest.py adapters/protocol-a2a-tck.v1.json
+
       - name: Run adapter manifest tests
         run: >-
           python3 -m unittest discover -s tests
           -p 'test_adapter_manifest_validator.py' -v
+
+      - name: Run protocol adapter manifest tests
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_protocol_adapter_manifests.py' -v
 
       - name: Validate run result example
         run: python3 tools/validate_run_result.py examples/run-result.v1.example.json

@@ -1,0 +1,72 @@
+{
+  "schema_version": "agent-conformance-lab.adapter-manifest.v1",
+  "adapter": {
+    "id": "protocol.mcp-conformance",
+    "version": "0.1.0",
+    "kind": "protocol",
+    "status": "proposed",
+    "maintainer": "Agent Conformance Lab contributors"
+  },
+  "subject": {
+    "source_id": "upstream.modelcontextprotocol.conformance",
+    "source_revision": "42652fa94e5797dab97380c765564ecb2d4ccbbe",
+    "source_refs": [
+      "https://github.com/modelcontextprotocol/conformance"
+    ],
+    "title": "Model Context Protocol conformance framework",
+    "subject_kind": "protocol-conformance-test-kit"
+  },
+  "interface": {
+    "contract_version": "agent-conformance-lab.adapter-manifest.v1",
+    "input_modalities": [
+      "declared-MCP-client-or-server-under-test"
+    ],
+    "output_artifacts": [
+      "typed-run-result",
+      "normalized-trace",
+      "wire-capture-reference",
+      "expected-failure-baseline"
+    ],
+    "declared_protocols": [
+      "MCP"
+    ],
+    "notes": "Proposed adapter. Target MCP specification revision and client/server role must be recorded for every run. Current research reference is the dated 2026-07-28 release; no live execution is implied."
+  },
+  "execution": {
+    "mode": "manual-opt-in",
+    "network": "declared",
+    "credentials": "manual",
+    "side_effects": [
+      "may contact only an explicitly declared system under test",
+      "must not use production credentials by default",
+      "must preserve expected failures separately from unexpected regressions"
+    ],
+    "isolation": "dedicated sandbox or bounded test environment"
+  },
+  "evidence": {
+    "status": "proposed",
+    "test_commands": [
+      "not yet implemented"
+    ],
+    "limitations": [
+      "Protocol conformance is not model capability, safety certification, or universal interoperability.",
+      "MCP licensing transition and any reused material require separate attribution and license review.",
+      "No credentials, live targets, or result imports are included by this manifest."
+    ]
+  },
+  "governance": {
+    "license_status": "review-required",
+    "license_expression": null,
+    "public_artifacts": [
+      "adapter manifest",
+      "future sanitized run result",
+      "future redacted trace"
+    ],
+    "excluded_material": [
+      "production credentials",
+      "raw private prompts or tool results",
+      "unreviewed upstream code or benchmark data"
+    ],
+    "integrity_status": "not-reviewed"
+  }
+}
