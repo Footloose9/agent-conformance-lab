@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import re
+import socket
 from numbers import Real
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError, URLError
@@ -230,7 +231,31 @@ class HttpJsonAdapter:
                     },
                 ),
             )
-        except (URLError, TimeoutError, OSError) as error:
+        except (TimeoutError, socket.timeout):
+            return self._result(
+                request,
+                RunStatus.TIMED_OUT,
+                failures=({"kind": "network_timeout", "phase": "execute"},),
+            )
+        except URLError as error:
+            if isinstance(getattr(error, "reason", None), (TimeoutError, socket.timeout)):
+                return self._result(
+                    request,
+                    RunStatus.TIMED_OUT,
+                    failures=({"kind": "network_timeout", "phase": "execute"},),
+                )
+            return self._result(
+                request,
+                RunStatus.FAILED,
+                failures=(
+                    {
+                        "kind": "network_error",
+                        "phase": "execute",
+                        "exception_type": type(error).__name__,
+                    },
+                ),
+            )
+        except OSError as error:
             return self._result(
                 request,
                 RunStatus.FAILED,
