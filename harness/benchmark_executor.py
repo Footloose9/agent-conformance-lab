@@ -197,7 +197,9 @@ def append_execution_evidence(store: AppendOnlyResultStore,
 
 
 def verify_execution_evidence(store: AppendOnlyResultStore, expected_record_id: str,
-                              manifest: BenchmarkManifest, task_id: str) -> Mapping[str, Any]:
+                              manifest: BenchmarkManifest, task_id: str, *,
+                              expected_provenance_fields: Mapping[str, Any] | None = None
+                              ) -> Mapping[str, Any]:
     """Verify stored content against independently supplied record and task pins.
 
     A matching hash chain does not authenticate an adapter, provider, scorer,
@@ -212,6 +214,9 @@ def verify_execution_evidence(store: AppendOnlyResultStore, expected_record_id: 
         raise ValueError("expected result record absent or ambiguous")
     record = matches[0]
     result = record["result"]
+    for key, value in (expected_provenance_fields or {}).items():
+        if key not in record["provenance"] or _digest(record["provenance"][key]) != _digest(value):
+            raise ValueError("record provenance differs from independently supplied pin")
     binding = record["provenance"].get("execution_binding")
     if not isinstance(binding, Mapping) or binding.get("revision") != "content-v1":
         raise ValueError("record has no supported execution binding")
@@ -254,6 +259,10 @@ def verify_execution_evidence(store: AppendOnlyResultStore, expected_record_id: 
         "execution_authenticity_verified": False,
         "comparable": False,
         "observation_digest": observation_digest,
+        "binding_digests": {key: binding.get(key) for key in (
+            "request_digest", "task_digest", "result_digest",
+            "evaluation_digest", "observation_digest",
+        )},
     }
 
 

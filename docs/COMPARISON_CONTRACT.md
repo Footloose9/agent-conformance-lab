@@ -82,3 +82,27 @@ must not be published without separate data review. External and live provider
 results still require independently qualified measurement and context binding.
 The verification verdict explicitly keeps `execution_authenticity_verified`
 and `comparable` false.
+
+## Independently replayed synthetic-only comparison
+
+The existing data-driven synthetic adapter now exposes an opt-in replay path.
+`append_synthetic_fixture_evidence` runs exactly one task and stores the fixture
+declaration digest in the existing provenance fields. Supply the independently
+retained record pin, manifest, task and expected fixture declaration to
+`verify_synthetic_replay`; it re-executes the task through the existing executor,
+checks all five binding digests, and independently checks the declared fixture
+outcome, scoreability, and strict JSON equality oracle against the scorer.
+A self-consistent but forged binding or an alternative fixture declaration is
+not an accepted reproduction. The oracle refuses coercive scorer equivalence
+(such as a boolean equaling a number) rather than silently changing historical
+scoring behavior.
+
+`compare_synthetic_fixtures` returns a positive verdict only for two distinct
+pinned, replayed, scoreable records of the same task and qualified scorer, and
+returns the two task metric mappings with scope `synthetic-fixture-only`. Refusals,
+timeouts and other non-scoreable states remain recorded but are not scored.
+The verdict is confined to deterministic fixture comparisons; no provider,
+model quality, execution authenticity of historical records, performance,
+price, general comparison, certification, or aggregate ranking is inferred.
+The generic comparison gate still requires independently qualified actual
+execution context for real workloads.
