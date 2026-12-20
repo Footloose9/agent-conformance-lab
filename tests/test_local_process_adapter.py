@@ -48,11 +48,13 @@ class LocalProcessAdapterTests(unittest.TestCase):
 
     def test_success_is_structural_and_raw_output_is_not_retained(self) -> None:
         adapter = self.adapter(
-            "import json; json.load(__import__('sys').stdin); print(json.dumps({'answer': 'ok'}))"
+            "import json; json.load(__import__('sys').stdin); print(json.dumps({'answer': 'ok'}))",
+            subject={"model_id": "fixture-model", "model_revision": "r1"},
         )
         result = run(adapter, request())
 
         self.assertEqual(result.status, RunStatus.COMPLETED)
+        self.assertEqual(result.subject["model_id"], "fixture-model")
         self.assertTrue(result.output_reference.startswith("sha256:"))
         self.assertIn("stdout_sha256", result.receipts)
         self.assertNotIn("answer", str(result.receipts))
