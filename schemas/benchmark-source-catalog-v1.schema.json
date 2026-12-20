@@ -65,7 +65,7 @@
             "minItems": 1,
             "items": {
               "type": "string",
-              "pattern": "^https?://"
+              "minLength": 1
             }
           },
           "license": {
