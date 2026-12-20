@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
-from .adapter_contract import RunResult, RunStatus
-from .result_store import AppendOnlyResultStore, ResultStoreError
+from .adapter_contract import RunResult, RunStatus, validate_result
 from .provenance import Provenance, validate_provenance
+from .result_store import AppendOnlyResultStore, ResultStoreError
 
 
 class ResultImportError(ResultStoreError):
@@ -25,7 +25,11 @@ def _as_result(value: Any) -> RunResult:
         raise ResultImportError("result must be an object")
 
     required = ("run_id", "adapter_id", "adapter_revision", "status")
-    missing = [field for field in required if not isinstance(value.get(field), str)]
+    missing = [
+        field
+        for field in required
+        if not isinstance(value.get(field), str) or not value[field].strip()
+    ]
     if missing:
         raise ResultImportError("result fields must be nonempty strings: " + ", ".join(missing))
 
@@ -44,7 +48,7 @@ def _as_result(value: Any) -> RunResult:
     if not isinstance(receipts, Mapping):
         raise ResultImportError("result receipts must be an object")
 
-    return RunResult(
+    result = RunResult(
         run_id=value["run_id"],
         adapter_id=value["adapter_id"],
         adapter_revision=value["adapter_revision"],
@@ -54,6 +58,10 @@ def _as_result(value: Any) -> RunResult:
         receipts=dict(receipts),
         output_reference=value.get("output_reference"),
     )
+    errors = validate_result(result)
+    if errors:
+        raise ResultImportError("; ".join(errors))
+    return result
 
 
 def import_payload(
