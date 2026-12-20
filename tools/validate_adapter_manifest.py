@@ -11,12 +11,12 @@ from typing import Any
 
 
 ID = re.compile(r"^[a-z0-9][a-z0-9._-]+$")
-REVISION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]{1,127}$")
+REVISION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+\-]{1,127}$")
 URI = re.compile(r"^https?://")
 SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
-    re.compile(r"\\bghp_[A-Za-z0-9]{30,}\\b"),
-    re.compile(r"\\bgithub_pat_[A-Za-z0-9_]{25,}\\b"),
+    re.compile(r"\bghp_[A-Za-z0-9]{30,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{25,}\b"),
 )
 
 
@@ -153,7 +153,7 @@ def validate_manifest(path: Path) -> None:
             error(f"$.governance.{key}", "must be an array of strings")
 
     for text_path, text in strings(root):
-        if "\\x00" in text or "REPLACE_WITH_" in text:
+        if "\x00" in text or "REPLACE_WITH_" in text:
             error(text_path, "contains NUL or unresolved placeholder")
         if any(pattern.search(text) for pattern in SECRET_PATTERNS):
             error(text_path, "contains a high-confidence secret marker")
