@@ -1,0 +1,47 @@
+name: Reusable repository profile validation
+
+on:
+  workflow_call:
+    inputs:
+      expected_repository:
+        description: Expected owner/name identity of the calling repository
+        required: true
+        type: string
+      validator_ref:
+        description: Full commit SHA of the validator and schema source
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    name: repository-profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout calling repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout pinned validator
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Footloose9/agent-conformance-lab
+          ref: ${{ inputs.validator_ref }}
+          path: .conformance-lab
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            schemas/conformance-profile-v1.schema.json
+            tools/validate_repository_profile.py
+
+      - name: Validate profile declaration
+        run: >-
+          python3 .conformance-lab/tools/validate_repository_profile.py
+          --root .
+          --schema .conformance-lab/schemas/conformance-profile-v1.schema.json
+          --repository "${{ inputs.expected_repository }}"
