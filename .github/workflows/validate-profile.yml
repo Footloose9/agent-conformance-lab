@@ -6,20 +6,28 @@ on:
       - conformance-profile.json
       - PUBLICATION_STATUS.md
       - benchmarks/source-registry-v1.json
-      - schemas/conformance-profile-v1.schema.json
-      - schemas/benchmark-source-catalog-v1.schema.json
+      - schemas/**
       - tools/validate_repository_profile.py
       - tools/validate_source_registry.py
+      - tools/validate_adapter_manifest.py
       - tests/test_repository_profile_validator.py
       - tests/test_source_registry_validator.py
+      - tests/test_adapter_manifest_validator.py
+      - examples/adapter-manifest.v1.example.json
       - .github/workflows/validate-profile.yml
   pull_request:
     paths:
       - conformance-profile.json
       - PUBLICATION_STATUS.md
-      - schemas/conformance-profile-v1.schema.json
+      - benchmarks/source-registry-v1.json
+      - schemas/**
       - tools/validate_repository_profile.py
+      - tools/validate_source_registry.py
+      - tools/validate_adapter_manifest.py
       - tests/test_repository_profile_validator.py
+      - tests/test_source_registry_validator.py
+      - tests/test_adapter_manifest_validator.py
+      - examples/adapter-manifest.v1.example.json
       - .github/workflows/validate-profile.yml
 
 permissions:
@@ -43,7 +51,7 @@ jobs:
       - name: Validate source registry
         run: python3 tools/validate_source_registry.py
 
-      - name: Run adversarial validator tests
+      - name: Run repository profile tests
         run: >-
           python3 -m unittest discover -s tests
           -p 'test_repository_profile_validator.py' -v
@@ -52,3 +60,11 @@ jobs:
         run: >-
           python3 -m unittest discover -s tests
           -p 'test_source_registry_validator.py' -v
+
+      - name: Validate adapter manifest example
+        run: python3 tools/validate_adapter_manifest.py examples/adapter-manifest.v1.example.json
+
+      - name: Run adapter manifest tests
+        run: >-
+          python3 -m unittest discover -s tests
+          -p 'test_adapter_manifest_validator.py' -v
