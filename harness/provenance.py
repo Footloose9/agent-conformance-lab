@@ -11,11 +11,19 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
-_SECRET_FIELD = re.compile(
-    r"(?:^|\.)(?:secret|token|password|credential|access[_-]?token|"
-    r"refresh[_-]?token|api[_-]?key|private[_-]?key)$",
-    re.IGNORECASE,
-)
+_SECRET_NAMES = {
+    "secret",
+    "token",
+    "password",
+    "credential",
+    "accesstoken",
+    "refreshtoken",
+    "apikey",
+    "privatekey",
+    "authorization",
+    "cookie",
+    "sessionid",
+}
 _REQUIRED_FIELDS = ("source", "source_revision", "observed_at", "classification")
 
 
@@ -42,17 +50,22 @@ class Provenance:
         return value
 
 
-def _secret_paths(value: Any, path: str = "") -> list[str]:
+def _normalise_key(key: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(key).lower())
+
+
+def find_secret_paths(value: Any, path: str = "") -> list[str]:
+    """Return paths whose field names look credential-like."""
     found: list[str] = []
     if isinstance(value, Mapping):
         for key, nested in value.items():
             key_path = f"{path}.{key}" if path else str(key)
-            if _SECRET_FIELD.search(key_path):
+            if _normalise_key(key) in _SECRET_NAMES:
                 found.append(key_path)
-            found.extend(_secret_paths(nested, key_path))
+            found.extend(find_secret_paths(nested, key_path))
     elif isinstance(value, (list, tuple)):
         for index, nested in enumerate(value):
-            found.extend(_secret_paths(nested, f"{path}[{index}]"))
+            found.extend(find_secret_paths(nested, f"{path}[{index}]"))
     return found
 
 
@@ -68,7 +81,17 @@ def validate_provenance(provenance: Mapping[str, Any] | Provenance) -> list[str]
         if not isinstance(item, str) or not item.strip():
             errors.append(f"{field_name} must be a nonempty string")
 
-    secret_paths = _secret_paths(value)
+    method = value.get("method", "")
+    if not isinstance(method, str):
+        errors.append("method must be a string")
+
+    limitations = value.get("limitations", [])
+    if not isinstance(limitations, (list, tuple)) or any(
+        not isinstance(item, str) for item in limitations
+    ):
+        errors.append("limitations must be a sequence of strings")
+
+    secret_paths = find_secret_paths(value)
     if secret_paths:
         errors.append("credential-like fields are not permitted: " + ", ".join(secret_paths))
 
