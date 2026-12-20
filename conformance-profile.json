@@ -12,7 +12,7 @@
     "kind": "original",
     "upstream_refs": [],
     "local_changes_summary": "Independent public research repository; named integrations remain replaceable extensions.",
-    "reviewed_commit": "6250e78aaed3f1d7f1a248d2f2cdbf044cb0e191"
+    "reviewed_commit": "72558f48bd22369cc6420ce398f92a8c9f836abf"
   },
   "license": {
     "spdx_expression": null,
@@ -59,7 +59,7 @@
       "python3 tools/validate_repository_profile.py --repository Footloose9/agent-conformance-lab",
       "python3 -m unittest discover -s tests -p 'test_repository_profile_validator.py' -v"
     ],
-    "last_reviewed_commit": "6250e78aaed3f1d7f1a248d2f2cdbf044cb0e191",
+    "last_reviewed_commit": "72558f48bd22369cc6420ce398f92a8c9f836abf",
     "limitations": [
       "This profile is a declaration and does not certify correctness, security, interoperability, or authority.",
       "External benchmark and protocol integrations remain separately qualified."
