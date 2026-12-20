@@ -2,7 +2,7 @@
   "qualification_id": "ollama-chat",
   "qualification_revision": "r1",
   "adapter": {
-    "adapter_id": "ollama-chat.json",
+    "adapter_id": "ollama.chat.json",
     "adapter_revision": "r1",
     "transport_family": "http-json",
     "capabilities": [
