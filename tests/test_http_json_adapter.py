@@ -51,7 +51,10 @@ def mock_server(
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionAbortedError):
+                pass
 
         def log_message(self, format: str, *args: object) -> None:
             pass
@@ -194,13 +197,14 @@ class HttpJsonAdapterTests(unittest.TestCase):
             )
 
     def test_credential_like_request_body_is_rejected(self) -> None:
-        with self.assertRaises(ValueError):
-            HttpJsonAdapter(
-                HttpJsonConfig(
-                    "http://127.0.0.1:1/invoke",
-                    request_builder=lambda _request: {"apiKey": "bad"},
-                )
+        adapter = HttpJsonAdapter(
+            HttpJsonConfig(
+                "http://127.0.0.1:1/invoke",
+                request_builder=lambda _request: {"apiKey": "bad"},
             )
+        )
+        with self.assertRaises(ValueError):
+            adapter.prepare(request())
 
     def test_request_limit_is_enforced(self) -> None:
         with self.assertRaises(ValueError):
