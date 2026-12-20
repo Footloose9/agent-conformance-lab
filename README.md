@@ -21,6 +21,7 @@ The neutral benchmark, adapter, comparison, provenance, and result-store layers 
 The versioned [neutral adapter manifest](docs/ADAPTER_MANIFEST.md) is the extension boundary for benchmarks, protocols, runners, scorers, telemetry sources, models, agents, and tools. It records pinned subject provenance, interface shape, execution policy, side effects, evidence, and publication boundaries without making any named provider or protocol canonical.
 The versioned [typed run-result contract](docs/RUN_RESULT.md) preserves success, failure, timeout, refusal, cancellation, partial, infrastructure-error, and not-run outcomes with cohort, evaluator, artifact, and replay metadata.
 The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves ordered lifecycle, model, tool, protocol, evaluator, and failure events with explicit visibility and redaction boundaries.
+The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
 
 ## Research and contribution discipline
 
