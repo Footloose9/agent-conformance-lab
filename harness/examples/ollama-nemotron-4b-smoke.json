@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "run_id": "launchpad-ollama-nemotron-4b-smoke-r001",
+  "observed_at_utc": "2026-12-20T00:00:00Z",
+  "classification": "MEASURED_LOCAL",
+  "model": {
+    "provider": "NVIDIA",
+    "model_id": "nemotron-3-nano:4b-hermes-64k",
+    "revision": "ollama-tag-resolution-required",
+    "quantization": null,
+    "context_window_tokens": 65536
+  },
+  "interface": {
+    "kind": "ollama",
+    "runtime_label": "launchpad-ollama",
+    "runtime_revision": "ollama-version-required",
+    "endpoint_label": "launchpad-local"
+  },
+  "benchmark": {
+    "suite_id": "agent-conformance-smoke",
+    "suite_revision": "not-yet-executed",
+    "task_ids": ["manifest-identity", "structured-output", "refusal-boundary", "deterministic-repeat"],
+    "harness_id": "agent-conformance-lab",
+    "harness_revision": "main-at-run-required",
+    "scoring_revision": "smoke-scoring-r001"
+  },
+  "execution": {
+    "os": "Windows",
+    "architecture": "x86_64",
+    "hardware_label": "launchpad-hardware-revision-required",
+    "runtime_versions": {"ollama": "version-required"},
+    "seed": 0,
+    "temperature": 0,
+    "max_output_tokens": 512,
+    "timeout_seconds": 120,
+    "concurrency": 1
+  },
+  "provenance": {
+    "source_class": "LOCAL_MODEL",
+    "source_urls": ["https://github.com/Footloose9/agent-conformance-lab"],
+    "license": "model-license-review-required",
+    "raw_output_policy": "PRIVATE_RETAINED"
+  },
+  "metrics": {},
+  "failures": []
+}
