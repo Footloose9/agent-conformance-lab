@@ -23,6 +23,7 @@ The versioned [typed run-result contract](docs/RUN_RESULT.md) preserves success,
 The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves ordered lifecycle, model, tool, protocol, evaluator, and failure events with explicit visibility and redaction boundaries.
 The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
 The [protocol track](docs/PROTOCOL_TRACK.md) keeps MCP and A2A compatibility as separate pinned lanes, while ACP remains a distinct historical/migration lane.
+The [publication boundary](docs/PUBLICATION_BOUNDARY.md) keeps potentially novel, private, or uncertain material private while permitting generic contracts, synthetic fixtures, and reproducible public research.
 
 ## Research and contribution discipline
 
