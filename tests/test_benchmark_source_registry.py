@@ -50,6 +50,23 @@ class BenchmarkSourceRegistryTests(unittest.TestCase):
             catalog,
         )
 
+    def test_preserves_declared_catalog_and_source_metadata(self) -> None:
+        declared = source(license_status="REVIEW_REQUIRED", qualification_status="DISCOVERY_ONLY")
+        declared.pop("extension")
+        catalog = {"schema_version": SOURCE_CATALOG_SCHEMA, "sources": [declared], "notes": ["unqualified"]}
+        registry = BenchmarkSourceRegistry.from_catalog(catalog)
+        self.assertEqual(registry.as_catalog(), catalog)
+        exported = registry.as_catalog()
+        exported["notes"].append("changed")
+        exported["sources"][0]["license_status"] = "CHANGED"
+        self.assertEqual(registry.as_catalog(), catalog)
+        declared["license_status"] = "CHANGED"
+        self.assertEqual(registry.as_mappings()[0]["license_status"], "REVIEW_REQUIRED")
+
+    def test_unknown_credential_like_field_is_rejected_before_normalization(self) -> None:
+        with self.assertRaisesRegex(ValueError, "credential-like fields"):
+            BenchmarkSourceRegistry([source(access_token="synthetic-invalid")])
+
     def test_unknown_source_kind_and_status_are_valid(self) -> None:
         declared = BenchmarkSource(**source())
         self.assertEqual(validate_benchmark_source(declared), [])

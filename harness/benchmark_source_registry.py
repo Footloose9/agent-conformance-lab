@@ -9,6 +9,7 @@ benchmark systems can be added without changing the core.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
@@ -161,6 +162,10 @@ def _as_source(value: BenchmarkSource | Mapping[str, Any]) -> BenchmarkSource:
     if isinstance(value, BenchmarkSource):
         source = value
     elif isinstance(value, Mapping):
+        # Validate the declared mapping before normalization can discard fields.
+        errors = validate_benchmark_source(value)
+        if errors:
+            raise ValueError("; ".join(errors))
         source = BenchmarkSource(
             source_id=value.get("source_id", ""),
             source_revision=value.get("source_revision", ""),
@@ -195,6 +200,8 @@ class BenchmarkSourceRegistry:
         sources: Iterable[BenchmarkSource | Mapping[str, Any]] = (),
     ) -> None:
         self._sources: dict[tuple[str, str], BenchmarkSource] = {}
+        self._declared_sources: dict[tuple[str, str], dict[str, Any]] = {}
+        self._catalog_metadata: dict[str, Any] = {}
         for source in sources:
             self.register(source)
 
@@ -209,6 +216,9 @@ class BenchmarkSourceRegistry:
                 "benchmark source identity is already registered: "
                 f"{normalized.source_id}@{normalized.source_revision}"
             )
+        self._declared_sources[identity] = deepcopy(
+            dict(source) if isinstance(source, Mapping) else source.as_mapping()
+        )
         self._sources[identity] = normalized
         return normalized
 
@@ -222,10 +232,13 @@ class BenchmarkSourceRegistry:
         return iter(self._sources.values())
 
     def as_mappings(self) -> list[dict[str, Any]]:
-        return [source.as_mapping() for source in self._sources.values()]
+        # Preserve declared fields (including future evidence classifications)
+        # and the distinction between an absent and a defaulted field.
+        return deepcopy(list(self._declared_sources.values()))
 
     def as_catalog(self) -> dict[str, Any]:
         return {
+            **deepcopy(self._catalog_metadata),
             "schema_version": SOURCE_CATALOG_SCHEMA,
             "sources": self.as_mappings(),
         }
@@ -235,7 +248,12 @@ class BenchmarkSourceRegistry:
         errors = validate_source_catalog(value)
         if errors:
             raise ValueError("; ".join(errors))
-        return cls(value["sources"])
+        registry = cls(value["sources"])
+        registry._catalog_metadata = deepcopy({
+            key: item for key, item in value.items()
+            if key not in {"schema_version", "sources"}
+        })
+        return registry
 
 
 def load_source_catalog(path: str | Path) -> BenchmarkSourceRegistry:

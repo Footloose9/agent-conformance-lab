@@ -332,11 +332,11 @@
     },
     {
       "source_id": "upstream.opentelemetry.genai-semconv",
-      "source_revision": null,
+      "source_revision": "c9e48b1d1af565454b73b9e14f0841bca4670ada",
       "title": "OpenTelemetry GenAI semantic conventions",
       "source_kind": "telemetry-semantic-standard",
       "source_refs": [
-        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "https://github.com/open-telemetry/semantic-conventions/tree/c9e48b1d1af565454b73b9e14f0841bca4670ada/docs/gen-ai"
       ],
       "license": null,
       "license_status": "REVIEW_REQUIRED",
