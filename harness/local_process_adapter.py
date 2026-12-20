@@ -278,6 +278,7 @@ class LocalProcessAdapter:
             status,
             receipts=receipts,
             output_reference=self._output_reference(stdout),
+            observation=response,
         )
 
     def collect(self, result: RunResult) -> RunResult:
@@ -294,6 +295,7 @@ class LocalProcessAdapter:
         failures: Sequence[Mapping[str, Any]] = (),
         receipts: Mapping[str, Any] | None = None,
         output_reference: str | None = None,
+        observation: Any = None,
     ) -> RunResult:
         return RunResult(
             run_id=request.run_id,
@@ -301,6 +303,7 @@ class LocalProcessAdapter:
             adapter_revision=self.config.adapter_revision,
             status=status,
             subject=dict(self.config.subject),
+            observation=observation,
             failures=tuple(failures),
             receipts=dict(receipts or {}),
             output_reference=output_reference,

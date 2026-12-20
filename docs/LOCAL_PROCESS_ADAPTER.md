@@ -18,7 +18,8 @@ caller explicitly sets `allow_execution=true`. The adapter:
 - enforces a positive timeout and kills the direct child on timeout;
 - rejects captured stdout and stderr above declared byte limits;
 - emits only hashes, sizes, exit status, and sanitized lifecycle failures;
-- never places raw stdout or stderr in `RunResult`;
+- never places raw stdout or stderr in the durable result record;
+- exposes the parsed JSON response only as a transient in-memory observation for an authorized scorer;
 - carries an explicit `subject` mapping so model/runtime/device identity can be declared without changing the transport.
 
 The byte checks occur after `communicate` has collected the direct child's
@@ -50,7 +51,8 @@ Without a declared status, an exit code of zero is recorded as
 `completed`. A nonzero exit code, malformed UTF-8/JSON, unsupported status, or
 output-limit violation is recorded as a failure. The adapter does not score the
 output; a benchmark evaluator remains responsible for task-level metrics. The
-subject mapping is identity metadata, not a ranking or capability claim.
+parsed response is transient and is omitted by the append-only result store.
+The subject mapping is identity metadata, not a ranking or capability claim.
 
 ## Qualification boundary
 

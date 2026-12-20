@@ -60,7 +60,7 @@ A result contains:
 - sanitized output references or hashes;
 - provenance receipts.
 
-A result must never claim more than the declared task, subject, adapter, environment, and evidence support. An empty subject is permitted for synthetic contract fixtures but is not comparable as a model result.
+A result must never claim more than the declared task, subject, adapter, environment, and evidence support. Transient observations may be used only by an explicitly authorized in-memory scorer and must not be confused with durable evidence. An empty subject is permitted for synthetic contract fixtures but is not comparable as a model result.
 
 ## Capability and modality neutrality
 

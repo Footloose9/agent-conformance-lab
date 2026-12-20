@@ -17,6 +17,7 @@ def result(status: RunStatus = RunStatus.COMPLETED) -> RunResult:
         adapter_revision="r1",
         status=status,
         subject={"model_id": "fixture-model", "model_revision": "r1"},
+        observation={"private_output": "must-not-persist"},
         metrics={"latency_ms": 12.5},
         failures=({"kind": "example"},) if status is RunStatus.FAILED else (),
         receipts={"receipt": "sha256:abc"},
@@ -61,6 +62,8 @@ class ResultStoreTests(unittest.TestCase):
             self.assertEqual(len(records), 1)
             self.assertEqual(records[0]["result"]["status"], "refused")
             self.assertEqual(records[0]["result"]["subject"]["model_id"], "fixture-model")
+            self.assertNotIn("observation", records[0]["result"])
+            self.assertNotIn("must-not-persist", path.read_text(encoding="utf-8"))
             self.assertNotIn("score", records[0]["result"])
 
     def test_append_is_additive(self) -> None:

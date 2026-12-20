@@ -52,6 +52,8 @@ class RunResult:
     adapter_revision: str
     status: RunStatus
     subject: Mapping[str, Any] = field(default_factory=dict)
+    # In-memory scorer input only. Result stores intentionally omit it.
+    observation: Any = field(default=None, repr=False, compare=False)
     metrics: Mapping[str, float] = field(default_factory=dict)
     failures: tuple[Mapping[str, Any], ...] = ()
     receipts: Mapping[str, Any] = field(default_factory=dict)

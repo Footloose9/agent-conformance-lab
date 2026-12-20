@@ -55,6 +55,7 @@ class LocalProcessAdapterTests(unittest.TestCase):
 
         self.assertEqual(result.status, RunStatus.COMPLETED)
         self.assertEqual(result.subject["model_id"], "fixture-model")
+        self.assertEqual(result.observation, {"answer": "ok"})
         self.assertTrue(result.output_reference.startswith("sha256:"))
         self.assertIn("stdout_sha256", result.receipts)
         self.assertNotIn("answer", str(result.receipts))
