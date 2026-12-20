@@ -28,15 +28,20 @@ The private set is out of scope for this public document. No private source, con
 
 ## Public Integrity App coverage
 
-The installed Public Integrity GitHub App currently reports access to only:
+The installed Public Integrity GitHub App now reports access to all 8 public repositories in this inventory:
 
+- Footloose9/GuyFawkesGunpowderPlot
+- Footloose9/footloose9.github.io
 - Footloose9/agent-conformance-lab
+- Footloose9/acpx
 - Footloose9/hyperfabric-evolution
 - Footloose9/pro-se-legal-assistant
+- Footloose9/scientia-universalis
+- Footloose9/clawmas-repository-archaeologist
 
-This is an App-installation coverage fact, not a claim that the remaining public repositories are unavailable through ordinary authenticated GitHub access. App coverage and ordinary account access must remain separate evidence fields.
+The installation remains restricted to these public repositories; the 5 private repositories are not included. This is an App-installation coverage fact, not a claim that ordinary account access and App access are identical. App coverage and ordinary account access remain separate evidence fields.
 
-The intended follow-up is to review the App installation's selected-repository setting and expand coverage only where the owner wants App-based integrity checks. No repository-selection change is asserted by this document.
+The repository selection was expanded through the owner-controlled GitHub App settings and then verified with an installation token against each listed repository.
 
 ## Observed governance surface
 
