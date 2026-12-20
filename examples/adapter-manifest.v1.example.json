@@ -1,0 +1,62 @@
+{
+  "schema_version": "agent-conformance-lab.adapter-manifest.v1",
+  "adapter": {
+    "id": "example.synthetic-adapter",
+    "version": "0.1.0",
+    "kind": "benchmark",
+    "status": "proposed",
+    "maintainer": "Agent Conformance Lab contributors"
+  },
+  "subject": {
+    "source_id": "agent-conformance-lab.synthetic-v1",
+    "source_revision": "manifest-r1",
+    "source_refs": [
+      "https://github.com/Footloose9/agent-conformance-lab"
+    ],
+    "title": "Synthetic adapter fixture",
+    "subject_kind": "synthetic-benchmark"
+  },
+  "interface": {
+    "contract_version": "agent-conformance-lab.adapter-manifest.v1",
+    "input_modalities": [
+      "structured-task"
+    ],
+    "output_artifacts": [
+      "normalized-result",
+      "run-manifest"
+    ],
+    "declared_protocols": [],
+    "notes": "Example only; not a capability or conformance claim."
+  },
+  "execution": {
+    "mode": "offline",
+    "network": "disabled",
+    "credentials": "none",
+    "side_effects": [
+      "writes only to an isolated temporary output directory"
+    ],
+    "isolation": "process-local fixture"
+  },
+  "evidence": {
+    "status": "proposed",
+    "test_commands": [
+      "python3 tools/validate_adapter_manifest.py examples/adapter-manifest.v1.example.json"
+    ],
+    "limitations": [
+      "synthetic fixture does not establish real-model or real-agent capability"
+    ]
+  },
+  "governance": {
+    "license_status": "not-applicable",
+    "license_expression": null,
+    "public_artifacts": [
+      "manifest and validator output"
+    ],
+    "excluded_material": [
+      "credentials",
+      "private paths",
+      "raw production traces"
+    ],
+    "integrity_status": "not-reviewed"
+  }
+}
