@@ -51,7 +51,7 @@ A result contains:
 
 - run_id;
 - adapter_id and adapter_revision;
-- model identity and revision;
+- subject identity as an open mapping (for example model, runtime, device, or human-review identity);
 - benchmark and scoring revisions;
 - status: completed, failed, refused, timed_out, cancelled, or invalidated;
 - metrics as named numeric values;
@@ -60,7 +60,7 @@ A result contains:
 - sanitized output references or hashes;
 - provenance receipts.
 
-A result must never claim more than the declared task, adapter, environment, and evidence support.
+A result must never claim more than the declared task, subject, adapter, environment, and evidence support. An empty subject is permitted for synthetic contract fixtures but is not comparable as a model result.
 
 ## Capability and modality neutrality
 
@@ -70,7 +70,7 @@ Examples of capability labels include text-generation, structured-output, image-
 
 An adapter must fail closed when:
 
-- model identity or revision is missing;
+- a required subject identity or revision is missing;
 - the benchmark revision is unresolved;
 - required permissions exceed the declared execution policy;
 - the endpoint is not the declared endpoint;
@@ -84,7 +84,7 @@ The benchmark core may record UNKNOWN or INVALIDATED. It must not convert an ada
 
 Two results may be compared only if the comparison records compatibility for:
 
-- model identity and revision;
+- subject identity and revision;
 - input and output modalities;
 - benchmark and task revisions;
 - prompt and generation settings;
