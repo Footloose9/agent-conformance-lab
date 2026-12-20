@@ -1,6 +1,6 @@
 {
   "ledger_name": "Footloose9 public repository conformance snapshot",
-  "ledger_revision": "r001",
+  "ledger_revision": "r002",
   "observed_at": "2026-12-20",
   "scope": {
     "included": "Public repositories owned by Footloose9 that were visible through the authenticated GitHub account.",
@@ -16,7 +16,8 @@
     "Verified visibility, ownership, default branch, and fork lineage through repository metadata.",
     "Read public README material where available.",
     "Checked open pull-request search results for the original public repositories.",
-    "Created repository-local adoption issues only for original public repositories."
+    "Created repository-local adoption issues only for original public repositories.",
+    "Verified merged pull-request status and recorded the accepted main-branch commit for each adopted declaration."
   ],
   "records": [
     {
@@ -30,9 +31,10 @@
         "https://github.com/Footloose9/agent-conformance-lab/blob/main/README.md"
       ],
       "conformance_action": {
-        "status": "working-standard-open",
+        "status": "accepted-main",
         "url": "https://github.com/Footloose9/agent-conformance-lab/pull/7",
-        "notes": "Provider-, model-, runtime-, protocol-, hosting-, language-, modality-, and hardware-neutral standard proposed in draft PR."
+        "notes": "Shared standard and public ledger merged to main.",
+        "accepted_commit": "867b281048e14e6dfef1230dd692c03a791878f3"
       },
       "limitations": [
         "The standard is not a certification.",
@@ -52,9 +54,10 @@
         "https://github.com/Footloose9/hyperfabric-evolution/blob/main/SECURITY.md"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/hyperfabric-evolution/issues/147",
-        "notes": "Review must preserve distinctions among synthetic, manual read-only, proposed, and deployed claims."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/hyperfabric-evolution/pull/149",
+        "notes": "Repository declaration merged to main after the required unit-tests check passed; superseded PR #148 retained closed for audit.",
+        "accepted_commit": "29936cb4467e823bfef444d5db98e4f5febc14d8"
       },
       "limitations": [
         "This ledger does not independently reproduce the repository's research lanes.",
@@ -74,9 +77,10 @@
         "https://github.com/Footloose9/pro-se-legal-assistant/blob/main/SECURITY.md"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/pro-se-legal-assistant/issues/23",
-        "notes": "Review must keep source discovery, citation extraction, authority verification, analysis, and document preparation separate."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/pro-se-legal-assistant/pull/24",
+        "notes": "Legal evidence declaration merged to main.",
+        "accepted_commit": "05454c50f299fc8fdb28311a6fbe8593e1953539"
       },
       "limitations": [
         "No released legal service or jurisdiction is certified by this ledger.",
@@ -96,9 +100,10 @@
         "https://github.com/Footloose9/scientia-universalis/blob/main/LICENSE"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/scientia-universalis/issues/1",
-        "notes": "Review must preserve source revision, assumptions, units, uncertainty, and cross-domain transformation limits."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/scientia-universalis/pull/2",
+        "notes": "Scientific provenance declaration merged to main.",
+        "accepted_commit": "5a498ae6d682b8d19529f1c59fbdd0f037f06c17"
       },
       "limitations": [
         "An atlas entry is not thereby an independently verified scientific conclusion.",
@@ -117,9 +122,10 @@
         "https://github.com/Footloose9/clawmas-repository-archaeologist/blob/main/LICENSE"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/clawmas-repository-archaeologist/issues/1",
-        "notes": "Review must preserve read-only behavior, non-execution of repository content, and the distinction between tested tool and qualified agent entry."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/clawmas-repository-archaeologist/pull/2",
+        "notes": "Read-only archaeology declaration merged to main.",
+        "accepted_commit": "18f2fc97ac3d2004c36c7e374e85c05944fead11"
       },
       "limitations": [
         "The README itself states that OpenClaw qualification remains incomplete.",
@@ -137,9 +143,10 @@
         "https://github.com/Footloose9/GuyFawkesGunpowderPlot/blob/main/README.md"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/GuyFawkesGunpowderPlot/issues/1",
-        "notes": "A project-specific provenance and contribution declaration is requested before stronger public claims are made."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/GuyFawkesGunpowderPlot/pull/2",
+        "notes": "Public provenance declaration merged to main.",
+        "accepted_commit": "8c5b177ec474d86e56e15edc208a97431fe59a25"
       },
       "limitations": [
         "The README is minimal.",
@@ -156,9 +163,10 @@
         "https://github.com/Footloose9/footloose9.github.io"
       ],
       "conformance_action": {
-        "status": "adoption-review-open",
-        "url": "https://github.com/Footloose9/footloose9.github.io/issues/2",
-        "notes": "The site should identify source revisions and distinguish demonstrations, research results, proposals, and deployed capabilities."
+        "status": "accepted-main",
+        "url": "https://github.com/Footloose9/footloose9.github.io/pull/3",
+        "notes": "Site provenance declaration merged to main.",
+        "accepted_commit": "bb15fdd3eb404121a2058d9f3db43b613a004cf5"
       },
       "limitations": [
         "The root README is empty or not informative in the inspected response.",
@@ -191,13 +199,14 @@
     "confirmed": [
       "The listed repositories are public and owned by Footloose9 at the observation point.",
       "ACPX is an upstream-derived fork.",
-      "A neutral conformance standard and repository-local adoption work items now exist."
+      "A neutral conformance standard and repository-local adoption work items now exist.",
+      "The shared standard and six repository-specific declarations are merged to the respective public default branches."
     ],
     "not_established": [
-      "Universal conformance across the estate.",
       "Independent correctness of every project claim.",
       "Operational qualification of every adapter, agent, benchmark, legal workflow, or research result.",
-      "Any conclusion about private repositories."
+      "Any conclusion about private repositories.",
+      "Universal conformance across the estate; adoption records do not certify implementation behavior."
     ],
     "next_review": "Re-run manually after each adoption PR or material repository-identity change."
   }
