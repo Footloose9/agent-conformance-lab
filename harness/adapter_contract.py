@@ -11,6 +11,8 @@ from enum import Enum
 from numbers import Real
 from typing import Any, Mapping, Protocol
 
+from .provenance import find_secret_paths
+
 
 class RunStatus(str, Enum):
     COMPLETED = "completed"
@@ -49,6 +51,7 @@ class RunResult:
     adapter_id: str
     adapter_revision: str
     status: RunStatus
+    subject: Mapping[str, Any] = field(default_factory=dict)
     metrics: Mapping[str, float] = field(default_factory=dict)
     failures: tuple[Mapping[str, Any], ...] = ()
     receipts: Mapping[str, Any] = field(default_factory=dict)
@@ -134,6 +137,17 @@ def validate_result_mapping(value: Any) -> list[str]:
     if not isinstance(status, str) or status not in {item.value for item in RunStatus}:
         errors.append("status must be a supported RunStatus value")
 
+    subject = value.get("subject", {})
+    if not isinstance(subject, Mapping):
+        errors.append("subject must be a mapping")
+    else:
+        secret_paths = find_secret_paths(subject, "subject")
+        if secret_paths:
+            errors.append(
+                "credential-like subject fields are not permitted: "
+                + ", ".join(secret_paths)
+            )
+
     metrics = value.get("metrics", {})
     if not isinstance(metrics, Mapping):
         errors.append("metrics must be a mapping")
@@ -170,6 +184,7 @@ def validate_result(result: RunResult) -> list[str]:
             "adapter_id": result.adapter_id,
             "adapter_revision": result.adapter_revision,
             "status": result.status.value if isinstance(result.status, RunStatus) else result.status,
+            "subject": result.subject,
             "metrics": result.metrics,
             "failures": result.failures,
             "receipts": result.receipts,
