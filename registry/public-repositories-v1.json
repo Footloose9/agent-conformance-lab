@@ -12,7 +12,9 @@
       "evidence_status": "README-and-history-reviewed",
       "next_action": "add shared profile and apply cross-repository contracts",
       "profile_status": "merged",
-      "profile_commit": "79b8bc04348f1c7f6a9ad547ecad952a4a096dc7"
+      "profile_commit": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "license_spdx": null,
+      "license_status": "unknown"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
@@ -22,7 +24,9 @@
       "evidence_status": "README-reviewed",
       "next_action": "add profile; declare evidence and public/private boundary",
       "profile_status": "merged",
-      "profile_commit": "bacb9e6f2a9d50b759d7109bd8056f41eafa27cf"
+      "profile_commit": "11cfedc075031c99175b567091e68ee3a3869dbd",
+      "license_spdx": "MIT",
+      "license_status": "declared-unverified"
     },
     {
       "repository": "Footloose9/acpx",
@@ -32,7 +36,9 @@
       "evidence_status": "README-reviewed",
       "next_action": "add profile; keep protocol integration as an adapter",
       "profile_status": "merged",
-      "profile_commit": "5df7f599b414446189c7f85d160def8781d4577e"
+      "profile_commit": "92b1f572236a2930fec5525e5d5d13ebedf069fc",
+      "license_spdx": "MIT",
+      "license_status": "declared-unverified"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
@@ -42,7 +48,9 @@
       "evidence_status": "README-reviewed",
       "next_action": "add profile; expose deterministic adapter and evidence contract",
       "profile_status": "merged",
-      "profile_commit": "dc744623b0c91fd906321ac03ee5d2069bc57206"
+      "profile_commit": "6e4fe3bdb4f362c5c674793ac7d04156bfa8981a",
+      "license_spdx": "MIT",
+      "license_status": "declared-unverified"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
@@ -52,7 +60,9 @@
       "evidence_status": "README-reviewed",
       "next_action": "add profile; declare jurisdiction, time, authority, and human review limits",
       "profile_status": "merged",
-      "profile_commit": "3e68ba1984b3b3b1006520a4722aa518a818ac1c"
+      "profile_commit": "3e68ba1984b3b3b1006520a4722aa518a818ac1c",
+      "license_spdx": null,
+      "license_status": "unknown"
     },
     {
       "repository": "Footloose9/scientia-universalis",
@@ -62,7 +72,9 @@
       "evidence_status": "README-reviewed",
       "next_action": "add profile; map source, revision, uncertainty, and unit metadata",
       "profile_status": "merged",
-      "profile_commit": "adda00c0a587ca0fe2823c6326a4508e2b2c558d"
+      "profile_commit": "d34a98313e37f8116096046dc7365d6bde5621aa",
+      "license_spdx": "Apache-2.0",
+      "license_status": "declared-unverified"
     },
     {
       "repository": "Footloose9/GuyFawkesGunpowderPlot",
@@ -72,7 +84,9 @@
       "evidence_status": "minimal-README-reviewed",
       "next_action": "establish identity, purpose, license, status, and contribution path before suite admission",
       "profile_status": "merged",
-      "profile_commit": "4ebc228e840da6cfd79af8a6075f6b8490b84cea"
+      "profile_commit": "4ebc228e840da6cfd79af8a6075f6b8490b84cea",
+      "license_spdx": null,
+      "license_status": "unknown"
     },
     {
       "repository": "Footloose9/footloose9.github.io",
@@ -82,7 +96,9 @@
       "evidence_status": "repository-metadata-reviewed",
       "next_action": "separate generated publication outputs from canonical source repositories",
       "profile_status": "merged",
-      "profile_commit": "6218ea58f7b59f54e6ef63d8bb3c1d07afb71a93"
+      "profile_commit": "6218ea58f7b59f54e6ef63d8bb3c1d07afb71a93",
+      "license_spdx": null,
+      "license_status": "unknown"
     }
   ],
   "exclusions": [
@@ -90,5 +106,5 @@
     "A registry record does not establish conformance, correctness, authority, or readiness.",
     "No repository is renamed, merged, deleted, or made public by this registry."
   ],
-  "registry_commit_note": "Profile status synchronized after verified public merges."
+  "registry_commit_note": "Synchronized after reusable validation and direct root-license audit."
 }
