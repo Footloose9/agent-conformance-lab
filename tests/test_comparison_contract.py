@@ -36,7 +36,7 @@ def result(subject: dict[str, object] | None = None) -> RunResult:
         adapter_id="adapter",
         adapter_revision="r1",
         status=RunStatus.COMPLETED,
-        subject=subject or {"model_id": "m", "model_revision": "r1"},
+        subject={"model_id": "m", "model_revision": "r1"} if subject is None else subject,
     )
 
 
@@ -50,7 +50,7 @@ class ComparisonContractTests(unittest.TestCase):
         )
 
         self.assertTrue(decision.comparable)
-        self.assertNotIn("score", str(decision))
+        self.assertFalse(hasattr(decision, "score"))
         self.assertIn("generation_settings", decision.compared_fields)
 
     def test_benchmark_revision_mismatch_blocks_comparison(self) -> None:
