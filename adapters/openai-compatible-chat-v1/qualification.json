@@ -2,7 +2,7 @@
   "qualification_id": "openai-compatible-chat",
   "qualification_revision": "r1",
   "adapter": {
-    "adapter_id": "openai-compatible-chat.json",
+    "adapter_id": "openai-compatible.chat.json",
     "adapter_revision": "r1",
     "transport_family": "http-json",
     "capabilities": [
