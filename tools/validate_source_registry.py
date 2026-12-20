@@ -18,6 +18,8 @@ SECRET_PATTERNS = (
     re.compile(r"\bghp_[A-Za-z0-9]{30,}\b"),
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{25,}\b"),
 )
+DISCOVERY_ONLY = "DISCOVERY_ONLY"
+
 LICENSE_STATUSES = {
     "OBSERVED_LICENSE_FILE",
     "REVIEW_REQUIRED",
@@ -116,7 +118,7 @@ def validate_catalog(path: Path) -> None:
         if any(not isinstance(item, str) or not item.strip() for item in limitations):
             error(f"{p}.limitations", "entries must be non-empty strings")
 
-        if source["qualification_status"] != "SYNTHETIC_ONLY" and revision is None:
+        if source["qualification_status"] not in {"SYNTHETIC_ONLY", DISCOVERY_ONLY} and revision is None:
             error(f"{p}.source_revision", "qualified external sources require an exact revision")
 
         for text_path, text in strings(source, p):
