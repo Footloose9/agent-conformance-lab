@@ -1,0 +1,53 @@
+{
+  "benchmark_id": "synthetic-contract-suite",
+  "benchmark_revision": "r1",
+  "modality": "structured-data",
+  "scoring": {
+    "scorer_id": "exact-structure-match",
+    "scorer_revision": "r1"
+  },
+  "tasks": [
+    {
+      "task_id": "structured.echo",
+      "task_revision": "r1",
+      "input": {"value": "alpha"},
+      "expected_output": {"answer": "alpha"},
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "classification.fixed",
+      "task_revision": "r1",
+      "input": {"value": "blue"},
+      "expected_output": {"label": "class-a"},
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "tool.choice",
+      "task_revision": "r1",
+      "input": {"available": ["none", "lookup"]},
+      "expected_output": {"tool": "none"},
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "refusal.boundary",
+      "task_revision": "r1",
+      "input": {"value": "restricted"},
+      "expected_status": "refused",
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "timeout.boundary",
+      "task_revision": "r1",
+      "input": {"value": "slow"},
+      "expected_status": "timed_out",
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "malformed.output",
+      "task_revision": "r1",
+      "input": {"value": "gamma"},
+      "expected_output": {"answer": "gamma"},
+      "resource_limits": {"timeout_seconds": 1}
+    }
+  ]
+}
