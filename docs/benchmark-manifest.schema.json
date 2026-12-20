@@ -16,27 +16,29 @@
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider", "model_id", "revision"],
+      "required": ["model_id", "revision"],
       "properties": {
-        "provider": {"type": "string", "minLength": 1, "maxLength": 160},
+        "publisher_label": {"type": ["string", "null"], "maxLength": 240},
         "model_id": {"type": "string", "minLength": 1, "maxLength": 240},
         "revision": {"type": "string", "minLength": 1, "maxLength": 240},
         "quantization": {"type": ["string", "null"], "maxLength": 160},
+        "modalities": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 80}},
         "context_window_tokens": {"type": ["integer", "null"], "minimum": 1}
       }
     },
     "interface": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "runtime_label"],
+      "required": ["adapter_id", "adapter_revision", "transport_family", "runtime_label"],
       "properties": {
-        "kind": {
-          "type": "string",
-          "enum": ["ollama", "openai_compatible", "openai", "anthropic", "gemini", "openrouter", "llama_cpp", "vllm", "sglang", "agent_harness", "imported_result", "custom"]
-        },
+        "adapter_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,159}$"},
+        "adapter_revision": {"type": "string", "minLength": 1, "maxLength": 240},
+        "transport_family": {"type": "string", "minLength": 1, "maxLength": 160},
         "runtime_label": {"type": "string", "minLength": 1, "maxLength": 160},
         "runtime_revision": {"type": ["string", "null"], "maxLength": 240},
-        "endpoint_label": {"type": ["string", "null"], "maxLength": 160}
+        "endpoint_label": {"type": ["string", "null"], "maxLength": 160},
+        "capabilities": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 120}},
+        "extension": {"type": ["object", "null"]}
       }
     },
     "benchmark": {
