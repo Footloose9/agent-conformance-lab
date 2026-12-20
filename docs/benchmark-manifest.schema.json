@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/docs/benchmark-manifest.schema.json",
+  "title": "Agent Conformance Lab benchmark run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "observed_at_utc", "model", "interface", "benchmark", "execution", "provenance"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
+    "observed_at_utc": {"type": "string", "format": "date-time"},
+    "classification": {
+      "type": "string",
+      "enum": ["MEASURED_LOCAL", "MEASURED_HOSTED", "IMPORTED_PUBLIC_RESULT", "SYNTHETIC_FIXTURE", "HYPOTHESIS", "INVALIDATED", "UNKNOWN"]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model_id", "revision"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 160},
+        "model_id": {"type": "string", "minLength": 1, "maxLength": 240},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 240},
+        "quantization": {"type": ["string", "null"], "maxLength": 160},
+        "context_window_tokens": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "runtime_label"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["ollama", "openai_compatible", "openai", "anthropic", "gemini", "openrouter", "llama_cpp", "vllm", "sglang", "agent_harness", "imported_result", "custom"]
+        },
+        "runtime_label": {"type": "string", "minLength": 1, "maxLength": 160},
+        "runtime_revision": {"type": ["string", "null"], "maxLength": 240},
+        "endpoint_label": {"type": ["string", "null"], "maxLength": 160}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suite_id", "suite_revision", "harness_id", "harness_revision"],
+      "properties": {
+        "suite_id": {"type": "string", "minLength": 1, "maxLength": 240},
+        "suite_revision": {"type": "string", "minLength": 1, "maxLength": 240},
+        "task_ids": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "harness_id": {"type": "string", "minLength": 1, "maxLength": 240},
+        "harness_revision": {"type": "string", "minLength": 1, "maxLength": 240},
+        "scoring_revision": {"type": ["string", "null"], "maxLength": 240}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architecture", "seed", "temperature", "max_output_tokens"],
+      "properties": {
+        "os": {"type": "string", "minLength": 1, "maxLength": 160},
+        "architecture": {"type": "string", "minLength": 1, "maxLength": 80},
+        "hardware_label": {"type": ["string", "null"], "maxLength": 240},
+        "runtime_versions": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 240}},
+        "seed": {"type": ["integer", "null"]},
+        "temperature": {"type": ["number", "null"], "minimum": 0},
+        "max_output_tokens": {"type": "integer", "minimum": 1},
+        "timeout_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "concurrency": {"type": "integer", "minimum": 1}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_class", "source_urls"],
+      "properties": {
+        "source_class": {"type": "string", "enum": ["PUBLIC_UPSTREAM", "PUBLIC_RESULT", "LOCAL_MODEL", "LOCAL_HARNESS", "SYNTHETIC"]},
+        "source_urls": {"type": "array", "items": {"type": "string", "format": "uri"}},
+        "license": {"type": ["string", "null"], "maxLength": 240},
+        "raw_output_policy": {"type": "string", "enum": ["PUBLIC_SANITIZED", "PRIVATE_RETAINED", "NOT_RETAINED"]}
+      }
+    },
+    "metrics": {"type": "object", "additionalProperties": {"type": "number"}},
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "count"],
+        "properties": {
+          "kind": {"type": "string", "minLength": 1, "maxLength": 160},
+          "count": {"type": "integer", "minimum": 1},
+          "notes": {"type": ["string", "null"], "maxLength": 1000}
+        }
+      }
+    }
+  }
+}
