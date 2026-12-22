@@ -200,7 +200,7 @@ def execute_structural_case(
     *,
     operation_revision: str = STRUCTURAL_OPERATION_REVISION,
 ) -> StructuralTrace:
-    """Execute a closed operation list against one immutable state snapshot."""
+    """Execute a closed operation list against one declared state snapshot."""
 
     if not isinstance(operations, Sequence) or isinstance(operations, (str, bytes)):
         raise StructuralStateError("operations must be a sequence")
