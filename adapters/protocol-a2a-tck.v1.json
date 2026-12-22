@@ -25,12 +25,13 @@
     "output_artifacts": [
       "typed-run-result",
       "normalized-trace",
-      "compatibility-report-reference"
+      "compatibility-report-reference",
+      "offline-qualification-fixture-summary"
     ],
     "declared_protocols": [
       "A2A"
     ],
-    "notes": "Proposed adapter. The TCK revision is pinned above and the A2A protocol reference is pinned to bdd9c9edfaeb11c33714fee059bd73c65ddda4d9. Transport selection and RFC 2119 requirement level must be recorded for every run."
+    "notes": "Proposed adapter. The TCK revision is pinned above and the A2A protocol reference is pinned to bdd9c9edfaeb11c33714fee059bd73c65ddda4d9. An offline qualification fixture validates transport, RFC 2119 requirement levels, and outcome bookkeeping; it does not execute the TCK or contact an endpoint."
   },
   "execution": {
     "mode": "manual-opt-in",
@@ -46,12 +47,13 @@
   "evidence": {
     "status": "proposed",
     "test_commands": [
-      "not yet implemented"
+      "python -m unittest discover -s tests -p 'test_a2a_qualification_fixture.py' -v"
     ],
     "limitations": [
       "A2A compatibility is a protocol result, not an intelligence, safety, or general interoperability score.",
       "Transport coverage must identify gRPC, JSON-RPC, or HTTP+JSON explicitly.",
-      "No credentials, live targets, or result imports are included by this manifest."
+      "No credentials, live targets, or result imports are included by this manifest.",
+      "The offline fixture qualifies evidence bookkeeping only; protocol conformance remains unestablished."
     ]
   },
   "governance": {
@@ -60,7 +62,8 @@
     "public_artifacts": [
       "adapter manifest",
       "future sanitized run result",
-      "future compatibility report reference"
+      "future compatibility report reference",
+      "offline qualification fixture and summary"
     ],
     "excluded_material": [
       "production credentials",
