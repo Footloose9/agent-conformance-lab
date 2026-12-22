@@ -25,6 +25,8 @@ def projected(trace):
     value = trace.to_mapping()
     for key in ("schema_revision", "state_digest", "operation_revision", "trace_digest"):
         value.pop(key, None)
+    if "error" in value:
+        value["error"] = {"code": value["error"]["code"]}
     return value
 
 
