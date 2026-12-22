@@ -139,6 +139,8 @@ The first scoped implementation is the [lm-evaluation-harness synthetic aggregat
 
 The [LightEval aggregate format probe](LIGHTEVAL_AGGREGATE_PROBE.md) is the independent second framework format, preserving named task/few-shot rows and refusing suite/group averages as individual results.
 
+The [Inspect AI JSON aggregate probe](INSPECT_AI_AGGREGATE_PROBE.md) adds a third independent framework format, selecting a unique scorer entry and retaining task, reducer and sample-completion declarations without executing log code.
+
 ## Initial local cohort
 
 The Launchpad currently exposes several local model tags. They are an initial test cohort, not a permanent leaderboard. Every run records the exact model identity, resolved revision, adapter identity, runtime revision, and hardware conditions.
