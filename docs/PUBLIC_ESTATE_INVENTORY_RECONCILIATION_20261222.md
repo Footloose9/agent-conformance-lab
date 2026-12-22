@@ -14,8 +14,8 @@ At 2026-12-22 UTC:
 
 1. Enumerate repositories visible to the authenticated `Footloose9` GitHub account.
 2. Record visibility and default branch for the returned repositories.
-3. Independently request the public API resource for each public repository named below.
-4. Request the exact historical paths from the prior public ledger.
+3. Use the returned account metadata as the bounded source for the seven-entry public inventory; issue direct public API requests for a current public control and for the exact historical paths from the prior ledger.
+4. Preserve the distinction between account enumeration and direct resource availability.
 5. Treat an HTTP 404 at an exact path as `NOT_CURRENTLY_RESOLVABLE`, not as proof of deletion, renaming, transfer, or privatization.
 6. Preserve the prior ledger and all historical conclusions; add this reconciliation as a separate dated record.
 
