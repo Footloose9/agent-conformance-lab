@@ -141,6 +141,8 @@ The [LightEval aggregate format probe](LIGHTEVAL_AGGREGATE_PROBE.md) is the inde
 
 The [Inspect AI JSON aggregate probe](INSPECT_AI_AGGREGATE_PROBE.md) adds a third independent framework format, selecting a unique scorer entry and retaining task, reducer and sample-completion declarations without executing log code.
 
+The [Harbor single-trial format probe](HARBOR_TRIAL_FORMAT_PROBE.md) qualifies a fourth framework format. It keeps declared package task locks, legacy checksums, agent/model identities, rewards and resource usage separate; real Terminal-Bench result admission remains unqualified.
+
 ## Initial local cohort
 
 The Launchpad currently exposes several local model tags. They are an initial test cohort, not a permanent leaderboard. Every run records the exact model identity, resolved revision, adapter identity, runtime revision, and hardware conditions.

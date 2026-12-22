@@ -15,6 +15,7 @@ _SUBJECT_FIELDS = (
     "subject_id", "source_revision", "model_id", "model_revision", "backend",
     "task_id", "task_name", "task_result_key", "task_revision", "score_name",
     "scorer_id", "scorer_revision", "reducer",
+    "agent_id", "agent_revision", "trial_id", "verifier_environment_mode",
 )
 _SUBJECT_COUNT_FIELDS = (
     "fewshot_count", "fewshot_seed_count", "original_sample_count",
