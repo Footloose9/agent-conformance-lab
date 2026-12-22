@@ -6,11 +6,8 @@ No upstream package, dataset, model, or result is downloaded or executed.
 from __future__ import annotations
 
 import hashlib
-import json
-import math
-import re
-from typing import Any
 
+from .aggregate_format import _identifier, _integer, _number, _object, parse_aggregate
 from .benchmark_source_registry import BenchmarkSourceRegistry
 from .import_results import ResultImportError, import_public_payload
 from .result_store import AppendOnlyResultStore
@@ -19,52 +16,6 @@ SOURCE_ID = "upstream.eleutherai.lm-evaluation-harness"
 SOURCE_REVISION = "2b2c5eab4806f2f54d4131289a6eadb01eb50d69"
 SOURCE_REF = "https://github.com/EleutherAI/lm-evaluation-harness"
 FORMAT_REVISION = "synthetic-aggregate-r1"
-_IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}")
-
-
-def _object(value: Any, label: str) -> dict:
-    if not isinstance(value, dict):
-        raise ResultImportError(f"{label} must be an object")
-    return value
-
-
-def _identifier(value: Any, label: str) -> str:
-    if not isinstance(value, str) or not _IDENTIFIER.fullmatch(value):
-        raise ResultImportError(f"{label} must be a bounded identifier")
-    return value
-
-
-def _integer(value: Any, label: str) -> int:
-    if type(value) is not int or value < 0:
-        raise ResultImportError(f"{label} must be a nonnegative integer")
-    return value
-
-
-def _number(value: Any, label: str) -> float | int:
-    if type(value) not in (float, int):
-        raise ResultImportError(f"{label} must be a finite number")
-    try:
-        finite = math.isfinite(value)
-    except OverflowError:
-        finite = False
-    if not finite:
-        raise ResultImportError(f"{label} must be a finite number")
-    return value
-
-
-def _pairs(pairs: list[tuple[str, Any]]) -> dict:
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ResultImportError("duplicate JSON object member")
-        result[key] = value
-    return result
-
-
-def _constant(_: str) -> None:
-    raise ResultImportError("nonfinite JSON constant")
-
-
 def import_synthetic_aggregate(
     raw: bytes,
     store: AppendOnlyResultStore,
@@ -81,13 +32,7 @@ def import_synthetic_aggregate(
     The import records selected fields and a digest of the original bytes.
     It does not retain raw prompts, model arguments, or task configurations.
     """
-    if not isinstance(raw, bytes):
-        raise ResultImportError("aggregate must be supplied as bytes")
-    try:
-        value = json.loads(raw, object_pairs_hook=_pairs, parse_constant=_constant)
-    except (UnicodeError, ValueError, RecursionError) as error:
-        raise ResultImportError("invalid aggregate JSON") from error
-    document = _object(value, "aggregate")
+    document = parse_aggregate(raw)
     if document.get("git_hash") != SOURCE_REVISION:
         raise ResultImportError("unsupported declared upstream revision")
     task = _identifier(task, "task")
