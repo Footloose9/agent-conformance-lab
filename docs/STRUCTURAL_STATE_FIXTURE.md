@@ -1,7 +1,7 @@
 # Structural-state synthetic fixture
 
 This fixture is the first bounded assimilation of the Kybern structural-state
-patterns into Agent Conformance Lab. It is a data-only, dependency-free
+patterns into Agent Conformance Lab. It is a data-driven, dependency-free
 qualification surface. It does not train or score a model, open a database,
 contact Prometheus, traverse a live graph, or make a provider claim.
 
