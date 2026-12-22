@@ -267,6 +267,10 @@ def execute_structural_case(
                     if right == 0:
                         raise _ExecutionFailure("DIVISION_BY_ZERO", "RATIO divisor is zero")
                     value = left / right
+                if isinstance(value, float):
+                    if not math.isfinite(value):
+                        raise _ExecutionFailure("TYPE_ERROR", "CALC result must be finite")
+                    value = round(value, 12)
                 registers[dst] = value
                 continue
 
