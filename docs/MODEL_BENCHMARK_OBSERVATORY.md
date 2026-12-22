@@ -135,6 +135,8 @@ not execution or automatic dependency promotion; unsupported sources stay in
 the index. This process may be repeated in coverage waves without a paid
 inference schedule.
 
+The first scoped implementation is the [lm-evaluation-harness synthetic aggregate format probe](LM_EVAL_AGGREGATE_PROBE.md). It qualifies only fixture conversion into the neutral result stream; real model execution, public result admission and comparability remain separate.
+
 ## Initial local cohort
 
 The Launchpad currently exposes several local model tags. They are an initial test cohort, not a permanent leaderboard. Every run records the exact model identity, resolved revision, adapter identity, runtime revision, and hardware conditions.
