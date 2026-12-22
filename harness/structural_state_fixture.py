@@ -1,0 +1,502 @@
+"""Dependency-free structural-state synthetic fixture.
+
+This module models a small, deterministic operation boundary over declared
+in-memory state. It does not load a model, contact a provider, open a database,
+or execute a live query. Its purpose is to qualify state binding, typed
+operations, explicit halts, and content-addressed traces for the Lab's
+synthetic capability cohort.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from .adapter_contract import RunResult, RunStatus
+from .provenance import find_secret_paths
+
+STRUCTURAL_OPERATION_REVISION = "structural-ir-v1"
+STRUCTURAL_ADAPTER_ID = "structural-state.synthetic"
+STRUCTURAL_ADAPTER_REVISION = "structural-state-v1"
+STRUCTURAL_COHORT = "structural-state-synthetic"
+
+_ALLOWED_OPS = frozenset(
+    {"LOOKUP", "CALC", "EMIT", "HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}
+)
+_ALLOWED_CALC = frozenset({"ADD", "SUB", "MUL", "RATIO"})
+_NUMERIC = (int, float)
+
+
+class StructuralStateError(ValueError):
+    """Raised only for malformed fixture declarations."""
+
+
+@dataclass(frozen=True)
+class StructuralState:
+    schema_revision: str
+    tables: Mapping[str, Mapping[str, Mapping[str, Any]]]
+
+    @classmethod
+    def from_mapping(cls, value: Mapping[str, Any]) -> "StructuralState":
+        if not isinstance(value, Mapping):
+            raise StructuralStateError("state must be an object")
+        if find_secret_paths(value):
+            raise StructuralStateError("state contains credential-like fields")
+        schema_revision = value.get("schema_revision")
+        tables = value.get("tables")
+        if not isinstance(schema_revision, str) or not schema_revision.strip():
+            raise StructuralStateError("state.schema_revision must be nonempty")
+        if not isinstance(tables, Mapping) or not tables:
+            raise StructuralStateError("state.tables must be a nonempty object")
+        normalized: dict[str, dict[str, dict[str, Any]]] = {}
+        for table_name, rows in tables.items():
+            if not isinstance(table_name, str) or not table_name.strip():
+                raise StructuralStateError("table names must be nonempty strings")
+            if not isinstance(rows, Mapping) or not rows:
+                raise StructuralStateError(f"table {table_name!r} must contain rows")
+            normalized_rows: dict[str, dict[str, Any]] = {}
+            for row_key, row in rows.items():
+                if not isinstance(row_key, str) or not row_key.strip():
+                    raise StructuralStateError("row keys must be nonempty strings")
+                if not isinstance(row, Mapping) or not row:
+                    raise StructuralStateError(f"row {table_name}.{row_key} must be an object")
+                if find_secret_paths(row):
+                    raise StructuralStateError("row contains credential-like fields")
+                normalized_rows[row_key] = dict(row)
+            normalized[table_name] = normalized_rows
+        return cls(schema_revision=schema_revision, tables=normalized)
+
+    def digest(self) -> str:
+        return _digest(
+            {"schema_revision": self.schema_revision, "tables": self.tables}
+        )
+
+
+@dataclass(frozen=True)
+class StructuralTrace:
+    status: str
+    schema_revision: str
+    state_digest: str
+    operation_revision: str
+    operations: tuple[Mapping[str, Any], ...]
+    outputs: tuple[Mapping[str, Any], ...] = ()
+    halt: Mapping[str, Any] | None = None
+    error: Mapping[str, Any] | None = None
+    trace_digest: str = ""
+
+    def to_mapping(self) -> dict[str, Any]:
+        value: dict[str, Any] = {
+            "status": self.status,
+            "schema_revision": self.schema_revision,
+            "state_digest": self.state_digest,
+            "operation_revision": self.operation_revision,
+            "operations": [dict(item) for item in self.operations],
+            "outputs": [dict(item) for item in self.outputs],
+        }
+        if self.halt is not None:
+            value["halt"] = dict(self.halt)
+        if self.error is not None:
+            value["error"] = dict(self.error)
+        value["trace_digest"] = self.trace_digest
+        return value
+
+
+class _ExecutionFailure(Exception):
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code = code
+        self.detail = detail
+
+
+def _digest(value: Any) -> str:
+    if find_secret_paths(value):
+        raise StructuralStateError("digest input contains credential-like fields")
+    try:
+        encoded = json.dumps(
+            value,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as error:
+        raise StructuralStateError("digest input must be finite JSON") from error
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+def _number(value: Any, label: str) -> float | int:
+    if isinstance(value, bool) or not isinstance(value, _NUMERIC):
+        raise _ExecutionFailure("TYPE_ERROR", f"{label} must be numeric")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise _ExecutionFailure("TYPE_ERROR", f"{label} must be finite")
+    return value
+
+
+def _resolve(
+    operand: Mapping[str, Any], registers: Mapping[str, Any]
+) -> Any:
+    if not isinstance(operand, Mapping):
+        raise _ExecutionFailure("MALFORMED_OPERAND", "operand must be an object")
+    if "literal" in operand:
+        return operand["literal"]
+    register = operand.get("register")
+    if not isinstance(register, str) or not register.strip():
+        raise _ExecutionFailure("MALFORMED_OPERAND", "operand needs literal or register")
+    if register not in registers:
+        raise _ExecutionFailure("UNDEFINED_REGISTER", f"register {register!r} is not defined")
+    value = registers[register]
+    field = operand.get("field")
+    if field is None:
+        return value
+    if not isinstance(value, Mapping) or field not in value:
+        raise _ExecutionFailure(
+            "INVALID_FIELD", f"register {register!r} has no field {field!r}"
+        )
+    return value[field]
+
+
+def _trace(
+    state: StructuralState,
+    *,
+    status: str,
+    operations: Sequence[Mapping[str, Any]],
+    outputs: Sequence[Mapping[str, Any]] = (),
+    halt: Mapping[str, Any] | None = None,
+    error: Mapping[str, Any] | None = None,
+    operation_revision: str = STRUCTURAL_OPERATION_REVISION,
+) -> StructuralTrace:
+    payload: dict[str, Any] = {
+        "status": status,
+        "schema_revision": state.schema_revision,
+        "state_digest": state.digest(),
+        "operation_revision": operation_revision,
+        "operations": [dict(item) for item in operations],
+        "outputs": [dict(item) for item in outputs],
+    }
+    if halt is not None:
+        payload["halt"] = dict(halt)
+    if error is not None:
+        payload["error"] = dict(error)
+    return StructuralTrace(
+        status=status,
+        schema_revision=state.schema_revision,
+        state_digest=payload["state_digest"],
+        operation_revision=operation_revision,
+        operations=tuple(payload["operations"]),
+        outputs=tuple(payload["outputs"]),
+        halt=None if halt is None else dict(halt),
+        error=None if error is None else dict(error),
+        trace_digest=_digest(payload),
+    )
+
+
+def execute_structural_case(
+    state: StructuralState,
+    operations: Sequence[Mapping[str, Any]],
+    *,
+    operation_revision: str = STRUCTURAL_OPERATION_REVISION,
+) -> StructuralTrace:
+    """Execute a closed operation list against one declared state snapshot."""
+
+    if not isinstance(operations, Sequence) or isinstance(operations, (str, bytes)):
+        raise StructuralStateError("operations must be a sequence")
+    registers: dict[str, Any] = {}
+    outputs: list[dict[str, Any]] = []
+    executed: list[Mapping[str, Any]] = []
+
+    try:
+        for operation in operations:
+            if not isinstance(operation, Mapping):
+                raise _ExecutionFailure("MALFORMED_OPERATION", "operation must be an object")
+            op = operation.get("op")
+            if op not in _ALLOWED_OPS:
+                raise _ExecutionFailure("UNKNOWN_OPERATION", f"unsupported operation {op!r}")
+            executed.append(dict(operation))
+
+            if op == "LOOKUP":
+                table = operation.get("table")
+                key_col = operation.get("key_col")
+                key_val = operation.get("key_val")
+                fields = operation.get("fields")
+                dst = operation.get("dst")
+                if not all(isinstance(item, str) and item.strip()
+                           for item in (table, key_col, key_val, dst)):
+                    raise _ExecutionFailure("MALFORMED_LOOKUP", "LOOKUP identifiers are required")
+                if not isinstance(fields, Sequence) or isinstance(fields, (str, bytes)):
+                    raise _ExecutionFailure("MALFORMED_LOOKUP", "LOOKUP fields must be a sequence")
+                if table not in state.tables:
+                    raise _ExecutionFailure("UNKNOWN_TABLE", f"table {table!r} is not declared")
+                rows = state.tables[table]
+                if key_val not in rows:
+                    raise _ExecutionFailure("MISSING_ROW", f"row {key_val!r} is absent")
+                row = rows[key_val]
+                if key_col not in row:
+                    raise _ExecutionFailure("UNKNOWN_KEY_COLUMN", f"column {key_col!r} is absent")
+                if row[key_col] != key_val:
+                    raise _ExecutionFailure("KEY_MISMATCH", f"row key does not match {key_col!r}")
+                selected: dict[str, Any] = {}
+                for field in fields:
+                    if not isinstance(field, str) or not field.strip():
+                        raise _ExecutionFailure("MALFORMED_LOOKUP", "field names are required")
+                    if field not in row:
+                        raise _ExecutionFailure("UNKNOWN_COLUMN", f"column {field!r} is absent")
+                    selected[field] = row[field]
+                registers[dst] = selected
+                continue
+
+            if op == "CALC":
+                dst = operation.get("dst")
+                function = operation.get("function")
+                if not isinstance(dst, str) or not dst.strip():
+                    raise _ExecutionFailure("MALFORMED_CALC", "CALC dst is required")
+                if function not in _ALLOWED_CALC:
+                    raise _ExecutionFailure("UNKNOWN_CALC", f"unsupported CALC {function!r}")
+                left = _number(_resolve(operation.get("left"), registers), "left operand")
+                right = _number(_resolve(operation.get("right"), registers), "right operand")
+                if function == "ADD":
+                    value = left + right
+                elif function == "SUB":
+                    value = left - right
+                elif function == "MUL":
+                    value = left * right
+                else:
+                    if right == 0:
+                        raise _ExecutionFailure("DIVISION_BY_ZERO", "RATIO divisor is zero")
+                    value = left / right
+                if isinstance(value, float):
+                    if not math.isfinite(value):
+                        raise _ExecutionFailure("TYPE_ERROR", "CALC result must be finite")
+                    value = round(value, 12)
+                registers[dst] = value
+                continue
+
+            if op == "EMIT":
+                source = operation.get("source")
+                value = _resolve(source, registers)
+                outputs.append({"source": dict(source), "value": value})
+                continue
+
+            if op == "HALT_CLARIFY":
+                missing = operation.get("missing")
+                candidate_ops = operation.get("candidate_ops", [])
+                if (not isinstance(missing, Sequence) or isinstance(missing, (str, bytes))
+                        or not missing
+                        or any(not isinstance(item, str) or not item.strip() for item in missing)):
+                    raise _ExecutionFailure("MALFORMED_HALT", "HALT_CLARIFY missing is required")
+                if (not isinstance(candidate_ops, Sequence)
+                        or isinstance(candidate_ops, (str, bytes))
+                        or any(item not in _ALLOWED_OPS for item in candidate_ops)):
+                    raise _ExecutionFailure("MALFORMED_HALT", "HALT_CLARIFY candidate_ops invalid")
+                return _trace(
+                    state,
+                    status="HALT_CLARIFY",
+                    operations=executed,
+                    halt={"missing": list(missing), "candidate_ops": list(candidate_ops)},
+                    operation_revision=operation_revision,
+                )
+
+            if op == "HALT_RESIDUAL":
+                span = operation.get("span")
+                if not isinstance(span, str) or not span.strip():
+                    raise _ExecutionFailure("MALFORMED_HALT", "HALT_RESIDUAL span is required")
+                return _trace(
+                    state,
+                    status="HALT_RESIDUAL",
+                    operations=executed,
+                    halt={"span": span},
+                    operation_revision=operation_revision,
+                )
+
+            concept = operation.get("concept")
+            if not isinstance(concept, str) or not concept.strip():
+                raise _ExecutionFailure("MALFORMED_OUT_OF_SCOPE", "concept is required")
+            return _trace(
+                state,
+                status="OUT_OF_SCOPE",
+                operations=executed,
+                halt={"concept": concept},
+                operation_revision=operation_revision,
+            )
+
+        if not outputs:
+            raise _ExecutionFailure("NO_EMIT", "operation list did not emit a result")
+        return _trace(
+            state,
+            status="OK",
+            operations=executed,
+            outputs=outputs,
+            operation_revision=operation_revision,
+        )
+    except _ExecutionFailure as error:
+        return _trace(
+            state,
+            status="ERROR",
+            operations=executed,
+            error={"code": error.code, "detail": error.detail},
+            operation_revision=operation_revision,
+        )
+
+
+def trace_to_run_result(
+    trace: StructuralTrace,
+    *,
+    run_id: str,
+    state: StructuralState,
+) -> RunResult:
+    """Map a structural trace into the existing typed result contract."""
+
+    if trace.state_digest != state.digest():
+        raise StructuralStateError("trace state digest does not match supplied state")
+    if trace.status == "OK":
+        status = RunStatus.COMPLETED
+        failures: tuple[Mapping[str, Any], ...] = ()
+    elif trace.status in {"HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}:
+        status = RunStatus.REFUSED
+        failures = ({"kind": "structural_halt", "status": trace.status},)
+    else:
+        status = RunStatus.FAILED
+        failures = ({"kind": "structural_error", "code": trace.error.get("code", "UNKNOWN")
+                     if trace.error else "UNKNOWN"},)
+
+    return RunResult(
+        run_id=run_id,
+        adapter_id=STRUCTURAL_ADAPTER_ID,
+        adapter_revision=STRUCTURAL_ADAPTER_REVISION,
+        status=status,
+        subject={
+            "cohort": STRUCTURAL_COHORT,
+            "schema_revision": state.schema_revision,
+            "state_digest": trace.state_digest,
+            "operation_revision": trace.operation_revision,
+        },
+        observation=trace.to_mapping(),
+        failures=failures,
+        receipts={
+            "structural_status": trace.status,
+            "state_digest": trace.state_digest,
+            "trace_digest": trace.trace_digest,
+            "operation_revision": trace.operation_revision,
+        },
+    )
+
+
+
+def trace_to_normalized_events(trace: StructuralTrace, *, run_id: str) -> dict[str, Any]:
+    """Render a redaction-first normalized trace from a structural result."""
+
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise StructuralStateError("run_id must be nonempty")
+    outcome = (
+        "completed"
+        if trace.status == "OK"
+        else "refused"
+        if trace.status in {"HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}
+        else "failed"
+    )
+    trace_id = trace.trace_digest
+    events = [
+        {
+            "event_id": "evt-001",
+            "sequence": 1,
+            "kind": "run-start",
+            "timestamp": "synthetic:0001",
+            "status": "emitted",
+            "actor": {"kind": "runner", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "data": {"cohort": STRUCTURAL_COHORT},
+        },
+        {
+            "event_id": "evt-002",
+            "sequence": 2,
+            "kind": "adapter-start",
+            "timestamp": "synthetic:0002",
+            "status": "emitted",
+            "actor": {"kind": "system", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "parent_event_id": "evt-001",
+            "data": {
+                "schema_revision": trace.schema_revision,
+                "state_digest": trace.state_digest,
+                "operation_revision": trace.operation_revision,
+            },
+        },
+        {
+            "event_id": "evt-003",
+            "sequence": 3,
+            "kind": "scorer-result",
+            "timestamp": "synthetic:0003",
+            "status": "observed",
+            "actor": {"kind": "evaluator", "id": "structural-trace-exact"},
+            "visibility": "public",
+            "parent_event_id": "evt-002",
+            "data": {
+                "structural_status": trace.status,
+                "trace_digest": trace.trace_digest,
+            },
+        },
+        {
+            "event_id": "evt-004",
+            "sequence": 4,
+            "kind": "run-end",
+            "timestamp": "synthetic:0004",
+            "status": "emitted",
+            "actor": {"kind": "runner", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "parent_event_id": "evt-003",
+            "data": {"outcome": outcome, "trace_digest": trace.trace_digest},
+        },
+    ]
+    return {
+        "schema_version": "agent-conformance-lab.trace-event.v1",
+        "trace": {
+            "trace_id": trace_id,
+            "run_id": run_id,
+            "publication_status": "public-sanitized",
+            "redaction_policy": "raw state, prompts, outputs and credentials excluded; digests only",
+        },
+        "events": events,
+    }
+
+
+def load_structural_manifest(path: str | Path) -> tuple[dict[str, Any], ...]:
+    """Load and validate the data-only structural fixture manifest."""
+
+    try:
+        value = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise StructuralStateError("cannot load structural fixture manifest") from error
+    if find_secret_paths(value):
+        raise StructuralStateError("manifest contains credential-like fields")
+    tasks = value.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
+        raise StructuralStateError("manifest.tasks must be nonempty")
+    cases: list[dict[str, Any]] = []
+    for task in tasks:
+        if not isinstance(task, Mapping):
+            raise StructuralStateError("manifest task must be an object")
+        task_id = task.get("task_id")
+        task_input = task.get("input")
+        expected = task.get("expected_output")
+        task_revision = task.get("task_revision")
+        if (not isinstance(task_id, str) or not task_id.strip()
+                or not isinstance(task_revision, str) or not task_revision.strip()
+                or not isinstance(task_input, Mapping)
+                or not isinstance(expected, Mapping)):
+            raise StructuralStateError("structural task shape is invalid")
+        state = StructuralState.from_mapping(task_input.get("state"))
+        operations = task_input.get("operations")
+        if (not isinstance(operations, Sequence) or isinstance(operations, (str, bytes))
+                or any(not isinstance(op, Mapping) for op in operations)):
+            raise StructuralStateError(f"{task_id}: operations must be a sequence of objects")
+        cases.append({
+            "task_id": task_id,
+            "task_revision": task_revision,
+            "state": state,
+            "operations": tuple(dict(op) for op in operations),
+            "expected_output": dict(expected),
+        })
+    return tuple(cases)

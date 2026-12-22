@@ -958,9 +958,42 @@
         }
       },
       "maintenance_evidence": "Public non-archived repository; GitHub pushed_at 2026-12-22T18:43:55Z; twenty-one open issues observed on review date. This is not a maintenance or performance certification."
+    },
+    {
+      "source_id": "agent-conformance-lab.structural-state-v1",
+      "source_revision": "r1",
+      "title": "Agent Conformance Lab structural-state synthetic fixture",
+      "source_kind": "synthetic-structural-state-benchmark",
+      "source_refs": [
+        "benchmarks/structural-state-v1/manifest.json",
+        "harness/structural_state_fixture.py",
+        "docs/STRUCTURAL_STATE_FIXTURE.md"
+      ],
+      "license": "MIT",
+      "license_status": "OBSERVED_REPOSITORY_LICENSE",
+      "scope": {
+        "modality": "structured-state",
+        "execution": "offline-in-memory-deterministic"
+      },
+      "evidence_status": "SYNTHETIC_FIXTURE",
+      "limitations": [
+        "This fixture does not train or score a model.",
+        "The operation subset is LOOKUP, CALC, EMIT, HALT_CLARIFY, HALT_RESIDUAL and OUT_OF_SCOPE; joins, graph traversal and PromQL are out of scope.",
+        "Counterfactual binding and trace validation are deterministic fixture evidence, not proof of external execution authenticity.",
+        "No external database, provider, credential, live ledger or write operation is used."
+      ],
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-22",
+          "repository": "Footloose9/agent-conformance-lab",
+          "default_branch": "main",
+          "method": "Repository-owned manifest, dependency-free fixture implementation and offline tests"
+        }
+      },
+      "qualification_status": "SYNTHETIC_ONLY"
     }
   ],
   "reviewed_on": "2026-12-22",
-  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary.",
-  "registry_commit_note": "Previous adapter/TCK review states preserved. R003 adds Kybern Workshop and Kybern Model Lab as cataloged discovery / qualified-for-adapter-review records. Their structural-state patterns are routed to a future synthetic capability track; no dependency, source, data, checkpoint or result admission follows from this registry update."
+  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary. R004 adds the repository-owned structural-state synthetic fixture as a separate non-comparable cohort; no external source rights or result admission is implied.",
+  "registry_commit_note": "Previous adapter/TCK and R003 source-pin states preserved. R004 adds a repository-owned structural-state fixture with deterministic in-memory execution, explicit halts/errors, counterfactual state binding and normalized trace output. It does not qualify a model, provider, graph backend, PromQL implementation or external execution."
 }
