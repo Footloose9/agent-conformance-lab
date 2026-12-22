@@ -236,6 +236,8 @@ def execute_structural_case(
                 row = rows[key_val]
                 if key_col not in row:
                     raise _ExecutionFailure("UNKNOWN_KEY_COLUMN", f"column {key_col!r} is absent")
+                if row[key_col] != key_val:
+                    raise _ExecutionFailure("KEY_MISMATCH", f"row key does not match {key_col!r}")
                 selected: dict[str, Any] = {}
                 for field in fields:
                     if not isinstance(field, str) or not field.strip():
