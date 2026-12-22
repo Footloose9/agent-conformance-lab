@@ -475,17 +475,20 @@ def load_structural_manifest(path: str | Path) -> tuple[dict[str, Any], ...]:
         task_id = task.get("task_id")
         task_input = task.get("input")
         expected = task.get("expected_output")
+        task_revision = task.get("task_revision")
         if (not isinstance(task_id, str) or not task_id.strip()
+                or not isinstance(task_revision, str) or not task_revision.strip()
                 or not isinstance(task_input, Mapping)
                 or not isinstance(expected, Mapping)):
             raise StructuralStateError("structural task shape is invalid")
         state = StructuralState.from_mapping(task_input.get("state"))
         operations = task_input.get("operations")
-        if not isinstance(operations, Sequence) or isinstance(operations, (str, bytes)):
-            raise StructuralStateError(f"{task_id}: operations must be a sequence")
+        if (not isinstance(operations, Sequence) or isinstance(operations, (str, bytes))
+                or any(not isinstance(op, Mapping) for op in operations)):
+            raise StructuralStateError(f"{task_id}: operations must be a sequence of objects")
         cases.append({
             "task_id": task_id,
-            "task_revision": task.get("task_revision"),
+            "task_revision": task_revision,
             "state": state,
             "operations": tuple(dict(op) for op in operations),
             "expected_output": dict(expected),
