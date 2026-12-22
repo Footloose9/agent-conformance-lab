@@ -58,3 +58,53 @@ From the repository root:
     python -m unittest discover -s tests -p 'test_structural_state_fixture.py' -v
 
 The test is offline and uses no third-party package or credential.
+
+
+## Evidence-store and replay binding
+
+The fixture can now run through the Lab's generic lifecycle and append one
+typed result to the existing hash-linked JSONL store:
+
+    from harness.benchmark_executor import verify_execution_evidence
+    from harness.result_store import AppendOnlyResultStore
+    from harness.structural_state_fixture import (
+        append_structural_fixture_evidence,
+        load_structural_benchmark_manifest,
+        verify_structural_fixture_replay,
+    )
+
+    manifest = load_structural_benchmark_manifest(
+        "benchmarks/structural-state-v1/manifest.json"
+    )
+    store = AppendOnlyResultStore("results/structural-state-v1.jsonl")
+    record_id = append_structural_fixture_evidence(
+        store,
+        manifest,
+        "lookup.calc.sub",
+        {
+            "source": "benchmarks/structural-state-v1/manifest.json",
+            "source_revision": "r1",
+            "observed_at": "fixture:offline",
+            "classification": "synthetic-reproduction",
+            "method": "dependency-free structural adapter replay",
+            "limitations": ["not a model or provider benchmark"],
+        },
+        recorded_at="fixture:recorded",
+    )
+    verification = verify_structural_fixture_replay(
+        store,
+        record_id,
+        manifest,
+        "lookup.calc.sub",
+        expected_provenance_fields={"source_revision": "r1"},
+    )
+
+The result store persists the typed result, receipts, evaluation identity, and
+content digests; it intentionally omits the transient raw observation. Replay
+re-executes the same dependency-free fixture and requires the request, task,
+result, evaluation, and observation digests to match. fixture_replay_verified
+therefore means deterministic reproduction of the declared fixture only. It
+does not authenticate a provider, model, execution environment, operator, or
+external data source. The generic verification flags
+execution_authenticity_verified: false and comparable: false remain
+unchanged.

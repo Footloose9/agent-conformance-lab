@@ -269,11 +269,15 @@ def verify_execution_evidence(store: AppendOnlyResultStore, expected_record_id: 
 def execute_manifest(
     manifest: BenchmarkManifest,
     adapter_factory: Callable[[], BenchmarkAdapter],
+    evaluator: Callable[[BenchmarkManifest, BenchmarkTask, RunResult], EvaluationResult]
+    = evaluate_task,
 ) -> tuple[BenchmarkExecution, ...]:
-    """Run all tasks through a replaceable adapter factory.
+    """Run all tasks through a replaceable adapter factory and evaluator.
 
     The factory is invoked once per task so adapter-owned state cannot silently
-    leak between task executions. The returned records remain task-level.
+    leak between task executions. The default evaluator preserves the original
+    generic behavior; a bounded fixture may supply a deterministic projection
+    without changing the neutral result or binding schemas.
     """
 
     executions: list[BenchmarkExecution] = []
@@ -285,7 +289,7 @@ def execute_manifest(
         except (TypeError, ValueError, RecursionError):
             captured = None
         result = run(adapter, request)
-        evaluation = evaluate_task(manifest, task, result)
+        evaluation = evaluator(manifest, task, result)
         executions.append(
             BenchmarkExecution(
                 task=task,

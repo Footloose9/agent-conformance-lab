@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import importlib.util
 import json
 from pathlib import Path
@@ -7,12 +8,18 @@ import tempfile
 import unittest
 
 from harness.adapter_contract import RunStatus, validate_result
+from harness.result_store import AppendOnlyResultStore
+from harness.synthetic_benchmark import load_manifest
 from harness.structural_state_fixture import (
     StructuralState,
     execute_structural_case,
+    execute_structural_manifest,
+    append_structural_fixture_evidence,
     load_structural_manifest,
+    load_structural_benchmark_manifest,
     trace_to_normalized_events,
     trace_to_run_result,
+    verify_structural_fixture_replay,
 )
 
 
@@ -158,6 +165,93 @@ class StructuralStateFixtureTests(unittest.TestCase):
             path = Path(directory) / "trace.json"
             path.write_text(json.dumps(document), encoding="utf-8")
             validator.validate_trace(path)
+
+    def test_manifest_runs_through_neutral_adapter_and_binds_each_case(self):
+        executions = execute_structural_manifest(MANIFEST)
+        self.assertEqual(len(executions), 6)
+        by_task = {item.task.task_id: item for item in executions}
+        self.assertEqual(
+            by_task["lookup.calc.sub"].evaluation.metrics["exact_structure_match"],
+            1.0,
+        )
+        self.assertEqual(
+            by_task["lookup.calc.counterfactual"].evaluation.metrics["exact_structure_match"],
+            1.0,
+        )
+        for task_id in ("halt.clarify", "halt.residual", "out-of-scope.external-action",
+                        "reject.unknown-table"):
+            self.assertIsNotNone(by_task[task_id].binding)
+            self.assertFalse(by_task[task_id].evaluation.scoreable)
+            self.assertEqual(by_task[task_id].evaluation.metrics, {})
+        self.assertEqual(
+            by_task["reject.unknown-table"].result.receipts["structural_status"],
+            "ERROR",
+        )
+
+    def test_structural_result_round_trip_replays_without_authenticity_claim(self):
+        manifest = load_structural_benchmark_manifest(MANIFEST)
+        provenance = {
+            "source": "benchmarks/structural-state-v1/manifest.json",
+            "source_revision": "r1",
+            "observed_at": "fixture:offline",
+            "classification": "synthetic-reproduction",
+            "method": "dependency-free structural adapter replay",
+            "limitations": ["not a model or provider benchmark"],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            record_id = append_structural_fixture_evidence(
+                store, manifest, "lookup.calc.sub", provenance,
+                recorded_at="fixture:recorded",
+            )
+            verification = verify_structural_fixture_replay(
+                store, record_id, manifest, "lookup.calc.sub",
+                expected_provenance_fields={"source_revision": "r1"},
+            )
+            self.assertTrue(verification["content_binding_verified"])
+            self.assertTrue(verification["fixture_replay_verified"])
+            self.assertFalse(verification["execution_authenticity_verified"])
+            self.assertFalse(verification["comparable"])
+            record = list(store.read())[0]
+            self.assertNotIn("observation", record["result"])
+            self.assertEqual(record["provenance"]["source_revision"], "r1")
+
+    def test_structural_replay_rejects_wrong_task_pin(self):
+        manifest = load_manifest(MANIFEST)
+        provenance = {
+            "source": "benchmarks/structural-state-v1/manifest.json",
+            "source_revision": "r1",
+            "observed_at": "fixture:offline",
+            "classification": "synthetic-reproduction",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            record_id = append_structural_fixture_evidence(
+                store, manifest, "lookup.calc.sub", provenance,
+                recorded_at="fixture:recorded",
+            )
+            with self.assertRaises(ValueError):
+                verify_structural_fixture_replay(
+                    store, record_id, manifest, "lookup.calc.counterfactual",
+                )
+
+    def test_structural_evidence_rejects_unpinned_manifest(self):
+        manifest = load_manifest(MANIFEST)
+        altered = replace(manifest, scorer_id="exact-structure-match")
+        provenance = {
+            "source": "benchmarks/structural-state-v1/manifest.json",
+            "source_revision": "r1",
+            "observed_at": "fixture:offline",
+            "classification": "synthetic-reproduction",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            with self.assertRaises(ValueError):
+                append_structural_fixture_evidence(
+                    store, altered, "lookup.calc.sub", provenance,
+                    recorded_at="fixture:recorded",
+                )
+            self.assertFalse(store.path.exists())
 
     def test_credential_like_state_is_rejected(self):
         with self.assertRaises(ValueError):

@@ -9,20 +9,36 @@ synthetic capability cohort.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .adapter_contract import RunResult, RunStatus
+from .adapter_contract import AdapterDescriptor, RunRequest, RunResult, RunStatus
+from .benchmark_contract import (
+    BenchmarkManifest,
+    BenchmarkTask,
+    EvaluationResult,
+    exact_structure_metrics,
+)
+from .benchmark_executor import (
+    BenchmarkExecution,
+    append_execution_evidence,
+    execute_manifest,
+    verify_execution_evidence,
+)
+from .result_store import AppendOnlyResultStore
 from .provenance import find_secret_paths
 
 STRUCTURAL_OPERATION_REVISION = "structural-ir-v1"
 STRUCTURAL_ADAPTER_ID = "structural-state.synthetic"
 STRUCTURAL_ADAPTER_REVISION = "structural-state-v1"
 STRUCTURAL_COHORT = "structural-state-synthetic"
+STRUCTURAL_BENCHMARK_REVISION = "r1"
+STRUCTURAL_SCORER_ID = "structural-trace-exact"
+STRUCTURAL_SCORER_REVISION = "r1"
 
 _ALLOWED_OPS = frozenset(
     {"LOOKUP", "CALC", "EMIT", "HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}
@@ -500,3 +516,267 @@ def load_structural_manifest(path: str | Path) -> tuple[dict[str, Any], ...]:
             "expected_output": dict(expected),
         })
     return tuple(cases)
+
+
+class StructuralStateAdapter:
+    """Offline adapter exposing the fixture through the neutral lifecycle."""
+
+    def __init__(self) -> None:
+        self.descriptor = AdapterDescriptor(
+            adapter_id=STRUCTURAL_ADAPTER_ID,
+            adapter_revision=STRUCTURAL_ADAPTER_REVISION,
+            transport_family="offline-structural-state",
+            capabilities=(
+                "typed-lookup",
+                "deterministic-calculation",
+                "explicit-halts",
+                "counterfactual-state",
+            ),
+            request_contract="agent-conformance-lab.structural-state.request.v1",
+            response_contract="agent-conformance-lab.structural-state.response.v1",
+            execution_policy={
+                "network": False,
+                "filesystem": False,
+                "external_side_effects": False,
+            },
+            provenance={
+                "source": "agent-conformance-lab",
+                "revision": STRUCTURAL_ADAPTER_REVISION,
+            },
+        )
+
+    def discover(self) -> AdapterDescriptor:
+        return self.descriptor
+
+    def prepare(self, request: RunRequest) -> None:
+        return None
+
+    def execute(self, request: RunRequest) -> RunResult:
+        task_input = request.task.get("input")
+        if not isinstance(task_input, Mapping):
+            return RunResult(
+                run_id=request.run_id,
+                adapter_id=self.descriptor.adapter_id,
+                adapter_revision=self.descriptor.adapter_revision,
+                status=RunStatus.FAILED,
+                failures=({"kind": "structural_declaration_error"},),
+                receipts={"structural_status": "ERROR"},
+            )
+        try:
+            state = StructuralState.from_mapping(task_input.get("state"))
+            operations = task_input.get("operations")
+            if (not isinstance(operations, Sequence)
+                    or isinstance(operations, (str, bytes))
+                    or any(not isinstance(item, Mapping) for item in operations)):
+                raise StructuralStateError("operations must be a sequence of objects")
+            trace = execute_structural_case(state, operations)
+            return trace_to_run_result(trace, run_id=request.run_id, state=state)
+        except StructuralStateError:
+            return RunResult(
+                run_id=request.run_id,
+                adapter_id=self.descriptor.adapter_id,
+                adapter_revision=self.descriptor.adapter_revision,
+                status=RunStatus.FAILED,
+                failures=({"kind": "structural_declaration_error"},),
+                receipts={"structural_status": "ERROR"},
+            )
+
+    def collect(self, result: RunResult) -> RunResult:
+        return result
+
+    def close(self) -> None:
+        return None
+
+
+def project_structural_observation(observation: Any) -> dict[str, Any]:
+    """Remove binding metadata before comparing the declared structural outcome."""
+    if not isinstance(observation, Mapping):
+        raise StructuralStateError("structural observation must be an object")
+    value = dict(observation)
+    for key in (
+        "schema_revision",
+        "state_digest",
+        "operation_revision",
+        "trace_digest",
+        "operations",
+    ):
+        value.pop(key, None)
+    error = value.get("error")
+    if isinstance(error, Mapping):
+        value["error"] = {"code": error.get("code")}
+    return value
+
+
+def evaluate_structural_task(
+    manifest: BenchmarkManifest,
+    task: BenchmarkTask,
+    result: RunResult,
+) -> EvaluationResult:
+    """Score only successful declared outcomes; retain halts/errors as typed evidence."""
+    identity = {
+        "task_id": task.task_id,
+        "task_revision": task.task_revision,
+        "scorer_id": manifest.scorer_id,
+        "scorer_revision": manifest.scorer_revision,
+    }
+    expected = task.expected_output
+    observed_status = result.receipts.get("structural_status")
+    expected_status = expected.get("status") if isinstance(expected, Mapping) else None
+    if observed_status != expected_status:
+        return EvaluationResult(
+            **identity,
+            scoreable=False,
+            reason="unexpected_structural_status",
+        )
+    if expected_status != "OK":
+        return EvaluationResult(
+            **identity,
+            scoreable=False,
+            reason="structural_status_observed",
+        )
+    if result.status is not RunStatus.COMPLETED or result.observation is None:
+        return EvaluationResult(
+            **identity,
+            scoreable=False,
+            reason="structural_observation_unavailable",
+        )
+    return EvaluationResult(
+        **identity,
+        scoreable=True,
+        metrics=exact_structure_metrics(
+            expected, project_structural_observation(result.observation)
+        ),
+    )
+
+
+def _validate_structural_manifest(manifest: BenchmarkManifest) -> BenchmarkManifest:
+    """Require the pinned structural fixture identity before execution or replay."""
+    expected = {
+        "benchmark_id": STRUCTURAL_COHORT,
+        "benchmark_revision": STRUCTURAL_BENCHMARK_REVISION,
+        "modality": "structured-state",
+        "scorer_id": STRUCTURAL_SCORER_ID,
+        "scorer_revision": STRUCTURAL_SCORER_REVISION,
+    }
+    if not isinstance(manifest, BenchmarkManifest) or any(
+        getattr(manifest, key, None) != value for key, value in expected.items()
+    ):
+        raise StructuralStateError("manifest is not the pinned structural fixture")
+    if not manifest.tasks:
+        raise StructuralStateError("structural manifest has no tasks")
+    for task in manifest.tasks:
+        if not isinstance(task.input, Mapping) or not isinstance(
+            task.expected_output, Mapping
+        ):
+            raise StructuralStateError("structural task is not data-only")
+        try:
+            StructuralState.from_mapping(task.input.get("state"))
+        except (StructuralStateError, TypeError):
+            raise StructuralStateError("structural task state is invalid")
+        operations = task.input.get("operations")
+        if (not isinstance(operations, Sequence)
+                or isinstance(operations, (str, bytes))
+                or any(not isinstance(item, Mapping) for item in operations)):
+            raise StructuralStateError("structural task operations are invalid")
+    return manifest
+
+
+def load_structural_benchmark_manifest(path: str | Path) -> BenchmarkManifest:
+    """Load the structural fixture through the generic manifest contract."""
+    # Import lazily to avoid a module cycle: synthetic_benchmark imports the
+    # generic executor, while this fixture supplies its bounded evaluator.
+    from .synthetic_benchmark import load_manifest
+
+    return _validate_structural_manifest(load_manifest(path))
+
+
+def execute_structural_manifest(path: str | Path) -> tuple[BenchmarkExecution, ...]:
+    """Execute all declared cases and capture content bindings for each."""
+    manifest = load_structural_benchmark_manifest(path)
+    return execute_manifest(
+        manifest,
+        StructuralStateAdapter,
+        evaluator=evaluate_structural_task,
+    )
+
+
+def _single_structural_task(
+    manifest: BenchmarkManifest, task_id: str
+) -> BenchmarkManifest:
+    tasks = tuple(task for task in manifest.tasks if task.task_id == task_id)
+    if len(tasks) != 1:
+        raise StructuralStateError("structural task is absent or ambiguous")
+    return replace(manifest, tasks=(tasks[0],))
+
+
+def append_structural_fixture_evidence(
+    store: AppendOnlyResultStore,
+    manifest: BenchmarkManifest,
+    task_id: str,
+    provenance: Mapping[str, Any],
+    *,
+    recorded_at: str,
+) -> str:
+    """Persist one offline fixture result using the existing evidence store."""
+    _validate_structural_manifest(manifest)
+    single = _single_structural_task(manifest, task_id)
+    execution = execute_manifest(
+        single,
+        StructuralStateAdapter,
+        evaluator=evaluate_structural_task,
+    )[0]
+    return append_execution_evidence(
+        store,
+        single,
+        execution,
+        provenance,
+        recorded_at=recorded_at,
+    )
+
+
+def verify_structural_fixture_replay(
+    store: AppendOnlyResultStore,
+    expected_record_id: str,
+    manifest: BenchmarkManifest,
+    task_id: str,
+    *,
+    expected_provenance_fields: Mapping[str, Any] | None = None,
+) -> Mapping[str, Any]:
+    """Verify stored binding and reproduce the same fixture binding offline.
+
+    This confirms deterministic replay of the declared fixture only. It does
+    not authenticate a provider, model, execution environment, or operator.
+    """
+    _validate_structural_manifest(manifest)
+    verification = verify_execution_evidence(
+        store,
+        expected_record_id,
+        manifest,
+        task_id,
+        expected_provenance_fields=expected_provenance_fields,
+    )
+    single = _single_structural_task(manifest, task_id)
+    replay = execute_manifest(
+        single,
+        StructuralStateAdapter,
+        evaluator=evaluate_structural_task,
+    )[0]
+    if replay.binding is None:
+        raise StructuralStateError("structural replay did not produce a binding")
+    replay_digests = {
+        key: getattr(replay.binding, key)
+        for key in (
+            "request_digest",
+            "task_digest",
+            "result_digest",
+            "evaluation_digest",
+            "observation_digest",
+        )
+    }
+    if replay_digests != verification["binding_digests"]:
+        raise StructuralStateError("structural replay differs from stored binding")
+    return {
+        **verification,
+        "fixture_replay_verified": True,
+        "replayed_run_id": replay.result.run_id,
+    }
