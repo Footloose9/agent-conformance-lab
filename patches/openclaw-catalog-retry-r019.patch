@@ -140,3 +140,4 @@ index 58603fb..e724bd4 100644
        if (providers) {
          for (const provider of providers) {
            attempt.failedProviders[acquisitionKind].delete(provider);
+
