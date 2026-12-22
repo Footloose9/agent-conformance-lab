@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import importlib.util
 import json
 from pathlib import Path
@@ -233,6 +234,24 @@ class StructuralStateFixtureTests(unittest.TestCase):
                 verify_structural_fixture_replay(
                     store, record_id, manifest, "lookup.calc.counterfactual",
                 )
+
+    def test_structural_evidence_rejects_unpinned_manifest(self):
+        manifest = load_manifest(MANIFEST)
+        altered = replace(manifest, scorer_id="exact-structure-match")
+        provenance = {
+            "source": "benchmarks/structural-state-v1/manifest.json",
+            "source_revision": "r1",
+            "observed_at": "fixture:offline",
+            "classification": "synthetic-reproduction",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            store = AppendOnlyResultStore(Path(directory) / "results.jsonl")
+            with self.assertRaises(ValueError):
+                append_structural_fixture_evidence(
+                    store, altered, "lookup.calc.sub", provenance,
+                    recorded_at="fixture:recorded",
+                )
+            self.assertFalse(store.path.exists())
 
     def test_credential_like_state_is_rejected(self):
         with self.assertRaises(ValueError):
