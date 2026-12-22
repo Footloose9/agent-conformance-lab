@@ -36,6 +36,9 @@ STRUCTURAL_OPERATION_REVISION = "structural-ir-v1"
 STRUCTURAL_ADAPTER_ID = "structural-state.synthetic"
 STRUCTURAL_ADAPTER_REVISION = "structural-state-v1"
 STRUCTURAL_COHORT = "structural-state-synthetic"
+STRUCTURAL_BENCHMARK_REVISION = "r1"
+STRUCTURAL_SCORER_ID = "structural-trace-exact"
+STRUCTURAL_SCORER_REVISION = "r1"
 
 _ALLOWED_OPS = frozenset(
     {"LOOKUP", "CALC", "EMIT", "HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}
@@ -646,13 +649,45 @@ def evaluate_structural_task(
     )
 
 
+def _validate_structural_manifest(manifest: BenchmarkManifest) -> BenchmarkManifest:
+    """Require the pinned structural fixture identity before execution or replay."""
+    expected = {
+        "benchmark_id": STRUCTURAL_COHORT,
+        "benchmark_revision": STRUCTURAL_BENCHMARK_REVISION,
+        "modality": "structured-state",
+        "scorer_id": STRUCTURAL_SCORER_ID,
+        "scorer_revision": STRUCTURAL_SCORER_REVISION,
+    }
+    if not isinstance(manifest, BenchmarkManifest) or any(
+        getattr(manifest, key, None) != value for key, value in expected.items()
+    ):
+        raise StructuralStateError("manifest is not the pinned structural fixture")
+    if not manifest.tasks:
+        raise StructuralStateError("structural manifest has no tasks")
+    for task in manifest.tasks:
+        if not isinstance(task.input, Mapping) or not isinstance(
+            task.expected_output, Mapping
+        ):
+            raise StructuralStateError("structural task is not data-only")
+        try:
+            StructuralState.from_mapping(task.input.get("state"))
+        except (StructuralStateError, TypeError):
+            raise StructuralStateError("structural task state is invalid")
+        operations = task.input.get("operations")
+        if (not isinstance(operations, Sequence)
+                or isinstance(operations, (str, bytes))
+                or any(not isinstance(item, Mapping) for item in operations)):
+            raise StructuralStateError("structural task operations are invalid")
+    return manifest
+
+
 def load_structural_benchmark_manifest(path: str | Path) -> BenchmarkManifest:
     """Load the structural fixture through the generic manifest contract."""
     # Import lazily to avoid a module cycle: synthetic_benchmark imports the
     # generic executor, while this fixture supplies its bounded evaluator.
     from .synthetic_benchmark import load_manifest
 
-    return load_manifest(path)
+    return _validate_structural_manifest(load_manifest(path))
 
 
 def execute_structural_manifest(path: str | Path) -> tuple[BenchmarkExecution, ...]:
@@ -683,6 +718,7 @@ def append_structural_fixture_evidence(
     recorded_at: str,
 ) -> str:
     """Persist one offline fixture result using the existing evidence store."""
+    _validate_structural_manifest(manifest)
     single = _single_structural_task(manifest, task_id)
     execution = execute_manifest(
         single,
@@ -711,6 +747,7 @@ def verify_structural_fixture_replay(
     This confirms deterministic replay of the declared fixture only. It does
     not authenticate a provider, model, execution environment, or operator.
     """
+    _validate_structural_manifest(manifest)
     verification = verify_execution_evidence(
         store,
         expected_record_id,
