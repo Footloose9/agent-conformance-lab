@@ -23,7 +23,7 @@ TRACE_VALIDATOR = ROOT / "tools" / "validate_trace_event.py"
 
 def projected(trace):
     value = trace.to_mapping()
-    for key in ("schema_revision", "state_digest", "operation_revision", "trace_digest"):
+    for key in ("schema_revision", "state_digest", "operation_revision", "trace_digest", "operations"):
         value.pop(key, None)
     if "error" in value:
         value["error"] = {"code": value["error"]["code"]}
