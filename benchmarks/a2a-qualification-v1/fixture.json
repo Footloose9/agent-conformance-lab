@@ -1,0 +1,32 @@
+{
+  "schema_version": "agent-conformance-lab.a2a-qualification-fixture.v1",
+  "protocol_revision": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+  "tck_revision": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+  "transport": "http+json",
+  "network_accessed": false,
+  "evidence_classification": "synthetic-contract-fixture",
+  "scenarios": [
+    {
+      "scenario_id": "http-json.must.request-shape",
+      "requirement_level": "MUST",
+      "outcome": "pass"
+    },
+    {
+      "scenario_id": "http-json.must.expected-failure-baseline",
+      "requirement_level": "MUST",
+      "outcome": "expected_failure",
+      "failure_code": "MISSING_AGENT_CARD"
+    },
+    {
+      "scenario_id": "http-json.should.declared-transport",
+      "requirement_level": "SHOULD",
+      "outcome": "pass"
+    },
+    {
+      "scenario_id": "http-json.may.endpoint-not-contacted",
+      "requirement_level": "MAY",
+      "outcome": "not_run",
+      "reason": "The offline fixture does not contact an agent endpoint."
+    }
+  ]
+}
