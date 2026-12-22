@@ -336,7 +336,8 @@
       "title": "OpenTelemetry GenAI semantic conventions",
       "source_kind": "telemetry-semantic-standard",
       "source_refs": [
-        "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "https://github.com/open-telemetry/semantic-conventions/tree/c9e48b1d1af565454b73b9e14f0841bca4670ada/docs/gen-ai"
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "https://github.com/open-telemetry/semantic-conventions/tree/c9e48b1d1af565454b73b9e14f0841bca4670ada/docs/gen-ai"
       ],
       "license": null,
       "license_status": "REVIEW_REQUIRED",
@@ -879,9 +880,88 @@
         }
       },
       "maintenance_evidence": "GitHub repository archived=false; pushed_at=2026-11-10T13:07:21Z; observed 2026-12-20. This is not a maintenance or security certification."
+    },
+    {
+      "source_id": "upstream.supernovae.kybern-workshop",
+      "source_revision": "014e0e268c9089c685820fae24172368b621ebd3",
+      "title": "Kybern Workshop structural-state model experiments",
+      "source_kind": "structured-state-model-experiment",
+      "source_refs": [
+        "https://github.com/supernovae/kybern-workshop",
+        "https://github.com/supernovae/kybern-workshop/tree/014e0e268c9089c685820fae24172368b621ebd3",
+        "https://github.com/supernovae/kybern-workshop/blob/014e0e268c9089c685820fae24172368b621ebd3/LICENSE",
+        "https://github.com/supernovae/kybern-workshop/blob/014e0e268c9089c685820fae24172368b621ebd3/campaigns/darkmatter-zero/ARCHITECTURE.md"
+      ],
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
+      "scope": {
+        "modality": "structured-state-and-symbolic-execution",
+        "execution": "offline-counterfactual-sqlite"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Catalog entry only; no source code, recipe, dataset, checkpoint or result is imported.",
+        "The inspected public surface uses a deterministic SQLite micro-world; no Prometheus or graph-database implementation was observed in the inspected paths.",
+        "JOIN, FILTER and AGG appear as a documented future DarkMatter rung, not as a qualified capability in this entry.",
+        "Campaign records are scoped pilots; the documentation states that the final split remains unopened for the next qualification rung.",
+        "The root MIT license does not clear corpus text, model weights, dependencies, task data or generated artifacts."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-22",
+          "archived": false,
+          "pushed_at": "2026-12-22T19:47:13Z",
+          "default_branch": "main",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "5600c03d4d9cf52e07d8502e1dcd1faefbe58318",
+          "method": "GitHub repository metadata, exact default-branch commit, pinned license file, README and DarkMatter source-surface review"
+        }
+      },
+      "maintenance_evidence": "Public non-archived repository; GitHub pushed_at 2026-12-22T19:47:13Z; two open issues observed on review date. This is not a maintenance or performance certification."
+    },
+    {
+      "source_id": "upstream.supernovae.model-lab",
+      "source_revision": "c4940b7e32514d07e6d739324f4f5dd051c6bfbb",
+      "title": "Kybern Model Lab",
+      "source_kind": "model-training-and-evaluation-framework",
+      "source_refs": [
+        "https://github.com/supernovae/model-lab",
+        "https://github.com/supernovae/model-lab/tree/c4940b7e32514d07e6d739324f4f5dd051c6bfbb",
+        "https://github.com/supernovae/model-lab/blob/c4940b7e32514d07e6d739324f4f5dd051c6bfbb/LICENSE",
+        "https://github.com/supernovae/model-lab/blob/c4940b7e32514d07e6d739324f4f5dd051c6bfbb/src/klab/ir/world.py",
+        "https://github.com/supernovae/model-lab/blob/c4940b7e32514d07e6d739324f4f5dd051c6bfbb/docs/lab-mode.md"
+      ],
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
+      "scope": {
+        "modality": "language-model-training-and-structural-probes",
+        "execution": "local-multi-backend"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "Catalog entry only; no dependency, source code, dataset, checkpoint or result is imported.",
+        "The inspected IR world implementation is an ephemeral seeded SQLite state machine; no Prometheus or graph-database adapter was qualified.",
+        "The README declares CPU, CUDA, ROCm, Intel XPU and Apple MLX paths, but this review did not independently verify backend parity.",
+        "The root MIT license does not clear transitive packages, corpus text, model weights, task data or generated artifacts.",
+        "Any adapter must preserve the exact model-lab commit, recipe, evaluator, backend, seed, state fixture and negative outcomes."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-22",
+          "archived": false,
+          "pushed_at": "2026-12-22T18:43:55Z",
+          "default_branch": "main",
+          "license_path_at_pin": "LICENSE",
+          "license_blob_sha": "5600c03d4d9cf52e07d8502e1dcd1faefbe58318",
+          "method": "GitHub repository metadata, exact default-branch commit, pinned license file, README, lab-mode, IR-world and DarkMatter discovery review"
+        }
+      },
+      "maintenance_evidence": "Public non-archived repository; GitHub pushed_at 2026-12-22T18:43:55Z; twenty-one open issues observed on review date. This is not a maintenance or performance certification."
     }
   ],
-  "reviewed_on": "2026-12-20",
-  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied.",
-  "registry_commit_note": "Previous adapter/TCK review states preserved. R002 adds fourteen foundations as discovery-only, rights-held or historical-only records, spanning capability, code, multimodal, interaction and resource evaluation. This is a bounded inventory, not exhaustive coverage or approval for execution."
+  "reviewed_on": "2026-12-22",
+  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary.",
+  "registry_commit_note": "Previous adapter/TCK review states preserved. R003 adds Kybern Workshop and Kybern Model Lab as cataloged discovery / qualified-for-adapter-review records. Their structural-state patterns are routed to a future synthetic capability track; no dependency, source, data, checkpoint or result admission follows from this registry update."
 }
