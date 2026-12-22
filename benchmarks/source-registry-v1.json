@@ -336,7 +336,8 @@
       "title": "OpenTelemetry GenAI semantic conventions",
       "source_kind": "telemetry-semantic-standard",
       "source_refs": [
-        "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "https://github.com/open-telemetry/semantic-conventions/tree/c9e48b1d1af565454b73b9e14f0841bca4670ada/docs/gen-ai"
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "https://github.com/open-telemetry/semantic-conventions/tree/c9e48b1d1af565454b73b9e14f0841bca4670ada/docs/gen-ai"
       ],
       "license": null,
       "license_status": "REVIEW_REQUIRED",
@@ -991,6 +992,34 @@
         }
       },
       "qualification_status": "SYNTHETIC_ONLY"
+    },
+    {
+      "source_id": "upstream.openclaw.openclaw",
+      "source_revision": "d7f2ea5046d0523fa27dea8c93ae7d3c85e8cd61",
+      "title": "OpenClaw current main head for R018 reconciliation",
+      "source_kind": "agent-runtime-and-provider-catalog",
+      "source_refs": [
+        "https://github.com/openclaw/openclaw",
+        "https://github.com/openclaw/openclaw/blob/d7f2ea5046d0523fa27dea8c93ae7d3c85e8cd61/src/gateway/agent-turn/agent-run-admission-phase.ts",
+        "https://github.com/openclaw/openclaw/blob/d7f2ea5046d0523fa27dea8c93ae7d3c85e8cd61/src/agents/prepared-model-runtime.publication-events.ts",
+        "https://github.com/openclaw/openclaw/blob/d7f2ea5046d0523fa27dea8c93ae7d3c85e8cd61/src/agents/prepared-model-runtime.catalog-publication.ts",
+        "https://github.com/openclaw/openclaw/blob/d7f2ea5046d0523fa27dea8c93ae7d3c85e8cd61/ui/src/pages/model-providers/load.ts"
+      ],
+      "license": "MIT",
+      "license_status": "OBSERVED_LICENSE_FILE",
+      "scope": {
+        "modality": "agent-runtime-and-provider-catalog",
+        "execution": "current-public-head-observation"
+      },
+      "evidence_status": "CATALOGED_DISCOVERY",
+      "limitations": [
+        "No code, data, dependency, result, patch, credential, or runtime behavior was imported.",
+        "The historical R018 marker names were not found by current-head search; equivalent behavior is not thereby disproven.",
+        "The current pending-provider architecture was inspected but not executed or compared against the historical behavior.",
+        "Changed-file component licenses and notices were not exhaustively reviewed."
+      ],
+      "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
+      "maintenance_evidence": "Current main head d7f2ea5 observed 2026-12-22; current source exposes pendingProviders and publication/catalog readiness paths; no R018 equivalence claim."
     }
   ],
   "reviewed_on": "2026-12-22",
