@@ -44,7 +44,7 @@ def answer(prompt: str, mode: str) -> str:
 def dataset(**kwargs):
     from datasets import Dataset, DatasetDict
 
-    if set(kwargs) - {"version"}:
+    if set(kwargs) - {"version", "config_source"} or kwargs.get("version", 1) != 1 or kwargs.get("config_source", "inline") != "inline":
         raise ValueError("unexpected fixture dataset settings")
     return DatasetDict({"test": Dataset.from_list(rows())})
 
