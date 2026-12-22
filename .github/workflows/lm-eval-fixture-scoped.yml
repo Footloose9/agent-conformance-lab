@@ -1,0 +1,43 @@
+name: Scoped lm-eval evaluator fixture
+
+on:
+  pull_request:
+    paths:
+      - 'harness/lm_eval_fixture.py'
+      - 'tests/test_lm_eval_fixture.py'
+      - '.github/workflows/lm-eval-fixture-scoped.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluator-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout lab
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout exact upstream evaluator
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: EleutherAI/lm-evaluation-harness
+          ref: 2b2c5eab4806f2f54d4131289a6eadb01eb50d69
+          path: .fixture-upstream
+          persist-credentials: false
+      - name: Install base evaluator in ephemeral runner environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lm-eval-venv"
+          "$RUNNER_TEMP/lm-eval-venv/bin/python" -m pip install --no-input --disable-pip-version-check ./.fixture-upstream
+          "$RUNNER_TEMP/lm-eval-venv/bin/python" -m pip freeze
+      - name: Evaluate authored fixtures and check actual aggregate
+        env:
+          HF_HOME: ${{ runner.temp }}/lm-eval-hf
+          HF_HUB_OFFLINE: '1'
+          HF_DATASETS_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          "$RUNNER_TEMP/lm-eval-venv/bin/python" -m harness.lm_eval_fixture --upstream .fixture-upstream --output-dir "$RUNNER_TEMP/lm-eval-fixture-results"
