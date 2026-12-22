@@ -37,6 +37,21 @@ A separate manual-only cloud workflow exercised the *actual* upstream `agents-co
 
 The direct reporter regression proves **silent-renewal failure accounting**; the separate 3/3 Gateway integration proves **successful background catalog freshness**, not a failed-provider Gateway end-to-end route. Neither run proves the distinct startup / generation-adoption inventory loss reported in upstream issue #194240, which remains under maintainer review.
 
+
+## R019 — current-head silent background catalog status correction
+
+**Validated:** 2026-12-21 (America/New_York)  
+**Scope:** current OpenClaw main-head source snapshot; reviewable patch candidate only.
+
+- Current OpenClaw main observed: `902de7fd0ef2a322d75b76461952b003ccc05ee`.
+- Candidate patch: [`patches/openclaw-catalog-retry-r019.patch`](../blob/fix/openclaw-r019-current-head/patches/openclaw-catalog-retry-r019.patch).
+- Candidate patch SHA-256: `C7C007710CAC7AB985CFEF19034B005BF2A70885AF45F4AE1EFB246E1B34DFB5`.
+- The correction keeps expiry-triggered provider acquisition in a separate silent pending scope, uses that scope for failure accounting, and clears visible and silent scopes independently on failure or publication. Request-triggered pending status remains visible.
+- Exact-source application check: `git apply --check` passed, followed by a clean apply against the current-head source snapshot.
+- Current-source regression probe: the uncorrected snapshot failed both background-renewal assertions; the corrected snapshot passed 5/5 focused assertions, including silent status suppression, failure-scope retention after sibling publication, full-refresh cleanup, and preservation of interactive visible-pending behavior.
+
+The patch also carries two current-head regression tests at the owning publication-events test path; exact-source patch application passed, while full upstream test-suite execution remains outstanding. This is a bounded candidate correction, not an upstream merge or production deployment. The probe uses synthetic local provider facts and does not access credentials, a live Gateway, a real provider, or a deployed OpenClaw runtime. Upstream maintainer review and an upstream-owned integration run remain outstanding.
+
 ## Evidence boundaries
 
 A passing scoped typecheck does **not** equal a whole-repository TypeScript or lint pass. Three actual Gateway integration cases do **not** equal a complete upstream test-suite pass, compatibility across every operating system, a live production Gateway validation, or a deployment. The test fixture uses synthetic local provider endpoints and is not authorized to access real user credentials.

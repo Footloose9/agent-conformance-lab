@@ -1,0 +1,143 @@
+diff --git a/src/agents/prepared-model-runtime.catalog-access.ts b/src/agents/prepared-model-runtime.catalog-access.ts
+index e7fba25..cc72a66 100644
+--- a/src/agents/prepared-model-runtime.catalog-access.ts
++++ b/src/agents/prepared-model-runtime.catalog-access.ts
+@@ -677,12 +677,11 @@ export function createPersistentModelCatalogAccess(
+       await pending.promise.catch(() => undefined);
+       return acquireCatalog(options, trigger);
+     }
+-    if (trigger === "request") {
+-      attempt.setPending(
+-        fullRefresh || providers.length ? providers : undefined,
+-        requireNativeProviderOwnership ? "replay" : "provider",
+-      );
+-    }
++    attempt.setPending(
++      fullRefresh || providers.length ? providers : undefined,
++      requireNativeProviderOwnership ? "replay" : "provider",
++      trigger === "expiry",
++    );
+     let providerFailureRecorded = false;
+     const failProvider = (error: unknown, scope: readonly string[]) => {
+       if (
+@@ -734,7 +733,7 @@ export function createPersistentModelCatalogAccess(
+     }).finally(() => {
+       pending = undefined;
+       if (requireNativeProviderOwnership) {
+-        attempt.setPending(undefined, "replay");
++        attempt.setPending(undefined, "replay", trigger === "expiry");
+       }
+       retryFailedDiscovery();
+     });
+diff --git a/src/agents/prepared-model-runtime.publication-events.test.ts b/src/agents/prepared-model-runtime.publication-events.test.ts
+index 8eeb523..c2a62e7 100644
+--- a/src/agents/prepared-model-runtime.publication-events.test.ts
++++ b/src/agents/prepared-model-runtime.publication-events.test.ts
+@@ -106,6 +106,47 @@ describe("catalog attempt status publication", () => {
+       unregister();
+     }
+   });
++  it("keeps a background provider failure out of visible pending status", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    const events = vi.fn();
++    const unregister = registerPreparedModelRuntimePublicationListener(events);
++    try {
++      reporter.setPending(["fixture"], "provider", true);
++      expect(catalog.pendingProviders).toBeUndefined();
++      reporter.failed(new Error("background renewal"));
++      expect(catalog.refreshFailures).toEqual([
++        { acquisition: "provider", provider: "fixture" },
++      ]);
++      expect(
++        events.mock.calls.some(([event]) => event.phase === "catalog-status"),
++      ).toBe(false);
++    } finally {
++      unregister();
++    }
++  });
++
++  it("retains an unfulfilled silent sibling after partial publication", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    reporter.setPending(["success", "failure"], "provider", true);
++    expect(catalog.pendingProviders).toBeUndefined();
++    reporter.published(["success"], "provider");
++    reporter.failed(new Error("failure after partial publication"));
++    expect(catalog.refreshFailures).toEqual([
++      { acquisition: "provider", provider: "failure" },
++    ]);
++    expect(catalog.pendingProviders).toBeUndefined();
++  });
++
+ });
+ 
+ it("keeps retained catalog status readable without retaining acquisition callbacks", () => {
+diff --git a/src/agents/prepared-model-runtime.publication-events.ts b/src/agents/prepared-model-runtime.publication-events.ts
+index 58603fb..e724bd4 100644
+--- a/src/agents/prepared-model-runtime.publication-events.ts
++++ b/src/agents/prepared-model-runtime.publication-events.ts
+@@ -119,6 +119,8 @@ export function createCatalogAttemptReporter(
+       ? owner.catalogAttempt
+       : { source, failedProviders: { provider: new Set(), native: new Set() } };
+   const pendingProviders: PendingCatalogProviders = {};
++  // Track background acquisition independently of user-visible pending state.
++  const silentPendingProviders: PendingCatalogProviders = {};
+   const readPendingProviders = createPendingProvidersReader(pendingProviders);
+   const failed = (
+     error: unknown,
+@@ -127,7 +129,7 @@ export function createCatalogAttemptReporter(
+     publishedNativeCatalog?: ModelCatalogSnapshot,
+   ) => {
+     if (isCurrent() && !(error instanceof PreparedModelRuntimePublicationSupersededError)) {
+-      const pending = pendingProviders[kind];
++      const pending = pendingProviders[kind] ?? silentPendingProviders[kind];
+       const scope = providers ?? pending ?? [];
+       const failedScope = scope.length ? scope : [undefined];
+       const readinessChanged =
+@@ -143,6 +145,7 @@ export function createCatalogAttemptReporter(
+         attempt.failedProviders[kind].add(provider);
+       }
+       pendingProviders[kind] = undefined;
++      silentPendingProviders[kind] = undefined;
+       owner.catalogAttempt = attempt;
+       if (readinessChanged) {
+         publishedNativeCatalog.authoritative = false;
+@@ -159,9 +162,14 @@ export function createCatalogAttemptReporter(
+     setPending: (
+       providers: readonly string[] | undefined,
+       kind: keyof PendingCatalogProviders = "provider",
++      silent = false,
+     ) => {
+       const previous = readPendingProviders();
+-      pendingProviders[kind] = providers;
++      if (silent) {
++        silentPendingProviders[kind] = providers;
++      } else {
++        pendingProviders[kind] = providers;
++      }
+       owner.catalogAttempt = attempt;
+       if (!isDeepStrictEqual(previous, readPendingProviders())) {
+         if (kind === "replay" && !providers) {
+@@ -191,6 +199,12 @@ export function createCatalogAttemptReporter(
+         ? pendingProviders[acquisitionKind]?.filter((provider) => !providers.includes(provider))
+         : undefined;
+       pendingProviders[acquisitionKind] = remaining?.length ? remaining : undefined;
++      const stillSilent = providers
++        ? silentPendingProviders[acquisitionKind]?.filter(
++            (provider) => !providers.includes(provider),
++          )
++        : undefined;
++      silentPendingProviders[acquisitionKind] = stillSilent?.length ? stillSilent : undefined;
+       if (providers) {
+         for (const provider of providers) {
+           attempt.failedProviders[acquisitionKind].delete(provider);
+
