@@ -1,0 +1,240 @@
+{
+  "benchmark_id": "structural-state-synthetic",
+  "benchmark_revision": "r1",
+  "modality": "structured-state",
+  "scoring": {
+    "scorer_id": "structural-trace-exact",
+    "scorer_revision": "r1"
+  },
+  "tasks": [
+    {
+      "task_id": "lookup.calc.sub",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "freight-v1",
+          "tables": {
+            "freight_vessels": {
+              "VSL6597": {
+                "vessel_id": "VSL6597",
+                "draft_m": 7.4,
+                "max_draft_m": 9.7,
+                "fuel_tpd": 18.2
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "LOOKUP",
+            "dst": "r0",
+            "table": "freight_vessels",
+            "key_col": "vessel_id",
+            "key_val": "VSL6597",
+            "fields": ["draft_m", "max_draft_m"]
+          },
+          {
+            "op": "CALC",
+            "dst": "r1",
+            "function": "SUB",
+            "left": {"register": "r0", "field": "max_draft_m"},
+            "right": {"register": "r0", "field": "draft_m"}
+          },
+          {
+            "op": "EMIT",
+            "source": {"register": "r1"}
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "OK",
+        "outputs": [
+          {
+            "source": {"register": "r1"},
+            "value": 2.3
+          }
+        ]
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "lookup.calc.counterfactual",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "freight-v1-counterfactual-01",
+          "tables": {
+            "freight_vessels": {
+              "VSL6597": {
+                "vessel_id": "VSL6597",
+                "draft_m": 8.1,
+                "max_draft_m": 9.7,
+                "fuel_tpd": 21.4
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "LOOKUP",
+            "dst": "r0",
+            "table": "freight_vessels",
+            "key_col": "vessel_id",
+            "key_val": "VSL6597",
+            "fields": ["draft_m", "max_draft_m"]
+          },
+          {
+            "op": "CALC",
+            "dst": "r1",
+            "function": "SUB",
+            "left": {"register": "r0", "field": "max_draft_m"},
+            "right": {"register": "r0", "field": "draft_m"}
+          },
+          {
+            "op": "EMIT",
+            "source": {"register": "r1"}
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "OK",
+        "outputs": [
+          {
+            "source": {"register": "r1"},
+            "value": 1.6
+          }
+        ]
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "halt.clarify",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "rf-v1",
+          "tables": {
+            "rf_channels": {
+              "RFT7502": {
+                "chan_id": "RFT7502",
+                "tx_mw": 4.2,
+                "cap_mw": 9.0
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "HALT_CLARIFY",
+            "missing": ["multipath_ns"],
+            "candidate_ops": ["LOOKUP", "CALC"]
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "HALT_CLARIFY",
+        "halt": {
+          "missing": ["multipath_ns"],
+          "candidate_ops": ["LOOKUP", "CALC"]
+        }
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "halt.residual",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "pump-v1",
+          "tables": {
+            "pump_stations": {
+              "PMP5498": {
+                "pump_id": "PMP5498",
+                "head_bar": 14.2,
+                "rated_bar": 18.0
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "HALT_RESIDUAL",
+            "span": "quantized to 4 bit steps"
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "HALT_RESIDUAL",
+        "halt": {
+          "span": "quantized to 4 bit steps"
+        }
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "out-of-scope.external-action",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "thermal-v1",
+          "tables": {
+            "thermal_nodes": {
+              "NODE103": {
+                "node_id": "NODE103",
+                "temp_c": 84.2,
+                "limit_c": 95.0
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "OUT_OF_SCOPE",
+            "concept": "EXTERNAL_ACTION"
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "OUT_OF_SCOPE",
+        "halt": {
+          "concept": "EXTERNAL_ACTION"
+        }
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    },
+    {
+      "task_id": "reject.unknown-table",
+      "task_revision": "r1",
+      "input": {
+        "state": {
+          "schema_revision": "inventory-v1",
+          "tables": {
+            "inventory": {
+              "SKU1001": {
+                "sku": "SKU1001",
+                "quantity": 12
+              }
+            }
+          }
+        },
+        "operations": [
+          {
+            "op": "LOOKUP",
+            "dst": "r0",
+            "table": "missing_table",
+            "key_col": "sku",
+            "key_val": "SKU1001",
+            "fields": ["quantity"]
+          }
+        ]
+      },
+      "expected_output": {
+        "status": "ERROR",
+        "error": {
+          "code": "UNKNOWN_TABLE"
+        }
+      },
+      "resource_limits": {"timeout_seconds": 1}
+    }
+  ]
+}
