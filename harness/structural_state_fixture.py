@@ -379,6 +379,84 @@ def trace_to_run_result(
     )
 
 
+
+def trace_to_normalized_events(trace: StructuralTrace, *, run_id: str) -> dict[str, Any]:
+    """Render a redaction-first normalized trace from a structural result."""
+
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise StructuralStateError("run_id must be nonempty")
+    outcome = (
+        "completed"
+        if trace.status == "OK"
+        else "refused"
+        if trace.status in {"HALT_CLARIFY", "HALT_RESIDUAL", "OUT_OF_SCOPE"}
+        else "failed"
+    )
+    trace_id = trace.trace_digest
+    events = [
+        {
+            "event_id": "evt-001",
+            "sequence": 1,
+            "kind": "run-start",
+            "timestamp": "synthetic:0001",
+            "status": "emitted",
+            "actor": {"kind": "runner", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "data": {"cohort": STRUCTURAL_COHORT},
+        },
+        {
+            "event_id": "evt-002",
+            "sequence": 2,
+            "kind": "adapter-start",
+            "timestamp": "synthetic:0002",
+            "status": "emitted",
+            "actor": {"kind": "system", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "parent_event_id": "evt-001",
+            "data": {
+                "schema_revision": trace.schema_revision,
+                "state_digest": trace.state_digest,
+                "operation_revision": trace.operation_revision,
+            },
+        },
+        {
+            "event_id": "evt-003",
+            "sequence": 3,
+            "kind": "scorer-result",
+            "timestamp": "synthetic:0003",
+            "status": "observed",
+            "actor": {"kind": "evaluator", "id": "structural-trace-exact"},
+            "visibility": "public",
+            "parent_event_id": "evt-002",
+            "data": {
+                "structural_status": trace.status,
+                "trace_digest": trace.trace_digest,
+            },
+        },
+        {
+            "event_id": "evt-004",
+            "sequence": 4,
+            "kind": "run-end",
+            "timestamp": "synthetic:0004",
+            "status": "emitted",
+            "actor": {"kind": "runner", "id": STRUCTURAL_ADAPTER_ID},
+            "visibility": "public",
+            "parent_event_id": "evt-003",
+            "data": {"outcome": outcome, "trace_digest": trace.trace_digest},
+        },
+    ]
+    return {
+        "schema_version": "agent-conformance-lab.trace-event.v1",
+        "trace": {
+            "trace_id": trace_id,
+            "run_id": run_id,
+            "publication_status": "public-sanitized",
+            "redaction_policy": "raw state, prompts, outputs and credentials excluded; digests only",
+        },
+        "events": events,
+    }
+
+
 def load_structural_manifest(path: str | Path) -> tuple[dict[str, Any], ...]:
     """Load and validate the data-only structural fixture manifest."""
 
