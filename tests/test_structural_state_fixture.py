@@ -119,6 +119,27 @@ class StructuralStateFixtureTests(unittest.TestCase):
         self.assertEqual(trace.error["code"], "DIVISION_BY_ZERO")
         self.assertEqual(trace.outputs, ())
 
+    def test_lookup_rejects_key_column_mismatch(self):
+        state = StructuralState.from_mapping(
+            {
+                "schema_revision": "fixture-v1",
+                "tables": {"t": {"k": {"id": "different", "value": 4}}},
+            }
+        )
+        trace = execute_structural_case(
+            state,
+            [{
+                "op": "LOOKUP",
+                "dst": "r0",
+                "table": "t",
+                "key_col": "id",
+                "key_val": "k",
+                "fields": ["value"],
+            }],
+        )
+        self.assertEqual(trace.status, "ERROR")
+        self.assertEqual(trace.error["code"], "KEY_MISMATCH")
+
     def test_normalized_trace_passes_existing_validator(self):
         trace = execute_structural_case(
             load_structural_manifest(MANIFEST)[0]["state"],
