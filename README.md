@@ -14,6 +14,8 @@ Independent public research into the reproducibility, correctness, reliability a
 
 The core does not privilege, require, or rank any named provider, protocol, runtime, model family, operating system, accelerator, or hosting arrangement. Named integrations in the repository are replaceable extension examples used to test the contract; they are not the definition of the lab.
 
+The [local evidence scorecard](docs/SCORECARD.md) projects recorded results without ranking, metric aggregation, or qualification for publication.
+
 ## Agnostic core boundary
 
 The neutral benchmark, adapter, comparison, provenance, and result-store layers must remain independent of concrete protocol names. A new provider, runtime, transport, modality, or future system must be addable as an adapter or imported-result source without changing the core contract. Concrete transformations are isolated, explicitly qualified, and never promoted to universal semantics.
