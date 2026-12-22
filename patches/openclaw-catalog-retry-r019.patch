@@ -29,6 +29,58 @@ index e7fba25..cc72a66 100644
        }
        retryFailedDiscovery();
      });
+diff --git a/src/agents/prepared-model-runtime.publication-events.test.ts b/src/agents/prepared-model-runtime.publication-events.test.ts
+index 8eeb523..c2a62e7 100644
+--- a/src/agents/prepared-model-runtime.publication-events.test.ts
++++ b/src/agents/prepared-model-runtime.publication-events.test.ts
+@@ -106,6 +106,47 @@ describe("catalog attempt status publication", () => {
+       unregister();
+     }
+   });
++  it("keeps a background provider failure out of visible pending status", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    const events = vi.fn();
++    const unregister = registerPreparedModelRuntimePublicationListener(events);
++    try {
++      reporter.setPending(["fixture"], "provider", true);
++      expect(catalog.pendingProviders).toBeUndefined();
++      reporter.failed(new Error("background renewal"));
++      expect(catalog.refreshFailures).toEqual([
++        { acquisition: "provider", provider: "fixture" },
++      ]);
++      expect(
++        events.mock.calls.some(([event]) => event.phase === "catalog-status"),
++      ).toBe(false);
++    } finally {
++      unregister();
++    }
++  });
++
++  it("retains an unfulfilled silent sibling after partial publication", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    reporter.setPending(["success", "failure"], "provider", true);
++    expect(catalog.pendingProviders).toBeUndefined();
++    reporter.published(["success"], "provider");
++    reporter.failed(new Error("failure after partial publication"));
++    expect(catalog.refreshFailures).toEqual([
++      { acquisition: "provider", provider: "failure" },
++    ]);
++    expect(catalog.pendingProviders).toBeUndefined();
++  });
++
+ });
+ 
+ it("keeps retained catalog status readable without retaining acquisition callbacks", () => {
 diff --git a/src/agents/prepared-model-runtime.publication-events.ts b/src/agents/prepared-model-runtime.publication-events.ts
 index 58603fb..e724bd4 100644
 --- a/src/agents/prepared-model-runtime.publication-events.ts
