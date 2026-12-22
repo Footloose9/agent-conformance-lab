@@ -25,3 +25,27 @@ never dispatches the fork's release, nightly, Pages or external runner jobs.
 The evidence artifact is time-limited; the PR records the resulting pinned
 identity and suite outcomes. Passing this scope does not imply full upstream
 CI, live adapter qualification, deployment or authorization to promote main.
+
+
+## Upstream reconciliation and portfolio ownership
+
+The candidate's model-control source is inherited from upstream commit
+`a8f638a10014787c058e63376a65829e53e6d12e`, which is an ancestor of the
+candidate parent `489a204f60bfb509df12079ab951cb141cca84a9`. That upstream
+commit contains the padded CLI model-selector normalization and regression
+coverage for both idle and active queue owners whose stored model catalog is
+absent. The candidate's corresponding source blobs match the upstream source
+at the observed revision.
+
+The Lab therefore classifies the historical R029 patch intent as
+`UPSTREAM_RESOLVED_AND_PRESENT` and does not replay it. R030 remains a
+preserved historical transport alternative; no separate current-head failure
+has been demonstrated. If a new regression is reproduced, create a minimal
+candidate-specific test and compare it against the current upstream before
+proposing a patch.
+
+The portfolio-level derived crosswalk and responsibility map is maintained in
+[Hyperfabric Evolution PR #158](https://github.com/Footloose9/hyperfabric-evolution/pull/158).
+This document remains the Lab's authoritative qualification record; the
+Hyperfabric crosswalk is coordination metadata and does not replace this
+bounded test evidence.
