@@ -9,7 +9,11 @@ classification, adapter and subject identity, status, failure count, and
 reported metrics. A missing metric is not a zero. Declared execution-binding
 evaluation metadata is shown separately, never independently verified by the
 scorecard. The generic result schema does not require task or scorer identity;
-where it is unavailable the report does not infer it from run names. Status
+where it is unavailable the report does not infer it from run names. Where the
+subject declares task, scorer, reducer, version, few-shot or sample counts,
+the scorecard projects those allowlisted fields separately from the metrics.
+A declared source ID is also retained; these additions do not qualify
+comparison or establish the meaning of a metric. Status
 counts describe records, not success rates or benchmark scores.
 
 The scorecard does not rank, average metrics, compare models, infer missing

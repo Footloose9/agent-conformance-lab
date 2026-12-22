@@ -11,13 +11,36 @@ from .adapter_contract import RunStatus
 from .result_store import AppendOnlyResultStore, ResultStoreError
 
 SCHEMA = "agent-conformance-lab.scorecard.v1"
-_SUBJECT_FIELDS = ("subject_id", "source_revision", "model_id", "model_revision")
+_SUBJECT_FIELDS = (
+    "subject_id", "source_revision", "model_id", "model_revision", "backend",
+    "task_id", "task_name", "task_result_key", "task_revision", "score_name",
+    "scorer_id", "scorer_revision", "reducer",
+)
+_SUBJECT_COUNT_FIELDS = (
+    "fewshot_count", "fewshot_seed_count", "original_sample_count",
+    "effective_sample_count", "total_sample_count", "completed_sample_count",
+    "logged_sample_count", "accepted_sample_count", "scored_sample_count",
+    "unscored_sample_count",
+)
 _EVALUATION_FIELDS = ("task_id", "task_revision", "scorer_id", "scorer_revision")
 
 
 def _declared_fields(value: Mapping[str, Any], fields: tuple[str, ...]) -> dict:
     return {name: value[name] if isinstance(value.get(name), str)
             and value[name].strip() else None for name in fields}
+
+
+def _subject(value: Mapping[str, Any]) -> dict:
+    fields = _declared_fields(value, _SUBJECT_FIELDS)
+    version = value.get("task_version")
+    fields["task_version"] = version if (
+        (type(version) is int and version >= 0)
+        or (isinstance(version, str) and version.strip())
+    ) else None
+    for field in _SUBJECT_COUNT_FIELDS:
+        count = value.get(field)
+        fields[field] = count if type(count) is int and count >= 0 else None
+    return fields
 
 
 def _metrics(value: Any) -> dict:
@@ -75,11 +98,12 @@ def build_scorecard(path: str | Path, *, expected_tip: str | None = None) -> dic
             "adapter_id": result["adapter_id"],
             "adapter_revision": result["adapter_revision"],
             "source": provenance["source"],
+            "source_id": _declared_fields(provenance, ("source_id",))["source_id"],
             "source_revision": provenance["source_revision"],
             "classification": provenance["classification"],
             "recorded_at": record["recorded_at"],
             "observed_at": provenance["observed_at"],
-            "subject": _declared_fields(result.get("subject", {}), _SUBJECT_FIELDS),
+            "subject": _subject(result.get("subject", {})),
             "status": status,
             "failure_count": len(result.get("failures", [])),
             "reported_metrics": _metrics(result.get("metrics", {})),
