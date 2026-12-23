@@ -41,3 +41,12 @@ python3 -m unittest discover -s tests -p 'test_run_result_validator.py' -v
 The validator is offline and descriptive. It does not execute a model, enforce
 sandbox permissions, verify an artifact digest against remote storage, or grant
 publication authority.
+
+
+## Typed metric observations
+
+The internal neutral result stream accepts legacy numeric metrics and typed
+observations with explicit unit and status. Observed values are finite;
+missing and not-applicable values remain null rather than becoming zero. See
+[METRIC_OBSERVATIONS.md](METRIC_OBSERVATIONS.md). This records measurement
+semantics but does not measure telemetry or establish comparability.
