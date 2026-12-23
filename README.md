@@ -7,6 +7,7 @@ Independent public research into the reproducibility, correctness, reliability a
 | Lane | Upstream / scope | Evidence status |
 | --- | --- | --- |
 | OpenClaw and ACPX | Existing scoped reproductions and compatibility studies | Existing evidence retained; deployment holds remain |
+| Structural-state reasoning | Repository-owned synthetic state/operation fixture and counterfactual evaluation | Synthetic contract implemented; external Kybern source/result admission remains unqualified |
 | Hermes Agent | Public agent framework and provider interfaces | Research lane established; no conformance claims yet |
 | Cross-agent interoperability | MCP, ACP, ACPX and future interaction protocols; discovery, schema changes, execution lifecycle, cancellation, recovery and error propagation | Proposed; source-bound reproductions required |
 | Model and runtime interoperability | Any public or private-declared runtime, transport, model family or execution environment that can satisfy the neutral contract | Proposed; measurements required |
@@ -24,6 +25,7 @@ The versioned [neutral adapter manifest](docs/ADAPTER_MANIFEST.md) is the extens
 The versioned [typed run-result contract](docs/RUN_RESULT.md) preserves success, failure, timeout, refusal, cancellation, partial, infrastructure-error, and not-run outcomes with cohort, evaluator, artifact, and replay metadata.
 The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves ordered lifecycle, model, tool, protocol, evaluator, and failure events with explicit visibility and redaction boundaries.
 The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
+The [structural-state capability track](docs/STRUCTURAL_STATE_CAPABILITY_TRACK.md) exposes the implemented synthetic fixture and its exact external-source boundary.
 The [protocol track](docs/PROTOCOL_TRACK.md) keeps MCP and A2A compatibility as separate pinned lanes, while ACP remains a distinct historical/migration lane.
 The [publication boundary](docs/PUBLICATION_BOUNDARY.md) keeps potentially novel, private, or uncertain material private while permitting generic contracts, synthetic fixtures, and reproducible public research.
 
