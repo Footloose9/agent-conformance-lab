@@ -28,7 +28,7 @@ class ScientiaGraphBenchmarkTests(unittest.TestCase):
         )
         self.assertEqual(
             manifest.tasks[2].expected_output["candidates"],
-            ([], [[0, 1]]),
+            [[], [[0, 1]]],
         )
         self.assertEqual(
             manifest.tasks[3].expected_status,
