@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
 from harness.adapter_contract import RunRequest, RunStatus
 from harness.mcp_protocol import (
@@ -13,6 +15,10 @@ from harness.mcp_protocol import (
     parse_mcp_initialize_response,
     parse_mcp_jsonrpc_response,
     parse_mcp_tools_list_response,
+)
+from harness.qualification_manifest import (
+    validate_descriptor_match,
+    validate_qualification_manifest,
 )
 from harness.runner import run
 
@@ -139,6 +145,20 @@ class MCPProtocolTests(unittest.TestCase):
                 request({"apiKey": "not-allowed"}),
                 protocol_version="2025-11-25",
             )
+
+    def test_qualification_manifest_matches_adapter_descriptor(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads(
+            (root / "adapters" / "mcp-jsonrpc-initialize-v1" / "qualification.json")
+            .read_text(encoding="utf-8")
+        )
+        adapter = create_mcp_initialize_adapter(
+            "http://127.0.0.1:1/mcp",
+            protocol_version="2025-11-25",
+        )
+
+        self.assertEqual(validate_qualification_manifest(manifest), [])
+        self.assertEqual(validate_descriptor_match(manifest, adapter.discover()), [])
 
     def test_factory_is_network_disabled_by_default(self) -> None:
         adapter = create_mcp_initialize_adapter(
