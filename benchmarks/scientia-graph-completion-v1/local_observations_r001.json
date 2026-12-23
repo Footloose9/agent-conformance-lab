@@ -91,6 +91,25 @@
         "exact_structure_match": 0
       },
       "interpretation": "The model enumerated the complete candidate set and count but overclaimed uniqueness. The scorer must preserve this as a scoreable status-calibration error."
+    },
+    {
+      "run_id": "local-nemotron4b-partial-empty-observation-direct-r002",
+      "task_id": "partial.empty-observation",
+      "adapter": {
+        "id": "llama-server-openai-compatible-direct",
+        "revision": "existing-local-service",
+        "transport": "http-localhost",
+        "endpoint_label": "nemotron-internal",
+        "network_policy": "localhost-only"
+      },
+      "run_status": "failed",
+      "response_contract": "invalid-json",
+      "observed": null,
+      "expected_scoreable": false,
+      "expected_metrics": {},
+      "failure_kind": "json_parse",
+      "duration_ms": 20620,
+      "interpretation": "The model returned explanatory prose and a fenced JSON block despite the JSON-only contract. The harness preserved this as a non-scoreable parse failure and did not extract or score the fenced content."
     }
   ]
 }
