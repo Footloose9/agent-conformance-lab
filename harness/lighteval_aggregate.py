@@ -10,6 +10,7 @@ from .aggregate_format import (
 from .benchmark_source_registry import BenchmarkSourceRegistry
 from .import_results import ResultImportError, import_public_payload
 from .result_store import AppendOnlyResultStore
+from .provenance import find_secret_paths
 
 SOURCE_ID = "upstream.huggingface.lighteval"
 SOURCE_REVISION = "b97a6533bec22c4184b88526366fdf5d73d502c9"
@@ -50,6 +51,11 @@ def import_synthetic_aggregate(
     base model config does not establish either. Their values are not inferred.
     """
     document = parse_aggregate(raw)
+    secret_paths = find_secret_paths(document)
+    if secret_paths:
+        raise ResultImportError(
+            "credential-like fields are not permitted: " + ", ".join(secret_paths)
+        )
     general = _object(document.get("config_general"), "config_general")
     if general.get("lighteval_sha") != SOURCE_REVISION:
         raise ResultImportError("unsupported declared upstream revision")
@@ -71,8 +77,14 @@ def import_synthetic_aggregate(
         raise ResultImportError("only individual fixture task/fewshot rows are admitted")
     task_name, shots_text = match.groups()
     shots = int(shots_text)
-    row = _object(_object(document.get("results"), "results").get(task), "task result")
-    config = _object(_object(document.get("config_tasks"), "config_tasks").get(task), "task config")
+    results = _object(document.get("results"), "results")
+    if task not in results:
+        raise ResultImportError("task/fewshot identity is missing from results")
+    configs = _object(document.get("config_tasks"), "config_tasks")
+    if task not in configs:
+        raise ResultImportError("task/fewshot identity is missing from config_tasks")
+    row = _object(results.get(task), "task result")
+    config = _object(configs.get(task), "task config")
     if config.get("name") != task_name or _integer(config.get("num_fewshots"), "num_fewshots") != shots:
         raise ResultImportError("task/fewshot identity mismatch")
     seeds = _integer(general.get("num_fewshot_seeds"), "num_fewshot_seeds")
