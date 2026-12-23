@@ -56,6 +56,7 @@
 !docs/index.html
 !docs/site.css
 !docs/NEUTRAL_SUITE_CONTRACT_RFC.md
+!docs/A2A_OPENCLAW_QUALIFICATION_R002.md
 !docs/.nojekyll
 !harness/comparison_contract.py
 !tests/
