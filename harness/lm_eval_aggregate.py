@@ -11,6 +11,7 @@ from .aggregate_format import _identifier, _integer, _number, _object, parse_agg
 from .benchmark_source_registry import BenchmarkSourceRegistry
 from .import_results import ResultImportError, import_public_payload
 from .result_store import AppendOnlyResultStore
+from .provenance import find_secret_paths
 
 SOURCE_ID = "upstream.eleutherai.lm-evaluation-harness"
 SOURCE_REVISION = "2b2c5eab4806f2f54d4131289a6eadb01eb50d69"
@@ -39,6 +40,11 @@ def import_synthetic_aggregate(
     It does not retain raw prompts, model arguments, or task configurations.
     """
     document = parse_aggregate(raw)
+    secret_paths = find_secret_paths(document)
+    if secret_paths:
+        raise ResultImportError(
+            "credential-like fields are not permitted: " + ", ".join(secret_paths)
+        )
     if document.get("git_hash") != SOURCE_REVISION:
         raise ResultImportError("unsupported declared upstream revision")
     task = _identifier(task, "task")
@@ -52,7 +58,14 @@ def import_synthetic_aggregate(
     revision = _identifier(config.get("model_revision"), "config.model_revision")
     if config.get("limit") is not None:
         raise ResultImportError("limited fixture runs are outside this format probe")
-    row = _object(_object(document.get("results"), "results").get(task), "task result")
+    results = _object(document.get("results"), "results")
+    if task not in results:
+        raise ResultImportError("task identity is missing")
+    for alternate_key, alternate_row in results.items():
+        if alternate_key != task and isinstance(alternate_row, dict):
+            if alternate_row.get("name") == task:
+                raise ResultImportError("task identity is ambiguous")
+    row = _object(results.get(task), "task result")
     if row.get("name", task) != task:
         raise ResultImportError("task identity mismatch")
     count = _object(_object(document.get("n-samples"), "n-samples").get(task), "sample count")
