@@ -16,6 +16,12 @@ SOURCE_ID = "upstream.eleutherai.lm-evaluation-harness"
 SOURCE_REVISION = "2b2c5eab4806f2f54d4131289a6eadb01eb50d69"
 SOURCE_REF = "https://github.com/EleutherAI/lm-evaluation-harness"
 FORMAT_REVISION = "synthetic-aggregate-r1"
+BENCHMARK_ID = "lm-evaluation-harness.aggregate-fixture"
+BENCHMARK_REVISION = FORMAT_REVISION
+SCORER_ID = "declared-metric-row"
+SCORER_REVISION = "r1"
+
+
 def import_synthetic_aggregate(
     raw: bytes,
     store: AppendOnlyResultStore,
@@ -109,6 +115,10 @@ def import_synthetic_aggregate(
             },
             "metrics": metrics,
             "receipts": {
+                "benchmark_id": BENCHMARK_ID,
+                "benchmark_revision": BENCHMARK_REVISION,
+                "scorer_id": SCORER_ID,
+                "scorer_revision": SCORER_REVISION,
                 "metric_directions": directions,
                 "uncertainty_unavailable": sorted(uncertainty_unavailable),
                 "format_fixture_only": True,
