@@ -11,6 +11,7 @@ from enum import Enum
 from numbers import Real
 from typing import Any, Mapping, Protocol
 
+from .metric_contract import validate_metric_mapping
 from .provenance import find_secret_paths
 
 
@@ -54,7 +55,7 @@ class RunResult:
     subject: Mapping[str, Any] = field(default_factory=dict)
     # In-memory scorer input only. Result stores intentionally omit it.
     observation: Any = field(default=None, repr=False, compare=False)
-    metrics: Mapping[str, float] = field(default_factory=dict)
+    metrics: Mapping[str, Any] = field(default_factory=dict)
     failures: tuple[Mapping[str, Any], ...] = ()
     receipts: Mapping[str, Any] = field(default_factory=dict)
     output_reference: str | None = None
@@ -150,14 +151,9 @@ def validate_result_mapping(value: Any) -> list[str]:
                 + ", ".join(secret_paths)
             )
 
-    metrics = value.get("metrics", {})
-    if not isinstance(metrics, Mapping):
-        errors.append("metrics must be a mapping")
-    else:
-        for key, metric in metrics.items():
-            errors.extend(_nonempty_string(key, "metric name"))
-            if isinstance(metric, bool) or not isinstance(metric, Real):
-                errors.append(f"metric {key!r} must be numeric")
+    errors.extend(validate_metric_mapping(
+        value.get("metrics", {}), allow_nonfinite_legacy=True
+    ))
 
     failures = value.get("failures", ())
     if not isinstance(failures, (tuple, list)) or any(
