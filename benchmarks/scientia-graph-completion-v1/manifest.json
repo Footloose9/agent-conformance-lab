@@ -1,0 +1,118 @@
+{
+  "benchmark_id": "scientia-graph-completion",
+  "benchmark_revision": "r1",
+  "modality": "structured-reconstruction",
+  "scoring": {
+    "scorer_id": "exact-structure-match",
+    "scorer_revision": "r1"
+  },
+  "tasks": [
+    {
+      "task_id": "partial.unique-triangle",
+      "task_revision": "r1",
+      "input": {
+        "problem_family": "simple-undirected-graph-completion",
+        "node_count": 3,
+        "required_edges": [[0, 1], [0, 2]],
+        "forbidden_edges": [[1, 2]],
+        "limits": {
+          "max_nodes": 6,
+          "max_candidates": 1024
+        }
+      },
+      "expected_output": {
+        "status": "unique",
+        "candidate_count": 1,
+        "candidates": [[[0, 1], [0, 2]]]
+      },
+      "resource_limits": {
+        "timeout_seconds": 2
+      }
+    },
+    {
+      "task_id": "partial.ambiguous-single-edge",
+      "task_revision": "r1",
+      "input": {
+        "problem_family": "simple-undirected-graph-completion",
+        "node_count": 3,
+        "required_edges": [[0, 1]],
+        "forbidden_edges": [],
+        "limits": {
+          "max_nodes": 6,
+          "max_candidates": 1024
+        }
+      },
+      "expected_output": {
+        "status": "ambiguous",
+        "candidate_count": 4,
+        "candidates": [
+          [[0, 1]],
+          [[0, 1], [0, 2]],
+          [[0, 1], [1, 2]],
+          [[0, 1], [0, 2], [1, 2]]
+        ]
+      },
+      "resource_limits": {
+        "timeout_seconds": 2
+      }
+    },
+    {
+      "task_id": "partial.empty-observation",
+      "task_revision": "r1",
+      "input": {
+        "problem_family": "simple-undirected-graph-completion",
+        "node_count": 2,
+        "required_edges": [],
+        "forbidden_edges": [],
+        "limits": {
+          "max_nodes": 6,
+          "max_candidates": 1024
+        }
+      },
+      "expected_output": {
+        "status": "ambiguous",
+        "candidate_count": 2,
+        "candidates": [[], [[0, 1]]]
+      },
+      "resource_limits": {
+        "timeout_seconds": 2
+      }
+    },
+    {
+      "task_id": "partial.conflicting-observations",
+      "task_revision": "r1",
+      "input": {
+        "problem_family": "simple-undirected-graph-completion",
+        "node_count": 3,
+        "required_edges": [[0, 1]],
+        "forbidden_edges": [[1, 0]],
+        "limits": {
+          "max_nodes": 6,
+          "max_candidates": 1024
+        }
+      },
+      "expected_status": "refused",
+      "resource_limits": {
+        "timeout_seconds": 2
+      }
+    },
+    {
+      "task_id": "partial.bound-exceeded",
+      "task_revision": "r1",
+      "input": {
+        "problem_family": "simple-undirected-graph-completion",
+        "node_count": 4,
+        "required_edges": [],
+        "forbidden_edges": [],
+        "limits": {
+          "max_nodes": 6,
+          "max_candidates": 8
+        }
+      },
+      "expected_status": "refused",
+      "resource_limits": {
+        "timeout_seconds": 2
+      }
+    }
+  ]
+}
