@@ -135,7 +135,7 @@ not execution or automatic dependency promotion; unsupported sources stay in
 the index. This process may be repeated in coverage waves without a paid
 inference schedule.
 
-The first scoped implementation is the [lm-evaluation-harness synthetic aggregate format probe](LM_EVAL_AGGREGATE_PROBE.md). It qualifies only fixture conversion into the neutral result stream; real model execution, public result admission and comparability remain separate.
+The first scoped implementation is the [lm-evaluation-harness synthetic aggregate format probe](LM_EVAL_AGGREGATE_PROBE.md). It qualifies only fixture conversion into the neutral result stream; real model execution, public result admission and comparability remain separate. The [Scientia graph completion benchmark](SCIENTIA_GRAPH_COMPLETION_BENCHMARK.md) now adds a cross-repository structural-reconstruction fixture with exact ambiguity preservation and explicit refusal cases.
 
 The [LightEval aggregate format probe](LIGHTEVAL_AGGREGATE_PROBE.md) is the independent second framework format, preserving named task/few-shot rows and refusing suite/group averages as individual results.
 
