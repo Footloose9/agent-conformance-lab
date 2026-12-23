@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .adapter_contract import RunStatus
+from .metric_contract import serialize_metric_mapping, validate_metric_mapping
 from .result_store import AppendOnlyResultStore, ResultStoreError
 
 SCHEMA = "agent-conformance-lab.scorecard.v1"
@@ -45,14 +46,10 @@ def _subject(value: Mapping[str, Any]) -> dict:
 
 
 def _metrics(value: Any) -> dict:
-    if not isinstance(value, Mapping):
-        raise ResultStoreError("scorecard metrics must be an object")
-    for name, metric in value.items():
-        if (not isinstance(name, str) or not name.strip()
-                or isinstance(metric, bool) or not isinstance(metric, (int, float))
-                or (isinstance(metric, float) and not math.isfinite(metric))):
-            raise ResultStoreError("scorecard requires finite numeric metrics")
-    return dict(sorted(value.items()))
+    errors = validate_metric_mapping(value, "scorecard metrics")
+    if errors:
+        raise ResultStoreError("; ".join(errors))
+    return dict(sorted(serialize_metric_mapping(value).items()))
 
 
 def _evaluation(provenance: Mapping[str, Any]) -> dict | None:
