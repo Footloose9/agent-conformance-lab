@@ -1,0 +1,96 @@
+{
+  "fixture_id": "scientia-graph-completion-local-observations",
+  "fixture_revision": "r001",
+  "purpose": "Preserve a real local model observation as a reproducible scorer regression without requiring model inference in CI.",
+  "execution": {
+    "model": "nemotron-3-nano:4b-hermes-64k",
+    "provider": "local-ollama",
+    "paid_inference": false,
+    "source": "durable local benchmark observation"
+  },
+  "observations": [
+    {
+      "run_id": "local-nemotron4b-partial-unique-triangle-r001",
+      "task_id": "partial.unique-triangle",
+      "observed": {
+        "status": "unique",
+        "candidate_count": 1,
+        "candidates": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "expected_metrics": {
+        "status_match": 1,
+        "candidate_count_match": 1,
+        "candidate_set_match": 1,
+        "exact_structure_match": 1
+      }
+    },
+    {
+      "run_id": "local-nemotron4b-partial-ambiguous-single-edge-r001",
+      "task_id": "partial.ambiguous-single-edge",
+      "observed": {
+        "status": "unique",
+        "candidate_count": 4,
+        "candidates": [
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ]
+      },
+      "expected_metrics": {
+        "status_match": 0,
+        "candidate_count_match": 1,
+        "candidate_set_match": 1,
+        "exact_structure_match": 0
+      },
+      "interpretation": "The model enumerated the complete candidate set and count but overclaimed uniqueness. The scorer must preserve this as a scoreable status-calibration error."
+    }
+  ]
+}
