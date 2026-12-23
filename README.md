@@ -27,6 +27,7 @@ The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves or
 The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
 The [structural-state capability track](docs/STRUCTURAL_STATE_CAPABILITY_TRACK.md) exposes the implemented synthetic fixture and its exact external-source boundary.
 The [protocol track](docs/PROTOCOL_TRACK.md) keeps MCP and A2A compatibility as separate pinned lanes, while ACP remains a distinct historical/migration lane.
+The [A2A/OpenClaw current-head refresh](docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R003.md) records the latest public pins and preserves UNKNOWN/HOLD status where no current-head behavioral run exists.
 The [publication boundary](docs/PUBLICATION_BOUNDARY.md) keeps potentially novel, private, or uncertain material private while permitting generic contracts, synthetic fixtures, and reproducible public research.
 
 ## Research and contribution discipline
