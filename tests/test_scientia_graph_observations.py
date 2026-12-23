@@ -30,19 +30,35 @@ class ScientiaGraphObservationRegressionTests(unittest.TestCase):
                 for task in manifest.tasks
                 if task.task_id == observation["task_id"]
             )
+            run_status = RunStatus(observation.get("run_status", "completed"))
+            failures = (
+                ()
+                if run_status is RunStatus.COMPLETED
+                else (
+                    {
+                        "kind": observation.get("failure_kind", "run_failed"),
+                        "message": observation.get("response_contract", "non-success run"),
+                    },
+                )
+            )
             evaluation = evaluate_scientia_graph_task(
                 manifest,
                 task,
                 RunResult(
                     run_id=observation["run_id"],
-                    adapter_id="local.ollama",
-                    adapter_revision="r001",
-                    status=RunStatus.COMPLETED,
-                    observation=observation["observed"],
+                    adapter_id=observation.get("adapter", {}).get("id", "local.ollama"),
+                    adapter_revision=observation.get("adapter", {}).get("revision", "r001"),
+                    status=run_status,
+                    observation=observation.get("observed"),
+                    failures=failures,
                 ),
             )
 
-            self.assertTrue(evaluation.scoreable, observation["run_id"])
+            self.assertEqual(
+                evaluation.scoreable,
+                observation.get("expected_scoreable", True),
+                observation["run_id"],
+            )
             self.assertEqual(
                 evaluation.metrics,
                 observation["expected_metrics"],
