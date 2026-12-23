@@ -147,6 +147,27 @@ The [Harbor single-trial format probe](HARBOR_TRIAL_FORMAT_PROBE.md) qualifies a
 
 The Launchpad currently exposes several local model tags. They are an initial test cohort, not a permanent leaderboard. Every run records the exact model identity, resolved revision, adapter identity, runtime revision, and hardware conditions.
 
+### Recorded local observation R001
+
+The first public local observation fixture is recorded under
+[local_observations_r001.json](../benchmarks/scientia-graph-completion-v1/local_observations_r001.json).
+It uses the declared `local-nemotron4b-partial-unique-triangle-r001` and
+`local-nemotron4b-partial-ambiguous-single-edge-r001` observations from the
+Scientia graph-completion lane.
+
+The unique-triangle task produced the expected candidate set and unique status.
+The ambiguous-single-edge task produced the complete four-item candidate set
+and correct candidate count, but reported `unique` instead of the expected
+`ambiguous` status. The scorer therefore records candidate enumeration as
+correct while preserving the status error; it does not flatten the observation
+to a single undifferentiated score.
+
+This is a measured local observation captured without paid inference in CI.
+It is not a leaderboard result, a general model-capability claim, or a
+comparison with another model. Hardware, runtime, prompt, and execution
+metadata remain part of the fixture's provenance boundary, and future results
+must enter the same cohort only when those dimensions are compatible.
+
 The same manifest format must support hosted, remote, imported, simulated, and future non-language systems without changing the core schema.
 
 ## Evidence labels
