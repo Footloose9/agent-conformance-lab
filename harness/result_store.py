@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 from .adapter_contract import RunResult, RunStatus, validate_result, validate_result_mapping
+from .metric_contract import serialize_metric_mapping
 from .provenance import Provenance, find_secret_paths, validate_provenance
 
 
@@ -55,7 +56,7 @@ def _result_mapping(result: RunResult) -> dict[str, Any]:
         "adapter_revision": result.adapter_revision,
         "status": result.status.value,
         "subject": dict(result.subject),
-        "metrics": dict(result.metrics),
+        "metrics": serialize_metric_mapping(result.metrics, allow_nonfinite_legacy=True),
         "failures": [dict(item) for item in result.failures],
         "receipts": dict(result.receipts),
         "output_reference": result.output_reference,
