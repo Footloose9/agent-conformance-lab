@@ -22,6 +22,7 @@ DISCOVERY_ONLY = "DISCOVERY_ONLY"
 
 LICENSE_STATUSES = {
     "OBSERVED_LICENSE_FILE",
+    "OBSERVED_REPOSITORY_LICENSE",
     "REVIEW_REQUIRED",
     "TRANSITION_REQUIRES_REVIEW",
     "NOT_APPLICABLE",
@@ -107,7 +108,7 @@ def validate_catalog(path: Path) -> None:
         status = source["license_status"]
         if status not in LICENSE_STATUSES:
             error(f"{p}.license_status", f"unsupported status {status!r}")
-        if status == "OBSERVED_LICENSE_FILE" and not source["license"]:
+        if status in {"OBSERVED_LICENSE_FILE", "OBSERVED_REPOSITORY_LICENSE"} and not source["license"]:
             error(f"{p}.license", "observed license status requires a license value")
         if status == "TRANSITION_REQUIRES_REVIEW" and not source["license"]:
             error(f"{p}.license", "transition status requires a descriptive license boundary")
