@@ -12,6 +12,10 @@ safety, security, cost, and general interoperability.
 | A2A | Official A2A TCK at `5e6f37c2d38eb3d7684686243c34d365c83df49b`, with protocol reference `bdd9c9edfaeb11c33714fee059bd73c65ddda4d9` | Proposed adapter; transport and requirement level must be recorded |
 | ACP | Historical compatibility/migration lane | Separate; not canonical for MCP or A2A |
 
+## R001 bounded implementation
+
+The first executable MCP increment is documented in [MCP interoperability R001](MCP_INTEROPERABILITY_R001.md). It validates the JSON-RPC initialize envelope, constructs the initialized notification and tools/list/tools/call requests, and parses initialize/tools-list responses. Its adapter remains network-disabled by default and does not establish full MCP conformance.
+
 ## Required run dimensions
 
 Every future protocol run must record:
