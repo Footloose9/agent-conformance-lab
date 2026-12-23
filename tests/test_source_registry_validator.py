@@ -49,6 +49,11 @@ class SourceRegistryValidatorTests(unittest.TestCase):
     def test_valid_source_passes(self):
         validator.validate_catalog(self.write_catalog([source()]))
 
+    def test_observed_repository_license_passes(self):
+        validator.validate_catalog(
+            self.write_catalog([source(license_status="OBSERVED_REPOSITORY_LICENSE")])
+        )
+
     def test_duplicate_source_id_fails(self):
         path = self.write_catalog([source(), source()])
         with self.assertRaises(validator.CatalogError):
@@ -61,6 +66,13 @@ class SourceRegistryValidatorTests(unittest.TestCase):
 
     def test_observed_license_requires_value(self):
         path = self.write_catalog([source(license=None)])
+        with self.assertRaises(validator.CatalogError):
+            validator.validate_catalog(path)
+
+    def test_observed_repository_license_requires_value(self):
+        path = self.write_catalog([
+            source(license=None, license_status="OBSERVED_REPOSITORY_LICENSE")
+        ])
         with self.assertRaises(validator.CatalogError):
             validator.validate_catalog(path)
 

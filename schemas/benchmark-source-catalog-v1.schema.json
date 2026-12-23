@@ -77,6 +77,7 @@
           "license_status": {
             "enum": [
               "OBSERVED_LICENSE_FILE",
+              "OBSERVED_REPOSITORY_LICENSE",
               "REVIEW_REQUIRED",
               "TRANSITION_REQUIRES_REVIEW",
               "NOT_APPLICABLE",
