@@ -3,10 +3,16 @@
   "fixture_revision": "r001",
   "purpose": "Preserve a real local model observation as a reproducible scorer regression without requiring model inference in CI.",
   "execution": {
-    "model": "nemotron-3-nano:4b-hermes-64k",
-    "provider": "local-ollama",
     "paid_inference": false,
-    "source": "durable local benchmark observation"
+    "source": "durable local benchmark observation",
+    "models": [
+      "nemotron-3-nano:4b-hermes-64k",
+      "deepseek-r1:1.5b-hermes-64k"
+    ],
+    "providers": [
+      "local-ollama",
+      "local-llama-server-direct"
+    ]
   },
   "observations": [
     {
@@ -110,6 +116,26 @@
       "failure_kind": "json_parse",
       "duration_ms": 20620,
       "interpretation": "The model returned explanatory prose and a fenced JSON block despite the JSON-only contract. The harness preserved this as a non-scoreable parse failure and did not extract or score the fenced content."
+    },
+    {
+      "run_id": "local-deepseek15b-partial-empty-observation-direct-r001",
+      "task_id": "partial.empty-observation",
+      "adapter": {
+        "id": "llama-server-openai-compatible-direct",
+        "revision": "existing-local-service",
+        "transport": "http-localhost",
+        "endpoint_label": "deepseek-internal",
+        "network_policy": "localhost-only"
+      },
+      "run_status": "timed_out",
+      "response_contract": "no-response",
+      "observed": null,
+      "expected_scoreable": false,
+      "expected_metrics": {},
+      "failure_kind": "timeout",
+      "duration_ms": 30910,
+      "timeout_seconds": 30,
+      "interpretation": "The local inference request exceeded the declared 30-second bound. The harness preserved the timeout as a non-scoreable lifecycle outcome and did not retry it automatically."
     }
   ]
 }
