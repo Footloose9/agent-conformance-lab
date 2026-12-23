@@ -180,3 +180,12 @@ A benchmark result is evidence about its declared cohort. It is not an authority
 - The example contains no credentials or private data.
 - No runtime dependency, network client, automatic schedule, or provider key is introduced.
 - Adapter additions require isolated tests, declared capabilities, and an explicit cost/resource policy.
+
+
+## Typed resource observations
+
+The neutral result path now preserves typed metric observations for resource and
+other measurements: value, unit, and observed/missing/not-applicable status.
+Legacy numeric metrics remain compatible. Missingness is not converted to zero,
+and units do not override the existing cohort, execution-context, or
+result-binding requirements for comparison.
