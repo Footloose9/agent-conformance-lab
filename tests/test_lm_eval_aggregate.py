@@ -7,7 +7,14 @@ from pathlib import Path
 
 from harness.benchmark_source_registry import load_source_catalog, BenchmarkSourceRegistry
 from harness.import_results import ResultImportError
-from harness.lm_eval_aggregate import SOURCE_REVISION, import_synthetic_aggregate
+from harness.lm_eval_aggregate import (
+    BENCHMARK_ID,
+    BENCHMARK_REVISION,
+    SCORER_ID,
+    SCORER_REVISION,
+    SOURCE_REVISION,
+    import_synthetic_aggregate,
+)
 from harness.result_store import AppendOnlyResultStore
 
 
@@ -56,6 +63,10 @@ class AggregateTests(unittest.TestCase):
             "acc,none": 0.75, "acc,strict": 0.5, "acc_stderr,strict": 0.25})
         self.assertEqual(result["subject"]["effective_sample_count"], 4)
         self.assertEqual(result["subject"]["model_revision"], "fixture-weights-r1")
+        self.assertEqual(result["receipts"]["benchmark_id"], BENCHMARK_ID)
+        self.assertEqual(result["receipts"]["benchmark_revision"], BENCHMARK_REVISION)
+        self.assertEqual(result["receipts"]["scorer_id"], SCORER_ID)
+        self.assertEqual(result["receipts"]["scorer_revision"], SCORER_REVISION)
         self.assertEqual(result["receipts"]["uncertainty_unavailable"], ["acc_stderr,none"])
         self.assertFalse(result["receipts"]["comparable"])
         self.assertFalse(result["receipts"]["historical_execution_verified"])
