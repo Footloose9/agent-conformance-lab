@@ -11,12 +11,8 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from .adapter_contract import RunResult, RunStatus
-from .benchmark_contract import (
-    BenchmarkManifest,
-    BenchmarkTask,
-    EvaluationResult,
-    evaluate_task,
-)
+from .benchmark_contract import BenchmarkManifest, BenchmarkTask, EvaluationResult
+from .benchmark_executor import evaluate_task
 
 
 class ScientiaGraphScoreError(ValueError):
@@ -66,24 +62,24 @@ def _canonical_output(value: Any) -> tuple[str, int, tuple[tuple[tuple[int, int]
         or not isinstance(candidate_count, int)
         or candidate_count < 0
     ):
-        raise ScientiaGraphScoreError(
-            "graph result.candidate_count must be a nonnegative integer"
-        )
+        raise ScientiaGraphScoreError("graph result.candidate_count must be a nonnegative integer")
 
     candidates = value.get("candidates")
     if not isinstance(candidates, (list, tuple)):
         raise ScientiaGraphScoreError("graph result.candidates must be an array")
 
-    canonical_candidates = tuple(sorted(_canonical_candidate(candidate) for candidate in candidates))
+    canonical_candidates = tuple(
+        sorted(_canonical_candidate(candidate) for candidate in candidates)
+    )
     if candidate_count != len(canonical_candidates):
-        raise ScientiaGraphScoreError(
-            "candidate_count must equal the number of candidate graphs"
-        )
+        raise ScientiaGraphScoreError("candidate_count must equal the number of candidate graphs")
 
     return status, candidate_count, canonical_candidates
 
 
-def _unscored(manifest: BenchmarkManifest, task: BenchmarkTask, reason: str) -> EvaluationResult:
+def _unscored(
+    manifest: BenchmarkManifest, task: BenchmarkTask, reason: str
+) -> EvaluationResult:
     return EvaluationResult(
         task_id=task.task_id,
         task_revision=task.task_revision,
