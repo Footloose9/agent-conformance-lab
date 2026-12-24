@@ -1,0 +1,16 @@
+name: RaRa reusable workflow smoke qualification
+
+on:
+  push:
+    branches:
+      - qualification/rara-reusable-smoke-20261224
+
+permissions:
+  contents: read
+
+jobs:
+  rara:
+    uses: Footloose9/agent-conformance-lab/.github/workflows/rara-read-only-audit.yml@c81959e1788f8aad4fbbee9b32b994153a66aab2
+    with:
+      subject_repository: Footloose9/agent-conformance-lab
+      subject_ref: main
