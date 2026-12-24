@@ -1020,9 +1020,41 @@
       ],
       "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
       "maintenance_evidence": "Current main head d7f2ea5 observed 2026-12-22; current source exposes pendingProviders and publication/catalog readiness paths; no R018 equivalence claim."
+    },
+    {
+      "source_id": "agent-conformance-lab.synthetic-importer",
+      "source_revision": "r1",
+      "title": "Agent Conformance Lab importer-contract synthetic result",
+      "source_kind": "synthetic-public-result-fixture",
+      "source_refs": [
+        "benchmarks/synthetic-results/importer-contract-v1.json",
+        "tests/test_synthetic_public_result_fixture.py",
+        "docs/SYNTHETIC_RESULT_IMPORT_R001.md"
+      ],
+      "license": "MIT",
+      "license_status": "OBSERVED_REPOSITORY_LICENSE",
+      "scope": {
+        "modality": "synthetic-structured-result",
+        "execution": "offline-in-memory-deterministic"
+      },
+      "evidence_status": "SYNTHETIC_FIXTURE",
+      "limitations": [
+        "This fixture is fabricated and does not represent a model, provider or benchmark.",
+        "No external source, dataset, model weight, credential or network request is used.",
+        "The metric is not comparable and must not be used for ranking or capability claims."
+      ],
+      "qualification_status": "SYNTHETIC_ONLY",
+      "extension": {
+        "github_observation": {
+          "observed_on": "2026-12-24",
+          "repository": "Footloose9/agent-conformance-lab",
+          "default_branch": "main",
+          "method": "Repository-owned fixture, registry entry, importer test and documentation"
+        }
+      }
     }
   ],
-  "reviewed_on": "2026-12-22",
-  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary. R004 adds the repository-owned structural-state synthetic fixture as a separate non-comparable cohort; no external source rights or result admission is implied.",
-  "registry_commit_note": "Previous adapter/TCK and R003 source-pin states preserved. R004 adds a repository-owned structural-state fixture with deterministic in-memory execution, explicit halts/errors, counterfactual state binding and normalized trace output. It does not qualify a model, provider, graph backend, PromQL implementation or external execution."
+  "reviewed_on": "2026-12-24",
+  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary. R004 adds the repository-owned structural-state synthetic fixture as a separate non-comparable cohort; no external source rights or result admission is implied. R006 adds one repository-owned synthetic importer-contract fixture with an exact registry identity; it does not import, redistribute or qualify third-party benchmark data.",
+  "registry_commit_note": "Previous adapter/TCK and R003 source-pin states preserved. R004 adds a repository-owned structural-state fixture with deterministic in-memory execution, explicit halts/errors, counterfactual state binding and normalized trace output. It does not qualify a model, provider, graph backend, PromQL implementation or external execution. R006 adds a synthetic-only public-result import path with no external source or comparability claim."
 }
