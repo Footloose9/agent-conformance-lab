@@ -1,7 +1,7 @@
 diff --git a/src/agents/prepared-model-runtime.publication-events.test.ts b/src/agents/prepared-model-runtime.publication-events.test.ts
 --- a/src/agents/prepared-model-runtime.publication-events.test.ts
 +++ b/src/agents/prepared-model-runtime.publication-events.test.ts
-@@ -101,6 +101,34 @@ describe("catalog attempt status publication", () => {
+@@ -101,7 +101,36 @@ describe("catalog attempt status publication", () => {
      } finally {
        unregister();
      }
