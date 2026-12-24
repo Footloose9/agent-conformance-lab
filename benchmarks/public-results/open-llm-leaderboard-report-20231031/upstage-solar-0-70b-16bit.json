@@ -60,7 +60,7 @@
       "source_model_reference": "https://huggingface.co/upstage/SOLAR-0-70b-16bit",
       "independent_reexecution": "not-performed",
       "comparability": "not-established",
-      "ranking": "not-imported"
+      "comparison_status": "not-established"
     },
     "output_reference": "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv"
   },
