@@ -41,7 +41,7 @@ jobs:
       - name: Clone the selected repository ref
         run: |
           git clone --no-single-branch "$SUBJECT_REPOSITORY" "$RUNNER_TEMP/rara-subject"
-          git -C "$RUNNER_TEMP/rara-subject" switch --detach
+          git -C "$RUNNER_TEMP/rara-subject" switch --detach main
           git -C "$RUNNER_TEMP/rara-subject" fetch origin "+refs/heads/*:refs/remotes/origin/*"
           git -C "$RUNNER_TEMP/rara-subject" branch --force "$SUBJECT_REF" "refs/remotes/origin/$SUBJECT_REF"
           git -C "$RUNNER_TEMP/rara-subject" switch --detach "$SUBJECT_REF"
