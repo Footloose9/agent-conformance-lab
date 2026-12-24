@@ -1,0 +1,91 @@
+name: RaRa read-only repository audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject_ref:
+        description: "Branch of this public repository to audit against main"
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RARA_REPOSITORY: https://github.com/Footloose9/clawmas-repository-archaeologist.git
+      RARA_COMMIT: a183caf2abe765e7d7e548665b71a5554d23d79e
+      SUBJECT_REPOSITORY: https://github.com/${{ github.repository }}.git
+      SUBJECT_REF: ${{ inputs.subject_ref }}
+    steps:
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch RaRa at a fixed commit
+        run: |
+          mkdir -p "$RUNNER_TEMP/rara-source"
+          git -C "$RUNNER_TEMP/rara-source" init
+          git -C "$RUNNER_TEMP/rara-source" remote add origin "$RARA_REPOSITORY"
+          git -C "$RUNNER_TEMP/rara-source" fetch --depth=1 origin "$RARA_COMMIT"
+          git -C "$RUNNER_TEMP/rara-source" checkout --detach FETCH_HEAD
+
+      - name: Install pinned RaRa
+        run: python -m pip install "$RUNNER_TEMP/rara-source"
+
+      - name: Clone the selected repository ref
+        run: |
+          git clone --no-single-branch "$SUBJECT_REPOSITORY" "$RUNNER_TEMP/rara-subject"
+          git -C "$RUNNER_TEMP/rara-subject" switch --detach
+          git -C "$RUNNER_TEMP/rara-subject" fetch origin "+refs/heads/*:refs/remotes/origin/*"
+          git -C "$RUNNER_TEMP/rara-subject" branch --force "$SUBJECT_REF" "refs/remotes/origin/$SUBJECT_REF"
+          git -C "$RUNNER_TEMP/rara-subject" switch --detach "$SUBJECT_REF"
+
+      - name: Build read-only recovery dossier
+        run: |
+          ra dossier "$RUNNER_TEMP/rara-subject" \
+            --baseline main \
+            --out "$RUNNER_TEMP/rara-audit/dossier" \
+            --timeout 600
+
+      - name: Verify the dossier against the live clone
+        run: |
+          ra gate \
+            --dossier "$RUNNER_TEMP/rara-audit/dossier" \
+            --repo "$RUNNER_TEMP/rara-subject" \
+            --baseline main \
+            --timeout 900
+
+      - name: Assert read-only recommendation invariants
+        run: |
+          python - "$RUNNER_TEMP/rara-audit/dossier/manifest.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as handle:
+              manifest = json.load(handle)
+
+          assert manifest["verification"]["re_derived_from_live_repository"] is True
+          assert manifest["invariants"]["source_repository_mutated"] is False
+          assert manifest["invariants"]["recommendation_only"] is True
+          assert manifest["restoration"]["auto_merge"] is False
+          assert manifest["restoration"]["auto_delete"] is False
+          print("RaRa read-only audit invariants: PASS")
+          print("Disposition:", manifest["disposition"])
+          print("Restoration summary:", manifest["restoration"]["summary"])
+          PY
+
+      - name: Upload dossier for human review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rara-${{ github.event.repository.name }}-${{ inputs.subject_ref }}
+          path: "${{ runner.temp }}/rara-audit/dossier"
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
