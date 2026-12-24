@@ -1020,9 +1020,47 @@
       ],
       "qualification_status": "QUALIFIED_FOR_ADAPTER_REVIEW",
       "maintenance_evidence": "Current main head d7f2ea5 observed 2026-12-22; current source exposes pendingProviders and publication/catalog readiness paths; no R018 equivalence claim."
+    },
+    {
+      "source_id": "upstream.dsdanielpark.open-llm-leaderboard-report",
+      "source_revision": "42a5fcd5bbde9bed98f434c495bd63ee8d95a878",
+      "title": "Open LLM Leaderboard Report historical result snapshot",
+      "source_kind": "historical-public-benchmark-result-collection",
+      "source_refs": [
+        "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv",
+        "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/README.md",
+        "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/LICENSE"
+      ],
+      "license": "MIT repository license; result-data rights not separately asserted",
+      "license_status": "REVIEW_REQUIRED",
+      "scope": {
+        "modality": "text",
+        "execution": "historical-third-party-report",
+        "report_period": "2023-10-31",
+        "metric_columns": [
+          "Average",
+          "ARC(25-shot)",
+          "HellaSwag(10-shot)",
+          "MMLU(5-shot)",
+          "TruthfulQA(0-shot)"
+        ]
+      },
+      "evidence_status": "IMPORTED_PUBLIC_HISTORICAL_RESULT_RIGHTS_REVIEW",
+      "limitations": [
+        "The repository README identifies the CSV as leaderboard-derived historical source data and warns about contamination and leaks.",
+        "No independent rerun, raw prompts, samples, backend, seed, model revision or evaluator configuration is available in the imported row.",
+        "The source repository ceased updates; this is not a current leaderboard snapshot.",
+        "The repository MIT license was observed, but rights for the underlying benchmark datasets, model weights and reported result rows are not separately asserted.",
+        "The observation is preserved for provenance and adapter testing only; it is not ranked, aggregated or compared with other models."
+      ],
+      "extension": {
+        "source_commit_verification": "GitHub reports the pinned source commit as verified.",
+        "importer_boundary": "One numeric row only; no source code, dataset, model weights or credentials copied."
+      },
+      "qualification_status": "QUALIFIED_FOR_NEUTRAL_HISTORICAL_IMPORT_ONLY"
     }
   ],
-  "reviewed_on": "2026-12-22",
-  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary. R004 adds the repository-owned structural-state synthetic fixture as a separate non-comparable cohort; no external source rights or result admission is implied.",
-  "registry_commit_note": "Previous adapter/TCK and R003 source-pin states preserved. R004 adds a repository-owned structural-state fixture with deterministic in-memory execution, explicit halts/errors, counterfactual state binding and normalized trace output. It does not qualify a model, provider, graph backend, PromQL implementation or external execution."
+  "reviewed_on": "2026-12-23",
+  "catalog_method": "Prior primary repository, README, license, and recent commit review preserved. R002 discovery uses GitHub repository metadata, exact default-branch commits, and pinned license endpoint/blob IDs; no source code or benchmark data copied. R003 adds two Supernovae structural-state/model-lab discovery pins with exact heads and preserves a no-import, adapter-review boundary. R004 adds the repository-owned structural-state synthetic fixture as a separate non-comparable cohort; no external source rights or result admission is implied. R005 adds one immutable historical public-result source with a single neutral observation; no ranking or current capability claim is admitted.",
+  "registry_commit_note": "Previous adapter/TCK and R003 source-pin states preserved. R004 adds a repository-owned structural-state fixture with deterministic in-memory execution, explicit halts/errors, counterfactual state binding and normalized trace output. It does not qualify a model, provider, graph backend, PromQL implementation or external execution. R005 adds a rights-qualified historical public-result import boundary: one reported row is preserved with exact source revision, explicit limitations, and no re-execution or comparison."
 }

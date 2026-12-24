@@ -1,0 +1,82 @@
+{
+  "recorded_at": "2026-12-23",
+  "result": {
+    "run_id": "historical-open-llm-leaderboard-report-20231031-upstage-solar-0-70b-16bit",
+    "adapter_id": "import.public.open-llm-leaderboard-report",
+    "adapter_revision": "r1",
+    "status": "completed",
+    "subject": {
+      "model_id": "upstage/SOLAR-0-70b-16bit",
+      "model_revision": "not-reported-by-source",
+      "source_result_period": "2023-10-31"
+    },
+    "metrics": {
+      "average": {
+        "value": 72.95,
+        "unit": "percent",
+        "status": "observed",
+        "notes": "Reported CSV column: Average"
+      },
+      "arc_25_shot": {
+        "value": 71.1,
+        "unit": "percent",
+        "status": "observed",
+        "notes": "Reported CSV column: ARC(25-shot)"
+      },
+      "hellaswag_10_shot": {
+        "value": 87.9,
+        "unit": "percent",
+        "status": "observed",
+        "notes": "Reported CSV column: HellaSwag(10-shot)"
+      },
+      "mmlu_5_shot": {
+        "value": 70.6,
+        "unit": "percent",
+        "status": "observed",
+        "notes": "Reported CSV column: MMLU(5-shot)"
+      },
+      "truthfulqa_0_shot": {
+        "value": 62.2,
+        "unit": "percent",
+        "status": "observed",
+        "notes": "Reported CSV column: TruthfulQA(0-shot)"
+      }
+    },
+    "failures": [],
+    "receipts": {
+      "source_id": "upstream.dsdanielpark.open-llm-leaderboard-report",
+      "source_ref": "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv",
+      "source_row_selector": "Model=upstage/SOLAR-0-70b-16bit; report_period=20231031",
+      "source_metric_columns": [
+        "Model",
+        "Average",
+        "ARC(25-shot)",
+        "HellaSwag(10-shot)",
+        "MMLU(5-shot)",
+        "TruthfulQA(0-shot)",
+        "Parameters",
+        "URL"
+      ],
+      "source_model_reference": "https://huggingface.co/upstage/SOLAR-0-70b-16bit",
+      "independent_reexecution": "not-performed",
+      "comparability": "not-established",
+      "ranking": "not-imported"
+    },
+    "output_reference": "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv"
+  },
+  "provenance": {
+    "source": "https://raw.githubusercontent.com/dsdanielpark/open-llm-leaderboard-report/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv",
+    "source_id": "upstream.dsdanielpark.open-llm-leaderboard-report",
+    "source_ref": "https://github.com/dsdanielpark/open-llm-leaderboard-report/blob/42a5fcd5bbde9bed98f434c495bd63ee8d95a878/assets/20231031/20231031.csv",
+    "source_revision": "42a5fcd5bbde9bed98f434c495bd63ee8d95a878",
+    "observed_at": "2026-12-23",
+    "classification": "imported-public-historical-result",
+    "method": "manual review of an immutable public CSV artifact through the GitHub connector; no model execution or local inference",
+    "limitations": [
+      "The row is a historical third-party report, not an independently reproduced run.",
+      "The source warns that leaderboard contamination and leaks may affect trustworthiness.",
+      "Model revision, backend, seed, raw samples and evaluator configuration are unavailable in the source row.",
+      "No ranking or cross-model comparison is performed."
+    ]
+  }
+}
