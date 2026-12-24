@@ -87,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
 
       - name: Run deliberate expiry-retry negative control
         shell: bash
@@ -107,7 +107,7 @@ jobs:
           path.write_text(text.replace(target, replacement, 1))
           PY
           set +e
-          (cd upstream && node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism)
+          (cd upstream && node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism)
           rc="$?"
           set -e
           echo "Negative-control exit: $rc"
@@ -120,4 +120,4 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
