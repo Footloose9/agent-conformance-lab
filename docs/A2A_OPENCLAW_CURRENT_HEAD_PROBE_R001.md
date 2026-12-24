@@ -14,7 +14,7 @@ This record advances issue #62 by testing the current public OpenClaw catalog-pu
 | OpenClaw source | `6760613bc5fdfd1373efab44037f32642906934d` |
 | OpenClaw publication-events tests | blob `8eeb5230d1194cdc1f08acd9e9067b5a14efb552` |
 | Lab probe patch | `patches/openclaw-catalog-retry-current-head-probe-r001.patch` |
-| Probe patch SHA-256 | `1e7f4c0fcd15835a544a459292181fcd6b109d38005dc84031f94db5f015840d` |
+| Probe patch SHA-256 | `8899191a092e91e96e5b9daf3af3e5ed11515166ef402689ed23b9c4b84710c4` |
 | Runner | GitHub Actions, manual dispatch, Ubuntu 24.04 |
 | Runtime inputs | synthetic values only; no credentials, providers, live endpoints, or local inference |
 
