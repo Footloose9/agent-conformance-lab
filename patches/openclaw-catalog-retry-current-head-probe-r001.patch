@@ -1,0 +1,40 @@
+diff --git a/src/agents/prepared-model-runtime.publication-events.test.ts b/src/agents/prepared-model-runtime.publication-events.test.ts
+--- a/src/agents/prepared-model-runtime.publication-events.test.ts
++++ b/src/agents/prepared-model-runtime.publication-events.test.ts
+@@ -101,6 +101,34 @@ describe("catalog attempt status publication", () => {
+     } finally {
+       unregister();
+     }
+   });
++
++  it("records an expiry-style provider failure without exposing pending status", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    reporter.failed(new Error("background renewal"), ["fixture"], "provider");
++    expect(catalog.pendingProviders).toBeUndefined();
++    expect(catalog.refreshFailures).toEqual([
++      { acquisition: "provider", provider: "fixture" },
++    ]);
++  });
++
++  it("retains a failed sibling after partial provider publication", () => {
++    const reporter = createCatalogAttemptReporter(
++      {},
++      { key: "synthetic", pluginFingerprint: "synthetic", credentials: {} },
++      () => true,
++    );
++    const catalog = reporter.withRefreshStatus({ entries: [], routeVariants: [] });
++    reporter.failed(new Error("background renewal"), ["failure"], "provider");
++    reporter.published(["success"], "provider");
++    expect(catalog.pendingProviders).toBeUndefined();
++    expect(catalog.refreshFailures).toEqual([
++      { acquisition: "provider", provider: "failure" },
++    ]);
++  });
+ });
+ 
+ it("keeps retained catalog status readable without retaining acquisition callbacks", () => {
