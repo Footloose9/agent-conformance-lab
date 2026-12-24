@@ -34,8 +34,8 @@ jobs:
     env:
       RARA_REPOSITORY: https://github.com/Footloose9/clawmas-repository-archaeologist.git
       RARA_COMMIT: a183caf2abe765e7d7e548665b71a5554d23d79e
-      SUBJECT_REPOSITORY: https://github.com/${{ inputs.subject_repository }}}}.git
-      SUBJECT_REF: ${{ inputs.subject_ref }}}}
+      SUBJECT_REPOSITORY: https://github.com/${{ inputs.subject_repository }}.git
+      SUBJECT_REF: ${{ inputs.subject_ref }}
     steps:
       - name: Install Python
         uses: actions/setup-python@v5
@@ -91,7 +91,7 @@ jobs:
           assert manifest["restoration"]["auto_merge"] is False
           assert manifest["restoration"]["auto_delete"] is False
           print("RaRa read-only audit invariants: PASS")
-          print("Subject:", "${{ inputs.subject_repository }}}}", "${{ inputs.subject_ref }}}}")
+          print("Subject:", "${{ inputs.subject_repository }}", "${{ inputs.subject_ref }}")
           print("Disposition:", manifest["disposition"])
           print("Restoration summary:", manifest["restoration"]["summary"])
           PY
@@ -101,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rara-read-only-audit-dossier
-          path: "${{ runner.temp }}}}/rara-audit/dossier"
+          path: "${{ runner.temp }}/rara-audit/dossier"
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
