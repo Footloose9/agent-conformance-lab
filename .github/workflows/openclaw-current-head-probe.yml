@@ -84,7 +84,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '1E7F4C0FCD15835A544A459292181FCD6B109D38005DC84031F94DB5F015840D  patches/openclaw-catalog-retry-current-head-probe-r001.patch' |
+          echo '8899191A092E91E96E5B9DAF3AF3E5ED11515166EF402689ED23B9C4B84710C4  patches/openclaw-catalog-retry-current-head-probe-r001.patch' |
             sha256sum -c -
           git -C upstream apply --check ../patches/openclaw-catalog-retry-current-head-probe-r001.patch
           git -C upstream apply ../patches/openclaw-catalog-retry-current-head-probe-r001.patch
