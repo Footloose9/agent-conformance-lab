@@ -1,0 +1,123 @@
+name: OpenClaw current-head lifecycle qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_sha:
+        description: Exact OpenClaw commit to qualify
+        required: true
+        default: 6760613bc5fdfd1373efab44037f32642906934d
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openclaw-current-head-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+      OPENCLAW_LIVE_TEST: "0"
+      OPENCLAW_SKIP_CHANNELS: "1"
+      DO_NOT_TRACK: "1"
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - name: Checkout public lab
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use pinned Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.19.0"
+          check-latest: false
+
+      - name: Bootstrap verified pnpm 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pnpm12"
+          curl --fail --silent --show-error --location --retry 2 --connect-timeout 7 --max-time 80 'https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.15.0.tgz' -o "$RUNNER_TEMP/pnpm12/pnpm.tgz"
+          actual="$(openssl dgst -sha512 -binary "$RUNNER_TEMP/pnpm12/pnpm.tgz" | openssl base64 -A)"
+          expected='yc+QlZR+9+nr29J4fRzhMoapgxTBDndq/+peyoq1XUufnQFnfbXUMFudDIKzHi545linGqmOmXfn0NoufNgcOg=='
+          test "$actual" = "$expected"
+          tar -xzf "$RUNNER_TEMP/pnpm12/pnpm.tgz" -C "$RUNNER_TEMP/pnpm12"
+          echo "$RUNNER_TEMP/pnpm12/package" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/pnpm12/package/pnpm" --version | grep -Fx '12.15.0'
+
+      - name: Fetch exact OpenClaw commit
+        shell: bash
+        env:
+          UPSTREAM_SHA: ${{ inputs.upstream_sha }}
+        run: |
+          set -euo pipefail
+          test "${#UPSTREAM_SHA}" -eq 40
+          [[ "$UPSTREAM_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git clone --quiet --depth=1 --filter=blob:none --no-checkout https://github.com/openclaw/openclaw.git upstream
+          git -C upstream fetch --quiet --depth=1 origin "$UPSTREAM_SHA"
+          git -C upstream checkout --quiet --detach "$UPSTREAM_SHA"
+          test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
+          test -z "$(git -C upstream status --porcelain=v1)"
+
+      - name: Verify exact lifecycle source identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD:src/agents/prepared-model-runtime.discovery-retry.ts)" = '3a3325a9608b04dc01660efe91b11f1855114ce3'
+          test "$(git -C upstream rev-parse HEAD:src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts)" = '6909043c3e697faba58d98b02fdf7c945efc1ade'
+          test "$(git -C upstream rev-parse HEAD:src/agents/prepared-model-runtime.catalog-access.ts)" = 'e7fba25145b2bda72f48d66344a071e1d0eb0a61'
+
+      - name: Install current-head dependencies with frozen lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm -C upstream install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C upstream diff --exit-code -- pnpm-lock.yaml
+          test -x upstream/node_modules/.bin/tsx
+
+      - name: Run unmodified current-head lifecycle baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd upstream
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
+
+      - name: Run deliberate expiry-retry negative control
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file='upstream/src/agents/prepared-model-runtime.discovery-retry.ts'
+          cp "$source_file" "$RUNNER_TEMP/discovery-retry.before-negative.ts"
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("upstream/src/agents/prepared-model-runtime.discovery-retry.ts")
+          text = path.read_text()
+          target = "        void acquire({ providerIds, refresh: true }).catch(() => undefined);"
+          replacement = "        // Deliberate negative control: suppress expiry acquisition."
+          if target not in text:
+              raise SystemExit("expiry-retry mutation target not found")
+          path.write_text(text.replace(target, replacement, 1))
+          PY
+          set +e
+          (cd upstream && node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism)
+          rc="$?"
+          set -e
+          echo "Negative-control exit: $rc"
+          cp "$RUNNER_TEMP/discovery-retry.before-negative.ts" "$source_file"
+          test "$rc" -ne 0
+          git -C upstream diff --check
+
+      - name: Re-run restored current-head lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd upstream
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-database-workers.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
