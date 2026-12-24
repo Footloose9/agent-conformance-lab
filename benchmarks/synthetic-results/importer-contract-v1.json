@@ -1,0 +1,40 @@
+{
+  "recorded_at": "2026-12-24T08:00:00Z",
+  "result": {
+    "run_id": "synthetic-importer-r001",
+    "adapter_id": "adapter.synthetic.importer-contract",
+    "adapter_revision": "r1",
+    "status": "completed",
+    "subject": {
+      "model_id": "synthetic.fixture",
+      "model_revision": "r1"
+    },
+    "metrics": {
+      "quality": {
+        "value": 0.75,
+        "unit": "ratio",
+        "status": "observed",
+        "notes": "Repository-owned synthetic value; not a model score."
+      }
+    },
+    "failures": [],
+    "receipts": {
+      "source_hash": "synthetic:importer-contract-v1"
+    },
+    "output_reference": "synthetic:output:importer-contract-v1"
+  },
+  "provenance": {
+    "source": "benchmarks/synthetic-results/importer-contract-v1.json",
+    "source_id": "agent-conformance-lab.synthetic-importer",
+    "source_ref": "benchmarks/synthetic-results/importer-contract-v1.json",
+    "source_revision": "r1",
+    "observed_at": "2026-12-24T08:00:00Z",
+    "classification": "synthetic-local-result",
+    "method": "Repository-owned deterministic fixture; no external retrieval, provider call, model execution, or local inference.",
+    "limitations": [
+      "This is a synthetic importer contract fixture, not a benchmark result.",
+      "The subject and metric are fabricated and must not be compared with models or providers.",
+      "No external source, dataset, model weight, credential, or network request is used."
+    ]
+  }
+}
