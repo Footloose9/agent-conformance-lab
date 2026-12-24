@@ -4,7 +4,20 @@ This repository can invoke Repository Archaeologist + Restoration Architect as a
 
 ## Invocation
 
-Open **Actions → RaRa read-only repository audit → Run workflow** and select a branch of this repository. The default is `main`.
+For a direct audit, open **Actions → RaRa read-only repository audit → Run workflow**, enter a public `owner/name` repository and select its branch. The defaults target this repository's `main`.
+
+After this workflow is accepted, another portfolio repository can call the same logic without copying it:
+
+```yaml
+jobs:
+  rara:
+    uses: Footloose9/agent-conformance-lab/.github/workflows/rara-read-only-audit.yml@<immutable-commit-sha>
+    with:
+      subject_repository: Footloose9/scientia-universalis
+      subject_ref: main
+```
+
+The caller should grant only `contents: read`. Pin the `uses` reference to a reviewed RaRa workflow commit.
 
 The job:
 
