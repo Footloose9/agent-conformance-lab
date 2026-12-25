@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking, materializer: Filter suppression only covers configuration keys found in the top-level checkout. The cleanliness check uses `git status --ignore-submodules=none`, which can inspect populated submodules using their own Git configuration. A clean or process filter configured only in a submodule can therefore run before proposal validation. Reject populated submodules before inspecting worktree status, or enforce the same no-external-conversion policy in every repository inspected.",
+    "Blocking, existing verification workflow: The verify job runs `unittest` discovery against candidate-controlled files, but the publisher records `regression_job_success: true` for a non-rebased candidate when that job passes. Reconstructing the reviewed tree and comparing tree IDs establishes what is published, not whether independent regression checks actually ran. The patch documents this gap but leaves the promotion evidence unchanged. Require a trusted verification harness that binds its result to the exact base and tree before treating the result as qualification evidence."
+  ],
+  "proposal_sha256": "89847c725c22b5f62f43f40a923c8c6ec8c77cd468515669d72c83e581c9d059",
+  "base": "d5c46bf20d6c80a480651f8d048947edb6bd2cc0",
+  "response_id": "resp_03606c778b656875016b2e425e660c87d0bc73931eef1c6d9d",
+  "usage": {
+    "input_tokens": 11344,
+    "input_tokens_details": {
+      "cache_write_tokens": 11261,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11261
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2225,
+    "output_tokens_details": {
+      "reasoning_tokens": 2005
+    },
+    "total_tokens": 13569
+  }
+}
