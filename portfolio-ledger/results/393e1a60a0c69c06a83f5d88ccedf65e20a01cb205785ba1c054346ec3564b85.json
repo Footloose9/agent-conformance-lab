@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "ee65ac6f16b83651ce51694d306c028a9f14828af1f24ab8bcfbdcb9cd40b980",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_0ac4a3fafa0f3725016b2dd5c6c01487d0878a1af3bce74b45",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 1238,
+    "input_tokens_details": {
+      "cache_write_tokens": 1179,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1179
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1091,
+    "output_tokens_details": {
+      "reasoning_tokens": 42
+    },
+    "total_tokens": 2329
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLdXIrPbv2y4rDGxnj2l5F_YOAc7SMUqcBCWO-_4LsrvGh1BCFRVxmhG5E5K-FaS4X8Hh4wQmQSESMcQefhs1rrzlcvhKfXQQFfM9rbyQxJ05Li6SuZFWabtoyhROkjxtPns46Oh4NPMjWTxIfBi3PZeYuIF9-SbPw9AcmyW_NXkM-f7YZfW4ZTfkJoyML3ohLal0_dNVGdS63tZCSEikuCl1QnT2ZZUi0M9PXkrvYjeoXSciB5x8AP-6nvXiHBgOTLrcn2aaaGom9BApct1f0IkM_vwz1gJmIwQdOObC9SPW97X8ej93F_Hart1K2HtHfDE-jEJDLYap4VYgo-yjHkmENpflMFCZ3FYPibDsKLgk82mL6NeOYeQf-aBjNu5XjyodWvlLajEwwm7eorDJM53JSMRa4Jnb3IHRJSEN6xsdFRp0raAwybreCKRYXWAV7fflDXNXRX8_x6TyWkmu9rVVAmZj0pfWvBTE_nugb-6mi0SD5sl6fKbrH2H1fKzhB6_wVaKDFToETF5EEhrfzUNbc3QjHHxOibnJaWXg-QkfKoMNriyWFnSMFejmPqQFN8M3kqa9rPU1kkfkJCN3oajak39x0_jBCuS-sHw83qRuRfs1uuaJfI_BX-kYdSdFpB-RTVsEg0utqOVMsKrVfAGgNR3jHnjzVXIrnNZZF-F4hqwMy7d_2HOpcYfHhXuSNgPVuyDDenip49ucaCytXgeFrvlAUAaztbIKfbR4ICtNP2DSRymrolDsqfs-Rh-h8qPZdyZbCkcCZ9non9_ZKZXhAtwTYChILAV_2mm-GzqNWV3bDVxVahIW5Nnr6RTQs5DAKQf883NEn8cyxyILwOyMUDzck9-3_qenYhQb9kfC_rGn6f7taoneXr9R6HWjfFUjoTshDaEa9cYZUZUwdt87Fv6V3qHBz7UVo7m1Gz7jlvUdyW-ruuOPET8pV1PBSPgtdgSpUc-RLu5OxeE2D3kqc9dOAmgwRtosAMxhkWsiTUZVU1To-aaHjxRTf6kw6Mm61uHKHn31H4sx-At5FjfBVzAn9-Lv8S3J-s3G2PVMew9dQN3aJW1CchoHs18X9nVL-f3-lpnykDs2U4onp5t-DtbM9l0Zwj9VyQfQC01ATwAGgcgfA16YFL4XOx5BUluIWGwbSlr5BK7LNBLz3nc0Anj9MoaHgEK8IKO9spadkay7cTJrsEj8YN4HwTn2eUDEBeRzd8azOp23NFiV2I-h5YPyzTizr9GEz2FSnITT7xrngaumtWpvQ8XkardxnyXCDt7FzT--qjYmoIeKKoBvS2N7l8s2OUSKB-10ObnkFSiP0-BApM4CmQCwXEC1-Jm1V-s-onKSTEedHFpcd3c7z1WfAQ32UTLWMuTwut_xnImbx08cIl1ZKJSIonQ9TUEyuuoovo7AJ_IWBl1xHfv_beL7wk4_qhbc8MIh7uPXo2HYT9tGHXZindqSHSGtM9pvlYJ3WjB9C2mHH9UCDxUUA0_VxS72BQnyvajSPI-6stve1jz1S06Fc2lRCjxtL-cDtsecqYQK9BKDpn9Vg6ABJ41juDexU_w2ojtotIiL99GqRHDR4GBsT93xVyIfrR-7IAkES0I-ai0i3lr9HjKgxxCdnuX1G35Eh5AQqs_XDPUTunYgYZXULQSmsmbyDhW5kuWvOV-ckK0WwAZygpf6MiurVKYrr1JOxgWL0cAzFryehzDcAUfnMt-L3194T2yF0P4N6kbUWPlJlCF3EhBJaYASVldUDTH3Xx_9VRbWjd5_ZSQJEGhzqZP-pQ2L1u7VReD7VHsyr8rw3-v_13wj_50WtylXoLAQh23BbSe8viMjpEu-3A_sC-BNZOEuw-XslUx7qC7o2QVEn18fG5uvS160nupXIZ5dK0Gp8Na7YeQbMQOWRletKf5ndA9J_o5lZf5JUOcT2WT14nQCqVmpMzALIxL79tbK3pv1YQXc5oK-G8a5L-HBNs4UMOFGd4wwx1T6kLONU1RYrbU-Tfe-yX2Z3Pd14mzplWUv9IgGGwfAY54Ru7cBGZehYI1TTLYfXjRtrr07WmfUg6lV1d7TX_Krdq0q3TRZLGXzXRIKkh9dpfu0UOEizsWTrkHg1brf-4nP0spFe9mE7u1q26Lj_uzBpkF0B7ui5aKo5b5b0QeXy5uOYRUP6hKzkyVTBWnfrnVjvmMfUBHtA9EFne77H0ZFIyUFMtGBZOBa4PfQiu_sYWcWprxN-1rhvzR_da1EYqdER1nHtkmLgnBPy2BYDOUjuBL80LJhG3fFHsjvEm8_gsZ9ySl3FhYsvi2FBoSzdK7KuU_E34Elc6wDrTshMno0NRwwzqeAW7uOMvAglXndHT4Wex76F7CrPOaUd7D1oihb5CvXqLMmPJVJlsTq1bXGM9PdYucO-kMg7q2N0HuclfEZ62mN38IKF-k9lSUxPEPEcHBTWdkhA4uz9Vzt8PR0rkUQUXxFXGu6qqPXNgJVPKrG5QYeu4ZMaYqpBEj2-IcwbDk6SJPoNDH6kvG2s4sXdQGlztuzQEuLxSuIrt7xj9r9bMCOx01114c3EJw1dpuGTgwnu4v7k2r1NTbtaL0DyUryY1l_CyDhMFYpT4Y-uqN51YBL7pOqCTynKXFodOW-aDT47LqD-pgHcNugbcCQcIAF-OsSARp-Se1kI3A7FbwJa-n6JycerUOJkPB-nP8ynzC-tz53mGzokLvNjOIoJwQMbUG3-N9l_woJBnYkh2MqOiHpJ8cOVISXs893Anbb4ch-vRNnGz0I5pk8Z5NnRAG3YLQKJtBv3meDDjJ-OPHqInL15IOj0MYAPWTsCbXMV3OWasVeO4JTOriONIqWIN6uG9S3n9pd-hkG1NIRqA327QWnmDaNz7dFlnedWUyk-uJMWSxqu_MfD5EaQny-vOxmRJQrK7AGyUQKZiU9m3ZUsvgpdjh1I3iKerKyI4vEoKZ_JAuepYFbkzLDu5YnmP6LE36HU_2WmzP23DRPrISgHhnBP4h5AWOBd8YQo8apN6J8C9RJtgDOEl34UnznHhK9TxLBmfjDYdz_ivyfzdujFZg7Fbc2YLmizmlsK7UFxNLjnatYD_hwP9mNaRq8rdaGnTmuphyawzulwO0=",
+      "id": "rs_0ac4a3fafa0f3725016b2dd5c8048487d0a210b3545a6735e6",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "## Evidence boundary\n\n**The supplied packet supports a regression plan, not an implementation comparison.** The only repository evidence is the public excerpt of `footloose9/pro-se-legal-assistant#5`. It describes a proposed model, unchecked acceptance criteria, and a semantic interoperability research extension explicitly labeled \u201cnot an implemented feature or dependency decision.\u201d No code, fixtures, test results, or second repository are supplied. Implementation behavior and equivalence are therefore **not assessable**. [#5]\n\n| Observed in the packet | Not established |\n|---|---|\n| #5 proposes separate records for document identity, language/version, original artifacts, provisions, definitions, and interpretation. | That any repository implements those distinctions or preserves them on import and export. |\n| #5 cites AKN, LegalRuleML, RFC 9676, ELI/ECLI, Indigo, SKOS, and PROV-O and describes their intended relevance. | That the cited versions, dates, terms, or semantics have been independently verified, or that any component has been adopted. |\n| #5 names a fictional definition demo as a teaching fixture and cross-references #2 for source rights and #3 for evaluation. | The demo\u2019s contents or results, whether source rights have been reviewed, or whether #3 already covers the proposed tests. Neither #2 nor #3 was supplied. |\n\n## Proposed source-bound regression suite\n\nUse a small fictional corpus with explicit expected results. For each case, record the fixture\u2019s source artifact, provision anchor, version, and relevant dates; cite #5 separately as the **requirement**, not as evidence of a passing test. Start with two fictional jurisdictions, two versions of one provision, one derived language expression, and two institutions with overlapping authority. Add one AKN sample only after the specification/schema is pinned and the sample\u2019s use terms are reviewed, as proposed in #5.\n\n| Test | Fixture and expected result | Source |\n|---|---|---|\n| **Identity and exact text** | Round-trip a minimal AKN sample through the proposed model. Compare exact provision text, language, structural units, identifiers, and scope. Preserve a source-assigned identifier as assigned, keep local aliases distinguishable, and do not invent an official identifier when one is absent. Report any round-trip loss explicitly. Keep the original artifact distinct from the exported representation. | #5, proposed model and round-trip falsifier |\n| **Scoped definitions** | Give the same term different definitions in two jurisdictions and change one definition in a later version. Query each jurisdiction and version, including an explicit exception. Return the source provision and scope for a supported match; return unresolved when scope is missing or ambiguous, even if the AKN is schema-valid. | #5, definition criteria and AKN scope falsifier |\n| **Temporal applicability** | Set different publication, commencement, applicable, and retrieval dates. Include a retroactive rule, a transitional exception, and a later source observation that conflicts with an earlier one. Test boundary dates and verify that both observations remain available. When applicability depends on a missing, overlapping, or uncertain interval, return unresolved rather than selecting the newest retrieved text. | #5, temporal criteria and proposed observation model |\n| **Semantic mappings** | Give two concepts the same preferred label but different legal scopes; keep them distinct. With `closeMatch` links A\u2013B and B\u2013C, assert no inferred A\u2013C match. In a separate `exactMatch` chain, reject a deliberately unsupported edge before closure. Even a supported retrieval mapping must not make definitions legally interchangeable. | #5, SKOS qualification and mapping falsifiers |\n| **Authority and interpretation** | Give two institutions overlapping, time-bounded authority and conflicting interpretations of one provision. Preserve each assertion\u2019s source, target, pinpoint, asserted effect, and review evidence. Where the fixture supplies no precedence rule, keep the conflict unresolved; do not infer rank from identifiers or impose a global hierarchy. | #5, authority and interpretation model |\n| **Provenance and expression status** | Link an official original to an unofficial translation, OCR, normalized text, and a summary. Verify that each remains distinctly labeled and that derivation points to the actual input artifact. An absent derivation record stays missing; a recorded derivation does not establish official status, legal authority, or permission. | #5, expression criteria and PROV-O qualification |\n| **Source rights and coverage** | Record source-specific rights, authority, coverage, and acquisition method, including an unknown-rights case. Verify that a component\u2019s software license does not populate dataset permissions and that unknown rights do not count as approval for bulk acquisition. Track #2 review and #3 evaluation linkage as pending until evidence is supplied. | #5, rights and acquisition criteria; references to #2 and #3 |\n\n**Reporting rule:** Mark all cases **proposed / not run** on this packet. For a future comparison, record each implementation\u2019s actual output against the same fixture and expected result, with supporting evidence. Report differences case by case; where evidence is missing, say **not assessed**, not **equivalent**.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0ac4a3fafa0f3725016b2dd5c8048087d0a6e833810e3cb0c0",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85"
+}

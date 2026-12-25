@@ -1,0 +1,29 @@
+{
+  "envelopes": [
+    {
+      "body": "<!-- portfolio-review:393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85 -->\nHosted advisory review completed.\n\nReview key: `393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85`\nResult SHA-256: `4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5`\nToken usage: `{\"input_tokens\": 1238, \"input_tokens_details\": {\"cache_write_tokens\": 1179, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 1179}, \"cached_tokens\": 0}, \"output_tokens\": 1091, \"output_tokens_details\": {\"reasoning_tokens\": 42}, \"total_tokens\": 2329}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85 -->",
+      "issue": 5,
+      "repository": "footloose9/pro-se-legal-assistant",
+      "review_key": "393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85"
+    },
+    {
+      "body": "<!-- portfolio-review:62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300 -->\nHosted advisory review completed.\n\nReview key: `62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300`\nResult SHA-256: `f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6`\nToken usage: `{\"input_tokens\": 619, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 1059, \"output_tokens_details\": {\"reasoning_tokens\": 73}, \"total_tokens\": 1678}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300 -->",
+      "issue": 62,
+      "repository": "footloose9/agent-conformance-lab",
+      "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300"
+    },
+    {
+      "body": "<!-- portfolio-review:68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd -->\nHosted advisory review completed.\n\nReview key: `68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd`\nResult SHA-256: `92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62`\nToken usage: `{\"input_tokens\": 349, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 880, \"output_tokens_details\": {\"reasoning_tokens\": 56}, \"total_tokens\": 1229}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd -->",
+      "issue": 12,
+      "repository": "footloose9/clawmas-repository-archaeologist",
+      "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
+    }
+  ],
+  "schema": "portfolio-delivery.v1"
+}
