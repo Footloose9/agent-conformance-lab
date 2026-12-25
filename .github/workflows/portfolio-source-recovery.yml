@@ -18,10 +18,23 @@ jobs:
           REVISION: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" | jq -e 'any(.jobs[]; .name == "retain-attempt" and .conclusion == "success")' >/dev/null
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs")
+          artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts")
+          jq -e 'any(.jobs[]; .name == "retain-attempt" and .conclusion == "success")' <<< "$jobs" >/dev/null || jq -e 'any(.artifacts[]; .name == "source-proposal" and .expired == false)' <<< "$artifacts" >/dev/null
           # Reconcile publication failures without automatically purchasing another inference.
           if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" | jq -e 'any(.jobs[]; .name == "verify" and .conclusion == "success") and any(.jobs[]; .name == "publish" and .conclusion == "failure")' >/dev/null; then
-            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
-            exit 0
+            attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .run_attempt)
+            if (( attempt > 1 )); then
+              prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$((attempt-1))/jobs")
+              signature() { jq -c '[.jobs[] | select(.name == "publish") | {conclusion,failed_steps:[.steps[]? | select(.conclusion == "failure") | .name]}]' ; }
+              if [[ "$(signature <<< "$jobs")" != "$(signature <<< "$prior")" ]]; then
+                gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+                exit 0
+              fi
+            else
+              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+              exit 0
+            fi
+            echo "::notice::Repeated publication failure; dispatching source reconciliation instead of replay."
           fi
           jq -n --arg run "$RUN_ID" --arg revision "$REVISION" '{event_type:"portfolio-engineering-recovery",client_payload:{run_id:$run,revision:$revision}}' | gh api "repos/$GITHUB_REPOSITORY/dispatches" --input -
