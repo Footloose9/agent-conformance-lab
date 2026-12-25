@@ -112,6 +112,7 @@ jobs:
     if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'))
     permissions:
       contents: write
+      pull-requests: write
       actions: read
     runs-on: ubuntu-latest
     concurrency:
