@@ -98,7 +98,15 @@ def qualify(root):
         except Exception as exc:
             result["status"] = "qualification_error"
             result["error_type"] = type(exc).__name__
-        retain(root, result)
+        qualification_digest = retain(root, result)
+        if result["status"] == "candidate_materialized" and result.get("regression_dispatch"):
+            retain(root, {"schema": "portfolio-rara-publication-work.v1",
+                "qualification_digest": qualification_digest,
+                "work_digest": path.stem,
+                "dispatch": result["regression_dispatch"],
+                "required_authority": "destination_repository_write",
+                "publication_mode": "non_force_review_branch",
+                "merge_authorized": False})
 
 if __name__ == "__main__":
     qualify(sys.argv[1])
