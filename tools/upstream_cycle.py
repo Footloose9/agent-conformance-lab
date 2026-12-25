@@ -96,6 +96,16 @@ def _cycle(root, store):
                 retain(root, {"schema":"portfolio-independent-research-observation.v1","external_repository":external,"destination":seed["destination"],"source_revision":heads[0],"authority":"research-only","rights_verified":False,"engineering_complete":False})
             except (OSError, subprocess.CalledProcessError, ValueError) as exc:
                 retain(root, {"schema":"portfolio-independent-research-failure.v1","external_repository":external,"destination":seed["destination"],"error_type":type(exc).__name__})
+    # Reconcile independent observations into content-addressed destination work.
+    destinations = {"RaRa":"clawmas-repository-archaeologist","Agent Conformance Lab":"agent-conformance-lab","ACPX":"acpx","Scientia Universalis":"scientia-universalis","Pro Se Legal Assistant":"pro-se-legal-assistant","Hyperfabric Evolution":"hyperfabric-evolution"}
+    for path in sorted(root.glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if raw.get("schema") != "portfolio-independent-research-observation.v1":
+            continue
+        observation = load_retained(root, path.stem)
+        targets = list(destinations.values()) if observation["destination"] == "Federation" else [destinations[observation["destination"]]]
+        for target in targets:
+            retain(root, {"schema":"portfolio-independent-research-work.v1","repository":"Footloose9/"+target,"external_repository":observation["external_repository"],"source_revision":observation["source_revision"],"observation_digest":path.stem,"required_checks":["source_inspection","novelty","rights","destination_verification"],"authority":"research-only","engineering_complete":False})
     for name in REPOS:
         repo = "footloose9/" + name
         try:
