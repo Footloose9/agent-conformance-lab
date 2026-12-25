@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "4c7f96c8f6a9cb69ba5199bb321205f8459a9d73ff87813baf1d9c9f47000e2c",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_0be88319c4b53f53016b2e2957966487d1b58865005ec12153",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 1761,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 1702
+    },
+    "output_tokens": 1096,
+    "output_tokens_details": {
+      "reasoning_tokens": 86
+    },
+    "total_tokens": 2857
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLilZuSRDNM7Asv1NFToRIYFb3KZmZIPR1O2BtPyxD-glkWQD0f-WlZAoFP1GPgn6haOfJjLV2UpfIT-ikoEHFeiNovLwiM0MQa25tY0dJnT4OPPQDwfiv53ScVqXZj2qSPkgaR9kQv01FK3BoRaI_hakEdN4cUATNPV-ha3ffL0fNdJw4ERnYQLnLSjcj8M2RnIzMmg4UsJNDllk3WClkr18BPn003kCz_qSIc2bSrSKyv7leTKMKSeoowGFoXbpcVqAHL6oSA621XU67Ug7nonSMA5y5if_9pZe7Ls7sT4TXrX_zGpTG7HtiyECJ2UaF8eoFED4Lcnc_wmOl3oGqMsmjsjO9aB63qbFwg_CaBTQk4lkbAz49u3scPWyPisIKP-NBx4GJ61S9NfnEh5Lsvix2uUUN8k631lyC1HPdgSUXfp74u9McNQZlLt4mS_Zdl2OF0eo1KY_2V5OWP2qGf-Nm2O2AOba3haYsiFIzV_IGlWXNpI-qftWAaWkGXNUh-AIGu_gwYCSNLW99FpOGwnEnWc8mPX9fAAB5DgNVxa-aoj0jMG202ZmeF-cAhOtemrqkHjrIi-oHODIK2I01vazdzI_DP2C0TfKvXJ7puxCxRdEcHlX4lgWlQ3QyHBCMsGz0XWj59exj1gwqXO1r4G2CByz1_PwEN9VpJ2Q1fLxWmm3YctGNvp8SkOpIYrLmFiKu85ro7cGUoqUCvrqvT3VN-QUZIPx9RoBAdbug9j8ohTR5EoOGLzbkj9dQ_d5jWywhDhN0l8ZnoBVmNXYExoFmE0y_NBkAT2wnrKOSWi5xxB_W0K5aRAtety0X53zjVjwUdeNxhL3cdNUWULqFY_uvM7hjpmhhNNOhLqyVB5_gZOqg8qwc7oqx5yais7oa-kpD_iZdv4HnJ7TFmYGatNsM5C-KP-G09g78gulndf4VwsceHoBsbx_PZ_b3yQByclvHy3W4ip1-9y4DX3CXZHDFHAqKjUtsT6T7fNuwYFBcAJ-7SrLsXmwm0eflb7_Q3uP_9UadLxm0SbznhCU3KJLHgzhyUbNuxHC9q7PRw_rj5A_nGqC0zfEFV7jjcz_95-MGX5afxPcsWvXBDrLW_uf9eWinwuxiQ0MvADPS-q3Mkswu6ga63WtMngZRs2T1alawYJ3mtO9SGm84RNONSuLxjSYgEH51cqXXbGL8zo7-0WCrLRJVYNwTzfMcPQDzwKbXEzTutqXlhi_P22ooezRXqo9F6hBwMF2vGUOxPGlLKAqggiPr_lhC8vZvvKIqCIxZmCq0Pk3JBGMOfOmJCnAcWOffEz8aqSP77C79hiqyw8NIawlNWs6tkrQKass7G8HNDv8qpHmfS5M1tNS6XLdWs1agtLzjkz9lXQ_08kqk1PvPKeV8e7FVeoWrWY4MYGXjzbVBP-DRlXszEFqIlfVk9Yi4V_ReHcBqEy3qHTz_nPd7567Ikep-XBsp9LjMQP5mjMCDc8YG3E8FVCqFJSb1ujd2CuR0qLSKNkPTPeWG1s947YxoocVchjli3cJTkTggUXZrvdBR_ykoowhW7Pmh9wqLPTeUt2BDTpVEyW2dbVm0oBKpW3RKaS8poAiENtk3tqWuJlTj_3PYX86MVIwr7SOa76b39l4_T80bJ1RwpvRliGEybZ1EwFrgNHxbtqIXJl9tr7tWDvvCKB086tsWqsX5RzpBWIm5mxD9T0c1vY5hkWPaMRExLQtDo3ldSmHYiYvtYNrJ1Itj3uXi_VxJglw03uU2BvHTYr9aqLXx9yyf_CQHxig09vU-BW8aB-NlxaiLG3owcDC8aKTI9_ZG8ho3cqlWY54DF5xbyhcm83NucZZA9gggqz154wW6YS6UaZ92jicWZ44wzVlJ25WuWIPrZ6XDAz37Us_hC0xxWcm065rQx9qBdsXZS1nP1N9ISEEyDbG6aO1bi5y9UONNlt6S8pgAle1NQJOa2QiGrpY54rpxUcEWTjUHfWTvZcsUtS_sc3IxmFZXeFxauvPbqHc9I9YsOOl0RD3yxqvFIMOGeJ6LQh7x5ZYtJPfeHK8JIctkjb3e8RTPMPY6yDjAM0rp80yEz3jhyP5f1pLIuP5JU1bS_0ZnDojWLOldjW1aYnlpgOn2u5bSry8H_uUyS0B-76yPm114v16wt3B6W1LQ6odX__LcPBTltSEycjskLJUqo1oBCWoOP5KolTgAJ_4pjmIr77K-EUo4Ul4k_EWbP8wNs-QUfG4GkBwtXvIzCbdXluHhAaWV_s3oyrWX6EAbpC8w9-8NlWS8gVNLzkx5Rwne1P8T92C1QPjR2xHJRzRxg0Gzh15ms47uZqXzLQk2d-1AYqBhWdynVO_xLXKaox3nqWZRmOcSfSPqd1PPeBTu4NLuUMppPdvnWxlUOz-c_PE6aV5i6hiA7hWHPMqCbrc5oXC8fRNVOSRXovEGXeVAE0MJymyYStP-88Hp2lLkKeVJvdvt_akUqIvsMnvmmD1f9zkN9ycsUbCwgomxvYp4JQR-23uPKykFKxn_Uw4R3ud0UbZCjr3x4wMnOhuKRsVNhCytn_gp4D3z5_VqFFaiCAxNGeAdEu0c9RyaHkF_R2dX6nN-yrZK1Ny2iWSTSdKmeXZlJnk-BmDGSvU5bgj35v2ps85tbDDHamcDcBiiW2bDul_tfcCsdPdrQ1c2IRTIXImgywMUTr-4KLvHVd-OSjDRwYd3zEE_p23ac7LbqtyH_IfiHUTSgrDfkCiYjMwfAwYQerPYh3LVf26FOdMT99u9GV4GFAJJjG3oTYzjz6xX0PdKnvanBiVifUpT2_cb_z980RyEHbAAkKK5jt85wnV1BE_J-IvOidVHAsFfD8NKzBXPigOViAArDU7SQ9f5eUmQdi6-u8C8OA2pcabv64uVC7iNZJCzTpsrnVkoJDh4eofJeoFkpX9pYZPd3rLdaRNMmAn0VL5BvyV60ScmPLcXCJPyf0rR16ZgsS2Ljes8B1RlEfhwmxT4N1r0u99kxR1y3iRUKfUJK8MM7KzdKZcLkGxQXBn2qDCi149HYqllE7CdaGyURQLHK2QkSv8uWdZ0AldADkhLpOuX5tw1V7iFS70owXGPinJbzMvnig7C8uEGnMPPFL4m7saiugx175yO34nsSSE6l-E80kr4PrN9MLgO9541uX2tMWupN6Vh83EE8REAeDmF4foiCctpYyZ_flSvziyAelZuEpBmj0N8r6kQ6zLAE2mcBw-171xCJGpUcEgJN8fmq_d6M7mZR922Ln6k8rcKMf_78yb95C6LfhzsPQ9JHIrH6x3EZm6qYPiE9zKH1LVhlvlQXjScTDf2S4zqCXau8nOKse-RciLbKi2-hiu7sJ4fyaiGntSbuhweV3DrDB0RoOW5mLB6Bd3fdG_2kwl54tMWn6DYVtmLi5Z_Jlq5ks6UIuDglpoPGdzVvPgKTvkxMHVUl91nyS3hVvPxTFa9ekJtjzZOEUKOjhgpuk2GSiQzHdqWG3dEeSPoWBv7PYP3kd9klnYiszSRXpLXbVmsni2vc6XEoqP0cskUmB7CuX1g9y0nCwuDVB1CMETzeQYN6aRoo_dbsBCkbwH0g40_ptkZ9S4wevWYbuEwadBksbmTHr14qXFIV4hSyaTViargPrtqV4quK5AmnWr6hWHJ9jnmBBEpf8Vmud3Kp83drCMoTemPCUk3DrGzZyMKWzGwI4=",
+      "id": "rs_0be88319c4b53f53016b2e2959b16c87d1b05b457d6f18637a",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "The highest-value regression tests for **issue #136** are the stale-baseline transitions and retries after a remote operation may already have succeeded. The supplied source shows checks around publication and review creation, but it does not show an atomic baseline guard or complete retry handling.\n\n### What the packet establishes\n\n- **Publication checks the baseline at three points.** `publish` reads destination `HEAD` before fetching, again before pushing on the branch-creation path, and once more after candidate-ref readback. The first two stale exits retain `rediscovery_required` without a candidate revision. The final stale exit retains the same status *with* the candidate revision and other revision fields; the branch may already exist. The empty-value lease guards creation of the candidate ref, not movement of destination `HEAD`. [#136, `publish`]\n- **A later invocation can reuse a matching branch, but the current invocation does not recover from a failed push.** With a current baseline, an existing candidate is accepted only if its tree and ordered parents match. If the push raises, there is no catch-and-readback path. A later invocation can reach the existing-branch path if the baseline still matches. [#136, `publish`]\n- **Review creation has similar retry behavior, but a different gate.** `open_review` checks the live base and head against the receipt and can reuse one matching open PR. It does not check the publication receipt\u2019s `status` before accessing revision fields. A create error propagates before the second list call. [#136, `open_review`]\n- **Comparison is limited to the supplied excerpt.** The packet attributes it to `footloose9/agent-conformance-lab` at `51b411f848560753d943dad26caec804fcdd200d`; that provenance is unverified. No second implementation is supplied, and `consume` is truncated inside its status filter. Cross-repository equivalence, queue completion, and rediscovery scheduling cannot be established. [#136, packet metadata and `consume`]\n\n### Proposed regression tests\n\nUse Python unit tests with scripted subprocess responses and stubbed `load_retained` and `retain`. Assert the retained payload and whether a push or PR creation was requested. No live repository or credentials are needed.\n\n| Case | Scripted condition | Assertion |\n|---|---|---|\n| Stale at entry [#136, `publish`] | First `HEAD` differs from the retained base | Retain `rediscovery_required` with the observed head; do not fetch or push. |\n| Stale immediately before push [#136, `publish`] | First `HEAD` matches; candidate ref is absent; second `HEAD` differs | Retain `rediscovery_required`; do not push. |\n| Baseline changes after branch creation [#136, `publish`] | Both pre-push reads match; push and candidate readback succeed; final `HEAD` differs | Retain `rediscovery_required` **with** the candidate revision. Do not assert that the remote branch was never created. |\n| Publication retry [#136, `publish`] | First push raises; the next invocation sees a matching candidate and a current baseline | The first call propagates the error without retaining `published`; the retry retains `published` without a second push. Parameterize a wrong tree and reversed parents: both must reject reuse without pushing. |\n| Candidate readback disappears [#136, `publish`] | Candidate-ref readback returns empty output | Characterize the current `IndexError`. A corrective test should require an explicit readback failure and no `published` receipt. |\n| Review sees stale refs [#136, `open_review`] | Starting from a published receipt, change either the live base or live head | Retain `rediscovery_required` with both observed values; do not list or create a PR. |\n| Review receives a stale publication receipt [#136, `publish`, `open_review`] | Pass each stale receipt shape: one without revision fields and one with them | Proposed contract: reject both before any GitHub calls. The excerpt does not implement this gate; the test should distinguish the intended behavior from current behavior. |\n| Review retry [#136, `open_review`] | Create raises; the next invocation lists one matching open PR | The first call propagates the error; the retry retains `review_open` without another create. Reject ambiguous, cross-repository, or wrong-OID rows. |\n\nBefore specifying a retry fix, decide whether **retry means a later invocation or recovery within the same call**. The excerpt supports the former only when the refs still match. If same-call recovery is required, add separate tests for \u201cthe write took effect but the response failed\u201d and \u201cthe write did not take effect\u201d; only independently verified matching state should count as success. Defer queue-level assertions until the full `consume` implementation is available.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0be88319c4b53f53016b2e2959b16887d18176ecf03ed72c02",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf"
+}

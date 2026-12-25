@@ -39,6 +39,15 @@
     {
       "authority": "advisory",
       "delivery": "pending",
+      "issue": 136,
+      "issue_url": "https://github.com/footloose9/agent-conformance-lab/issues/136",
+      "repository": "footloose9/agent-conformance-lab",
+      "result_sha256": "9291e27bafd9fc6bea46f0ee54e88880e239721fa571dcdcf9b76ac2acb5735f",
+      "review_key": "6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf"
+    },
+    {
+      "authority": "advisory",
+      "delivery": "pending",
       "issue": 1,
       "issue_url": "https://github.com/footloose9/scientia-universalis/issues/1",
       "repository": "footloose9/scientia-universalis",

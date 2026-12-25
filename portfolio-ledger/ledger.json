@@ -72,6 +72,23 @@
       "authority": "advisory",
       "monetary_cost": null,
       "response_metadata": {
+        "packet_sha256": "4c7f96c8f6a9cb69ba5199bb321205f8459a9d73ff87813baf1d9c9f47000e2c",
+        "reported_model": "gpt-6.2-sol",
+        "requested_model": "gpt-6.2-sol",
+        "response_id": "resp_0be88319c4b53f53016b2e2957966487d1b58865005ec12153"
+      },
+      "result_sha256": "9291e27bafd9fc6bea46f0ee54e88880e239721fa571dcdcf9b76ac2acb5735f",
+      "review_key": "6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf",
+      "usage": {
+        "input_tokens": 1761,
+        "output_tokens": 1096,
+        "total_tokens": 2857
+      }
+    },
+    {
+      "authority": "advisory",
+      "monetary_cost": null,
+      "response_metadata": {
         "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
         "reported_model": "gpt-6.2-sol",
         "requested_model": "gpt-6.2-sol",
@@ -122,8 +139,8 @@
   ],
   "schema": "portfolio-inference-receipts.v1",
   "totals": {
-    "input_tokens": 3650,
-    "output_tokens": 6348,
-    "total_tokens": 9998
+    "input_tokens": 5411,
+    "output_tokens": 7444,
+    "total_tokens": 12855
   }
 }

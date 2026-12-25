@@ -33,6 +33,14 @@
       "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
     },
     {
+      "body": "<!-- portfolio-review:6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf -->\nHosted advisory review completed.\n\nReview key: `6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf`\nResult SHA-256: `9291e27bafd9fc6bea46f0ee54e88880e239721fa571dcdcf9b76ac2acb5735f`\nToken usage: `{\"input_tokens\": 1761, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 1702}, \"output_tokens\": 1096, \"output_tokens_details\": {\"reasoning_tokens\": 86}, \"total_tokens\": 2857}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf -->",
+      "issue": 136,
+      "repository": "footloose9/agent-conformance-lab",
+      "review_key": "6c1faf838c229097cba2fae32c0dd7c52f1b34a20bbbfd7c14b6f2be68b268cf"
+    },
+    {
       "body": "<!-- portfolio-review:7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457 -->\nHosted advisory review completed.\n\nReview key: `7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457`\nResult SHA-256: `f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823`\nToken usage: `{\"input_tokens\": 297, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 662, \"output_tokens_details\": {\"reasoning_tokens\": 57}, \"total_tokens\": 959}`\n\nEngineering findings require independent review before implementation.",
       "delivery": "pending",
       "idempotency_marker": "<!-- portfolio-review:7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457 -->",
