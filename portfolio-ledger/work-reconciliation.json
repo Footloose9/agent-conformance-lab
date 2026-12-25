@@ -9,23 +9,21 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "a7b641389424a937144e8ed103aeba2c5d692ef9",
+      "source_head": "f98ac8b612ca8dad74df0e46d6c066c0c4b50ac3",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "75e148f348516a2533bec42fdbc0c45968759ae56e73ad479d2b67ca6a580566"
+      "work_key": "1adec916b64a074ebcbe3ea0ad2665258dad9babccff4a83c5e963a82e5eb384"
     },
     {
       "authority": "proposal",
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
-      "result_digests": [
-        "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
-      ],
-      "source_head": "58ea7276dfd0e864638f8a9c1602e2aaceb7cca0",
-      "state": "receipt_present",
+      "result_digests": [],
+      "source_head": "79836701276e862d8eb5d4ff8cf0e2759ab49ecc",
+      "state": "review_required",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "82c40c784f4cfe78c2a2f656b1f5426f3e1cddc6bb7d1f967ccc466f32800db6"
+      "work_key": "4d7aeb595684d8c7ec4521a7ed6174becaba7fc3589efce584c4dc977703fd7a"
     },
     {
       "authority": "proposal",
@@ -61,10 +59,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "093cf5bf21b615eb877bbce34aec3dfc572b7316",
+      "source_head": "689e73fff48f3ce764c81e945ca12afaa30cf19a",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "4909905313264507929b4c01ca9767a8e856e343b6ea7144d7cc5069819df424"
+      "work_key": "8dff66d206d93a27c5183a1f63dcb2927f0dd140eed2723ce3684d0ec9376029"
     },
     {
       "authority": "proposal",
@@ -74,10 +72,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "98e5eceea2b778c2b3b66d108c3a41251cffb5f6",
+      "source_head": "081c695e4c4c8ddb4315f1b15d259f198388507b",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "c27b93d66ec793f9b09b10ec43b7e6e87709347f5132517be50ae4a9a5e0bb0b"
+      "work_key": "399ac5fc7b3453684946d0dee955755dbe8b3cf0606d1b96ca25befbbd8aa7ee"
     }
   ]
 }
