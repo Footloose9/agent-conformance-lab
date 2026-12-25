@@ -123,3 +123,32 @@ def installation_token():
         headers=dict(headers, **{"Content-Type":"application/json"}), method="POST")
     with urllib.request.urlopen(request, timeout=20) as response:
         return json.load(response)["token"]
+
+def serve():
+    """Single durable consumer, awakened by admission or process recovery."""
+    import threading
+    from wsgiref.simple_server import make_server
+    inbox = Inbox(os.environ["PUBLIC_INTEGRITY_INBOX"])
+    secret = os.environ["PUBLIC_INTEGRITY_WEBHOOK_SECRET"].encode()
+    wake = threading.Event()
+    def admit(record, _):
+        inbox.admit(record)
+        wake.set()
+    def consumer():
+        while True:
+            wake.wait()
+            wake.clear()
+            try:
+                drain(inbox, installation_token)
+            except Exception:
+                # Retain the obligation. Retry transport failure, not engineering.
+                wake.wait(30)
+                wake.set()
+    threading.Thread(target=consumer, daemon=True).start()
+    wake.set()
+    with make_server("0.0.0.0", int(os.environ.get("PORT", "8080")),
+                     make_app(secret, lambda: None, admit)) as server:
+        server.serve_forever()
+
+if __name__ == "__main__":
+    serve()
