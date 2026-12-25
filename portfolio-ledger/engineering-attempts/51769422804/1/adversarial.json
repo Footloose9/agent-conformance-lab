@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking: The submitted unified diff has incorrect hunk lengths. The materializer hunk declares 118 new-side lines but contains 120, and the new test-file hunk declares 76 lines but contains 78. Regenerate the diff from the intended files and validate the exact submitted artifact against the stated base. The tests use unittest, but the malformed diff prevents accepting them as delivered.",
+    "The filter check can reject unused drivers. `git check-attr` prints `unspecified`, `set`, and `unset` for attribute states as well as for literal values with those spellings. Comparing those tokens directly with configured driver names means, for example, that an unused driver named `unspecified` causes rejection whenever an inspected path has no filter attribute. Distinguish attribute states from literal driver names, or explicitly document and test a restriction on those names.",
+    "The existing verification workflow does not establish independent, revision-bound regression evidence. It runs candidate-controlled test discovery in the same job that emits the regression log, while the publisher only reconstructs and compares the staged tree. That comparison verifies what will be published, not what was tested. Keep the job result advisory unless a trusted harness outside candidate control records the tested revision and required checks.",
+    "The publisher's rebase path bypasses the new preflight by applying the patch directly to the current destination checkout. The earlier authorization does not cover that baseline's tree or attributes. Run the same preflight against the new baseline before publishing, and do not describe a rebased draft as verified by the prior job. Require fresh review and revision-bound tests before promotion."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0f18ff1c83b15e96016b2e44aa6b0c87d1a4daf0fcb6b41dc9",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 11501,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11501
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 4237,
+    "output_tokens_details": {
+      "reasoning_tokens": 3881
+    },
+    "total_tokens": 15821
+  }
+}
