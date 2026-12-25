@@ -35,6 +35,6 @@ jobs:
               gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
               exit 0
             fi
-            echo "::notice::Repeated publication failure; dispatching source reconciliation instead of replay."
+            echo "::notice::Repeated publication failure; retaining evidence without replay."
           fi
-          jq -n --arg run "$RUN_ID" --arg revision "$REVISION" '{event_type:"portfolio-engineering-recovery",client_payload:{run_id:$run,revision:$revision}}' | gh api "repos/$GITHUB_REPOSITORY/dispatches" --input -
+          echo "::notice::Recovery evidence retained; autonomous inference suspended. No new source reconciliation dispatched."
