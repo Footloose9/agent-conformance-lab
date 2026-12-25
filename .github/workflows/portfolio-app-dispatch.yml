@@ -582,10 +582,12 @@ jobs:
   rara-advisory:
     if: (github.event_name == 'workflow_dispatch' && (inputs.reconcile || inputs.repository == 'clawmas-repository-archaeologist')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    concurrency:
-      group: portfolio-rara-advisory
-      cancel-in-progress: false
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/create-github-app-token@v2
         id: rara
         with:
@@ -607,6 +609,22 @@ jobs:
           if [[ "$SOURCE" == clawmas-repository-archaeologist ]]; then test "$REQUESTED" = "$revision"; fi
           ledger=$(git ls-remote https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census | cut -f1)
           [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
+          git fetch origin "$ledger"
+          git show FETCH_HEAD:portfolio-ledger/routes.json > "$RUNNER_TEMP/rara-routes.json"
+          semantic=$(jq -cS --arg repo "${repo,,}" '[.routes[] | select(.repository == $repo) | {review_key,issue,result_sha256}] | sort_by(.review_key,.issue,.result_sha256)' "$RUNNER_TEMP/rara-routes.json" | sha256sum | cut -d' ' -f1)
+          identity=$(printf '%s\n' portfolio-rara-advisory.semantic.v1 "$repo" "$revision" "$semantic" | sha256sum | cut -d' ' -f1)
+          ref="refs/heads/evidence/rara-advisory-binding/$identity"
+          jq -n --arg ledger "$ledger" --arg identity "$identity" --arg semantic "$semantic" '{ledger:$ledger,identity:$identity,semantic:$semantic}' > "$RUNNER_TEMP/rara-intent.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/rara-intent.json")
+          tree=$(printf '100644 blob %s\tintent.json\n' "$blob" | git mktree)
+          if ! git ls-remote --exit-code origin "$ref" >/dev/null; then
+            commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Bind RaRa advisory $identity")
+            git push origin "$commit:$ref" || git ls-remote --exit-code origin "$ref" >/dev/null
+          fi
+          git fetch origin "$ref"
+          git show FETCH_HEAD:intent.json > "$RUNNER_TEMP/rara-bound.json"
+          jq -e --arg identity "$identity" --arg semantic "$semantic" '.identity == $identity and .semantic == $semantic and (.ledger|test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/rara-bound.json"
+          ledger=$(jq -r .ledger "$RUNNER_TEMP/rara-bound.json")
           dispatch=$(printf '%s\n' portfolio-rara-advisory.v1 "$repo" "$revision" "$ledger" | sha256sum | cut -d' ' -f1)
           runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$revision&per_page=100")
           run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
@@ -624,6 +642,8 @@ jobs:
           jq -e --arg revision "$revision" '.head_sha == $revision and .status == "completed" and .path == ".github/workflows/portfolio-publication.yml"' rara-native-run.json
           gh run download "$run" --repo "$repo" --name native-execution-binding --dir rara-binding
           jq -e --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" --arg run "$run" --arg attempt "$(jq -r .run_attempt rara-native-run.json)" '.revision == $revision and .ledger_revision == $ledger and .dispatch_id == $dispatch and .run == $run and .attempt == $attempt' rara-binding/native-binding.json
+          gh run download "$run" --repo "$repo" --name "native-advisory-effects-$(jq -r .run_attempt rara-native-run.json)" --dir rara-effects
+          jq -e --arg repo "${repo,,}" --arg ledger "$ledger" '.repository == $repo and .ledger_revision == $ledger and .schema == "portfolio-advisory-effects.v1"' rara-effects/advisory-receipts.json
           jq -n --arg repo "$repo" --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" '{schema:"portfolio-rara-advisory-dispatch.v1",repository:$repo,revision:$revision,observed_ledger:$ledger,dispatch_id:$dispatch,state:"accepted"}' > rara-dispatch.json
       - uses: actions/upload-artifact@v4
         with:
@@ -632,6 +652,7 @@ jobs:
             rara-dispatch.json
             rara-native-run.json
             rara-binding/native-binding.json
+            rara-effects/advisory-receipts.json
 
   recover-intents:
     if: (github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
