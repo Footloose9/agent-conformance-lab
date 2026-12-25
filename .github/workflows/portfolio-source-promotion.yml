@@ -28,7 +28,7 @@ jobs:
           fi
           shopt -s nullglob
           for receipt in portfolio-ledger/engineering/*.json; do
-            jq -e '.schema == "portfolio-source-execution.v1" and (.regression_job_success == true or .rebased == true) and .review.approved == true' "$receipt" >/dev/null || continue
+            jq -e '.schema == "portfolio-source-execution.v1" and (.regression_job_success == true and .rebased != true) and .review.approved == true' "$receipt" >/dev/null || continue
             pr=$(jq -r .pr "$receipt")
             revision=$(jq -r .revision "$receipt")
             run=$(jq -r .run "$receipt")
@@ -41,6 +41,8 @@ jobs:
               gh pr ready "$pr" || continue
             fi
             base=$(jq -r .base "$receipt")
+            current=$(git ls-remote origin refs/heads/main | cut -f1)
+            [[ "$base" == "$current" ]] || continue
             # Explicitly dispatched workflows are revision-bound, not necessarily PR-associated.
             runs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$revision&per_page=100") || continue
             jq -e --arg rev "$revision" '
