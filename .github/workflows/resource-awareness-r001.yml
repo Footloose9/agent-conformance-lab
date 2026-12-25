@@ -17,6 +17,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_economic_allocator.py
           python3 -m unittest discover -s tests -p test_resource_reservations.py
+          python3 -m unittest discover -s tests -p test_inference_metric_observations.py
       - name: Observe resource availability
         env:
           OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
