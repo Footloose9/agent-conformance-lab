@@ -88,6 +88,23 @@ jobs:
           for packet in portfolio-review-queue/*.json; do
             python rara-client/tools/hosted_review.py "$packet" --model "$MODEL" --results portfolio-review-results --execute
           done
+      - name: Reconcile completed advisory work
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
+          mkdir -p portfolio-receipts
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          from portfolio_work_reconciliation import advisory_receipts, reconcile
+          plan = json.loads(Path("dispatch-plan.json").read_text())
+          discovery = json.loads(Path("discovery.json").read_text())
+          receipts = advisory_receipts(plan)
+          for name, value in (("work-receipts", receipts), ("work-reconciliation", reconcile(discovery, receipts))):
+              Path("portfolio-receipts", name + ".json").write_text(json.dumps(value, sort_keys=True, indent=2))
+          PY
       - name: Generate accounting receipts
         run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
       - name: Generate result routes
@@ -107,6 +124,7 @@ jobs:
           cp portfolio-receipts/*.json portfolio-ledger/
           git add -f -- portfolio-review-queue/*.json
           git add -f -- portfolio-ledger/results/*.json portfolio-ledger/ledger.json portfolio-ledger/routes.json portfolio-ledger/delivery.json
+          if test -f portfolio-ledger/work-receipts.json; then git add -f -- portfolio-ledger/work-receipts.json portfolio-ledger/work-reconciliation.json; fi
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
             git push origin "HEAD:${GITHUB_REF}"
