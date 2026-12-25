@@ -32,6 +32,25 @@ def main():
         task["objective"] += " Reconcile retained failed attempts against current source; recover useful work and correct observed failures without blindly replaying stale patches."
     for name in ("tools/portfolio_source_adversary.py", "tools/rara_native_restoration.py", "tools/rara_review_qualification.py", "tools/rara_publication.py", "tools/upstream_cycle.py", "tools/upstream_publication.py", ".github/workflows/portfolio-source-recovery.yml", ".github/workflows/portfolio-source-promotion.yml"):
         task["architecture"][name] = Path(name).read_text()
+    # Consume the incumbent planner's durable work set without claiming remote execution.
+    work_path = Path("portfolio-ledger/engineering-work.json")
+    if work_path.is_file():
+        work_set = json.loads(work_path.read_text(encoding="utf-8"))
+        if work_set.get("schema") != "portfolio-engineering-work-set.v1":
+            raise ValueError("invalid engineering work set")
+        local, remote = [], []
+        for work in work_set["work"]:
+            binding = {k: work[k] for k in ("repository", "source_head", "work_key", "issue", "issue_body_sha256", "execution_binding")}
+            expected = hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest()
+            if expected != work["engineering_key"]:
+                raise ValueError("engineering work identity mismatch")
+            if work["repository"].lower() == os.environ.get("GITHUB_REPOSITORY", "").lower() and work["source_head"] == base:
+                local.append(work)
+            else:
+                remote.append(work)
+        task["qualified_local_work"] = local
+        task["destination_work_observations"] = remote
+        task["objective"] += " Prefer qualified local work when relevant; remote work records are routing observations, not authority to patch another repository. Reconcile missing destination execution capabilities."
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
     task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
