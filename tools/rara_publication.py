@@ -42,8 +42,9 @@ def publish(root, digest):
                 return subprocess.check_output(["git", "-C", str(repo), *args], **kwargs).decode().strip()
             def current():
                 return git("ls-remote", "origin", "HEAD").split()[0]
-            if current() != d["base"]:
-                receipt.update(status="rediscovery_required", observed_head=current(), reason="stale_baseline")
+            observed = current()
+            if observed != d["base"]:
+                receipt.update(status="rediscovery_required", observed_head=observed, reason="stale_baseline")
                 return retain(root, receipt)
             git("checkout", "--detach", d["base"])
             git("apply", "--index", "-", input=raw)
@@ -59,8 +60,9 @@ def publish(root, digest):
             else:
                 revision = git("-c", "user.name=RaRa", "-c", "user.email=rara@users.noreply.github.com",
                                "commit-tree", d["tree"], "-p", d["base"], "-m", "RaRa restoration review " + digest)
-                if current() != d["base"]:
-                    receipt.update(status="rediscovery_required", observed_head=current(), reason="baseline_changed")
+                observed = current()
+                if observed != d["base"]:
+                    receipt.update(status="rediscovery_required", observed_head=observed, reason="baseline_changed")
                     return retain(root, receipt)
                 git("push", "--force-with-lease=" + ref + ":", "origin", revision + ":" + ref)
             if git("ls-remote", "origin", ref).split()[0] != revision:
