@@ -17,7 +17,7 @@ on:
     types: [completed]
   push:
     branches: ["main", "feat/portfolio-inference-provider-r001", "feat/portfolio-auto-dispatch-r001"]
-    paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
+    paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml", "tools/portfolio_dispatch_plan.py", "tests/test_portfolio_dispatch_plan.py"]
 permissions:
   contents: write
   issues: read
@@ -66,8 +66,10 @@ jobs:
               cp "$f" "$target"
             fi
           done
-      - name: Qualify enqueue implementation
-        run: python -m unittest discover -s tests -p test_portfolio_enqueue.py
+      - name: Qualify enqueue and obligation identity
+        run: |
+          python -m unittest discover -s tests -p test_portfolio_enqueue.py
+          python -m unittest discover -s tests -p test_portfolio_dispatch_plan.py
       - name: Qualify discovery-to-queue without inference
         if: github.ref == 'refs/heads/feat/portfolio-auto-dispatch-r001'
         env:
