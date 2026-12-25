@@ -5,6 +5,12 @@ from pathlib import Path
 from portfolio_discovery import get
 from portfolio_request import build
 
+def obligation_key(repository, issue, issue_body_sha256):
+    """Stable issue-content identity, not proof of semantic equivalence or execution reuse."""
+    identity = {"repository": repository.casefold(), "issue": int(issue),
+                "issue_body_sha256": issue_body_sha256}
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
 def plan(discovery, queue, results):
     known = {}
     receipts = {}
@@ -61,6 +67,7 @@ def plan(discovery, queue, results):
                    "execution_binding": row["execution_binding"]}
         engineering.append({**binding,
             "schema": "portfolio-engineering-work.v1",
+            "obligation_key": obligation_key(row["repository"], row["issue"], row["issue_body_sha256"]),
             "engineering_key": hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest(),
             "advisory_receipts": row["advisory_receipts"],
             "required_verification": ["exact_destination_revision", "independent_review", "destination_native_ci"],
