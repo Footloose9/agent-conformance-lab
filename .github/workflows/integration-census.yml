@@ -137,7 +137,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          from tools.reconciliation_store import load_retained, historical_census, retain
+          from tools.reconciliation_store import load_retained, historical_census
           root = Path("census-import/reconciliation-evidence")
           records = [(p.stem, load_retained(root, p.stem)) for p in root.glob("*.json")]
           if not records:
@@ -145,13 +145,9 @@ jobs:
           for key, record in records:
               if record.get("schema") == "retained-reconciliation-v1":
                   historical_census(root, key)
-          for key, record in records:
-              retain("portfolio-ledger/census", record)
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f -- portfolio-ledger/census
-          git reset --mixed HEAD
           git fetch origin refs/heads/evidence/federated-census || true
           if git ls-remote --exit-code origin refs/heads/evidence/federated-census >/dev/null; then
             git worktree add --detach ../census-ledger FETCH_HEAD
