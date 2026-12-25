@@ -2,7 +2,7 @@ name: Portfolio app dispatch
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/portfolio-app-dispatch.yml']
+    paths: ['tools/destination_evidence_projection.py', 'tools/reconciliation_store.py', 'tools/rara_publication.py', 'tools/upstream_publication.py', 'tests/test_destination_evidence_projection.py', '.github/workflows/portfolio-app-dispatch.yml']
   workflow_dispatch:
     inputs:
       release:
@@ -68,17 +68,13 @@ jobs:
           owner: Footloose9
           repositories: agent-conformance-lab
           permission-actions: write
-      - name: Activate current destination revisions through incumbent receiver
+      - name: Activate exact shared release through incumbent receiver
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          for source in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
-            revision=$(git ls-remote "https://github.com/Footloose9/$source.git" refs/heads/main | cut -f1)
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-            jq -n --arg source "$source" --arg revision "$revision" '{ref:"main",inputs:{repository:$source,revision:$revision}}' |
-              gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
-          done
+          jq -n --arg revision "$GITHUB_SHA" '{ref:"main",inputs:{repository:"agent-conformance-lab",revision:$revision,release:$revision}}' |
+            gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
 
   qualify-release:
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
