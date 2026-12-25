@@ -1,9 +1,10 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, main]
+    branches: [feat/native-integration-census, feat/census-lifecycle-c008, main]
     paths:
       - tools/integration_census.py
+      - tools/census_lifecycle.py
       - .github/workflows/integration-census.yml
   pull_request:
     types: [closed]
@@ -21,9 +22,14 @@ jobs:
       - run: python3 tools/integration_census.py integration-census.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Derive lifecycle work
+        if: always()
+        run: python3 -m tools.census_lifecycle integration-census.json integration-work.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: integration-census
-          path: integration-census.json
+          path: |
+            integration-census.json
+            integration-work.json
           retention-days: 7
