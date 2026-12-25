@@ -8,6 +8,7 @@ on:
       - tools/lifecycle_reconciler.py
       - tests/test_census_discovery_evidence.py
       - tools/reconciliation_store.py
+      - tools/rara_*.py
       - .github/workflows/integration-census.yml
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -85,6 +86,11 @@ jobs:
       - name: Execute native RaRa restoration trials
         if: always()
         run: python3 -m tools.rara_native_restoration rara-core restoration-candidates.json reconciliation-evidence rara-restoration-artifacts
+      - name: Qualify retained RaRa engineering work
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m tools.rara_review_qualification reconciliation-evidence
       - name: Retain reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
