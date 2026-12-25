@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The effective-key check is a sound narrow fix, and the new tests are compatible with unittest discovery. However, the qualification workflow runs candidate-controlled tests in the same environment that holds the materialization receipt and produces the regression log. It then treats the job result and artifacts as verification evidence. Keep the authoritative receipt and verification decision outside candidate-controlled execution, as required by the operating policy.",
+    "The documentation should qualify the claim that both hosted materializer calls get the guard. When this proposal is evaluated, both jobs start from the base revision and invoke the old materializer to apply it. The new tests can exercise the patched function, but that does not show that the hosted entry points used the new guard. Distinguish candidate test coverage from post-integration activation.",
+    "The stale-base publication path still bypasses the materializer and creates a draft whose body says the candidate was verified in a separate hosted job, even though that verification applies only to the original revision. Excluding rebased receipts from promotion is correct, but the draft must also identify the rebased revision as unverified until fresh qualification succeeds."
+  ],
+  "proposal_sha256": "06bad4bd0cfd843dab5065ec6580db36d01465063f98743b0a0c435f91c67f8b",
+  "base": "84d334b728873283c0b8d1f6272b271793d159de",
+  "response_id": "resp_03237c3ce84a256a016b2e5b3006f887d29897ec1c99ab471e",
+  "usage": {
+    "input_tokens": 10416,
+    "input_tokens_details": {
+      "cache_write_tokens": 10333,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10333
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 983,
+    "output_tokens_details": {
+      "reasoning_tokens": 731
+    },
+    "total_tokens": 11399
+  }
+}
