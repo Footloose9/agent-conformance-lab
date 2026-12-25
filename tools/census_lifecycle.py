@@ -138,7 +138,19 @@ def reconcile(census, history=()):
                 action="reconcile_check_outcomes"
             integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
             if "integrity_spec" in pr:
-                events = discovery_events(pr) + native_events(pr)
+                prior = list(historical.get(digest(canonical(pr["integrity_spec"])), {}).values())
+                # Current observations establish the active run; history cannot
+                # introduce an unrelated run or override a current attempt.
+                active = {(r.get("id"), r.get("run_attempt")) for r in runs}
+                current_ids = {r.get("id") for r in runs}
+                earlier = [r for record in prior for r in record["observation"]["runs"]
+                           if r.get("id") in current_ids
+                           and type(r.get("run_attempt")) is int
+                           and any(q.get("id") == r.get("id")
+                                   and type(q.get("run_attempt")) is int
+                                   and q["run_attempt"] > r["run_attempt"] for q in runs)
+                           and (r.get("id"), r.get("run_attempt")) not in active]
+                events = discovery_events(pr) + native_events(dict(pr, runs=runs + earlier))
                 if integrity.get("schema")=="public-integrity-observation-v1":
                     state=project_with_observation(pr["integrity_spec"],events,integrity)
                 else:
