@@ -13,6 +13,23 @@ def main():
     task = {"base":base,"path":path,"source":source,"objective":"Adversarially review the supplied federation architecture and implement the highest-value concrete correction to work selection, replay, concurrency, materialization or reconciliation. Return a unified git diff with implementation and regression tests. Changes may span tools, tests, src and docs. Do not change credentials or workflows in this proposal."}
     task["architecture"] = {name: Path(name).read_text() for name in [".github/workflows/portfolio-source-engineering.yml", ".github/workflows/portfolio-inference-r001.yml", ".github/workflows/integration-census.yml", "tools/portfolio_dispatch_plan.py", "tools/portfolio_source_materialization.py"]}
     task["objective"] += " Adversarially inspect the supplied architecture for replay, stale revisions, lost events, concurrency, authorization and promotion defects. Implement the correction and its regression coverage; distinguish unresolved dependencies. Native verification uses python3 -m unittest discover -s tests. Write unittest.TestCase tests using only the Python standard library; do not introduce pytest or other undeclared dependencies."
+    recovery = Path(os.environ.get("RARA_RECOVERY_DIR", "/nonexistent"))
+    if recovery.is_dir():
+        attempts = []
+        for receipt in sorted(recovery.glob("*/*/receipt.json")):
+            record = json.loads(receipt.read_text())
+            if record.get("repository","").lower() != os.environ.get("GITHUB_REPOSITORY","").lower():
+                continue
+            if record.get("stages",{}).get("publish") == "success":
+                continue
+            entry = {"receipt":record}
+            for name in ("source-proposal.json","adversarial.json","failure.json"):
+                path = receipt.parent / name
+                if path.is_file():
+                    entry[name] = json.loads(path.read_text())
+            attempts.append(entry)
+        task["recovery"] = attempts
+        task["objective"] += " Reconcile retained failed attempts against current source; recover useful work and correct observed failures without blindly replaying stale patches."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
     identity = hashlib.sha256(json.dumps({k:v for k,v in task.items() if k != "base"},sort_keys=True).encode()).hexdigest()
     task["work_identity"] = identity
