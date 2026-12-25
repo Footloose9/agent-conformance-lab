@@ -1,4 +1,6 @@
 import sys
+from urllib.error import HTTPError
+from email.message import Message
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -22,6 +24,16 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(a, run("a"*40, "first"))
         self.assertNotEqual(a[0]["work_key"], run("b"*40, "first")[0]["work_key"])
         self.assertNotEqual(a[0]["work_key"], run("a"*40, "second")[0]["work_key"])
+
+    def test_rate_limit_does_not_retry_anonymously(self):
+        for header, value in [("X-RateLimit-Remaining", "0"), ("Retry-After", "60")]:
+            headers = Message()
+            headers[header] = value
+            error = HTTPError("https://api.github.com/repos/example", 403, "limited", headers, None)
+            with patch.dict(d.os.environ, {"GITHUB_TOKEN":"synthetic"}), patch.object(d, "urlopen", side_effect=error) as request:
+                with self.assertRaises(HTTPError):
+                    d.get("repos/example")
+                self.assertEqual(request.call_count, 1)
 
     def test_private_rejected(self):
         with patch.object(d, "PORTFOLIO", {"footloose9/acpx"}), patch.object(d, "get", return_value={"private": True}):
