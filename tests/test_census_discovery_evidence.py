@@ -1,5 +1,5 @@
 import unittest
-from tools.census_lifecycle import discovery_events
+from tools.census_lifecycle import discovery_events, reconcile
 from tools.lifecycle_reconciler import summarize
 
 class DiscoveryEvidenceTests(unittest.TestCase):
@@ -44,3 +44,13 @@ class DiscoveryEvidenceTests(unittest.TestCase):
                          summarize(pr['integrity_spec'], [event]))
         with self.assertRaises(ValueError):
             summarize(pr['integrity_spec'], [event, dict(event, status='fail')])
+
+    def test_discovery_survives_unavailable_integrity(self):
+        pr = dict(self.fixture(), runs=[], draft=True,
+                  public_integrity={'outcome': 'observation_unavailable'})
+        census = {'complete': True, 'repositories': [
+            {'repository': 'fixture', 'complete': True, 'pull_requests': [pr]}]}
+        item = reconcile(census)['work'][0]
+        self.assertEqual(item['lifecycle']['lifecycle']['completed'], ['discovered'])
+        self.assertEqual(item['integrity_action'], 'recover_integrity_observation')
+        self.assertFalse(item['lifecycle']['merge_authorized'])
