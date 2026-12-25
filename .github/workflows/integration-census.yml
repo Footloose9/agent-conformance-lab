@@ -45,13 +45,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p prior-census
+          if git fetch origin refs/heads/evidence/federated-census; then
+            git archive FETCH_HEAD portfolio-ledger/census | tar -x -C prior-census
+            mv prior-census/portfolio-ledger/census prior-census/reconciliation-evidence
+          fi
           if test -d portfolio-ledger/census; then
             cp -r portfolio-ledger/census reconciliation-evidence
           fi
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=completed&per_page=100" | jq -r --arg branch "$branch" --argjson current "$GITHUB_RUN_ID" '[.workflow_runs[] | select(.id < $current and .head_branch == $branch)] | first | .id // empty')
           if test -n "$run_id"; then
-            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-census || echo "::warning::Prior census artifact unavailable: $run_id"
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-artifact || echo "::warning::Prior census artifact unavailable: $run_id"
           fi
       - name: Derive lifecycle work
         if: always()
@@ -62,7 +66,7 @@ jobs:
           from tools.reconciliation_store import load_retained, historical_census, retain
           from tools.census_lifecycle import reconcile
           history = []
-          for root in (Path("reconciliation-evidence"), Path("prior-census/reconciliation-evidence")):
+          for root in (Path("reconciliation-evidence"), Path("prior-census/reconciliation-evidence"), Path("prior-artifact/reconciliation-evidence")):
               for path in sorted(root.glob("*.json")):
                   record = load_retained(root, path.stem)
                   retain("reconciliation-evidence", record)
