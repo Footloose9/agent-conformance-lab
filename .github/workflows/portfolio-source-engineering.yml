@@ -8,6 +8,11 @@ on:
       - tools/portfolio_source_adversary.py
       - .github/workflows/portfolio-source-engineering.yml
   workflow_dispatch:
+    inputs:
+      recover_run:
+        description: Prior native engineering run to recover
+        required: false
+        default: '51755883279'
   repository_dispatch:
     types: [portfolio-engineering-recovery]
   workflow_run:
@@ -20,6 +25,9 @@ permissions:
   contents: read
 jobs:
   infer:
+    permissions:
+      contents: read
+      actions: read
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
@@ -35,6 +43,18 @@ jobs:
               git archive FETCH_HEAD portfolio-ledger/engineering-attempts | tar -x -C "$RUNNER_TEMP/recovery"
             fi
           fi
+      - name: Recover historical verified proposal
+        if: github.event_name == 'workflow_dispatch' && inputs.recover_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_RUN: ${{ inputs.recover_run }}
+        run: |
+          [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" | jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null
+          mkdir -p "$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
+          dest="$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
+          gh run download "$RECOVER_RUN" --name source-proposal --dir "$dest"
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg run "$RECOVER_RUN" '{repository:$repo,run:$run,stages:{publish:"failure"}}' > "$dest/receipt.json"
       - name: Check unchanged engineering inputs
         id: work
         run: |
