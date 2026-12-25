@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Patch applicability is unresolved. The supplied preflight reports `applicable_with_recount: false`, and no diagnostic or successful check against the declared base is provided. Confirm that the exact submitted diff applies before treating the added tests as evidence. This review did not execute the patch.",
+    "The materializer\u2019s existing filter guard checks only `git config --local --list`, not the effective configuration used by `status` and `read-tree -u`. Worktree-specific configuration and included config files can supply conversion filters that the guard misses. Disabling hooks and optional locks does not disable those filters. Enforce the filter restriction against the effective configuration before any command inspects or updates worktree files.",
+    "The existing verification workflow runs unittest discovery from the candidate-controlled worktree and then uses that job\u2019s success as regression evidence. Publisher reconstruction checks tree identity, not whether the intended tests ran or passed independently of candidate control. Keep the trusted verifier and its acceptance checks outside candidate-controlled execution, as the operating policy requires."
+  ],
+  "proposal_sha256": "43b2ada8c62c4086636418b5f96d31c28c5a297906ecb3709a7504ee160306a9",
+  "base": "1257dc5e5c459d5b7c94e05d2900c0cd8f26e463",
+  "response_id": "resp_02da6a81c77e7a14016b2e53515f5c87d19548b8b8bf344155",
+  "usage": {
+    "input_tokens": 10767,
+    "input_tokens_details": {
+      "cache_write_tokens": 10684,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10684
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1435,
+    "output_tokens_details": {
+      "reasoning_tokens": 1202
+    },
+    "total_tokens": 12202
+  }
+}
