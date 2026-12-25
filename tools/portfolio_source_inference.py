@@ -215,6 +215,15 @@ def main():
                 task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"inventory":independent_source(entry["work"])}
         except (OSError, subprocess.CalledProcessError, ValueError) as exc:
             task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"state":"unavailable","error_type":type(exc).__name__}
+    task["research_reconciliation"] = [
+        {"work_digest":entry["work_digest"],
+         "acquisition_state":"retained" if entry["work_digest"] in reusable_evidence else "not_retained",
+         "investigation_attempts":len(prior_research.get(entry["work_digest"],[])),
+         "publication_attempts":sum(a.get("stages",{}).get("publish")=="success" for a in prior_research.get(entry["work_digest"],[])),
+         "assimilation_state":"not_established"}
+        for entry in local_research
+    ]
+    task["objective"] += " Use research reconciliation to avoid repeating previously documented conclusions; publication is not proof of assimilation. Identify the unresolved question and a falsifiable test before proposing changes."
     task["prior_research_attempts"] = prior_research
     task["local_research_work"] = local_research
     task["remote_research_routing"] = remote_research
