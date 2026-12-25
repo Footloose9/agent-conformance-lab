@@ -367,6 +367,25 @@ jobs:
           gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
           gh pr view "$pr" --repo "$repo" --json state,headRefOid,mergeCommit > promotion.json
           jq -e --arg head "$head" '.state == "MERGED" and .headRefOid == $head and .mergeCommit.oid != null' promotion.json
+      - uses: actions/create-github-app-token@v2
+        id: central
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab
+          permission-actions: write
+      - name: Activate exact promoted destination
+        env:
+          GH_TOKEN: ${{ steps.central.outputs.token }}
+          DESTINATION: ${{ matrix.repository }}
+        run: |
+          set -euo pipefail
+          if [[ ! -s promotion.json ]]; then exit 0; fi
+          revision=$(jq -er '.mergeCommit.oid' promotion.json)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches -f ref=main -f "inputs[repository]=$DESTINATION" -f "inputs[revision]=$revision"
+          jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"dispatch_accepted"}' > promotion-activation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -374,4 +393,5 @@ jobs:
           path: |
             candidate.json
             promotion.json
+            promotion-activation.json
           if-no-files-found: ignore
