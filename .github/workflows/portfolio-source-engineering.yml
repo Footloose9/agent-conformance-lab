@@ -50,6 +50,14 @@ jobs:
           RECOVER_RUN: ${{ inputs.recover_run || github.event.client_payload.run_id }}
         run: |
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
+          # Durable evidence takes precedence over API retrieval.
+          for receipt in "$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/"*/receipt.json; do
+            if test -f "$receipt" && test -f "$(dirname "$receipt")/source-proposal.json" && test -f "$(dirname "$receipt")/adversarial.json"; then
+              jq -e --arg repo "$GITHUB_REPOSITORY" '(.repository | ascii_downcase) == ($repo | ascii_downcase)' "$receipt" >/dev/null
+              echo "Reusing retained proposal and review for run $RECOVER_RUN"
+              exit 0
+            fi
+          done
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" | jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null
           attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" --jq .run_attempt)
           [[ "$attempt" =~ ^[0-9]+$ ]]
