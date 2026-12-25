@@ -99,6 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,11 +115,23 @@ jobs:
       - name: Recover destination-native execution receipts
         env:
           GH_TOKEN: ${{ steps.destinations.outputs.token }}
+          CENTRAL_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch origin refs/heads/evidence/federated-census
           git worktree add --detach "$RUNNER_TEMP/destination-ledger" FETCH_HEAD
           root="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-executions"
+          dispatchroot="$RUNNER_TEMP/destination-ledger/portfolio-ledger/native-dispatches"
+          mkdir -p "$dispatchroot"
+          dispatch_runs=$(GH_TOKEN="$CENTRAL_TOKEN" gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-app-dispatch.yml/runs?event=workflow_dispatch&status=completed&per_page=100")
+          while IFS= read -r origin; do
+            [[ "$origin" =~ ^[0-9]+$ ]] || continue
+            test ! -f "$dispatchroot/$origin.json" || continue
+            tmpdispatch=$(mktemp -d)
+            GH_TOKEN="$CENTRAL_TOKEN" gh run download "$origin" --repo "$GITHUB_REPOSITORY" --name native-dispatch --dir "$tmpdispatch" || continue
+            jq -e --arg origin "$origin" '.origin_run == $origin and .state == "accepted" and (.dispatch_id | test("^[0-9a-f]{64}$"))' "$tmpdispatch/native-dispatch.json" >/dev/null
+            cp "$tmpdispatch/native-dispatch.json" "$dispatchroot/$origin.json"
+          done < <(jq -r '.[].workflow_runs[] | select(.conclusion == "success") | .id' <<< "$dispatch_runs")
           for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
             runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?branch=main&status=completed&per_page=100") || continue
@@ -149,6 +162,16 @@ jobs:
               if (candidate.get('revision'), candidate.get('run'), candidate.get('attempt')) != tuple([sys.argv[6], sys.argv[4], sys.argv[5]]):
                   raise ValueError('native execution binding mismatch')
               binding = candidate
+          causal = 'dispatch_receipt_not_yet_verified'
+          if binding and binding.get('dispatch_id'):
+              import hashlib
+              for receipt_path in sorted((dst.parents[3] / 'native-dispatches').glob('*.json')):
+                  receipt = json.loads(receipt_path.read_text())
+                  origin = receipt['origin_run']
+                  identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', origin, sys.argv[3].split('/')[1], sys.argv[6]]) + '\n').encode()).hexdigest()
+                  if receipt.get('dispatch_id') == binding['dispatch_id'] == identity and receipt.get('repository','').casefold() == sys.argv[3].casefold() and receipt.get('observed_revision') == sys.argv[6]:
+                      causal = 'dispatch_identity_matched'
+                      break
           for p in sorted(src.glob('*.json')):
               row = load_retained(src, p.stem)
               repository = row.get('repository') or row.get('dispatch', {}).get('repository', '')
@@ -158,7 +181,7 @@ jobs:
                   continue
               records.append({'sha256':p.stem,'record':row})
               retain(dst.parents[3] / 'census', row)
-          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','native_binding':binding,'causal_binding':'dispatch_receipt_not_yet_verified','records':records},sort_keys=True,indent=2)+'\n')
+          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','native_binding':binding,'causal_binding':causal,'records':records},sort_keys=True,indent=2)+'\n')
           PY
             done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
           done
