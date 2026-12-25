@@ -1,0 +1,150 @@
+{
+  "events": [
+    {
+      "actor": {
+        "id": "github-hosted",
+        "kind": "runner",
+        "version": "r1"
+      },
+      "data": {
+        "model": "gpt-6.2-sol",
+        "scientia_revision": "bbbb1f54accb8ac98da72e619afbdb2f0fe91db8"
+      },
+      "event_id": "evt-001",
+      "kind": "run-start",
+      "sequence": 1,
+      "status": "observed",
+      "timestamp": "2026-12-25T01:50:42.562208Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "gpt-6.2-sol",
+        "kind": "model",
+        "version": "cloud"
+      },
+      "data": {
+        "api": "Responses",
+        "raw_input": "excluded",
+        "structured_output": true
+      },
+      "event_id": "evt-002",
+      "kind": "model-request",
+      "sequence": 2,
+      "status": "emitted",
+      "timestamp": "2026-12-25T01:50:42.562211Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "gpt-6.2-sol",
+        "kind": "model",
+        "version": "cloud"
+      },
+      "data": {
+        "raw_output": "excluded",
+        "response_id": "resp_02f7088400248df3006b2dcbf32af887d19c551156f97be779",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 486,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 62,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 548
+        }
+      },
+      "event_id": "evt-003",
+      "kind": "model-response",
+      "sequence": 3,
+      "status": "observed",
+      "timestamp": "2026-12-25T01:50:44.807616Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "independent.structural-completion-evaluator",
+        "kind": "evaluator",
+        "version": "r1"
+      },
+      "data": {
+        "accepted": true,
+        "candidate_count": 1
+      },
+      "event_id": "evt-004",
+      "kind": "scorer-result",
+      "sequence": 4,
+      "status": "observed",
+      "timestamp": "2026-12-25T01:50:44.839873Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "independent.structural-completion-evaluator",
+        "kind": "evaluator",
+        "version": "r1"
+      },
+      "data": {
+        "case": "negative-control",
+        "classification": "task",
+        "expected": true
+      },
+      "event_id": "evt-005",
+      "kind": "failure",
+      "sequence": 5,
+      "status": "failed",
+      "timestamp": "2026-12-25T01:50:44.869527Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "independent.structural-completion-evaluator",
+        "kind": "evaluator",
+        "version": "r1"
+      },
+      "data": {
+        "accepted": true,
+        "case": "restored"
+      },
+      "event_id": "evt-006",
+      "kind": "scorer-result",
+      "sequence": 6,
+      "status": "observed",
+      "timestamp": "2026-12-25T01:50:44.899448Z",
+      "visibility": "public"
+    },
+    {
+      "actor": {
+        "id": "github-hosted",
+        "kind": "runner",
+        "version": "r1"
+      },
+      "data": {
+        "local_inference": false,
+        "paid_inference": true,
+        "status": "success"
+      },
+      "event_id": "evt-007",
+      "kind": "run-end",
+      "sequence": 7,
+      "status": "observed",
+      "timestamp": "2026-12-25T01:50:44.899464Z",
+      "visibility": "public"
+    }
+  ],
+  "schema_version": "agent-conformance-lab.trace-event.v1",
+  "trace": {
+    "publication_status": "public-sanitized",
+    "redaction_policy": "Raw prompts, raw model output, credentials, and private paths are excluded.",
+    "run_id": "openai-cloud-structural-r002",
+    "trace_id": "openai-cloud-structural-r002"
+  }
+}
