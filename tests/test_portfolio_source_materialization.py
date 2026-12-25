@@ -36,8 +36,10 @@ class MaterializationTests(unittest.TestCase):
 
     def test_scope_rejection_is_nonmutating(self):
         before = self.git("write-tree")
+        objects_before = self.git("cat-file", "--batch-all-objects", "--batch-check=%(objectname)")
         with self.assertRaises(ValueError):
             materialize(self.proposal("outside.txt"),self.root)
+        self.assertEqual(self.git("cat-file", "--batch-all-objects", "--batch-check=%(objectname)"), objects_before)
         self.assertEqual(self.git("write-tree"),before)
         self.assertEqual(self.git("status","--porcelain"),"")
 
