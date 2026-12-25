@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from reconciliation_store import retain
 
-REVISION = "84b8831de90515f3aa2cfb16ca40a0428db04abc"
+REVISION = "76741414d2cfa6023bc5b27d9ac3cb91e5557a37"
 
 def execute(source, packet, ledger):
     source = Path(source).resolve()
