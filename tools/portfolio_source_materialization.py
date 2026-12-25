@@ -24,6 +24,9 @@ def materialize(proposal, checkout):
         raise ValueError("submodule checkout requires separate qualification")
     if git("config","--local","--list").lower().find(b"filter.") >= 0:
         raise ValueError("local conversion filters require separate qualification")
+    sparse = subprocess.run(["git", "-C", str(checkout), "config", "--bool", "--get", "core.sparseCheckout"], env=env, capture_output=True, check=False)
+    if sparse.returncode not in (0, 1) or sparse.stdout.strip() == b"true":
+        raise ValueError("sparse checkout requires separate qualification")
     if git("status", "--porcelain", "--ignore-submodules=all"):
         raise ValueError("dirty checkout")
     patch = proposal["patch"].encode()
