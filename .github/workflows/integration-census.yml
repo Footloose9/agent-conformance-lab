@@ -1,10 +1,11 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, main]
+    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, main]
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
+      - tools/reconciliation_store.py
       - .github/workflows/integration-census.yml
   pull_request:
     types: [closed]
@@ -25,6 +26,9 @@ jobs:
       - name: Derive lifecycle work
         if: always()
         run: python3 -m tools.census_lifecycle integration-census.json integration-work.json
+      - name: Retain reconciliation evidence
+        if: always()
+        run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -32,4 +36,5 @@ jobs:
           path: |
             integration-census.json
             integration-work.json
+            reconciliation-evidence/
           retention-days: 7
