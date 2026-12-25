@@ -4,6 +4,7 @@ Deployment supplies a central installation token provider; never distribute the 
 import hashlib
 import hmac
 import json
+import sqlite3
 import os
 import re
 import urllib.request
@@ -26,13 +27,13 @@ def completion(body, signature, event, secret):
     if (repo not in DESTINATIONS or run.get("head_branch") != "main"
         or run.get("head_repository", {}).get("full_name", "").casefold() != repo
         or run.get("path") != ".github/workflows/portfolio-publication.yml"
-        or run.get("conclusion") != "success"):
+        or run.get("status") != "completed"):
         return None
     rid, attempt, head = run["id"], run["run_attempt"], run["head_sha"]
     if type(rid) is not int or rid <= 0 or type(attempt) is not int or attempt <= 0 or not re.fullmatch("[0-9a-f]{40}", head):
         raise ValueError("invalid execution identity")
     identity = hashlib.sha256(f"{repo}:{rid}:{attempt}:{head}".encode()).hexdigest()
-    return {"repository": repo, "run": rid, "attempt": attempt, "head": head, "identity": identity}
+    return {"repository": repo, "run": rid, "attempt": attempt, "head": head, "identity": identity, "conclusion": run.get("conclusion")}
 
 def dispatch(record, token):
     request = urllib.request.Request(
@@ -73,3 +74,32 @@ def make_app(secret, token_provider, deliver=dispatch):
         start_response(status, [("Content-Length", "0")])
         return [b""]
     return app
+
+class Inbox:
+    """Persistent semantic admission; dispatch acceptance is not execution."""
+    def __init__(self, path):
+        self.path = path
+        with sqlite3.connect(path) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS events (identity TEXT PRIMARY KEY, payload TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending')")
+    def admit(self, record):
+        payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT OR IGNORE INTO events(identity,payload) VALUES (?,?)", (record["identity"], payload))
+            existing = db.execute("SELECT payload FROM events WHERE identity=?", (record["identity"],)).fetchone()
+            if existing[0] != payload:
+                raise ValueError("conflicting semantic event")
+    def pending(self):
+        with sqlite3.connect(self.path) as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT payload FROM events WHERE state='pending' ORDER BY identity")]
+    def accepted(self, identity):
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE events SET state='dispatch_accepted' WHERE identity=?", (identity,))
+
+def durable_app(secret, inbox):
+    return make_app(secret, lambda: None, lambda record, _: inbox.admit(record))
+
+def drain(inbox, token_provider, deliver=dispatch):
+    """Single consumer; ambiguous delivery remains pending for idempotent replay."""
+    for record in inbox.pending():
+        deliver(record, token_provider())
+        inbox.accepted(record["identity"])
