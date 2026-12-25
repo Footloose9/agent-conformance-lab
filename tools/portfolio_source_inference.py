@@ -68,7 +68,16 @@ def independent_source(record):
             if "/" not in p and p.upper().startswith(("README","LICENSE","COPYING","NOTICE")):
                 blob = git("show",revision+":"+p)
                 docs[p] = {"sha256":hashlib.sha256(blob).hexdigest(),"text":blob.decode(errors="replace")}
-        return {"source_revision":revision,"paths":[p for p in paths if p],"documents":docs,"rights_verified":False}
+        # Select implementation evidence by overlap with destination mission vocabulary.
+        terms = ("event","dispatch","workflow","execution","protocol","benchmark","conformance","provenance","receipt")
+        candidates = [p for p in paths if p.endswith((".py",".ts",".go",".rs",".js")) and any(t in p.lower() for t in terms)]
+        candidates.sort(key=lambda p:(-sum(t in p.lower() for t in terms),p))
+        implementation = {}
+        if candidates:
+            p = candidates[0]
+            blob = git("show",revision+":"+p)
+            implementation[p] = {"sha256":hashlib.sha256(blob).hexdigest(),"text":blob.decode(errors="replace")}
+        return {"source_revision":revision,"paths":[p for p in paths if p],"documents":docs,"implementation":implementation,"remaining_candidates":candidates[1:],"rights_verified":False}
 
 def main():
     base = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
@@ -200,7 +209,7 @@ def main():
     task["local_research_work"] = local_research
     task["remote_research_routing"] = remote_research
     task["objective"] += " Select local research work by relevance to the current mission; remote records are routing observations only. Cite work_digest in proposed research documentation to support later reconciliation."
-    task["objective"] += " Evaluate independent research observations as leads, not verified implementation or rights evidence. Prefer a concrete comparison or synthetic interoperability test over speculative adoption. Never claim external source inspection from a revision observation alone."
+    task["objective"] += " Evaluate independent research observations as leads, not verified implementation or rights evidence. Prefer a concrete comparison or synthetic interoperability test over speculative adoption. Never claim external source inspection from a revision observation alone. Where implementation evidence is supplied, compare its behavior against the incumbent destination and propose an independently authored synthetic experiment with a falsifiable expected outcome; do not copy external implementation without rights qualification."
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
     task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
