@@ -1,0 +1,66 @@
+{
+  "schema": "portfolio-destination-job-reconciliation.v1",
+  "origin_run_id": "51783643697",
+  "origin_attempt": 1,
+  "source_observation_blob": "acc0e6082f9aff388291fc30999404e0d0beeb3f",
+  "observations": [
+    {
+      "repository": "acpx",
+      "run_id": 51783700434,
+      "jobs": [
+        {
+          "name": "profile / repository-profile",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "causal_binding": "not_established",
+      "engineering_assimilation": "not_established"
+    },
+    {
+      "repository": "hyperfabric-evolution",
+      "run_id": 51783705263,
+      "jobs": [
+        {
+          "name": "profile / repository-profile",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "causal_binding": "not_established",
+      "engineering_assimilation": "not_established"
+    },
+    {
+      "repository": "pro-se-legal-assistant",
+      "run_id": 51783709386,
+      "jobs": [
+        {
+          "name": "profile / repository-profile",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "causal_binding": "not_established",
+      "engineering_assimilation": "not_established"
+    },
+    {
+      "repository": "scientia-universalis",
+      "run_id": 51783713498,
+      "jobs": [
+        {
+          "name": "profile / repository-profile",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "causal_binding": "not_established",
+      "engineering_assimilation": "not_established"
+    }
+  ],
+  "unresolved": [
+    {
+      "repository": "clawmas-repository-archaeologist",
+      "state": "no_run_observed"
+    }
+  ]
+}
