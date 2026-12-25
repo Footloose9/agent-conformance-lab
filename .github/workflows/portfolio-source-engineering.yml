@@ -150,16 +150,21 @@ jobs:
           test -n "$pr"
           mkdir -p "$RUNNER_TEMP/receipt"
           jq -n --arg base "$base" --arg tree "$tree" --arg revision "$revision" --arg branch "$branch" --arg pr "$pr" --arg run "$GITHUB_RUN_ID" --slurpfile proposal "$RUNNER_TEMP/proposal/source-proposal.json" --slurpfile review "$RUNNER_TEMP/review/adversarial.json" '{schema:"portfolio-source-execution.v1",base:$base,tree:$tree,revision:$revision,branch:$branch,pr:$pr,run:$run,proposal:$proposal[0],review:$review[0],regression_job_success:true}' > "$RUNNER_TEMP/receipt/$revision.json"
-          git fetch origin main
-          git worktree add --detach "$RUNNER_TEMP/ledger" FETCH_HEAD
+          ledger_ref=refs/heads/evidence/source-engineering
+          if git ls-remote --exit-code origin "$ledger_ref" >/dev/null; then
+            git fetch origin "$ledger_ref"
+            git worktree add --detach "$RUNNER_TEMP/ledger" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/ledger" "$base"
+          fi
           mkdir -p "$RUNNER_TEMP/ledger/portfolio-ledger/engineering"
           cp "$RUNNER_TEMP/receipt/$revision.json" "$RUNNER_TEMP/ledger/portfolio-ledger/engineering/"
           git -C "$RUNNER_TEMP/ledger" add -f "portfolio-ledger/engineering/$revision.json"
           if ! git -C "$RUNNER_TEMP/ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/ledger" commit -m "Retain source engineering receipt $revision"
-            if ! git -C "$RUNNER_TEMP/ledger" push origin HEAD:refs/heads/main; then
-              git -C "$RUNNER_TEMP/ledger" fetch origin main
+            if ! git -C "$RUNNER_TEMP/ledger" push origin "HEAD:$ledger_ref"; then
+              git -C "$RUNNER_TEMP/ledger" fetch origin "$ledger_ref"
               git -C "$RUNNER_TEMP/ledger" rebase FETCH_HEAD
-              git -C "$RUNNER_TEMP/ledger" push origin HEAD:refs/heads/main
+              git -C "$RUNNER_TEMP/ledger" push origin "HEAD:$ledger_ref"
             fi
           fi
