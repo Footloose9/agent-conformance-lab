@@ -1,0 +1,16 @@
+name: Protocol regression matrix
+on:
+  push:
+    paths: ["tools/protocol_regression_matrix.py", "tests/test_protocol_regression_matrix.py", ".github/workflows/protocol-regression-matrix.yml"]
+  pull_request:
+    paths: ["tools/protocol_regression_matrix.py", "tests/test_protocol_regression_matrix.py", ".github/workflows/protocol-regression-matrix.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_protocol_regression_matrix.py
