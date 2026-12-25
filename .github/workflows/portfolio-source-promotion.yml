@@ -28,7 +28,7 @@ jobs:
           fi
           shopt -s nullglob
           for receipt in portfolio-ledger/engineering/*.json; do
-            jq -e '.schema == "portfolio-source-execution.v1" and .regression_job_success == true and .review.approved == true' "$receipt" >/dev/null || continue
+            jq -e '.schema == "portfolio-source-execution.v1" and (.regression_job_success == true or .rebased == true) and .review.approved == true' "$receipt" >/dev/null || continue
             pr=$(jq -r .pr "$receipt")
             revision=$(jq -r .revision "$receipt")
             run=$(jq -r .run "$receipt")
@@ -36,13 +36,14 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e '.conclusion == "success" and .path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null || continue
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e 'any(.jobs[]; .name == "adversarial" and .conclusion == "success") and any(.jobs[]; .name == "verify" and .conclusion == "success") and any(.jobs[]; .name == "publish" and .conclusion == "success")' >/dev/null || continue
             gh pr view "$pr" --json state,headRefOid,baseRefName,mergeable,isCrossRepository | jq -e --arg rev "$revision" '.state == "OPEN" and .headRefOid == $rev and .baseRefName == "main" and .mergeable == "MERGEABLE" and .isCrossRepository == false' >/dev/null || continue
-            base=$(jq -r .base "$receipt")
-            if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$base" ]]; then
-              gh pr checks "$pr" --required || continue
-            fi
             # Native required checks and branch protections remain authoritative.
             if [[ "$(gh pr view "$pr" --json isDraft --jq .isDraft)" == true ]]; then
               gh pr ready "$pr" || continue
+            fi
+            base=$(jq -r .base "$receipt")
+            if [[ "$(jq -r .rebased "$receipt")" == true || "$(git ls-remote origin refs/heads/main | cut -f1)" != "$base" ]]; then
+              checks=$(gh pr checks "$pr" --json name,bucket,workflow) || continue
+              jq -e 'length > 0 and all(.[]; .bucket == "pass" or .bucket == "skipping") and any(.[]; .workflow == "Typed temporal dogfood" and .bucket == "pass") and any(.[]; .workflow == "Integration census" and .bucket == "pass") and any(.[]; .workflow == "Validate repository profile" and .bucket == "pass")' <<< "$checks" >/dev/null || continue
             fi
             gh pr merge "$pr" --merge --match-head-commit "$revision" || echo "::warning::Promotion pending native repository requirements for PR $pr"
           done
