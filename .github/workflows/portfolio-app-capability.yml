@@ -35,9 +35,28 @@ jobs:
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           jq -n --arg revision "$revision" '{ref:"main",inputs:{repository:"acpx",revision:$revision}}' |
             gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
+      - name: Activate destination-native profile verification
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          for entry in acpx:461631856 hyperfabric-evolution:461636214 pro-se-legal-assistant:461631899 scientia-universalis:461631938 clawmas-repository-archaeologist:461631857; do
+            repo=${entry%:*}
+            workflow=${entry#*:}
+            gh api "repos/Footloose9/$repo/actions/workflows/$workflow" --jq '{name,state,path}'
+            if gh api --method POST "repos/Footloose9/$repo/actions/workflows/$workflow/dispatches" -f ref=main; then
+              printf '%s accepted\n' "$repo" >> destination-delivery.txt
+            else
+              printf '%s rejected\n' "$repo" >> destination-delivery.txt
+            fi
+          done
+          cat destination-delivery.txt
+          ! grep -q rejected destination-delivery.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: installation-scope
-          path: installation-scope.jsonl
+          path: |
+            installation-scope.jsonl
+            destination-delivery.txt
           if-no-files-found: error
