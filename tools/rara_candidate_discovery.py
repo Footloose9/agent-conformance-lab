@@ -1,0 +1,37 @@
+"""Discover revision-bound branch candidates without asserting restoration need."""
+import json
+import sys
+from pathlib import Path
+from tools.integration_census import REPOS, get, pages
+
+def discover(fetch=get):
+    packet = {"candidates": [], "observations": [], "current_heads": {}, "errors": []}
+    for repo in REPOS:
+        name = "footloose9/" + repo
+        try:
+            meta = fetch(repo)
+            if meta.get("private") is not False:
+                raise ValueError("nonpublic repository")
+            head = fetch(repo + "/commits/" + meta["default_branch"])["sha"]
+            packet["current_heads"][name] = head
+            seen = set()
+            for branch in pages(repo + "/branches", fetch=fetch):
+                candidate = branch["commit"]["sha"]
+                if candidate == head or candidate in seen:
+                    continue
+                seen.add(candidate)
+                comparison = fetch(repo + "/compare/" + head + "..." + candidate)
+                baseline = comparison["merge_base_commit"]["sha"]
+                packet["candidates"].append({"repository": name, "baseline": baseline,
+                    "candidate": candidate, "branch": branch["name"]})
+                if comparison["status"] == "behind" and comparison["ahead_by"] == 0:
+                    packet["observations"].append({"repository": name, "baseline": baseline,
+                        "candidate": candidate, "observed_head": head,
+                        "disposition": "already_integrated",
+                        "evidence": "https://api.github.com/repos/" + name + "/compare/" + head + "..." + candidate})
+        except Exception as exc:
+            packet["errors"].append({"repository": name, "error": type(exc).__name__})
+    return packet
+
+if __name__ == "__main__":
+    Path(sys.argv[1]).write_text(json.dumps(discover(), sort_keys=True, indent=2))
