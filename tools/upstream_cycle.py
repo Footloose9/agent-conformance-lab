@@ -11,6 +11,7 @@ from tools.upstream_assimilation import trial
 def cycle(root):
     root = Path(root)
     seen = set()
+    compared = set()
     def review(result, key):
         if result["status"] != "clean":
             return
@@ -20,6 +21,8 @@ def cycle(root):
         retain(root, {"schema":"portfolio-upstream-review-work.v1","repository":repo,"target_revision":base,"source_revision":revision,"tree":result["tree"],"patch_digest":patch,"receipt_digest":key,"required_checks":["destination_native_ci","diff_review"],"engineering_complete":False})
     for p in root.glob("*.json"):
         v = load_retained(root, p.stem)
+        if v.get("schema") == "portfolio-ecosystem-comparison.v1" and v.get("commits_complete"):
+            compared.add((v["discovery"]["repository"], v["discovery"]["external_repository_id"], v["base"], v["revision"]))
         if v.get("schema") == "portfolio-upstream-trial.v1" and v.get("status") in ("clean", "conflict", "already_integrated"):
             review(v, p.stem)
             seen.add((v["repository"], v["base"], v["revision"]))
@@ -40,6 +43,9 @@ def cycle(root):
                     from urllib.parse import quote
                     base = get(name + "/commits/" + quote(meta["default_branch"], safe=""))["sha"]
                     revision = subprocess.check_output(["git", "ls-remote", "https://github.com/" + fork["full_name"] + ".git", "refs/heads/" + branch], text=True).split()[0]
+                    identity = (repo, fork["id"], base, revision)
+                    if identity in compared:
+                        continue
                     path = name + "/compare/" + base + "..." + revision
                     comparison = get(path)
                     commits = [c["sha"] for c in pages(path, "commits")]
