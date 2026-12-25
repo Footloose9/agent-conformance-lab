@@ -125,6 +125,15 @@ jobs:
           # Persist immutable intent before the external effect.
           intent="refs/heads/evidence/dispatch-intent/$dispatch"
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg package "$PACKAGE" --arg dispatch "$dispatch" '{repository:$repository,revision:$revision,package_revision:$package,dispatch_id:$dispatch}' > "$RUNNER_TEMP/intent.json"
+          python3 - "$RUNNER_TEMP/intent.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from tools.federated_obligation import obligation
+          path = Path(sys.argv[1])
+          row = json.loads(path.read_text())
+          row["obligation"] = obligation(row["repository"], "native-engineering", {"destination_revision":row["revision"],"package_revision":row["package_revision"]}, ["native-publication", "verified-effect-receipts"])
+          path.with_name("obligation.json").write_text(json.dumps(row["obligation"], sort_keys=True, indent=2)+"\n")
+          PY
           blob=$(git hash-object -w "$RUNNER_TEMP/intent.json")
           tree=$(printf '100644 blob %s\tintent.json\n' "$blob" | git mktree)
           if ! git ls-remote --exit-code origin "$intent" >/dev/null; then
@@ -133,6 +142,16 @@ jobs:
           fi
           git fetch origin "$intent"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
+          obligation=$(jq -r .identity "$RUNNER_TEMP/obligation.json")
+          oref="refs/heads/evidence/obligations/$obligation"
+          oblob=$(git hash-object -w "$RUNNER_TEMP/obligation.json")
+          otree=$(printf '100644 blob %s\tobligation.json\n' "$oblob" | git mktree)
+          if ! git ls-remote --exit-code origin "$oref" >/dev/null; then
+            ocommit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$otree" -m "Admit obligation $obligation")
+            git push origin "$ocommit:$oref" || git ls-remote --exit-code origin "$oref" >/dev/null
+          fi
+          git fetch origin "$oref"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$otree"
           runs=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
           existing=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
           if [[ -z "$existing" ]]; then
