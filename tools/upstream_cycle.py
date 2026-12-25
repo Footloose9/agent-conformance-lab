@@ -31,7 +31,17 @@ def cycle(root):
             for fork in pages(name + "/forks"):
                 if fork.get("private") or not fork.get("full_name") or not fork.get("id"):
                     continue
-                retain(root, {"schema":"portfolio-ecosystem-discovery.v1","repository":repo,"relationship":"fork","external_repository":fork["full_name"],"external_repository_id":fork["id"],"default_branch":fork.get("default_branch"),"authority":"observation-only"})
+                observation = {"schema":"portfolio-ecosystem-discovery.v1","repository":repo,"relationship":"fork","external_repository":fork["full_name"],"external_repository_id":fork["id"],"default_branch":fork.get("default_branch"),"authority":"observation-only"}
+                retain(root, observation)
+                try:
+                    branch = fork.get("default_branch")
+                    if not branch:
+                        continue
+                    from urllib.parse import quote
+                    comparison = get(name + "/compare/" + quote(meta["default_branch"], safe="") + "..." + quote(fork["owner"]["login"] + ":" + branch, safe=":"))
+                    retain(root, {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":comparison["base_commit"]["sha"],"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":[c["sha"] for c in comparison.get("commits",[])],"authority":"observation-only"})
+                except Exception as exc:
+                    retain(root, {"schema":"portfolio-ecosystem-comparison-failure.v1","discovery":observation,"error_type":type(exc).__name__})
             parent = meta.get("parent")
             if not parent or parent.get("private"):
                 continue
