@@ -117,10 +117,13 @@ jobs:
               Path("portfolio-receipts", name + ".json").write_text(json.dumps(value, sort_keys=True, indent=2))
           PY
       - name: Generate accounting receipts
+        if: always()
         run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
       - name: Generate result routes
+        if: always()
         run: python tools/portfolio_routes.py portfolio-review-queue portfolio-review-results --output portfolio-receipts/routes.json
       - name: Prepare advisory delivery envelopes
+        if: always()
         run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
       - name: Persist completed public review evidence
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001'
@@ -138,7 +141,11 @@ jobs:
           if test -f portfolio-ledger/work-receipts.json; then git add -f -- portfolio-ledger/work-receipts.json portfolio-ledger/work-reconciliation.json; fi
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
-            git push origin "HEAD:${GITHUB_REF}"
+            if ! git push origin "HEAD:${GITHUB_REF}"; then
+              git fetch origin "$GITHUB_REF"
+              git rebase FETCH_HEAD
+              git push origin "HEAD:${GITHUB_REF}"
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always()
