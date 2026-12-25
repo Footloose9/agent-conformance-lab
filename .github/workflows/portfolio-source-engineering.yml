@@ -34,6 +34,36 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  retained-native-publication:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: census-ledger-independent
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Consume retained native engineering work
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/evidence/federated-census
+          git worktree add --detach "$RUNNER_TEMP/native-ledger" FETCH_HEAD
+          ledger="$RUNNER_TEMP/native-ledger/portfolio-ledger/census"
+          gh auth setup-git
+          python3 -m tools.rara_publication "$ledger"
+          python3 -m tools.upstream_publication "$ledger"
+          git -C "$RUNNER_TEMP/native-ledger" add -f -- portfolio-ledger/census
+          if ! git -C "$RUNNER_TEMP/native-ledger" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/native-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain deterministic native publication receipts'
+            git -C "$RUNNER_TEMP/native-ledger" push origin HEAD:refs/heads/evidence/federated-census
+          fi
   deterministic:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deterministic_candidate != '') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'engineering/'))
     runs-on: ubuntu-latest
