@@ -103,7 +103,12 @@ def main():
             # Historical discoveries remain research evidence, not current patch authority.
             historical = record["target_revision"] != base
             comparison = load_retained(ecosystem, record["comparison_digest"])
-            if not comparison.get("commits_complete") or comparison["base"] != record["target_revision"] or comparison["revision"] != record["source_revision"]:
+            discovery = comparison.get("discovery", {})
+            if (comparison.get("schema") != "portfolio-ecosystem-comparison.v1"
+                or discovery.get("repository") != record["repository"]
+                or discovery.get("external_repository") != record["external_repository"]
+                or discovery.get("external_repository_id") != record["external_repository_id"]
+                or not comparison.get("commits_complete") or comparison["base"] != record["target_revision"] or comparison["revision"] != record["source_revision"]):
                 raise ValueError("ecosystem evidence binding mismatch")
             task["ecosystem_review"] = {"work":record,"comparison":comparison,"current_destination":base,"historical_comparison":historical}
             if historical:
