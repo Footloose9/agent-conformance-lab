@@ -728,7 +728,7 @@ jobs:
           gh api "repos/$repo/actions/runs/$run" > rara-native-run.json
           test "$(jq -r .run_attempt rara-native-run.json)" -ge "$minimum_attempt"
           jq -e --arg revision "$revision" '.head_sha == $revision and .status == "completed" and .path == ".github/workflows/portfolio-publication.yml"' rara-native-run.json
-          gh run download "$run" --repo "$repo" --name native-execution-binding --dir rara-binding
+          gh run download "$run" --repo "$repo" --name "native-execution-binding-$(jq -r .run_attempt rara-native-run.json)" --dir rara-binding
           jq -e --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" --arg run "$run" --arg attempt "$(jq -r .run_attempt rara-native-run.json)" '.revision == $revision and .ledger_revision == $ledger and .dispatch_id == $dispatch and .run == $run and .attempt == $attempt' rara-binding/native-binding.json
           gh run download "$run" --repo "$repo" --name "native-advisory-effects-$(jq -r .run_attempt rara-native-run.json)" --dir rara-effects
           jq -e --arg repo "${repo,,}" --arg ledger "$ledger" '.repository == $repo and .ledger_revision == $ledger and .schema == "portfolio-advisory-effects.v1"' rara-effects/advisory-receipts.json
