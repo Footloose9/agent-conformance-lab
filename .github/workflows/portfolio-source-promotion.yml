@@ -3,6 +3,8 @@ on:
   workflow_run:
     workflows: [Portfolio source engineering, Typed temporal dogfood, Integration census, Validate repository profile]
     types: [completed]
+  pull_request_review:
+    types: [submitted]
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,7 +12,7 @@ permissions:
   actions: read
 jobs:
   promote:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +31,7 @@ jobs:
             fi
           fi
           # Deterministic candidates use native approval and exact revision-bound CI.
-          for pr in $(gh pr list --base main --state open --limit 100 --json number --jq '.[].number'); do
+          for pr in $(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?base=main&state=open&per_page=100" --jq '.[].number'); do
             info=$(gh pr view "$pr" --json headRefName,headRefOid,baseRefOid,reviewDecision,isCrossRepository,isDraft,mergeable) || continue
             jq -e '.headRefName | startswith("engineering/")' <<< "$info" >/dev/null || continue
             jq -e '.reviewDecision == "APPROVED" and .isCrossRepository == false and .isDraft == false and .mergeable == "MERGEABLE"' <<< "$info" >/dev/null || continue
@@ -37,8 +39,8 @@ jobs:
             base=$(jq -r .baseRefOid <<< "$info")
             [[ "$revision" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]] || continue
             [[ "$base" == "$(git ls-remote origin refs/heads/main | cut -f1)" ]] || continue
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-source-engineering.yml/runs?head_sha=$revision&event=pull_request&per_page=100") || continue
-            run=$(jq -r --arg rev "$revision" --arg base "$base" --argjson pr "$pr" '[.workflow_runs[] | select(.head_sha == $rev and any(.pull_requests[]; .number == $pr and .base.sha == $base))] | sort_by(.id) | last | select(.conclusion == "success") | .id // empty' <<< "$runs")
+            runs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-source-engineering.yml/runs?event=pull_request&per_page=100") || continue
+            run=$(jq -r --arg rev "$revision" --arg base "$base" --argjson pr "$pr" '[.[].workflow_runs[] | select(any(.pull_requests[]; .number == $pr and .head.sha == $rev and .base.sha == $base))] | sort_by(.id) | last | select(.conclusion == "success") | .id // empty' <<< "$runs")
             [[ "$run" =~ ^[0-9]+$ ]] || continue
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e 'any(.jobs[]; .name == "deterministic" and .conclusion == "success")' >/dev/null || continue
             gh pr checks "$pr" --required || continue
