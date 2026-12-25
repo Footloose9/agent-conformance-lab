@@ -2,9 +2,9 @@
 """Run a bounded MCP session against a loopback peer on a hosted runner.
 
 This is a transport-level integration fixture. It uses the Lab's real MCP
-request builders/parsers and HTTP adapter boundary, but the peer is synthetic
-and local to the GitHub-hosted job. It does not contact a provider or establish
-full MCP conformance.
+request builders/parsers over an explicit HTTP/JSON transport, but the peer is
+synthetic and local to the GitHub-hosted job. It does not contact a provider or
+establish full MCP conformance.
 """
 
 from __future__ import annotations
