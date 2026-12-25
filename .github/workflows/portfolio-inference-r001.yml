@@ -74,7 +74,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          python tools/portfolio_discovery.py > discovery.json
+          if ! python tools/portfolio_discovery.py > discovery.json; then
+            rm -f discovery.json
+            echo "::warning::Current metadata discovery unavailable; retaining existing qualified work"
+            exit 0
+          fi
           if ! test -s discovery.json; then
             echo "::warning::Discovery unavailable; no current work reconciliation asserted"
             exit 0
@@ -88,7 +92,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          python tools/portfolio_discovery.py > discovery.json
+          if ! python tools/portfolio_discovery.py > discovery.json; then
+            rm -f discovery.json
+            echo "::warning::Current metadata discovery unavailable; retaining existing qualified work"
+            exit 0
+          fi
           python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
           python tools/portfolio_enqueue.py dispatch-plan.json portfolio-review-queue
       - name: Execute approved public portfolio requests
