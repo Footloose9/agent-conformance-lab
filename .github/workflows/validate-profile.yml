@@ -50,6 +50,8 @@ on:
       - examples/trace-event.v1.example.json
       - .github/workflows/validate-profile.yml
 
+  workflow_dispatch:
+
 permissions:
   contents: read
 
