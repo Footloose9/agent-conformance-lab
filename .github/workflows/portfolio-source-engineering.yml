@@ -95,16 +95,12 @@ jobs:
           path: source-proposal.json
           key: source-engineering-${{ github.sha }}-${{ steps.work.outputs.key }}
       - if: steps.prior.outputs.cache-hit != 'true'
-        run: |
-          echo 'New paid source inference disabled pending zero-cost transport qualification.'
-          exit 1
-      - if: ${{ false }}
         run: python3 tools/portfolio_source_inference.py
         env:
           RARA_ECOSYSTEM_DIR: ${{ runner.temp }}/ecosystem/portfolio-ledger/census
           RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
       - uses: actions/upload-artifact@v4
         with:
           name: source-proposal
@@ -120,11 +116,10 @@ jobs:
         with:
           name: source-proposal
           path: ${{ runner.temp }}/proposal
-      - if: ${{ false }}
-        run: python3 tools/portfolio_source_adversary.py "$RUNNER_TEMP/proposal/source-proposal.json" "$RUNNER_TEMP/adversarial.json"
+      - run: python3 tools/portfolio_source_adversary.py "$RUNNER_TEMP/proposal/source-proposal.json" "$RUNNER_TEMP/adversarial.json"
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
