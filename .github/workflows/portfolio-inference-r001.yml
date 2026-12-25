@@ -55,10 +55,17 @@ jobs:
         run: python tools/portfolio_transport.py "$REQUEST_REPOSITORY" "$REQUEST_ISSUE" --out portfolio-review-queue
       - name: Restore durable completed results
         run: |
+          set -euo pipefail
           mkdir -p portfolio-review-results
-          if test -d portfolio-ledger/results; then
-            cp -n portfolio-ledger/results/*.json portfolio-review-results/ || true
-          fi
+          for f in portfolio-ledger/results/*.json; do
+            test -f "$f" || continue
+            target="portfolio-review-results/$(basename "$f")"
+            if test -e "$target"; then
+              cmp "$f" "$target"
+            else
+              cp "$f" "$target"
+            fi
+          done
       - name: Qualify enqueue implementation
         run: python -m unittest discover -s tests -p test_portfolio_enqueue.py
       - name: Qualify discovery-to-queue without inference
