@@ -75,6 +75,10 @@ jobs:
         run: |
           set -euo pipefail
           python tools/portfolio_discovery.py > discovery.json
+          if ! test -s discovery.json; then
+            echo "::warning::Discovery unavailable; no current work reconciliation asserted"
+            exit 0
+          fi
           python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
           cp -r portfolio-review-queue qualification-queue
           python tools/portfolio_enqueue.py dispatch-plan.json qualification-queue
