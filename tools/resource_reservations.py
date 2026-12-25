@@ -41,7 +41,7 @@ def settle(db,key,actual):
     db.execute("BEGIN IMMEDIATE")
     try:
         row=db.execute("SELECT state,actual FROM reservations WHERE id=?",(key,)).fetchone()
-        if row is None or row[0] not in ("reserved","uncertain","settled"):
+        if row is None or row[0] not in ("reserved","executing","uncertain","settled"):
             raise ValueError("invalid settlement")
         if row[0]=="settled" and row[1]!=actual:
             raise ValueError("conflicting settlement")
@@ -52,4 +52,12 @@ def settle(db,key,actual):
         raise
 
 def uncertain(db,key):
-    db.execute("UPDATE reservations SET state='uncertain' WHERE id=? AND state='reserved'",(key,))
+    db.execute("UPDATE reservations SET state='uncertain' WHERE id=? AND state IN ('reserved','executing')",(key,))
+
+def claim(db,key):
+    """Exactly one caller may claim a reserved request; never retry uncertain work."""
+    return db.execute("UPDATE reservations SET state='executing' WHERE id=? AND state='reserved'",(key,)).rowcount == 1
+
+def release(db,key):
+    """Release only a reservation that has not been claimed for execution."""
+    return db.execute("UPDATE reservations SET state='released' WHERE id=? AND state='reserved'",(key,)).rowcount == 1
