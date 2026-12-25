@@ -420,7 +420,7 @@ jobs:
           runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$revision&per_page=100")
           run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
           if [[ -z "$run" ]]; then
-            gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision"
+            gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision" -f "inputs[ledger_revision]=$ledger"
           fi
           jq -n --arg repo "$repo" --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" '{schema:"portfolio-rara-advisory-dispatch.v1",repository:$repo,revision:$revision,observed_ledger:$ledger,dispatch_id:$dispatch,state:"accepted"}' > rara-dispatch.json
       - uses: actions/upload-artifact@v4
