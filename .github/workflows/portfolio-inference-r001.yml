@@ -10,6 +10,8 @@ on:
         description: Public issue number
         type: string
         required: false
+  repository_dispatch:
+    types: [portfolio-state-change]
   workflow_run:
     workflows: [Integration census]
     types: [completed]
@@ -107,6 +109,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          test -s discovery.json || exit 0
           python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
           mkdir -p portfolio-receipts
           PYTHONPATH=tools python - <<'PY'
