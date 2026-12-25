@@ -6,6 +6,33 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
+def external_source(record, comparison):
+    import re
+    import tempfile
+    repo = record["external_repository"]
+    revision = record["source_revision"]
+    ancestor = comparison.get("merge_base")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("invalid external source identity")
+    if not ancestor or not re.fullmatch(r"[0-9a-f]{40}", ancestor):
+        return {"state":"unresolved_common_ancestor"}
+    env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1", "GIT_TERMINAL_PROMPT":"0"}
+    # Never forward inference credentials to Git subprocesses.
+    env.pop("OPENAI_API_KEY", None)
+    with tempfile.TemporaryDirectory() as tmp:
+        def git(*args):
+            return subprocess.check_output(["git","-C",tmp,"-c","core.hooksPath=/dev/null",*args],env=env)
+        git("init","--bare")
+        git("fetch","--no-tags","https://github.com/"+repo+".git",revision)
+        git("merge-base","--is-ancestor",ancestor,revision)
+        paths = git("diff","--no-ext-diff","--no-renames","--name-only","-z",ancestor,revision).decode("utf-8",errors="surrogateescape").split("\\0")
+        paths = [p for p in paths if p]
+        rights = [p for p in git("ls-tree","-z","--name-only",revision).decode().split("\\0") if p.upper().startswith(("LICENSE","COPYING","NOTICE"))]
+        return {"state":"source_inventory","changed_paths":paths,
+                "change_summary":git("diff","--no-ext-diff","--no-textconv","--stat",ancestor,revision).decode(errors="replace"),
+                "rights_files":rights,"rights_verified":False,
+                "source_revision":revision,"ancestor":ancestor}
+
 def main():
     base = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
     path = "tools/portfolio_source_materialization.py"
@@ -67,6 +94,10 @@ def main():
             if not comparison.get("commits_complete") or comparison["base"] != base or comparison["revision"] != record["source_revision"]:
                 raise ValueError("ecosystem evidence binding mismatch")
             task["ecosystem_review"] = {"work":record,"comparison":comparison}
+            try:
+                task["ecosystem_review"]["source_inventory"] = external_source(record, comparison)
+            except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+                task["ecosystem_review"]["source_inventory"] = {"state":"unavailable","error_type":type(exc).__name__}
             task["objective"] += " Evaluate the external discovery as an advisory research opportunity; do not claim source-level novelty or assimilate code without source and rights evidence."
             break
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
