@@ -30,7 +30,6 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     env:
       RARA_REPOSITORY: https://github.com/Footloose9/clawmas-repository-archaeologist.git
       RARA_COMMIT: a183caf2abe765e7d7e548665b71a5554d23d79e
