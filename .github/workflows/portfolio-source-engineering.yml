@@ -170,7 +170,11 @@ jobs:
                   origin = receipt['origin_run']
                   identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', origin, sys.argv[3].split('/')[1], sys.argv[6]]) + '\n').encode()).hexdigest()
                   if receipt.get('dispatch_id') == binding['dispatch_id'] == identity and receipt.get('repository','').casefold() == sys.argv[3].casefold() and receipt.get('observed_revision') == sys.argv[6]:
-                      causal = 'dispatch_identity_matched'
+                      package = receipt.get('package_revision')
+                      if package and package == binding.get('package_revision') and len(package) == 40 and all(c in '0123456789abcdef' for c in package):
+                          causal = 'dispatch_package_identity_matched'
+                      else:
+                          causal = 'dispatch_identity_matched'
                       break
           for p in sorted(src.glob('*.json')):
               row = load_retained(src, p.stem)
@@ -223,6 +227,9 @@ jobs:
               if (row['repository'].casefold(), row['head'], row['run'], row['attempt']) != (receipt['repository'].casefold(), binding.get('revision'), binding.get('run'), binding.get('attempt')) or row['head'] != receipt['observed_revision']:
                   continue
               result = {'schema':'portfolio-dispatch-reconciliation.v1','dispatch_id':binding['dispatch_id'],'dispatch_receipt_sha256':digest,'observation_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'repository':row['repository'],'revision':row['head'],'run':row['run'],'attempt':row['attempt'],'state':'dispatch_identity_matched','engineering_complete':False}
+              package = receipt.get('package_revision')
+              if package and package == binding.get('package_revision') and len(package) == 40 and all(c in '0123456789abcdef' for c in package):
+                  result.update(package_revision=package,state='dispatch_package_identity_matched')
               payload = (json.dumps(result,sort_keys=True,separators=(',',':'))+'\n').encode()
               target = root/'dispatch-reconciliations'/(hashlib.sha256(payload).hexdigest()+'.json')
               target.parent.mkdir(parents=True,exist_ok=True)
