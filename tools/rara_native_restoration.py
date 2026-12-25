@@ -38,7 +38,7 @@ def execute(source, packet, ledger, artifacts):
                 # Materialize the observed branches as local refs for the incumbent census.
                 subprocess.run(["git", "-C", str(clone), "branch", "-f", "federated-baseline", head], check=True)
                 for row in data["candidates"]:
-                    if row["repository"] == name and not row["branch"].startswith("preservation/"):
+                    if row["repository"] == name and not row["branch"].startswith(("preservation/", "evidence/", "engineering/source-", "rara/review-", "rara/upstream-")):
                         subprocess.run(["git", "-C", str(clone), "branch", "-f", "candidate-" + row["candidate"], row["candidate"]], check=True)
                 bundle = out / "bundle"
                 for script, args in [
