@@ -148,7 +148,88 @@ jobs:
           if source.count(assertion) != 1:
               raise ValueError("missing exact engine assertion")
           source = re.sub(pattern, lambda m: m[1] + sys.argv[2], source)
-          path.write_text(source.replace(assertion, assertion[:-40] + sys.argv[2]))
+          source = source.replace(assertion, assertion[:-40] + sys.argv[2])
+          if '      dispatch_id:' not in source:
+              source = source.replace('  workflow_dispatch:\n', '  workflow_dispatch:\n    inputs:\n      dispatch_id:\n        required: false\n        type: string\n      expected_revision:\n        required: false\n        type: string\n')
+          if 'run-name:' not in source:
+              source = source.replace('on:\n', "run-name: Portfolio publication $" + "{{ inputs.dispatch_id || github.sha }}\non:\n", 1)
+          source = re.sub(r'  schedule:\n    - cron: [^\n]+\n', '', source)
+          marker = '      - name: Retrieve pinned engineering engine and retained work'
+          guard = """      - name: Bind native execution to dispatch
+        env:
+          EXPECTED: @EXPECTED@
+          DISPATCH_ID: @DISPATCH@
+        run: |
+          set -euo pipefail
+          if [[ -n "$DISPATCH_ID" ]]; then
+            [[ "$DISPATCH_ID" =~ ^[0-9a-f]{64}$ ]]
+            test "$EXPECTED" = "$GITHUB_SHA"
+          fi
+          jq -n --arg dispatch "$DISPATCH_ID" --arg revision "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '{dispatch_id:$dispatch,revision:$revision,run:$run,attempt:$attempt}' > "$RUNNER_TEMP/native-binding.json"
+"""
+          if 'name: Bind native execution to dispatch' not in source:
+              if marker not in source:
+                  raise ValueError("native retrieval step missing")
+              source = source.replace(marker, guard + marker)
+              source += """      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-execution-binding
+          path: @TEMP@/native-binding.json
+"""
+          source = source.replace('@EXPECTED@', '
+          PY
+          if git diff --quiet; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="engineering/shared-engine-$RELEASE-$base"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch"
+            git diff --quiet FETCH_HEAD -- "$file"
+          else
+            git switch -c "$branch"
+            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
+          fi
+ + '{{ inputs.expected_revision }}').replace('@DISPATCH@', '
+          PY
+          if git diff --quiet; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="engineering/shared-engine-$RELEASE-$base"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch"
+            git diff --quiet FETCH_HEAD -- "$file"
+          else
+            git switch -c "$branch"
+            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
+          fi
+ + '{{ inputs.dispatch_id }}').replace('@TEMP@', '
+          PY
+          if git diff --quiet; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="engineering/shared-engine-$RELEASE-$base"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch"
+            git diff --quiet FETCH_HEAD -- "$file"
+          else
+            git switch -c "$branch"
+            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
+          fi
+ + '{{ runner.temp }}')
+          path.write_text(source)
           PY
           if git diff --quiet; then exit 0; fi
           base=$(git rev-parse HEAD)
