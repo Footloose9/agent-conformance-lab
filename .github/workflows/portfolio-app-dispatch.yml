@@ -254,3 +254,11 @@ jobs:
           if [[ -z "$existing" ]]; then
             gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
           fi
+          if [[ "$DESTINATION" == hyperfabric-evolution ]]; then
+            pr=$(gh pr list --repo "$repo" --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+            if [[ -n "$pr" ]]; then
+              head=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+              [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+              gh pr merge "$pr" --repo "$repo" --auto --merge --match-head-commit "$head"
+            fi
+          fi
