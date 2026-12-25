@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking \u2014 regression evidence is not independent. The `verify` job runs tests from candidate-controlled `tests/` and imports candidate code in the same job that produces the regression log and performs the final readback. The tree comparison checks candidate identity; it does not establish that an independent test suite ran. The publisher nevertheless records `regression_job_success: true` for a non-rebased candidate that reaches publication. Require a trusted test harness and evidence capture outside candidate-writable state, and bind the result to the exact base and tree before recording regression qualification.",
+    "Blocking \u2014 the rebase path publishes and dispatches a different candidate without fresh review. When `main` advances, the publisher replays the delta with raw `git apply`, bypasses the new materializer\u2019s validation against the new base, and creates a draft whose body still says the proposal was verified. The receipt correctly clears `regression_job_success`, but that does not correct the PR claim or make the old review applicable. Route the new base and tree through fresh materialization and review, or explicitly publish them as unverified and prevent prior evidence from satisfying any qualification gate.",
+    "Missing evidence \u2014 native CI is dispatched by branch name after a separate ref check, and the supplied workflow does not confirm which commit the resulting runs actually tested. The destination workflow definitions and promotion gate are not supplied, so dispatch cannot establish revision-bound native verification. Require successful native runs tied to the exact published commit and revalidate the integration baseline before promotion."
+  ],
+  "proposal_sha256": "52ba5f1b844b739aa547f84c395643951a4cbf261a922122bf729327285c522a",
+  "base": "e839f8fcde5a47dd2e6d51f170f21a998a9db5c1",
+  "response_id": "resp_04ea3ad427fda7af016b2e428c1c5087d0a16f36da2fb4464a",
+  "usage": {
+    "input_tokens": 11560,
+    "input_tokens_details": {
+      "cache_write_tokens": 11477,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11477
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2330,
+    "output_tokens_details": {
+      "reasoning_tokens": 1999
+    },
+    "total_tokens": 13890
+  }
+}
