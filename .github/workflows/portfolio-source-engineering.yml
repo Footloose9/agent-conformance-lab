@@ -44,17 +44,21 @@ jobs:
             fi
           fi
       - name: Recover historical verified proposal
-        if: github.event_name == 'workflow_dispatch' && inputs.recover_run != ''
+        if: (github.event_name == 'workflow_dispatch' && inputs.recover_run != '') || (github.event_name == 'repository_dispatch' && github.event.client_payload.run_id != '')
         env:
           GH_TOKEN: ${{ github.token }}
-          RECOVER_RUN: ${{ inputs.recover_run }}
+          RECOVER_RUN: ${{ inputs.recover_run || github.event.client_payload.run_id }}
         run: |
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" | jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null
           mkdir -p "$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
           dest="$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
-          gh run download "$RECOVER_RUN" --name source-proposal --dir "$dest"
-          jq -n --arg repo "$GITHUB_REPOSITORY" --arg run "$RECOVER_RUN" '{repository:$repo,run:$run,stages:{publish:"failure"}}' > "$dest/receipt.json"
+          if gh run download "$RECOVER_RUN" --name source-proposal --dir "$dest"; then
+            gh run download "$RECOVER_RUN" --name adversarial-review --dir "$dest" || true
+            jq -n --arg repo "$GITHUB_REPOSITORY" --arg run "$RECOVER_RUN" '{repository:$repo,run:$run,stages:{publish:"failure"}}' > "$dest/receipt.json"
+          else
+            echo "::notice::No downloadable prior proposal; reconcile retained evidence instead."
+          fi
       - name: Check unchanged engineering inputs
         id: work
         run: |
