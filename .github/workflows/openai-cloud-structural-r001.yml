@@ -62,7 +62,7 @@ jobs:
               challenge_path="challenges/federated-structural-r001.json"
               ;;
             r002)
-              revision="661e29a627cb497fab6238be68374b97d0ce0253"
+              revision="bbbb1f54accb8ac98da72e619afbdb2f0fe91db8"
               challenge_path="challenges/federated-structural-r002.json"
               ;;
             *)
