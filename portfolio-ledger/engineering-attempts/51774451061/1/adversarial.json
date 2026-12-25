@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Essential exact-base context is missing. The proposal makes portfolio-source-promotion.yml and integration-census.yml mandatory, but neither file is supplied. If either is absent or not a regular blob at the declared base, the new reviewer aborts before issuing a decision. The supplied evidence also cannot substantiate the documentation's claim that promotion excludes rebased receipts.",
+    "The complete baseline reviewer and the inference and publication modules cited as motivation are not supplied. The patch visibly fixes NUL parsing and reads selected blobs from the base, but the evidence does not establish that the missing modules are now included or that the assembled context reaches the review request. The new tests cover the loader, not that end-to-end behavior.",
+    "The supplied workflow still runs unittest discovery after applying the candidate to a checkout where the candidate may modify tests and their imports. The later tree checks establish tree identity, not that a trusted regression suite ran. The documentation correctly acknowledges this limitation; this patch must not be treated as closing that verification gap."
+  ],
+  "proposal_sha256": "4cfb9f0a1241d93dcb2e57992215850aef2ebb6a3c65a3315ec7f0e3927c08b8",
+  "base": "149c847b3d333f96878995f3b8ee1f3201fdc032",
+  "response_id": "resp_0ed3493ee4c1bc09016b2e4e3c749887d08d7bec59275f9653",
+  "usage": {
+    "input_tokens": 10550,
+    "input_tokens_details": {
+      "cache_write_tokens": 10467,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10467
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 894,
+    "output_tokens_details": {
+      "reasoning_tokens": 662
+    },
+    "total_tokens": 11444
+  }
+}
