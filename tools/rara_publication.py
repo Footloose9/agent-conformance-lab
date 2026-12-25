@@ -1,6 +1,7 @@
 """Publish qualified RaRa candidates using an incumbent authorized Git transport."""
 import base64
 import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -74,6 +75,8 @@ def consume(root):
                  if v.get("schema") == "portfolio-rara-publication-receipt.v1" and v.get("status") == "published"}
     for digest, value in records:
         if value.get("schema") == "portfolio-rara-publication-work.v1" and digest not in published:
+            if os.environ.get("RARA_PUBLICATION_REPOSITORY") and value["dispatch"]["repository"] != os.environ["RARA_PUBLICATION_REPOSITORY"].lower():
+                continue
             try:
                 print(publish(root, digest))
             except Exception as exc:
