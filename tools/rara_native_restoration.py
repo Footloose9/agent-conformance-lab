@@ -1,4 +1,5 @@
 """Run incumbent RaRa archaeology and restoration in disposable hosted clones."""
+import base64
 import hashlib
 import json
 import subprocess
@@ -53,6 +54,21 @@ def execute(source, packet, ledger, artifacts):
             receipt["error"] = type(exc).__name__
         receipt["artifacts"] = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
                                 for p in sorted(out.rglob("*")) if p.is_file() and not p.is_symlink()}
+        receipt["retained_patches"] = {}
+        for patch in sorted((out / "restoration").rglob("*.patch")):
+            if not patch.is_file() or patch.is_symlink():
+                continue
+            raw = patch.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            relative = str(patch.relative_to(out))
+            if receipt["artifacts"].get(relative) != digest:
+                raise ValueError("patch changed during retention")
+            receipt["retained_patches"][relative] = retain(ledger, {
+                "schema": "portfolio-rara-patch.v1", "repository": name,
+                "target_revision": head, "source_revision": REVISION,
+                "sha256": digest, "encoding": "base64",
+                "content": base64.b64encode(raw).decode("ascii"),
+                "authority": "review-only"})
         retain(ledger, receipt)
 
 if __name__ == "__main__":
