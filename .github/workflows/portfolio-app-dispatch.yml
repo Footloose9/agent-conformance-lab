@@ -150,6 +150,26 @@ jobs:
           gh run watch "$run" --repo "$repo" --interval 10
           gh api "repos/$repo/actions/runs/$run" --jq '{id,run_attempt,head_sha,status,conclusion}' > native-completion.json
           jq -e --arg revision "$REVISION" '.head_sha == $revision and .status == "completed"' native-completion.json
+      - name: Persist exact native completion
+        env:
+          GH_TOKEN: ${{ steps.destination.outputs.token }}
+        run: |
+          set -euo pipefail
+          dispatch=$(jq -r .dispatch_id native-dispatch.json)
+          repo=$(jq -r .repository native-dispatch.json)
+          run=$(jq -r .id native-completion.json)
+          attempt=$(jq -r .run_attempt native-completion.json)
+          gh api "repos/$repo/actions/runs/$run/attempts/$attempt/jobs" > native-jobs.json
+          jq -s '{schema:"portfolio-native-completion.v1",dispatch:.[0],execution:.[1],jobs:.[2].jobs}' native-dispatch.json native-completion.json native-jobs.json > "$RUNNER_TEMP/completion.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/completion.json")
+          tree=$(printf '100644 blob %s\tcompletion.json\n' "$blob" | git mktree)
+          ref="refs/heads/evidence/dispatch-completion/$dispatch/$run/$attempt"
+          if ! git ls-remote --exit-code origin "$ref" >/dev/null; then
+            commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Native completion $dispatch $run $attempt")
+            git push origin "$commit:$ref" || git ls-remote --exit-code origin "$ref" >/dev/null
+          fi
+          git fetch origin "$ref"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
       - uses: actions/upload-artifact@v4
         with:
           name: native-completion
