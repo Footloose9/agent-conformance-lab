@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The new test file's diff hunk declares 76 added lines but contains 77. The final `publish.assert_called_once_with(root, \"local\")` falls outside the declared hunk, so the patch as supplied does not reliably materialize the routing assertion. Regenerate the diff from the stated base.",
+    "`test_unscoped_consumers_leave_retained_work_alone` uses a `ledger` path without creating any retained records. If the directory is absent or empty, the old consumers also make no `load_retained` calls, so the test does not distinguish the new behavior. Use a temporary ledger with pending publication work and a published receipt, and verify that neither consumer reads or acts on them without a destination.",
+    "Essential context is missing: the full base version of `tools/rara_publication.py` and the census workflow and other publication callers. Without them, the review cannot verify that the actual push target is bound to the checked dispatch repository, that qualification still gates publication, or that authorized callers set the destination rather than silently leaving work pending."
+  ],
+  "proposal_sha256": "a5fd88b222b8b7d2e5c3a5cd90e86544e6e7ac444f49c4232511cd4cbacac06b",
+  "base": "4573e946aad8ab83411fdada82ddcd7deba1472d",
+  "response_id": "resp_02901bbcaf4963cb016b2e444ade4c87d28880c1ad2ad10e0d",
+  "usage": {
+    "input_tokens": 9870,
+    "input_tokens_details": {
+      "cache_write_tokens": 9787,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9787
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 887,
+    "output_tokens_details": {
+      "reasoning_tokens": 641
+    },
+    "total_tokens": 10757
+  }
+}
