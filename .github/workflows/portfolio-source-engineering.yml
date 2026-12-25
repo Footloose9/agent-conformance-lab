@@ -19,12 +19,14 @@ on:
     workflows: [Portfolio inference R001]
     types: [completed]
 concurrency:
-  group: portfolio-source-engineering-${{ github.sha }}-${{ github.event.client_payload.run_id || github.event.workflow_run.id || github.run_id }}
+  group: portfolio-source-engineering
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   infer:
+    outputs:
+      proposal_available: ${{ steps.availability.outputs.available }}
     permissions:
       contents: read
       actions: read
@@ -97,7 +99,6 @@ jobs:
       - if: steps.prior.outputs.cache-hit != 'true'
         run: |
           echo 'Autonomous inference suspended by owner; no new proposal generated.'
-          exit 1
       - if: ${{ false }}
         run: python3 tools/portfolio_source_inference.py
         env:
@@ -105,12 +106,19 @@ jobs:
           RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
+      - name: Record proposal availability
+        id: availability
+        run: |
+          # Cached proposals do not authorize a new review while inference is suspended.
+          echo "available=false" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.availability.outputs.available == 'true'
         with:
           name: source-proposal
           path: source-proposal.json
   adversarial:
     needs: infer
+    if: needs.infer.outputs.proposal_available == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -276,7 +284,7 @@ jobs:
           done
   retain-attempt:
     needs: [infer, adversarial, verify, publish]
-    if: always() && needs.infer.result != 'skipped'
+    if: always() && (needs.infer.result == 'failure' || needs.infer.outputs.proposal_available == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
