@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The reviewer lets unvalidated patch paths select committed blobs for upload. `git apply --numstat` parses the diff but does not establish that it applies or that its paths and modes pass the materializer's checks. Because review runs before materialization, a proposal that would later be rejected can still cause an unrelated baseline file to be sent to the provider. Derive candidate-selected context from a validated exact-base diff under the same scope and mode rules; keep the fixed reviewer-selected context separate.",
+    "The reviewer aborts on any selected blob it cannot decode, even when the file is optional context. For example, a valid binary update to an existing regular file under `tests/` can pass materialization but fail before review. Keep required source and policy fail-closed, but report non-text blobs explicitly and require suitable evidence before approving changes that depend on them. Add a unittest covering a binary update.",
+    "The fixed related-file list is not a dependency check. The request flags missing files only if they were already selected, so an unchanged caller or test outside the list can be omitted without any indication that the review is incomplete. The documentation acknowledges this but leaves the model to detect evidence it never received. Add a way to expand exact-base context when needed, or withhold approval when essential dependencies have not been established."
+  ],
+  "proposal_sha256": "f9d4474a3538dcf275b421f27924abda0d1fbcec670c7902b594958a5840def7",
+  "base": "76f684f5582375ddf5321e6c5e9d35867efbf467",
+  "response_id": "resp_09cbbb5ea0633967016b2e59edafc887d2b8ba6a51b5ba1ec5",
+  "usage": {
+    "input_tokens": 11926,
+    "input_tokens_details": {
+      "cache_write_tokens": 11843,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11843
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1143,
+    "output_tokens_details": {
+      "reasoning_tokens": 848
+    },
+    "total_tokens": 13069
+  }
+}
