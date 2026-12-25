@@ -1,0 +1,29 @@
+name: Integration census
+on:
+  push:
+    branches: [feat/native-integration-census, main]
+    paths:
+      - tools/integration_census.py
+      - .github/workflows/integration-census.yml
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tools/integration_census.py integration-census.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integration-census
+          path: integration-census.json
+          retention-days: 7
