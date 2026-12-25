@@ -136,6 +136,26 @@ def main():
             key = (record["external_repository"], record["source_revision"])
             independent[key] = record
     task["independent_research_observations"] = list(independent.values())
+    local_research, remote_research = [], []
+    if ecosystem.is_dir():
+        for record_path in sorted(ecosystem.glob("*.json")):
+            raw = json.loads(record_path.read_text(encoding="utf-8"))
+            if raw.get("schema") != "portfolio-independent-research-work.v1":
+                continue
+            work = load_retained(ecosystem, record_path.stem)
+            observation = load_retained(ecosystem, work["observation_digest"])
+            if (observation.get("schema") != "portfolio-independent-research-observation.v1"
+                or observation["external_repository"] != work["external_repository"]
+                or observation["source_revision"] != work["source_revision"]):
+                raise ValueError("independent research binding mismatch")
+            entry = {"work_digest":record_path.stem,"work":work}
+            if work["repository"].lower() == os.environ.get("GITHUB_REPOSITORY","").lower():
+                local_research.append(entry)
+            else:
+                remote_research.append(entry)
+    task["local_research_work"] = local_research
+    task["remote_research_routing"] = remote_research
+    task["objective"] += " Select local research work by relevance to the current mission; remote records are routing observations only. Cite work_digest in proposed research documentation to support later reconciliation."
     task["objective"] += " Evaluate independent research observations as leads, not verified implementation or rights evidence. Prefer a concrete comparison or synthetic interoperability test over speculative adoption. Never claim external source inspection from a revision observation alone."
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
     task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
