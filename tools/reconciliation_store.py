@@ -25,12 +25,24 @@ def retain(root,value):
         handle.flush()
         os.fsync(handle.fileno())
     try:
-        os.replace(temporary,target)
+        try:
+            os.link(temporary,target)
+        except FileExistsError:
+            if target.read_bytes()!=data:
+                raise ValueError("concurrent evidence digest mismatch")
+        if os.name=="posix":
+            fd=os.open(root,os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
     finally:
         temporary.unlink(missing_ok=True)
     return digest
 
 def reconcile(root,census,work):
+    if census["complete"] != work["census_complete"]:
+        raise ValueError("census completeness mismatch")
     evidence=retain(root,census)
     records=[]
     for item in work["work"]:
