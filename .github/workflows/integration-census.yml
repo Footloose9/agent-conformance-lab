@@ -69,6 +69,11 @@ jobs:
           census = json.loads(Path("integration-census.json").read_text())
           Path("integration-work.json").write_text(json.dumps(reconcile(census, history), indent=2, sort_keys=True))
           PY
+      - name: Discover native RaRa candidates
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m tools.rara_candidate_discovery restoration-candidates.json
       - name: Invoke pinned RaRa reconciliation
         if: always()
         run: |
@@ -76,11 +81,7 @@ jobs:
           git init rara-core
           git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 84b8831de90515f3aa2cfb16ca40a0428db04abc
           git -C rara-core checkout --detach FETCH_HEAD
-          if test -f portfolio-ledger/restoration-candidates.json; then
-            python3 tools/rara_federated_cycle.py rara-core portfolio-ledger/restoration-candidates.json reconciliation-evidence
-          else
-            echo "::warning::No restoration candidate packet available; RaRa productive invocation pending"
-          fi
+          python3 tools/rara_federated_cycle.py rara-core restoration-candidates.json reconciliation-evidence
       - name: Retain reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
@@ -91,6 +92,7 @@ jobs:
           path: |
             integration-census.json
             integration-work.json
+            restoration-candidates.json
             reconciliation-evidence/
           retention-days: 90
   publish:
