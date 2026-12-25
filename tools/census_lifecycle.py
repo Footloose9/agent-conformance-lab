@@ -53,8 +53,15 @@ def reconcile(census):
             elif any(r["conclusion"]!="success" for r in runs):
                 action="reconcile_check_outcomes"
             integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
-            if integrity.get("schema")=="public-integrity-observation-v1":
-                state=project_with_observation(pr["integrity_spec"],discovery_events(pr),integrity)
+            if "integrity_spec" in pr:
+                events = discovery_events(pr)
+                if integrity.get("schema")=="public-integrity-observation-v1":
+                    state=project_with_observation(pr["integrity_spec"],events,integrity)
+                else:
+                    state={"lifecycle":summarize(pr["integrity_spec"],events),
+                           "public_integrity":{"outcome":integrity["outcome"],
+                                               "authority":"observation-only"},
+                           "merge_authorized":False}
             work.append({"public_integrity":integrity,"integrity_action":integrity_action(integrity["outcome"]),"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
     return {"schema":"integration-work-v1","census_complete":census["complete"],"work":work,"merge_authorized":False}
 
