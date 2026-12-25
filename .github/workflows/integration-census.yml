@@ -1,7 +1,7 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, main]
+    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, main]
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
@@ -20,7 +20,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 tools/integration_census.py integration-census.json
+      - name: Qualify integrated observer and routing
+        run: |
+          python3 -m unittest discover -s tests -p test_public_integrity_observer.py
+          python3 -m unittest discover -s tests -p test_lifecycle_reconciler.py
+          python3 - <<'PY'
+          from tools.census_lifecycle import integrity_action
+          assert integrity_action("missing_check") == "discover_incumbent_publication"
+          assert integrity_action("unbound_completed_check") == "recover_publication_receipt"
+          assert integrity_action("observation_unavailable") == "recover_integrity_observation"
+          assert integrity_action("queued_suite_only") == "observe_integrity_progress"
+          PY
+      - run: python3 -m tools.integration_census integration-census.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Derive lifecycle work
