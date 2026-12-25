@@ -159,10 +159,13 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git fetch origin refs/heads/evidence/federated-census || true
           if git ls-remote --exit-code origin refs/heads/evidence/federated-census >/dev/null; then
-            git worktree add --detach ../census-ledger FETCH_HEAD
+            git worktree add --detach --no-checkout ../census-ledger FETCH_HEAD
           else
-            git worktree add --detach ../census-ledger HEAD
+            git worktree add --detach --no-checkout ../census-ledger HEAD
           fi
+          git -C ../census-ledger sparse-checkout init --cone
+          git -C ../census-ledger sparse-checkout set portfolio-ledger/census
+          git -C ../census-ledger reset --hard HEAD
           python3 - <<'PY'
           from pathlib import Path
           from tools.reconciliation_store import load_retained, retain
