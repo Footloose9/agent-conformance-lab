@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The fixed path list repairs the NUL parsing bug but cannot expand when a proposal touches unlisted code or depends on unlisted callers or tests. `missing_related_context` reports only omissions from `_RELATED`, so an empty list does not mean the evidence is sufficient. For example, the supplied dispatch planner imports `portfolio_discovery` and `portfolio_request`, neither of which the new loader can retrieve. Keep the small default packet, but add revision-bound expansion for relevant changed paths, dependencies, and tests, and fail closed when essential context cannot be retrieved.",
+    "Essential reviewer code is missing from the supplied evidence: the diff ends at the response schema, and the full incumbent reviewer is not included. Without the provider request, response validation, and receipt-writing code, this review cannot verify that untrusted evidence is kept separate from reviewer instructions, that malformed provider responses fail closed, or that the new mocked response matches the actual receipt path. Supply the complete reviewer at the stated base.",
+    "The new tests cover a stale proposal and a successful committed-context read, but not failure when a required path is absent or is not a regular blob. Add `unittest` cases that verify both conditions prevent a provider call and produce no receipt. The supplied tests use only the standard library; they were not executed."
+  ],
+  "proposal_sha256": "e9bfaf30bab8757a3966ca70ac5e782f64df4740ffd3ad24320a1798ef3009b6",
+  "base": "73745b0a405e95ceeaa984598e198b19e310df5a",
+  "response_id": "resp_0d3bf7b3f5b71c1a016b2e57c1f90c87d082d59b5cfe17c1c9",
+  "usage": {
+    "input_tokens": 11336,
+    "input_tokens_details": {
+      "cache_write_tokens": 11253,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11253
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 644,
+    "output_tokens_details": {
+      "reasoning_tokens": 353
+    },
+    "total_tokens": 11980
+  }
+}
