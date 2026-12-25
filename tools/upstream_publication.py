@@ -1,6 +1,7 @@
 """Destination-scoped publication of retained upstream merge candidates."""
 import base64
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -60,7 +61,32 @@ def publish(root, key):
             git("push","--force-with-lease="+ref+":","origin",revision+":"+ref)
         if git("ls-remote","origin",ref).split()[0] != revision:
             raise ValueError("readback mismatch")
-        return retain(root,dict(receipt,status="published",revision=revision,base=base,source=source,tree=tree))
+        observed = current()
+        return retain(root,dict(receipt,status="published" if observed == base else "rediscovery_required",revision=revision,base=base,source=source,tree=tree,observed_head=observed))
+
+def open_review(root, key):
+    receipt = load_retained(root, key)
+    repo = receipt["repository"]
+    if repo != os.environ.get("RARA_PUBLICATION_REPOSITORY", "").lower():
+        raise ValueError("destination scope")
+    def gh(*args):
+        return subprocess.check_output(["gh", *args], text=True)
+    meta = json.loads(gh("api", "repos/"+repo))
+    base_ref = meta["default_branch"]
+    head_ref = receipt["ref"].removeprefix("refs/heads/")
+    base = json.loads(gh("api", "repos/"+repo+"/commits/"+base_ref))["sha"]
+    head = json.loads(gh("api", "repos/"+repo+"/git/ref/heads/"+head_ref))["object"]["sha"]
+    if base != receipt["base"] or head != receipt["revision"]:
+        return retain(root, {"schema":"portfolio-upstream-review-receipt.v1","publication":key,"status":"rediscovery_required","observed_base":base,"observed_head":head})
+    def matching():
+        return json.loads(gh("pr","list","--repo",repo,"--head",head_ref,"--base",base_ref,"--state","open","--json","number,headRefOid,baseRefOid,url,isCrossRepository"))
+    rows = matching()
+    if not rows:
+        gh("pr","create","--repo",repo,"--head",head_ref,"--base",base_ref,"--draft","--title","Assimilate upstream "+receipt["source"][:12],"--body","Revision-bound RaRa upstream candidate. Native regression and diff review required.")
+        rows = matching()
+    if len(rows)!=1 or rows[0]["isCrossRepository"] or rows[0]["headRefOid"]!=head or rows[0]["baseRefOid"]!=base:
+        raise ValueError("review identity mismatch")
+    return retain(root, {"schema":"portfolio-upstream-review-receipt.v1","publication":key,"status":"review_open","repository":repo,"review":rows[0]})
 
 def consume(root):
     records = [(p.stem,load_retained(root,p.stem)) for p in Path(root).glob("*.json")]
@@ -72,6 +98,14 @@ def consume(root):
             print(publish(root,key))
         except Exception as exc:
             retain(root,{"schema":"portfolio-upstream-publication.v1","work":key,"status":"failed","error_type":type(exc).__name__})
+
+    for p in list(Path(root).glob("*.json")):
+        v = load_retained(root,p.stem)
+        if v.get("schema") == "portfolio-upstream-publication.v1" and v.get("status") == "published" and v["repository"] == os.environ.get("RARA_PUBLICATION_REPOSITORY","").lower():
+            try:
+                open_review(root,p.stem)
+            except Exception as exc:
+                retain(root,{"schema":"portfolio-upstream-review-receipt.v1","publication":p.stem,"status":"failed","error_type":type(exc).__name__})
 
 if __name__ == "__main__":
     import sys
