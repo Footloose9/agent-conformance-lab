@@ -4,6 +4,24 @@ import sys
 from pathlib import Path
 from tools.integration_lifecycle import project
 from tools.public_integrity_observer import project_with_observation
+from tools.lifecycle_reconciler import digest, summarize, validate_spec, validate_event
+from tools.reconciliation_store import canonical
+
+
+def discovery_events(pr):
+    spec = pr['integrity_spec']
+    validate_spec(spec)
+    if pr['head'] != spec['candidate'] or pr['base'] != spec['base'] or pr['number'] != spec['pull_request']:
+        raise ValueError('census scope mismatch')
+    key = digest(canonical(['lifecycle-work-v1', spec]))
+    evidence = {'spec': spec, 'number': pr['number'], 'head': pr['head'], 'base': pr['base']}
+    event = {'id': 'discovery:' + key, 'source': 'github-census', 'work_key': key,
+             'stage': 'discovered', 'status': 'pass', 'revision': spec['candidate'],
+             'reference': 'github-pr:' + str(spec['repository_id']) + ':' + str(pr['number']),
+             'evidence_digest': digest(canonical(evidence))}
+    validate_event(key, event, spec)
+    return [event]
+
 
 def integrity_action(outcome):
     if outcome in ("observation_unavailable", "stale_scope", "stale_check_head", "inconsistent_readback"):
@@ -36,7 +54,7 @@ def reconcile(census):
                 action="reconcile_check_outcomes"
             integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
             if integrity.get("schema")=="public-integrity-observation-v1":
-                state=project_with_observation(pr["integrity_spec"],[],integrity)
+                state=project_with_observation(pr["integrity_spec"],discovery_events(pr),integrity)
             work.append({"public_integrity":integrity,"integrity_action":integrity_action(integrity["outcome"]),"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
     return {"schema":"integration-work-v1","census_complete":census["complete"],"work":work,"merge_authorized":False}
 
