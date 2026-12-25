@@ -125,13 +125,18 @@ jobs:
           # Persist immutable intent before the external effect.
           intent="refs/heads/evidence/dispatch-intent/$dispatch"
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg package "$PACKAGE" --arg dispatch "$dispatch" '{repository:$repository,revision:$revision,package_revision:$package,dispatch_id:$dispatch}' > "$RUNNER_TEMP/intent.json"
-          python3 - "$RUNNER_TEMP/intent.json" <<'PY'
+          git fetch origin "$PACKAGE"
+          test "$(git rev-parse FETCH_HEAD)" = "$PACKAGE"
+          git show FETCH_HEAD:manifest.json > "$RUNNER_TEMP/semantic-manifest.json"
+          python3 - "$RUNNER_TEMP/intent.json" "$RUNNER_TEMP/semantic-manifest.json" <<'PY'
           import json, sys
           from pathlib import Path
-          from tools.federated_obligation import obligation
+          from tools.federated_obligation import obligation, digest
           path = Path(sys.argv[1])
           row = json.loads(path.read_text())
-          row["obligation"] = obligation(row["repository"], "native-engineering", {"destination_revision":row["revision"],"package_revision":row["package_revision"]}, ["native-publication", "verified-effect-receipts"])
+          manifest = json.loads(Path(sys.argv[2]).read_text())
+          closure = digest({k:manifest[k] for k in ("repository","roots","records")})
+          row["obligation"] = obligation(row["repository"], "native-engineering", {"destination_revision":row["revision"],"closure":closure,"engine_revision":manifest["engine_revision"]}, ["native-publication", "verified-effect-receipts"])
           path.with_name("obligation.json").write_text(json.dumps(row["obligation"], sort_keys=True, indent=2)+"\n")
           PY
           blob=$(git hash-object -w "$RUNNER_TEMP/intent.json")
