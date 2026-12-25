@@ -1,0 +1,51 @@
+"""Zero-cost OpenRouter transport for public portfolio engineering."""
+import json
+import os
+from decimal import Decimal
+from urllib.request import Request, urlopen
+
+BASE = "https://openrouter.ai/api/v1"
+
+def qualify(model, catalog):
+    if not model.endswith(":free"):
+        raise ValueError("Explicit free model required")
+    matches = [m for m in catalog["data"] if m["id"] == model]
+    if len(matches) != 1:
+        raise ValueError("Model unavailable or ambiguous")
+    m = matches[0]
+    prices = m["pricing"]
+    if not {"prompt", "completion"} <= prices.keys():
+        raise ValueError("Incomplete pricing")
+    if any(Decimal(str(v)) != 0 for v in prices.values()):
+        raise ValueError("Nonzero or unknown pricing")
+    if "structured_outputs" not in m.get("supported_parameters", []):
+        raise ValueError("Structured output support required")
+    return model
+
+def complete(body):
+    model = os.environ["OPENROUTER_FREE_MODEL"]
+    key = os.environ["OPENROUTER_API_KEY"]
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    with urlopen(Request(BASE + "/models", headers=headers)) as response:
+        qualify(model, json.load(response))
+    fmt = body["text"]["format"]
+    payload = {
+        "model": model,
+        "messages": [{"role": "system", "content": body["instructions"]},
+                     {"role": "user", "content": body["input"]}],
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": fmt["name"], "strict": True, "schema": fmt["schema"]}},
+        "provider": {"allow_fallbacks": False, "require_parameters": True,
+                     "max_price": {"prompt": 0, "completion": 0, "request": 0}},
+        "usage": {"include": True},
+    }
+    with urlopen(Request(BASE + "/chat/completions", data=json.dumps(payload).encode(), headers=headers)) as response:
+        result = json.load(response)
+    choice = result["choices"][0]
+    if choice["finish_reason"] != "stop":
+        raise RuntimeError("Incomplete inference")
+    usage = result.get("usage", {})
+    if "cost" not in usage or Decimal(str(usage["cost"])) != 0:
+        raise RuntimeError("Zero cost not confirmed")
+    output = json.loads(choice["message"]["content"])
+    return output, {"id": result["id"], "model": result["model"], "usage": usage}
