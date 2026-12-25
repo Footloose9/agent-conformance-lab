@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The attribute guard does not cover all Git attribute sources. `core.attributesFile` can point to a file under an allowed source root whose basename is not `.gitattributes`. The materializer can authorize an edit to that file after checking only the old filter assignments, then run Git commands under changed attribute rules. Reject updates to effective attribute files, or use a fixed attribute configuration for both preflight and checkout.",
+    "The filter check confuses Git's attribute-state labels with literal driver names. `git check-attr` reports `unspecified` when no filter is assigned, so an unused configured driver named `unspecified` makes ordinary paths fail the check. The same ambiguity applies to `set` and `unset`. This contradicts the claim that unused drivers are supported; handle these names explicitly and add regression coverage.",
+    "The unchanged publisher still assigns `regression_job_success` to every non-rebased publication based on the success of candidate-controlled test execution. Reconstructing the reviewed tree verifies source identity, not which tests ran. The PR body also calls rebased candidates verified even though the workflow explicitly says their prior verification does not transfer. Report hosted job completion separately from independent regression evidence, and label rebased candidates as pending revision-bound verification."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0a053d46f04e8d89016b2e44dc371887d0950c1787db725c5c",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 11501,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11501
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2299,
+    "output_tokens_details": {
+      "reasoning_tokens": 2017
+    },
+    "total_tokens": 13883
+  }
+}
