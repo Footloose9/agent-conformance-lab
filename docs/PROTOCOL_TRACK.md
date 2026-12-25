@@ -16,6 +16,8 @@ safety, security, cost, and general interoperability.
 
 The first executable MCP increment is documented in [MCP interoperability R001](MCP_INTEROPERABILITY_R001.md). It validates the JSON-RPC initialize envelope, constructs the initialized notification and tools/list/tools/call requests, and parses initialize/tools-list responses. Its adapter remains network-disabled by default and does not establish full MCP conformance.
 
+R002 extends this into a qualified hosted synthetic session in [MCP hosted session R002](MCP_HOSTED_SESSION_R002.md). The GitHub-hosted run exercised initialize, initialized notification, tools/list, and tools/call over loopback HTTP/JSON, induced a transient initialization failure, required retry/recovery, falsified the no-retry path, and validated the restored session. This is adapter/lifecycle evidence only; third-party server interoperability, full MCP/TCK conformance, ACP, and A2A remain unqualified.
+
 ## Required run dimensions
 
 Every future protocol run must record:
