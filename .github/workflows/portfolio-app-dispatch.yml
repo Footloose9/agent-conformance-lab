@@ -422,8 +422,22 @@ jobs:
           if [[ -z "$run" ]]; then
             gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision" -f "inputs[ledger_revision]=$ledger"
           fi
+          # Resolve the exact native execution before returning evidence.
+          while [[ -z "$run" ]]; do
+            runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$revision&per_page=100")
+            run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
+            if [[ -z "$run" ]]; then sleep 10; fi
+          done
+          gh run watch "$run" --repo "$repo" --interval 10
+          gh api "repos/$repo/actions/runs/$run" > rara-native-run.json
+          jq -e --arg revision "$revision" '.head_sha == $revision and .status == "completed" and .path == ".github/workflows/portfolio-publication.yml"' rara-native-run.json
+          gh run download "$run" --repo "$repo" --name native-execution-binding --dir rara-binding
+          jq -e --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" --arg run "$run" --arg attempt "$(jq -r .run_attempt rara-native-run.json)" '.revision == $revision and .ledger_revision == $ledger and .dispatch_id == $dispatch and .run == $run and .attempt == $attempt' rara-binding/native-binding.json
           jq -n --arg repo "$repo" --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" '{schema:"portfolio-rara-advisory-dispatch.v1",repository:$repo,revision:$revision,observed_ledger:$ledger,dispatch_id:$dispatch,state:"accepted"}' > rara-dispatch.json
       - uses: actions/upload-artifact@v4
         with:
           name: rara-advisory-dispatch
-          path: rara-dispatch.json
+          path: |
+            rara-dispatch.json
+            rara-native-run.json
+            rara-binding/native-binding.json
