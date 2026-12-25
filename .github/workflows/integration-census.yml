@@ -1,7 +1,7 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, main]
+    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, main]
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 tools/integration_census.py integration-census.json
+      - run: python3 -m tools.integration_census integration-census.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Derive lifecycle work
