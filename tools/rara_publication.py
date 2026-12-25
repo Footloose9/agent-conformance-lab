@@ -68,6 +68,39 @@ def publish(root, digest):
         receipt.update(status="publication_failed", error_type=type(exc).__name__)
     return retain(root, receipt)
 
+def open_review(root, receipt_digest):
+    receipt = load_retained(root, receipt_digest)
+    if receipt.get("schema") != "portfolio-rara-publication-receipt.v1" or receipt.get("status") != "published":
+        raise ValueError("publication not established")
+    d = receipt["dispatch"]
+    repo, branch, revision = d["repository"], d["review_branch"], receipt["revision"]
+    if repo not in {"footloose9/" + r for r in REPOS} or branch != "rara/review-" + d["work_digest"]:
+        raise ValueError("review scope mismatch")
+    if os.environ.get("RARA_PUBLICATION_REPOSITORY", "").lower() != repo:
+        raise ValueError("destination authority not selected")
+    import json
+    def gh(*args):
+        return subprocess.check_output(["gh", *args], text=True).strip()
+    meta = json.loads(gh("api", "repos/" + repo))
+    base = meta["default_branch"]
+    def head(ref):
+        return json.loads(gh("api", "repos/" + repo + "/git/ref/heads/" + ref))["object"]["sha"]
+    if head(base) != d["base"] or head(branch) != revision:
+        raise ValueError("review revision changed")
+    existing = json.loads(gh("pr", "list", "--repo", repo, "--head", branch, "--base", base,
+                             "--state", "open", "--json", "number,headRefOid,baseRefOid,url"))
+    if not existing:
+        gh("pr", "create", "--repo", repo, "--head", branch, "--base", base, "--draft",
+           "--title", "RaRa restoration review " + d["work_digest"][:12],
+           "--body", "Publication receipt: " + receipt_digest + "\\nExact candidate: " + revision +
+           "\\nRegression and adversarial review required. No merge authorization.")
+        existing = json.loads(gh("pr", "list", "--repo", repo, "--head", branch, "--base", base,
+                                 "--state", "open", "--json", "number,headRefOid,baseRefOid,url"))
+    if len(existing) != 1 or existing[0]["headRefOid"] != revision or existing[0]["baseRefOid"] != d["base"]:
+        raise ValueError("review readback mismatch")
+    return retain(root, {"schema": "portfolio-rara-review-receipt.v1", "publication_receipt": receipt_digest,
+                         "repository": repo, "revision": revision, "review": existing[0], "merge_authorized": False})
+
 def consume(root):
     root = Path(root)
     records = [(p.stem, load_retained(root, p.stem)) for p in sorted(root.glob("*.json"))]
@@ -84,8 +117,23 @@ def consume(root):
                     "publication_work": digest, "status": "publication_failed",
                     "error_type": type(exc).__name__, "merge_authorized": False})
 
+def consume_reviews(root):
+    root = Path(root)
+    for p in sorted(root.glob("*.json")):
+        record = load_retained(root, p.stem)
+        if record.get("schema") != "portfolio-rara-publication-receipt.v1" or record.get("status") != "published":
+            continue
+        if record["dispatch"]["repository"] != os.environ.get("RARA_PUBLICATION_REPOSITORY", "").lower():
+            continue
+        try:
+            print(open_review(root, p.stem))
+        except Exception as exc:
+            retain(root, {"schema": "portfolio-rara-review-failure.v1", "publication_receipt": p.stem,
+                          "error_type": type(exc).__name__, "merge_authorized": False})
+
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         consume(sys.argv[1])
+        consume_reviews(sys.argv[1])
     else:
         print(publish(*sys.argv[1:]))
