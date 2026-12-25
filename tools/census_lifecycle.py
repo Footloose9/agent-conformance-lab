@@ -5,6 +5,19 @@ from pathlib import Path
 from tools.integration_lifecycle import project
 from tools.public_integrity_observer import project_with_observation
 
+def integrity_action(outcome):
+    if outcome in ("observation_unavailable", "stale_scope", "stale_check_head", "inconsistent_readback"):
+        return "recover_integrity_observation"
+    if outcome in ("queued_suite_only", "queued_check", "pending_check"):
+        return "observe_integrity_progress"
+    if outcome == "missing_check":
+        return "discover_incumbent_publication"
+    if outcome == "unbound_completed_check":
+        return "recover_publication_receipt"
+    if outcome == "action_required":
+        return "reconcile_integrity_advisory"
+    return "reconcile_integrity_identity"
+
 def reconcile(census):
     work=[]
     for repo in census["repositories"]:
@@ -24,7 +37,7 @@ def reconcile(census):
             integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
             if integrity.get("schema")=="public-integrity-observation-v1":
                 state=project_with_observation(pr["integrity_spec"],[],integrity)
-            work.append({"public_integrity":integrity,"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
+            work.append({"public_integrity":integrity,"integrity_action":integrity_action(integrity["outcome"]),"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
     return {"schema":"integration-work-v1","census_complete":census["complete"],"work":work,"merge_authorized":False}
 
 if __name__=="__main__":
