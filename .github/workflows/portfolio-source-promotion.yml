@@ -22,6 +22,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if git ls-remote --exit-code origin refs/heads/evidence/source-engineering >/dev/null; then
+            git fetch origin refs/heads/evidence/source-engineering
+            git archive FETCH_HEAD portfolio-ledger/engineering | tar -x
+          fi
           shopt -s nullglob
           for receipt in portfolio-ledger/engineering/*.json; do
             jq -e '.schema == "portfolio-source-execution.v1" and .regression_job_success == true and .review.approved == true' "$receipt" >/dev/null || continue
@@ -32,6 +36,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e '.conclusion == "success" and .path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null || continue
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e 'any(.jobs[]; .name == "adversarial" and .conclusion == "success") and any(.jobs[]; .name == "verify" and .conclusion == "success") and any(.jobs[]; .name == "publish" and .conclusion == "success")' >/dev/null || continue
             gh pr view "$pr" --json state,headRefOid,baseRefName,mergeable,isCrossRepository | jq -e --arg rev "$revision" '.state == "OPEN" and .headRefOid == $rev and .baseRefName == "main" and .mergeable == "MERGEABLE" and .isCrossRepository == false' >/dev/null || continue
+            base=$(jq -r .base "$receipt")
+            test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base" || continue
             # Native required checks and branch protections remain authoritative.
             gh pr ready "$pr" || continue
             gh pr merge "$pr" --merge --match-head-commit "$revision" || echo "::warning::Promotion pending native repository requirements for PR $pr"
