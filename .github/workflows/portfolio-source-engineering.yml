@@ -58,8 +58,13 @@ jobs:
               exit 0
             fi
           done
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" | jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null
-          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" --jq .run_attempt)
+          if ! metadata=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN"); then
+            echo "::warning::Historical service metadata unavailable; continuing independent engineering with retained evidence."
+            printf '%s\n' "$RECOVER_RUN" > "$RUNNER_TEMP/recovery/unresolved-run"
+            exit 0
+          fi
+          jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' <<< "$metadata" >/dev/null
+          attempt=$(jq -r .run_attempt <<< "$metadata")
           [[ "$attempt" =~ ^[0-9]+$ ]]
           dest="$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/$attempt"
           mkdir -p "$dest"
