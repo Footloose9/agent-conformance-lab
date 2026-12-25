@@ -16,7 +16,12 @@ def discover(fetch=get):
             packet["current_heads"][name] = head
             seen = set()
             for branch in pages(repo + "/branches", fetch=fetch):
+                branch_name = branch["name"]
                 candidate = branch["commit"]["sha"]
+                role = next((role for prefix, role in (("evidence/", "evidence_ledger"), ("preservation/", "preserved_submission"), ("engineering/source-", "active_engineering"), ("rara/review-", "active_restoration"), ("rara/upstream-", "active_upstream")) if branch_name.startswith(prefix)), None)
+                if role:
+                    packet["observations"].append({"repository": name, "branch": branch_name, "candidate": candidate, "observed_head": head, "disposition": role})
+                    continue
                 if candidate == head or candidate in seen:
                     continue
                 seen.add(candidate)
@@ -25,6 +30,7 @@ def discover(fetch=get):
                 packet["candidates"].append({"repository": name, "baseline": baseline,
                     "candidate": candidate, "branch": branch["name"]})
                 if comparison["status"] == "behind" and comparison["ahead_by"] == 0:
+                    packet["candidates"].pop()
                     packet["observations"].append({"repository": name, "baseline": baseline,
                         "candidate": candidate, "observed_head": head,
                         "disposition": "already_integrated",
