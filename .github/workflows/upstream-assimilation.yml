@@ -1,0 +1,41 @@
+name: Portfolio upstream assimilation
+on:
+  pull_request:
+    paths:
+      - tools/upstream_assimilation.py
+      - .github/workflows/upstream-assimilation.yml
+  workflow_dispatch:
+    inputs:
+      repository:
+        required: true
+        type: string
+      upstream:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconcile pinned revisions
+        env:
+          DESTINATION: ${{ inputs.repository || 'Footloose9/acpx' }}
+          UPSTREAM: ${{ inputs.upstream || 'openclaw/acpx' }}
+          BASE: ${{ inputs.base || 'b5acbffe813f28b4841dfa6f3d84187bd1b147ee' }}
+          REVISION: ${{ inputs.revision || '8abf89b66e757bc1f7a89cfbbaed7e31c57d0a1b' }}
+        run: python3 -m tools.upstream_assimilation "$DESTINATION" "$UPSTREAM" "$BASE" "$REVISION" assimilation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assimilation-evidence
+          path: assimilation
