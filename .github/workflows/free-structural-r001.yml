@@ -1,0 +1,31 @@
+name: Free structural evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/free-structural-r001]
+    paths: [".github/workflows/free-structural-r001.yml", "tools/run_free_structural.py"]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned challenge
+        run: |
+          git init scientia-source
+          git -C scientia-source fetch --depth 1 https://github.com/Footloose9/scientia-universalis.git 661e29a627cb497fab6238be68374b97d0ce0253
+          git -C scientia-source checkout --detach FETCH_HEAD
+          test "$(git -C scientia-source rev-parse HEAD)" = 661e29a627cb497fab6238be68374b97d0ce0253
+      - name: Evaluate free model
+        env:
+          OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
+        run: python3 tools/run_free_structural.py --challenge scientia-source/challenges/federated-structural-r002.json --output artifacts/free-structural
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-structural-evidence
+          path: artifacts/free-structural
+          retention-days: 7
