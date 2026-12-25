@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking: the unified diff has incorrect hunk lengths. The main inference hunk declares 31 new lines but contains 32, and the new test hunk declares 66 lines but contains 67. Regenerate the diff from the exact base so the workflow's `git apply --check --index` can validate the complete patch.",
+    "The destination inventory drops Git entry modes before selecting a candidate. A matching gitlink such as `tools/component.py` can be selected first, causing `cat-file blob` to fail and the entire inventory to be marked unavailable even if a later regular Python file is eligible. A symlink can likewise be reported as destination source even though its blob contains only the link target. Filter destination candidates to regular-file modes before sorting and add a regression case."
+  ],
+  "proposal_sha256": "b030c447139c90ba95d804645329ee28136513e007e4870442e2a24ea141f30a",
+  "base": "4573e946aad8ab83411fdada82ddcd7deba1472d",
+  "response_id": "resp_0c7997d8eb416729016b2e4435929887d18b4badc493bd8a33",
+  "usage": {
+    "input_tokens": 10187,
+    "input_tokens_details": {
+      "cache_write_tokens": 10104,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10104
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 860,
+    "output_tokens_details": {
+      "reasoning_tokens": 672
+    },
+    "total_tokens": 11047
+  }
+}
