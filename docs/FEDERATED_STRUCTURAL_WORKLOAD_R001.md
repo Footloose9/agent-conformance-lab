@@ -53,3 +53,29 @@ The initial adapter is file-based and transport-neutral. It does not qualify a
 live MCP, ACP, ACPX, or A2A session. It also does not test ambiguous external
 effects because the reference agent is explicitly side-effect-free. Those are
 separate follow-on workstreams.
+
+
+## Hosted execution evidence
+
+The manual GitHub-hosted run completed successfully:
+
+| Evidence | Identifier |
+| --- | --- |
+| Workflow run | [51692571124](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51692571124) |
+| Job | `159794331468` |
+| Agent Lab commit | `9d81127438b9166ec238903546e7cfe49b2777bc` |
+| Scientia source revision | `192786ee033079eb567ff8035ffda3b4ae3c0ab6` |
+| Artifact | [federated-structural-r001-evidence](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51692571124/artifacts/17810768311) |
+| Artifact digest | `sha256:480e0bde8750b9ceaaf760fd371f296f74cf000c369dc4ed28273ec6aa88ddf5` |
+
+Observed results:
+
+- exact Scientia checkout and challenge-file assertion passed;
+- baseline candidate set was accepted;
+- deliberate negative control was rejected;
+- restored candidate set was accepted;
+- typed run-result validation passed;
+- normalized trace validation passed;
+- artifact upload completed with eight evidence files.
+
+This run qualifies the bounded federated workload at the stated deterministic scope. It does not qualify a live protocol, a third-party implementation, a model, or production deployment.
