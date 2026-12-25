@@ -51,6 +51,24 @@ def main():
         task["qualified_local_work"] = local
         task["destination_work_observations"] = remote
         task["objective"] += " Prefer qualified local work when relevant; remote work records are routing observations, not authority to patch another repository. Reconcile missing destination execution capabilities."
+    # Consume the independent census ledger as evidence, never as write authority.
+    from tools.reconciliation_store import load_retained
+    ecosystem = Path(os.environ.get("RARA_ECOSYSTEM_DIR", "/nonexistent"))
+    if ecosystem.is_dir():
+        for record_path in sorted(ecosystem.glob("*.json")):
+            # Inspect schema before expensive content reconstruction.
+            raw = json.loads(record_path.read_text(encoding="utf-8"))
+            if raw.get("schema") != "portfolio-ecosystem-review-work.v1":
+                continue
+            record = load_retained(ecosystem, record_path.stem)
+            if record["repository"].lower() != os.environ.get("GITHUB_REPOSITORY", "").lower() or record["target_revision"] != base:
+                continue
+            comparison = load_retained(ecosystem, record["comparison_digest"])
+            if not comparison.get("commits_complete") or comparison["base"] != base or comparison["revision"] != record["source_revision"]:
+                raise ValueError("ecosystem evidence binding mismatch")
+            task["ecosystem_review"] = {"work":record,"comparison":comparison}
+            task["objective"] += " Evaluate the external discovery as an advisory research opportunity; do not claim source-level novelty or assimilate code without source and rights evidence."
+            break
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
     task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
