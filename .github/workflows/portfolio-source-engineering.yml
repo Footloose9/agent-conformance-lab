@@ -141,7 +141,9 @@ jobs:
           base=$(jq -r .base "$RUNNER_TEMP/verified/materialization.json")
           test "$(git rev-parse HEAD)" = "$base"
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
-          git apply --index "$RUNNER_TEMP/verified/source.patch"
+          # Reconstruct from the independently reviewed proposal, not test-produced bytes.
+          python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/proposal/source-proposal.json" . > "$RUNNER_TEMP/trusted-materialization.json"
+          test "$(jq -r .tree "$RUNNER_TEMP/trusted-materialization.json")" = "$(jq -r .tree "$RUNNER_TEMP/verified/materialization.json")"
           test "$(git write-tree)" = "$(jq -r .tree "$RUNNER_TEMP/verified/materialization.json")"
           git diff --cached --name-only | grep -q .
           git config user.name 'github-actions[bot]'
