@@ -44,3 +44,18 @@ accepted result for this bounded challenge under this exact prompt and
 configuration. It does not establish general mathematical reasoning,
 interoperability, safety, production readiness, or superiority to another
 model.
+
+
+## Fail-closed qualification evidence
+
+The first hosted dispatch was intentionally attempted after the workflow was merged, using the explicit model input `gpt-6.2-sol`:
+
+| Evidence | Identifier |
+| --- | --- |
+| Workflow run | [51695394708](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51695394708) |
+| Job | 159803709975 |
+| Result | Failed at the authorization gate |
+| API request | Not sent |
+| Credit consumption | None |
+
+GitHub Actions confirmed that `OPENAI_API_KEY` was absent. The challenge fetch, model request, evaluator, and artifact-upload steps were skipped. This confirms the fail-closed behavior and leaves the cloud lane pending repository-secret configuration; it is not a model-evaluation result.
