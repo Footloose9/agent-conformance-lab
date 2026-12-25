@@ -288,36 +288,12 @@ jobs:
           if [[ -z "$existing" ]]; then
             gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
           fi
-          pr=$(gh pr list --repo "$repo" --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
-          if [[ -n "$pr" ]]; then
-            head=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
-            [[ "$head" =~ ^[0-9a-f]{40}$ ]]
-            gh pr view "$pr" --repo "$repo" --json headRefOid,baseRefName,isCrossRepository,isDraft --jq '.' | jq -e --arg head "$head" '.headRefOid == $head and .baseRefName == "main" and (.isCrossRepository|not) and (.isDraft|not)' >/dev/null
-            if [[ "$DESTINATION" == hyperfabric-evolution ]]; then
-              gh pr merge "$pr" --repo "$repo" --auto --merge --match-head-commit "$head"
-            else
-              # Unprotected repositories must have positive native check evidence.
-              checks=$(gh pr checks "$pr" --repo "$repo" --json bucket) || true
-              if jq -e 'length > 0 and any(.[]; .bucket == "pass") and all(.[]; .bucket == "pass" or .bucket == "skipping")' <<< "$checks" >/dev/null; then
-                test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
-                gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
-              else
-                # Continue the existing causal obligation until native checks settle.
-                gh pr checks "$pr" --repo "$repo" --watch --interval 10 || true
-                checks=$(gh pr checks "$pr" --repo "$repo" --json bucket) || true
-                if jq -e 'length > 0 and any(.[]; .bucket == "pass") and all(.[]; .bucket == "pass" or .bucket == "skipping")' <<< "$checks" >/dev/null; then
-                  test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
-                  gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
-                else
-                  echo "::error::Candidate $head lacks successful native qualification"
-                  exit 1
-                fi
-              fi
-            fi
-          fi
+          # Promotion is owned exclusively by the shared recovery gate.
+          echo "Candidate retained for reconciliation: $branch"
 
   reconcile-promotions:
-    if: (github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    needs: [propagate]
+    if: always() && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.release != '' && needs.propagate.result == 'success'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
