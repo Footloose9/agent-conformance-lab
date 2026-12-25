@@ -39,7 +39,12 @@ jobs:
               if r["state"]!="observed": return r
               return {"state":"observed",**{f:r["data"].get("data",{}).get(f) for f in fields}}
           result={"openrouter_key":select(k,["usage","limit","limit_remaining","free_model_daily_requests"]),"openrouter_credits":select(c,["total_credits","total_usage"]),"openai_model_access":o["state"],"openai_credit_balance":None,"paid_inference_authorized_by_observation":False}
-          Path("resource-observation.json").write_text(json.dumps(result,indent=2))
+          def availability(row, field):
+              if row["state"] != "observed": return row["state"]
+              value = row.get(field)
+              return "unknown" if value is None else ("available" if value > 0 else "exhausted")
+          public = {"openrouter_key_access":result["openrouter_key"]["state"],"openrouter_credit_access":result["openrouter_credits"]["state"],"openai_model_access":result["openai_model_access"],"openai_credit_balance":"unknown","paid_inference_authorized_by_observation":False}
+          Path("resource-observation.json").write_text(json.dumps(public,indent=2))
           print("Resource observation saved; no inference performed.")
           PY
       - uses: actions/upload-artifact@v4
