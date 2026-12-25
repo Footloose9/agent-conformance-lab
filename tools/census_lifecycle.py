@@ -5,7 +5,7 @@ from pathlib import Path
 from tools.integration_lifecycle import project
 from tools.public_integrity_observer import project_with_observation
 from tools.lifecycle_reconciler import digest, summarize, validate_spec, validate_event
-from tools.reconciliation_store import canonical
+from tools.reconciliation_store import canonical, historical_census
 
 
 def discovery_events(pr):
@@ -90,8 +90,23 @@ def integrity_action(outcome):
         return "reconcile_integrity_advisory"
     return "reconcile_integrity_identity"
 
-def reconcile(census):
+def historical_observations(census, history):
+    """Retain exact-scope prior observations without treating them as current."""
+    index = {}
+    for snapshot in history:
+        for repo in snapshot["repositories"]:
+            for pr in repo["pull_requests"]:
+                if "integrity_spec" in pr:
+                    discovery_events(pr)
+                    key = digest(canonical(pr["integrity_spec"]))
+                    record = {"repository": repo["repository"], "observation": pr}
+                    index.setdefault(key, {})[digest(canonical(record))] = record
+    return index
+
+
+def reconcile(census, history=()):
     work=[]
+    historical = historical_observations(census, history)
     for repo in census["repositories"]:
         name=repo["repository"]
         if not repo["complete"]:
@@ -116,9 +131,10 @@ def reconcile(census):
                            "public_integrity":{"outcome":integrity["outcome"],
                                                "authority":"observation-only"},
                            "merge_authorized":False}
-            work.append({"public_integrity":integrity,"integrity_action":integrity_action(integrity["outcome"]),"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
+            work.append({"public_integrity":integrity,"integrity_action":integrity_action(integrity["outcome"]),"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"historical_observations":list(historical.get(digest(canonical(pr["integrity_spec"])), {}).values()) if "integrity_spec" in pr else [],"authority":"advisory"})
     return {"schema":"integration-work-v1","census_complete":census["complete"],"work":work,"merge_authorized":False}
 
 if __name__=="__main__":
-    source,target=map(Path,sys.argv[1:])
-    target.write_text(json.dumps(reconcile(json.loads(source.read_text())),indent=2,sort_keys=True))
+    source,target=map(Path,sys.argv[1:3])
+    history = [historical_census(sys.argv[3], key) for key in sys.argv[4:]] if len(sys.argv)>3 else []
+    target.write_text(json.dumps(reconcile(json.loads(source.read_text()), history),indent=2,sort_keys=True))
