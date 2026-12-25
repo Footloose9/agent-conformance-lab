@@ -29,6 +29,9 @@ permissions:
   contents: read
 jobs:
   dispatch:
+    concurrency:
+      group: portfolio-delivery-${{ inputs.repository }}-${{ inputs.revision }}
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile
     runs-on: ubuntu-latest
     permissions:
@@ -58,7 +61,7 @@ jobs:
           esac
           git fetch --depth 1 origin refs/heads/evidence/federated-census
           revision=$(git rev-parse FETCH_HEAD)
-          engine=$(git rev-parse HEAD)
+          engine=$(git log -1 --format=%H HEAD -- tools/destination_evidence_projection.py tools/reconciliation_store.py tools/rara_publication.py tools/upstream_publication.py tests/test_destination_evidence_projection.py)
           git worktree add --detach --no-checkout "$RUNNER_TEMP/census" "$revision"
           git -C "$RUNNER_TEMP/census" sparse-checkout set portfolio-ledger/census
           git -C "$RUNNER_TEMP/census" checkout --detach "$revision"
@@ -98,14 +101,17 @@ jobs:
             echo "::notice::Superseded destination revision; no dispatch issued"
             exit 1
           fi
-          dispatch=$(printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SOURCE" "$REVISION" | sha256sum | cut -d' ' -f1)
+          dispatch=$(printf '%s\n' "portfolio-native-dispatch.v2" "$SOURCE" "$REVISION" "$PACKAGE" | sha256sum | cut -d' ' -f1)
           workflow=$(gh api "repos/Footloose9/$SOURCE/contents/.github/workflows/portfolio-publication.yml?ref=$REVISION" --jq .content | base64 -d)
           if ! grep -q 'package_revision:' <<< "$workflow"; then
             echo "::error::Destination causal receiver not yet deployed"
             exit 1
           fi
-          gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$REVISION" -f "inputs[package_revision]=$PACKAGE"
-          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v1",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
+          existing=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100" | jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | length')
+          if [[ "$existing" == 0 ]]; then
+            gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$REVISION" -f "inputs[package_revision]=$PACKAGE"
+          fi
+          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v2",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
       - uses: actions/upload-artifact@v4
         with:
           name: native-dispatch
