@@ -28,6 +28,22 @@ jobs:
               git archive FETCH_HEAD portfolio-ledger/engineering | tar -x
             fi
           fi
+          # Deterministic candidates use native approval and exact revision-bound CI.
+          for pr in $(gh pr list --base main --state open --limit 100 --json number --jq '.[].number'); do
+            info=$(gh pr view "$pr" --json headRefName,headRefOid,baseRefOid,reviewDecision,isCrossRepository,isDraft,mergeable) || continue
+            jq -e '.headRefName | startswith("engineering/")' <<< "$info" >/dev/null || continue
+            jq -e '.reviewDecision == "APPROVED" and .isCrossRepository == false and .isDraft == false and .mergeable == "MERGEABLE"' <<< "$info" >/dev/null || continue
+            revision=$(jq -r .headRefOid <<< "$info")
+            base=$(jq -r .baseRefOid <<< "$info")
+            [[ "$revision" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]] || continue
+            [[ "$base" == "$(git ls-remote origin refs/heads/main | cut -f1)" ]] || continue
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-source-engineering.yml/runs?head_sha=$revision&event=pull_request&per_page=100") || continue
+            run=$(jq -r --arg rev "$revision" --arg base "$base" --argjson pr "$pr" '[.workflow_runs[] | select(.head_sha == $rev and any(.pull_requests[]; .number == $pr and .base.sha == $base))] | sort_by(.id) | last | select(.conclusion == "success") | .id // empty' <<< "$runs")
+            [[ "$run" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e 'any(.jobs[]; .name == "deterministic" and .conclusion == "success")' >/dev/null || continue
+            gh pr checks "$pr" --required || continue
+            gh pr merge "$pr" --merge --match-head-commit "$revision" || echo "::warning::Deterministic promotion pending native requirements for PR $pr"
+          done
           shopt -s nullglob
           for receipt in portfolio-ledger/engineering/*.json; do
             jq -e '.schema == "portfolio-source-execution.v1" and (.regression_job_success == true and .rebased != true) and .review.approved == true' "$receipt" >/dev/null || continue
