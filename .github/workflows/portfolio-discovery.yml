@@ -6,9 +6,12 @@ on:
     paths: ["tools/portfolio_dispatch_plan.py", "tests/test_portfolio_dispatch_plan.py", "tools/portfolio_discovery.py", "tools/portfolio_work_reconciliation.py", "tests/test_portfolio_discovery.py", "tests/test_portfolio_work_reconciliation.py", ".github/workflows/portfolio-discovery.yml"]
 permissions:
   contents: read
+  issues: read
 jobs:
   discovery:
     runs-on: ubuntu-24.04
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
