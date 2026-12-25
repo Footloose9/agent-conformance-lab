@@ -11,21 +11,14 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write
 jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@v2
-        id: app
-        with:
-          app-id: '5872933'
-          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
-          repositories: agent-conformance-lab
       - name: Deliver source event
         env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.repository }}
           REVISION: ${{ inputs.revision }}
         run: |
