@@ -51,11 +51,15 @@ jobs:
         run: |
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" | jq -e '.path == ".github/workflows/portfolio-source-engineering.yml" and .head_branch == "main"' >/dev/null
-          mkdir -p "$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
-          dest="$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/1"
+          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" --jq .run_attempt)
+          [[ "$attempt" =~ ^[0-9]+$ ]]
+          dest="$RUNNER_TEMP/recovery/portfolio-ledger/engineering-attempts/$RECOVER_RUN/$attempt"
+          mkdir -p "$dest"
           if gh run download "$RECOVER_RUN" --name source-proposal --dir "$dest"; then
             gh run download "$RECOVER_RUN" --name adversarial-review --dir "$dest" || true
-            jq -n --arg repo "$GITHUB_REPOSITORY" --arg run "$RECOVER_RUN" '{repository:$repo,run:$run,stages:{publish:"failure"}}' > "$dest/receipt.json"
+            if ! test -f "$dest/receipt.json"; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN/attempts/$attempt/jobs" | jq --arg repo "$GITHUB_REPOSITORY" --arg run "$RECOVER_RUN" --arg attempt "$attempt" '{repository:$repo,run:$run,attempt:$attempt,stages:(.jobs | map({key:.name,value:.conclusion}) | from_entries)}' > "$dest/receipt.json"
+            fi
           else
             echo "::notice::No downloadable prior proposal; reconcile retained evidence instead."
           fi
