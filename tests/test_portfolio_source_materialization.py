@@ -66,6 +66,14 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(result["tree"],self.git("write-tree").strip())
         self.assertFalse((self.root/"absent-index").exists())
 
+    def test_sparse_checkout_rejected(self):
+        self.git("sparse-checkout", "set", "--no-cone", "/outside.txt")
+        before = self.git("write-tree")
+        with self.assertRaisesRegex(ValueError, "sparse checkout"):
+            materialize(self.proposal("tools/a.txt"), self.root)
+        self.assertEqual(self.git("write-tree"), before)
+        self.assertFalse((self.root/"tools/a.txt").exists())
+
     def test_dirty_checkout_rejected(self):
         (self.root/"tools/a.txt").write_text("uncommitted\n")
         with self.assertRaises(ValueError):
