@@ -72,9 +72,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency:
-      group: census-ledger-independent
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -153,7 +150,10 @@ jobs:
           done
           if ! git -C "$RUNNER_TEMP/destination-ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/destination-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain destination native execution observations'
-            git -C "$RUNNER_TEMP/destination-ledger" push origin HEAD:refs/heads/evidence/federated-census
+            until git -C "$RUNNER_TEMP/destination-ledger" push origin HEAD:refs/heads/evidence/federated-census; do
+              git -C "$RUNNER_TEMP/destination-ledger" fetch origin refs/heads/evidence/federated-census
+              git -C "$RUNNER_TEMP/destination-ledger" rebase FETCH_HEAD
+            done
           fi
   deterministic:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deterministic_candidate != '') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'engineering/'))
