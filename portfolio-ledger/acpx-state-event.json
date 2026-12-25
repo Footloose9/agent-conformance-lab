@@ -1,0 +1,16 @@
+{
+  "authority": "observation",
+  "engineering_complete": false,
+  "event": {
+    "client_payload": {
+      "event": "push",
+      "repository": "Footloose9/acpx",
+      "revision": "f752085d993c2af5fe4d1d44d0e0828eaaf04fad",
+      "run_id": "51787391486"
+    },
+    "event_type": "portfolio-state-change"
+  },
+  "schema": "portfolio-retained-state-event.v1",
+  "source_revision": "f752085d993c2af5fe4d1d44d0e0828eaaf04fad",
+  "source_run_id": "51787391486"
+}
