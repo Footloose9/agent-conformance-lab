@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking: The diff has incorrect hunk lengths. The first hunk in tools/portfolio_source_inference.py declares 80 new-side lines but contains 81, including context. The new test file likewise declares 80 lines but contains 81, leaving its final rights_verified assertion outside the declared hunk. Regenerate the diff from the exact base; the materializer uses git apply --check --index and does not recount hunks.",
+    "Git isolation is incomplete. Both helpers inherit repository-selection variables such as GIT_DIR and GIT_OBJECT_DIRECTORY, so git -C alone does not guarantee that the temporary fetch and destination reads use their intended repositories and object stores. The fixture clears two configuration settings but does not cover inherited repository overrides. Isolate these subprocess environments and add a unittest regression.",
+    "The full inference caller and prompt construction are not supplied. This change makes external diffs and rights text available as evidence, but the excerpt does not show how the caller keeps that untrusted content separate from instructions or binds the resulting proposal to the same destination base. Supply that context for review."
+  ],
+  "proposal_sha256": "f7cb0bbf2f5f14f1560d7e505673732ec118bd6803752e195455d70ad40d6fb9",
+  "base": "952d21d4613427f21fbd54a5092fe1e1713c8613",
+  "response_id": "resp_02930230b4ea3b38016b2e478a996c87d1ba1338d49febcfca",
+  "usage": {
+    "input_tokens": 11365,
+    "input_tokens_details": {
+      "cache_write_tokens": 11282,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11282
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1621,
+    "output_tokens_details": {
+      "reasoning_tokens": 1371
+    },
+    "total_tokens": 12986
+  }
+}
