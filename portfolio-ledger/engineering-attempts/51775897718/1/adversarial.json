@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Essential exact-base context is missing. The evidence omits the remainder of tools/portfolio_source_adversary.py, so the mocked Responses API exchange cannot establish compatibility with the actual request construction, response parsing, or receipt writing. It also omits the inference and publication callers and the promotion workflow. The fixture uses placeholder contents for the callers, so it does not establish that the real files are selected at the declared base. Supply those exact-base files before approval.",
+    "review_source sends every tracked Python blob under tools/ and src/, plus tests selected by pathname substring, in a single request. This includes unrelated code while still missing dependencies outside those filters. There is no relevance-based expansion or handling for requests that exceed the provider's context limit. Select context by dependency and review relevance, account for omitted files, and adapt to actual provider limits rather than imposing an arbitrary file cap.",
+    "The supplied verification workflow runs unittest discovery from the candidate-controlled tree. The later tree checks establish that the tracked candidate was not changed; they do not establish that an independent regression suite ran. Keep this patch's mocked request test as a unit test, but require a trusted test harness outside the candidate's control before treating the workflow result as promotion evidence."
+  ],
+  "proposal_sha256": "532ef077264ba7b5ddce18e3bfe9b55c8a6225fd8b6b038b3cb93875f36d25cc",
+  "base": "8a976e25505246214adf9198e827728ee7cebcf6",
+  "response_id": "resp_0c441542e7a65903016b2e523ce83087d1a5478a46a110bf37",
+  "usage": {
+    "input_tokens": 11280,
+    "input_tokens_details": {
+      "cache_write_tokens": 11197,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11197
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 565,
+    "output_tokens_details": {
+      "reasoning_tokens": 288
+    },
+    "total_tokens": 11845
+  }
+}
