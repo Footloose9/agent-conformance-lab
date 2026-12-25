@@ -147,6 +147,15 @@ jobs:
                       raise ValueError("Unexpected federation authority")
                   work.append({**row, "source_path": path, "source_sha256": __import__("hashlib").sha256(raw).hexdigest()})
           Path("portfolio-receipts/federation-work-observations.json").write_text(json.dumps({"schema":"portfolio-federation-work-observations.v1","work":work}, indent=2, sort_keys=True) + "\n")
+          engineering = Path("portfolio-receipts/engineering-work.json")
+          if engineering.exists():
+              packet = json.loads(engineering.read_text())
+              if packet["schema"] != "portfolio-engineering-work-set.v1":
+                  raise ValueError("Unknown engineering work schema")
+              for item in packet["work"]:
+                  matches = [row for row in work if item["repository"] == "Footloose9/" + row["repository"] and item["source_head"] == row["expected_revision"]]
+                  item["federation_context"] = [{"source_path": row["source_path"], "source_sha256": row["source_sha256"], "origin_run_id": row["origin_run_id"], "next_action": row["next_action"], "authority": "observation"} for row in matches]
+              engineering.write_text(json.dumps(packet, sort_keys=True, indent=2) + "\n")
           PY
       - name: Generate accounting receipts
         if: always()
