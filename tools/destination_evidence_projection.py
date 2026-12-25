@@ -28,7 +28,56 @@ def references(value):
         for item in value:
             yield from references(item)
 
-def project(source, destination, repository):
+def build_index(source, index_path=None):
+    """Reuse classification for unchanged immutable record files.
+
+    The cache is derived local metadata, not an authorization source.
+    Selected payloads are always verified by load_retained.
+    """
+    import os
+    import tempfile
+    source = Path(source)
+    cache = Path(index_path) if index_path else None
+    prior = {}
+    if cache and cache.exists():
+        try:
+            data = json.loads(cache.read_text())
+            if data.get("version") == 1 and data.get("source") == str(source.resolve()):
+                prior = data["entries"]
+        except (ValueError, OSError, KeyError, TypeError):
+            prior = {}
+    entries, candidates = {}, {}
+    for path in sorted(source.glob("*.json")):
+        stat = path.stat()
+        fingerprint = [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns]
+        old = prior.get(path.stem, {})
+        if old.get("fingerprint") == fingerprint:
+            meta = old["metadata"]
+        else:
+            row = load_retained(source, path.stem)
+            meta = None
+            if row.get("schema") in SCHEMAS:
+                meta = {
+                    "repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
+                    "links": sorted(set(references(row))),
+                }
+        entries[path.stem] = {"fingerprint": fingerprint, "metadata": meta}
+        if meta is not None:
+            candidates[path.stem] = meta
+    if cache:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", dir=cache.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump({"version": 1, "source": str(source.resolve()), "entries": entries}, handle, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.replace(temporary, cache)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return candidates
+
+def project(source, destination, repository, index_path=None):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve() or destination.resolve().is_relative_to(source.resolve()):
         raise ValueError("projection must be separate from source")
@@ -37,14 +86,7 @@ def project(source, destination, repository):
     repository = repository.casefold()
     if not re.fullmatch(r"footloose9/[a-z0-9_.-]+", repository):
         raise ValueError("invalid destination")
-    candidates = {}
-    for path in sorted(source.glob("*.json")):
-        row = load_retained(source, path.stem)
-        if row.get("schema") in SCHEMAS:
-            candidates[path.stem] = {
-                "repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
-                "links": sorted(set(references(row))),
-            }
+    candidates = build_index(source, index_path)
     selected = {k for k, v in candidates.items()
                 if v["repository"].casefold() == repository}
     # Include scope-less failure receipts linked to selected work.
