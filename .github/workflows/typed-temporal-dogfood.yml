@@ -1,0 +1,26 @@
+name: Typed temporal dogfood
+on:
+  push:
+    branches: [feat/typed-temporal-r032, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          git init scientia
+          git -C scientia fetch --depth=1 https://github.com/Footloose9/scientia-universalis.git 3b7a88a437113acc33450e05287d8fafa3ad50cf
+          git -C scientia checkout --detach FETCH_HEAD
+          python3 tools/typed_temporal_dogfood.py scientia temporal-results.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: temporal-results
+          path: temporal-results.json
+          retention-days: 7
