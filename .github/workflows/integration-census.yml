@@ -104,8 +104,8 @@ jobs:
             integration-work.json
             restoration-candidates.json
             rara-restoration-artifacts/
-          include-hidden-files: true
             reconciliation-evidence/
+          include-hidden-files: true
           retention-days: 90
   publish:
     needs: census
