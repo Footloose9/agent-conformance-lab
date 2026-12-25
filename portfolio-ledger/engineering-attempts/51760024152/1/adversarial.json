@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The exact-base check does not disable Git replacement objects. A local replacement ref can leave `rev-parse HEAD` equal to the requested base while `read-tree` and `diff` use a different commit or tree. The final readback does not independently catch this. Disable replacement objects consistently for all Git subprocesses and add a regression test.",
+    "The final readback verifies HEAD and the index, but not the working tree. An allowed `.gitattributes` change can alter how Git decodes an untouched tracked file without rematerializing that file. The function can then report success even though the files handed to the tests do not represent the validated tree under the new attributes. Reject unsupported attribute changes or verify worktree consistency before issuing the receipt.",
+    "The supplied workflow still describes a rebased draft PR as verified even though its receipt correctly marks `regression_job_success` false. This is a pre-existing evidence-integrity defect: the PR should say that fresh review and verification are pending, or publication should wait for those checks."
+  ],
+  "proposal_sha256": "0239687d46cdb1ee7bd23af962e58f7ff2e3c02d485cc95f64b59e3d75516ff2",
+  "base": "4fd8d28d668e3d1ad024b993871b6ff8abe1e55d",
+  "response_id": "resp_049768b0d31355b5016b2e37fbee3887d19bd41304fe91c5d5",
+  "usage": {
+    "input_tokens": 9170,
+    "input_tokens_details": {
+      "cache_write_tokens": 9102,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9102
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2045,
+    "output_tokens_details": {
+      "reasoning_tokens": 1806
+    },
+    "total_tokens": 11215
+  }
+}
