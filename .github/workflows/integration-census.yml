@@ -83,23 +83,25 @@ jobs:
           retention-days: 90
   publish:
     needs: census
-    if: always() && github.event_name == 'push' && github.repository == 'Footloose9/agent-conformance-lab'
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'))
     permissions:
       contents: write
       actions: read
     runs-on: ubuntu-latest
     concurrency:
-      group: census-ledger-${{ github.ref }}
+      group: census-ledger-${{ github.head_ref || github.ref_name }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/download-artifact@v4
         with:
           name: integration-census
           path: census-import
       - name: Verify and persist evidence independently of inference
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -118,9 +120,9 @@ jobs:
           git add -f -- portfolio-ledger/census
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain native census evidence'
-            if ! git push origin "HEAD:$GITHUB_REF"; then
-              git fetch origin "$GITHUB_REF"
+            if ! git push origin "HEAD:refs/heads/$TARGET_BRANCH"; then
+              git fetch origin "refs/heads/$TARGET_BRANCH"
               git rebase FETCH_HEAD
-              git push origin "HEAD:$GITHUB_REF"
+              git push origin "HEAD:refs/heads/$TARGET_BRANCH"
             fi
           fi
