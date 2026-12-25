@@ -703,10 +703,14 @@ jobs:
           if [[ -z "$run" ]]; then
             gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision" -f "inputs[ledger_revision]=$ledger"
           fi
+          minimum_attempt=1
           if [[ -n "$run" ]]; then
-            state=$(gh api "repos/$repo/actions/runs/$run" --jq '.status + ":" + (.conclusion // "")')
+            gh api "repos/$repo/actions/runs/$run" > "$RUNNER_TEMP/rara-prior-run.json"
+            minimum_attempt=$(jq -r .run_attempt "$RUNNER_TEMP/rara-prior-run.json")
+            state=$(jq -r '.status + ":" + (.conclusion // "")' "$RUNNER_TEMP/rara-prior-run.json")
             if [[ "$state" == completed:* && "$state" != completed:success ]]; then
               gh api --method POST "repos/$repo/actions/runs/$run/rerun"
+              minimum_attempt=$((minimum_attempt + 1))
             fi
           fi
           # Resolve the exact native execution before returning evidence.
@@ -715,8 +719,14 @@ jobs:
             run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
             if [[ -z "$run" ]]; then sleep 10; fi
           done
+          while true; do
+            observed_attempt=$(gh api "repos/$repo/actions/runs/$run" --jq .run_attempt)
+            if (( observed_attempt >= minimum_attempt )); then break; fi
+            sleep 10
+          done
           gh run watch "$run" --repo "$repo" --interval 10
           gh api "repos/$repo/actions/runs/$run" > rara-native-run.json
+          test "$(jq -r .run_attempt rara-native-run.json)" -ge "$minimum_attempt"
           jq -e --arg revision "$revision" '.head_sha == $revision and .status == "completed" and .path == ".github/workflows/portfolio-publication.yml"' rara-native-run.json
           gh run download "$run" --repo "$repo" --name native-execution-binding --dir rara-binding
           jq -e --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" --arg run "$run" --arg attempt "$(jq -r .run_attempt rara-native-run.json)" '.revision == $revision and .ledger_revision == $ledger and .dispatch_id == $dispatch and .run == $run and .attempt == $attempt' rara-binding/native-binding.json
