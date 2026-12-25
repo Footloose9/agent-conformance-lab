@@ -32,6 +32,29 @@ on:
 permissions:
   contents: read
 jobs:
+  installation-scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: federation
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          permission-contents: read
+          permission-actions: read
+      - name: Retain actual installation repository scope
+        env:
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp 'installation/repositories?per_page=100' | jq -S '[.[].repositories[] | .full_name | ascii_downcase] | unique' > installation-scope.json
+          jq -e '. == ["footloose9/acpx","footloose9/agent-conformance-lab","footloose9/clawmas-repository-archaeologist","footloose9/hyperfabric-evolution","footloose9/pro-se-legal-assistant","footloose9/scientia-universalis"]' installation-scope.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-integrity-installation-scope
+          path: installation-scope.json
   dispatch:
     if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist'
     runs-on: ubuntu-latest
