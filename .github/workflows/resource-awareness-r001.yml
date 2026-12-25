@@ -14,7 +14,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify economic allocation
-        run: python3 -m unittest discover -s tests -p test_economic_allocator.py
+        run: |
+          python3 -m unittest discover -s tests -p test_economic_allocator.py
+          python3 -m unittest discover -s tests -p test_resource_reservations.py
       - name: Observe resource availability
         env:
           OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
