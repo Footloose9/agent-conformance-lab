@@ -12,7 +12,7 @@ def main():
     source = Path(path).read_text()
     task = {"base":base,"path":path,"source":source,"objective":"Adversarially review the supplied federation architecture and implement the highest-value concrete correction to work selection, replay, concurrency, materialization or reconciliation. Return a unified git diff with implementation and regression tests. Changes may span tools, tests, src and docs. Do not change credentials or workflows in this proposal."}
     task["architecture"] = {name: Path(name).read_text() for name in [".github/workflows/portfolio-source-engineering.yml", ".github/workflows/portfolio-inference-r001.yml", ".github/workflows/integration-census.yml", "tools/portfolio_dispatch_plan.py", "tools/portfolio_source_materialization.py"]}
-    task["objective"] += " Adversarially inspect the supplied architecture for replay, stale revisions, lost events, concurrency, authorization and promotion defects. Implement the correction and its regression coverage; distinguish unresolved dependencies."
+    task["objective"] += " Adversarially inspect the supplied architecture for replay, stale revisions, lost events, concurrency, authorization and promotion defects. Implement the correction and its regression coverage; distinguish unresolved dependencies. Native verification uses python3 -m unittest discover -s tests. Write unittest.TestCase tests using only the Python standard library; do not introduce pytest or other undeclared dependencies."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
     identity = hashlib.sha256(json.dumps({k:v for k,v in task.items() if k != "base"},sort_keys=True).encode()).hexdigest()
     task["work_identity"] = identity
