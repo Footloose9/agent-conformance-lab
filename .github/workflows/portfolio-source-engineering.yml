@@ -61,7 +61,14 @@ jobs:
           ledger="$RUNNER_TEMP/native-ledger/portfolio-ledger/census"
           scoped="$RUNNER_TEMP/native-projection"
           mkdir -p "$scoped"
-          python3 -m tools.destination_evidence_projection "$ledger" "$scoped" "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/native-projection.json"
+          revision=$(git -C "$RUNNER_TEMP/native-ledger" rev-parse HEAD)
+          index="$RUNNER_TEMP/native-ledger/portfolio-ledger/projection-index.json"
+          prior=()
+          if [[ -f "$index" ]]; then prior=(--previous-index "$index"); fi
+          python3 -m tools.destination_evidence_projection "$ledger" "$scoped" "$GITHUB_REPOSITORY" \
+            --git-root "$RUNNER_TEMP/native-ledger" --revision "$revision" \
+            "${prior[@]}" --output-index "$RUNNER_TEMP/projection-index.json" > "$RUNNER_TEMP/native-projection.json"
+          cp "$RUNNER_TEMP/projection-index.json" "$index"
           gh auth setup-git
           python3 -m tools.rara_publication "$scoped"
           python3 -m tools.upstream_publication "$scoped"
@@ -70,7 +77,7 @@ jobs:
           from tools.reconciliation_store import import_retained
           print(import_retained(*sys.argv[1:]))
           PY
-          git -C "$RUNNER_TEMP/native-ledger" add -f -- portfolio-ledger/census
+          git -C "$RUNNER_TEMP/native-ledger" add -f -- portfolio-ledger/census portfolio-ledger/projection-index.json
           if ! git -C "$RUNNER_TEMP/native-ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/native-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain deterministic native publication receipts'
             git -C "$RUNNER_TEMP/native-ledger" push origin HEAD:refs/heads/evidence/federated-census
