@@ -32,7 +32,7 @@ on:
     workflows: [Portfolio inference R001]
     types: [completed]
 concurrency:
-  group: portfolio-source-engineering
+  group: portfolio-source-engineering-${{ github.run_id }}
   cancel-in-progress: false
 permissions:
   contents: read
