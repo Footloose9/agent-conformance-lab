@@ -1,5 +1,5 @@
 import unittest
-from tools.census_lifecycle import discovery_events, reconcile
+from tools.census_lifecycle import discovery_events, reconcile, native_events, PROFILE_POLICY
 from tools.lifecycle_reconciler import summarize
 
 class DiscoveryEvidenceTests(unittest.TestCase):
@@ -54,3 +54,45 @@ class DiscoveryEvidenceTests(unittest.TestCase):
         self.assertEqual(item['lifecycle']['lifecycle']['completed'], ['discovered'])
         self.assertEqual(item['integrity_action'], 'recover_integrity_observation')
         self.assertFalse(item['lifecycle']['merge_authorized'])
+
+    def native_fixture(self):
+        pr = self.fixture()
+        repo, workflow, job_name, step_name = PROFILE_POLICY
+        pr['integrity_spec']['repository_id'] = repo
+        job = dict(id=3, name=job_name, run_id=4, run_attempt=1,
+                   head_sha=pr['head'], status='completed', conclusion='success',
+                   steps=[dict(name=step_name, status='completed', conclusion='success')])
+        pr['runs'] = [dict(id=4, workflow_id=workflow, repository_id=repo,
+                           head_sha=pr['head'], run_attempt=1, status='completed',
+                           conclusion='success', jobs_complete=True, jobs=[job])]
+        return pr
+
+    def test_native_receipts_advance_only_to_qualification(self):
+        pr = self.native_fixture()
+        result = summarize(pr['integrity_spec'], discovery_events(pr) + native_events(pr))
+        self.assertEqual(result['completed'], ['discovered', 'executed', 'tested'])
+        self.assertEqual(result['next'], 'qualified')
+        self.assertFalse(result['merge_authorized'])
+
+    def test_native_receipts_reject_scope_and_missing_steps(self):
+        for field, value in [('repository_id', 1), ('head_sha', 'd'*40),
+                             ('jobs_complete', False), ('run_attempt', 2)]:
+            pr = self.native_fixture()
+            pr['runs'][0][field] = value
+            with self.subTest(field=field):
+                self.assertEqual(native_events(pr), [])
+        pr = self.native_fixture()
+        pr['runs'][0]['jobs'][0]['steps'][0]['conclusion'] = 'skipped'
+        self.assertEqual(native_events(pr), [])
+        pr = self.native_fixture()
+        pr['runs'].append(dict(pr['runs'][0], id=5))
+        self.assertEqual(native_events(pr), [])
+
+    def test_native_failed_test_is_not_qualification(self):
+        pr = self.native_fixture()
+        run = pr['runs'][0]
+        run['conclusion'] = run['jobs'][0]['conclusion'] = 'failure'
+        run['jobs'][0]['steps'][0]['conclusion'] = 'failure'
+        result = summarize(pr['integrity_spec'], discovery_events(pr) + native_events(pr))
+        self.assertEqual(result['completed'], ['discovered', 'executed'])
+        self.assertEqual((result['next'], result['reason']), ('tested', 'failed_evidence'))
