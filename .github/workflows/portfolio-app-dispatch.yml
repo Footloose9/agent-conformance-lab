@@ -5,6 +5,10 @@ on:
     paths: ['tools/destination_evidence_projection.py', 'tools/reconciliation_store.py', 'tools/rara_publication.py', 'tools/upstream_publication.py', 'tests/test_destination_evidence_projection.py']
   workflow_dispatch:
     inputs:
+      reconcile:
+        description: Recover existing promotion obligations
+        type: boolean
+        default: false
       release:
         description: Qualified shared engine revision to propagate (optional)
         required: false
@@ -21,7 +25,7 @@ permissions:
   contents: read
 jobs:
   dispatch:
-    if: github.event_name == 'workflow_dispatch' && inputs.release == ''
+    if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -307,3 +311,53 @@ jobs:
               fi
             fi
           fi
+
+  reconcile-promotions:
+    if: github.event_name == 'workflow_dispatch' && inputs.reconcile
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: [acpx, hyperfabric-evolution, pro-se-legal-assistant, scientia-universalis]
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: ${{ matrix.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
+      - name: Recover exact outstanding promotion
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          DESTINATION: ${{ matrix.repository }}
+        run: |
+          set -euo pipefail
+          repo="Footloose9/$DESTINATION"
+          base=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
+          rows=$(gh api --paginate --slurp "repos/$repo/pulls?state=open&base=main&per_page=100")
+          jq -c --arg base "$base" --arg repo "$repo" 'flatten | map(select(.draft == false and .head.repo.full_name == $repo and (.head.ref | test("^engineering/shared-engine-[0-9a-f]{40}-" + $base + "$")))) | sort_by(.number) | last // empty' <<< "$rows" > candidate.json
+          if [[ ! -s candidate.json ]]; then exit 0; fi
+          pr=$(jq -r .number candidate.json)
+          head=$(jq -r .head.sha candidate.json)
+          checks=$(gh pr checks "$pr" --repo "$repo" --json bucket) || true
+          if ! jq -e 'length > 0 and any(.[]; .bucket == "pass") and all(.[]; .bucket == "pass" or .bucket == "skipping")' <<< "$checks" >/dev/null; then
+            echo "::notice::Persistent PR $pr awaits positive native checks"
+            exit 0
+          fi
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$base"
+          gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
+          gh pr view "$pr" --repo "$repo" --json state,headRefOid,mergeCommit > promotion.json
+          jq -e --arg head "$head" '.state == "MERGED" and .headRefOid == $head and .mergeCommit.oid != null' promotion.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: promotion-${{ matrix.repository }}
+          path: |
+            candidate.json
+            promotion.json
+          if-no-files-found: ignore
