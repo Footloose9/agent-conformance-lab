@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The materializer checks for hidden index entries only before the real `git apply --index`. With `core.ignoreStat=true`, Git can mark updated entries assume-unchanged when it records their worktree stat data. The post-apply `git status` can then miss worktree changes, while `git write-tree` verifies only the index. Force `core.ignoreStat=false` for materialization, recheck index flags after applying, and add a unittest covering this configuration.",
+    "The workflow's stale-base publication branch bypasses the new preflight. After checking out the current `main`, it uses raw `git apply --index` in a write-authorized job. The destination baseline may have different attributes or path types, so the original authorization does not establish that the same update is safe there. Re-run preflight against the destination baseline before updating the publisher checkout, and require fresh revision-bound review and tests before promotion.",
+    "The documentation correctly says publisher reconstruction is not independent regression evidence, but the workflow still records `regression_job_success: true` for every non-rebased publication. The verify job runs unittest discovery from the candidate tree, whose proposal may change both the tests and the code they import. Report that result as candidate-suite execution, not independent qualification, and require a separately controlled, revision-bound check for promotion."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0a54738cae855dbb016b2e450336e087d1b0800cc82cf8f76f",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 11501
+    },
+    "output_tokens": 2677,
+    "output_tokens_details": {
+      "reasoning_tokens": 2379
+    },
+    "total_tokens": 14261
+  }
+}
