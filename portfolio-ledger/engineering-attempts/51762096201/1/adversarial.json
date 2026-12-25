@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The materializer can return success with a worktree that does not match the validated index. After `git apply --index`, it checks only HEAD and `git write-tree`. The allowlist permits nested `.gitattributes` changes, which can change how Git interprets untouched tracked files through attributes such as `working-tree-encoding`. The before-apply cleanliness checks do not cover that change. Before issuing a receipt, verify that the worktree matches the validated index under the candidate's attributes and the same guarded Git settings; require disposal on mismatch.",
+    "The verification job runs candidate-controlled unittest code in the same environment that holds the materialization receipt and regression log and performs the post-test checks. Reconstructing the reviewed tree in the publisher protects what gets published, but it does not independently establish what was tested. The publisher still records `regression_job_success: true` for an unre\u00adbased candidate based on that job. Capture the regression result outside the candidate-writable environment and bind it to the exact base and tree before treating it as qualification evidence.",
+    "The supplied workflow relies on the disposable, single-writer checkout assumption but does not implement the documented disposal rule for failed verification: it uploads `verified-source` even on failure, and the retention job stores any files present. Retaining failures is appropriate, but these artifacts must remain explicitly non-qualifying. Require a trusted success record tied to the exact base and tree for any recovery or promotion path; the supplied context does not establish that gate or a fresh independent review gate after rebase."
+  ],
+  "proposal_sha256": "4d185a5a09e84aaa3929202c7d8cdf52b3a1a9883b56e83a381c743fe9958b35",
+  "base": "f14364f4c1fd067e3230be90762d02419aca711b",
+  "response_id": "resp_025da9101017cbbe016b2e3c451dd487d29e702e7b39b2f8f8",
+  "usage": {
+    "input_tokens": 11034,
+    "input_tokens_details": {
+      "cache_write_tokens": 10951,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10951
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2223,
+    "output_tokens_details": {
+      "reasoning_tokens": 1880
+    },
+    "total_tokens": 13257
+  }
+}
