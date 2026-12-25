@@ -2,7 +2,7 @@ name: Portfolio app capability
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   inspect:
     runs-on: ubuntu-latest
@@ -75,6 +75,23 @@ jobs:
               $receipt + {schema:"portfolio-destination-observation.v1",observations:$observations,causal_binding:"not_established",execution_verified:false}
             ' >> destination-outcomes.jsonl
           done < dispatch-receipts.jsonl
+      - name: Retain federation evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in dispatch-receipts.jsonl destination-outcomes.jsonl destination-delivery.txt; do
+            if [ ! -f "$file" ]; then continue; fi
+            path="portfolio-ledger/federation-executions/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/$file"
+            if gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=evidence/source-engineering" --jq .content > existing.b64 2>/dev/null; then
+              base64 -d existing.b64 > existing
+              cmp "$file" existing
+            else
+              jq -n --arg message "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" --arg content "$(base64 -w0 "$file")" '{message:$message,content:$content,branch:"evidence/source-engineering"}' |
+                gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" --input -
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
