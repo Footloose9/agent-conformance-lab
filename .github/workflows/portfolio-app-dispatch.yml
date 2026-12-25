@@ -102,6 +102,30 @@ jobs:
         with:
           name: native-dispatch
           path: native-dispatch.json
+      - name: Reconcile exact dispatched native execution
+        env:
+          GH_TOKEN: ${{ steps.destination.outputs.token }}
+          SOURCE: ${{ inputs.repository }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          dispatch=$(jq -r .dispatch_id native-dispatch.json)
+          repo="Footloose9/$SOURCE"
+          # Wait only for the outstanding causal obligation, not a periodic scan.
+          while :; do
+            runs=$(gh api "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
+            run=$(jq -r --arg dispatch "$dispatch" '[.workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | if length == 1 then .[0].id elif length == 0 then empty else error("ambiguous dispatch") end' <<< "$runs")
+            if [[ -n "$run" ]]; then break; fi
+            sleep 10
+          done
+          gh run watch "$run" --repo "$repo" --interval 10
+          gh api "repos/$repo/actions/runs/$run" --jq '{id,run_attempt,head_sha,status,conclusion}' > native-completion.json
+          jq -e --arg revision "$REVISION" '.head_sha == $revision and .status == "completed"' native-completion.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-completion
+          path: native-completion.json
+
   activate:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
