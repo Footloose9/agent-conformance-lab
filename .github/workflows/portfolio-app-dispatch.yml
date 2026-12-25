@@ -37,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/create-github-app-token@v2
         id: destination
@@ -96,7 +97,9 @@ jobs:
           fi
           echo "package=$package" >> "$GITHUB_OUTPUT"
       - name: Deliver source event
+        id: delivery
         env:
+          CENTRAL_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ steps.destination.outputs.token }}
           PACKAGE: ${{ steps.closure.outputs.package }}
           SOURCE: ${{ inputs.repository }}
@@ -175,6 +178,36 @@ jobs:
           assert row["inputs"]["closure"] == digest({k:manifest[k] for k in ("repository","roots","records")})
           assert row["inputs"]["engine_revision"] == manifest["engine_revision"]
           PY
+          # Compare-and-swap ownership; only a completed owner is recoverable.
+          claim="refs/heads/evidence/obligation-owner/$obligation"
+          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg obligation "$obligation" '{run:$run,attempt:$attempt,obligation:$obligation}' > "$RUNNER_TEMP/owner.json"
+          cblob=$(git hash-object -w "$RUNNER_TEMP/owner.json")
+          ctree=$(printf '100644 blob %s\towner.json\n' "$cblob" | git mktree)
+          previous=$(git ls-remote origin "$claim" | cut -f1)
+          if [[ -n "$previous" ]]; then
+            git fetch origin "$claim"
+            test "$(git rev-parse FETCH_HEAD)" = "$previous"
+            git show FETCH_HEAD:owner.json > "$RUNNER_TEMP/previous-owner.json"
+            prior_run=$(jq -r .run "$RUNNER_TEMP/previous-owner.json")
+            prior_attempt=$(jq -r .attempt "$RUNNER_TEMP/previous-owner.json")
+            [[ "$prior_run" =~ ^[0-9]+$ && "$prior_attempt" =~ ^[0-9]+$ ]]
+            if [[ "$prior_run/$prior_attempt" != "$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" ]]; then
+              status=$(GH_TOKEN="$CENTRAL_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prior_run/attempts/$prior_attempt" --jq .status)
+              if [[ "$status" != completed ]]; then
+                echo "owned=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+            candidate=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$ctree" -p "$previous" -m "Recover execution ownership $obligation")
+          else
+            candidate=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$ctree" -m "Acquire execution ownership $obligation")
+          fi
+          if ! git push --force-with-lease="$claim:$previous" origin "$candidate:$claim"; then
+            echo "::notice::Ownership not acquired; durable obligation retained"
+            echo "owned=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "owned=true" >> "$GITHUB_OUTPUT"
           runs=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
           existing=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
           if [[ -z "$existing" ]]; then
@@ -184,10 +217,12 @@ jobs:
           fi
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v2",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
       - uses: actions/upload-artifact@v4
+        if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-dispatch
           path: native-dispatch.json
       - name: Reconcile exact dispatched native execution
+        if: steps.delivery.outputs.owned == 'true'
         env:
           GH_TOKEN: ${{ steps.destination.outputs.token }}
           SOURCE: ${{ inputs.repository }}
@@ -207,6 +242,7 @@ jobs:
           gh api "repos/$repo/actions/runs/$run" --jq '{id,run_attempt,head_sha,status,conclusion}' > native-completion.json
           jq -e --arg revision "$REVISION" '.head_sha == $revision and .status == "completed"' native-completion.json
       - name: Persist exact native completion
+        if: steps.delivery.outputs.owned == 'true'
         env:
           GH_TOKEN: ${{ steps.destination.outputs.token }}
         run: |
@@ -227,6 +263,7 @@ jobs:
           git fetch origin "$ref"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
       - uses: actions/upload-artifact@v4
+        if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-completion
           path: native-completion.json
