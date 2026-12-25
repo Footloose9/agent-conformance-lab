@@ -20,16 +20,23 @@ def remote_head(repository, branch):
         raise ValueError("unresolved remote revision")
     return matches[0]
 
-def compare_git(repository, external, base, revision):
-    with tempfile.TemporaryDirectory() as tmp:
+def compare_git(repository, external, base, revision, object_store=None):
+    from contextlib import nullcontext
+    with (tempfile.TemporaryDirectory() if object_store is None else nullcontext(str(object_store))) as tmp:
         env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1", "GIT_TERMINAL_PROMPT":"0"}
         def git(*args):
             return subprocess.check_output(["git", "-C", tmp, "-c", "core.hooksPath=/dev/null", *args], env=env, text=True).strip()
-        git("init", "--bare")
+        if not (Path(tmp) / "HEAD").is_file():
+            git("init", "--bare")
         for repo, sha in ((repository, base), (external, revision)):
             if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
                 raise ValueError("invalid source binding")
-            git("fetch", "--no-tags", "https://github.com/" + repo + ".git", sha)
+            # Fetch each exact revision from its declared source once per store.
+            ref = "refs/observed/" + hashlib.sha256(repo.lower().encode()).hexdigest() + "/" + sha
+            if subprocess.run(["git", "-C", tmp, "show-ref", "--verify", "--quiet", ref], env=env).returncode != 0:
+                git("fetch", "--no-tags", "https://github.com/" + repo + ".git", sha + ":" + ref)
+            if git("rev-parse", ref) != sha:
+                raise ValueError("source revision mismatch")
         behind, ahead = map(int, git("rev-list", "--left-right", "--count", base + "..." + revision).split())
         commits = git("rev-list", base + ".." + revision).splitlines()
         ancestors = git("merge-base", "--all", base, revision).splitlines()
@@ -39,6 +46,10 @@ def compare_git(repository, external, base, revision):
                 "commits_complete":len(set(commits)) == len(commits) == ahead,"transport":"git"}
 
 def cycle(root):
+    with tempfile.TemporaryDirectory() as store:
+        return _cycle(root, store)
+
+def _cycle(root, store):
     root = Path(root)
     seen = set()
     compared = set()
@@ -87,7 +98,7 @@ def cycle(root):
                     identity = (repo, fork["id"], base, revision)
                     if identity in compared:
                         continue
-                    comparison = compare_git(repo, fork["full_name"], base, revision)
+                    comparison = compare_git(repo, fork["full_name"], base, revision, store)
                     record = {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,**comparison,"authority":"observation-only"}
                     key = retain(root, record)
                     fork_work(record, key)
