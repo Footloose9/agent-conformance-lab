@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from portfolio_request import PORTFOLIO
 
 def get(path):
@@ -10,8 +11,15 @@ def get(path):
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     req = Request("https://api.github.com/" + path, headers=headers)
-    with urlopen(req, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urlopen(req, timeout=30) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        if "Authorization" not in headers or exc.code not in (401, 403, 404):
+            raise
+        headers.pop("Authorization")
+        with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
+            return json.load(response)
 
 def discover():
     rows = []
