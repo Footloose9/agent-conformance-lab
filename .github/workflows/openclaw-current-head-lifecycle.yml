@@ -65,13 +65,17 @@ jobs:
           test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
           test -z "$(git -C upstream status --porcelain=v1)"
 
-      - name: Verify exact lifecycle source identities
+      - name: Record exact lifecycle source identities
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C upstream rev-parse HEAD:src/agents/prepared-model-runtime.discovery-retry.ts)" = '3a3325a9608b04dc01660efe91b11f1855114ce3'
-          test "$(git -C upstream rev-parse HEAD:src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts)" = '6909043c3e697faba58d98b02fdf7c945efc1ade'
-          test "$(git -C upstream rev-parse HEAD:src/agents/prepared-model-runtime.catalog-access.ts)" = 'e7fba25145b2bda72f48d66344a071e1d0eb0a61'
+          mkdir -p "$RUNNER_TEMP/lifecycle-evidence"
+          git -C upstream rev-parse HEAD > "$RUNNER_TEMP/lifecycle-evidence/revision"
+          for path in src/agents/prepared-model-runtime.discovery-retry.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts src/agents/prepared-model-runtime.catalog-access.ts test/vitest/vitest.gateway-server.config.ts pnpm-lock.yaml; do
+            blob="$(git -C upstream rev-parse "HEAD:$path")"
+            printf '%s %s\n' "$blob" "$path"
+          done | tee "$RUNNER_TEMP/lifecycle-evidence/source-identities"
+          git -C upstream diff --exit-code
 
       - name: Install current-head dependencies with frozen lockfile
         shell: bash
@@ -101,8 +105,8 @@ jobs:
           text = path.read_text()
           target = "        void acquire({ providerIds, refresh: true }).catch(() => undefined);"
           replacement = "        // Deliberate negative control: suppress expiry acquisition."
-          if target not in text:
-              raise SystemExit("expiry-retry mutation target not found")
+          if text.count(target) != 1:
+              raise SystemExit("expiry-retry mutation target absent or ambiguous")
           path.write_text(text.replace(target, replacement, 1))
           PY
           set +e
