@@ -244,6 +244,11 @@ def main():
     proposal["patch_preflight"] = {"applicable_with_recount": normalized.returncode == 0}
     proposal.update(base=base,work_identity=identity,response_id=result["id"],usage=result.get("usage"))
     proposal["research_work_observed"] = [entry["work_digest"] for entry in local_research]
+    evidence = task.get("independent_source_evidence")
+    if evidence is not None:
+        encoded = json.dumps(evidence,sort_keys=True,ensure_ascii=True).encode()
+        proposal["research_source_evidence"] = evidence
+        proposal["research_source_evidence_sha256"] = hashlib.sha256(encoded).hexdigest()
     Path("source-proposal.json").write_text(json.dumps(proposal,indent=2))
 
 if __name__=="__main__":
