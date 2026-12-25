@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The publisher bypasses preflight when `main` advances. After reconstructing the authorized tree on the original base, it checks out the new base and replays the patch with plain `git apply --index`. The resulting tree is not authorized against its actual parent, and attributes or configured filters selected on the new baseline are not checked before the write-privileged job touches the candidate. Publishing a draft and marking it rebased do not restore that boundary. Run the same preflight against the exact destination revision before replay, or stop and requeue the candidate for fresh qualification.",
+    "The materializer verifies the index tree, but it does not independently verify the files that tests will read. Cached preflight authorizes blob bytes, while the real apply can perform built-in conversions such as EOL normalization and `ident` expansion even when no external filter is selected. Post-apply `git status` can trust stat data recorded during apply rather than reread the file. Verify changed worktree files against the authorized blobs after permitted Git normalization without relying on the stat cache, and add a unittest for a candidate blob that does not round-trip under the baseline attributes.",
+    "The verification workflow still treats candidate-controlled test discovery as qualification evidence. The candidate can change the discovered tests; a successful `unittest discover` exit and a final tree check establish neither that the required tests ran nor that they ran against that tree. The publisher reconstructs the reviewed bytes, but reconstruction cannot repair this evidence gap. Use a trusted test entry point with a defined required suite and revision-bound results, and distinguish job success from qualification in the receipt and PR text."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0313913fad1698d7016b2e44e6028c87d286697a7f35d45bc4",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 11501
+    },
+    "output_tokens": 3193,
+    "output_tokens_details": {
+      "reasoning_tokens": 2835
+    },
+    "total_tokens": 14777
+  }
+}
