@@ -160,12 +160,12 @@ jobs:
               if packet["schema"] != "portfolio-engineering-work-set.v1":
                   raise ValueError("Unknown engineering work schema")
               for item in packet["work"]:
-                  matches = [row for row in work if item["repository"] == "Footloose9/" + row["repository"] and item["source_head"] == row["expected_revision"]]
+                  matches = [row for row in work if item["repository"].casefold() == ("Footloose9/" + row["repository"]).casefold() and item["source_head"] == row["expected_revision"]]
                   item["federation_context"] = [{"source_path": row["source_path"], "source_sha256": row["source_sha256"], "origin_run_id": row["origin_run_id"], "next_action": row["next_action"], "authority": "observation"} for row in matches]
               for item in packet["work"]:
                   item["historical_restoration_context"] = [
                       {**row, "authority": "historical_observation", "engineering_complete": False}
-                      for row in candidates if item["repository"] == "Footloose9/" + row["repository"]
+                      for row in candidates if item["repository"].casefold() == ("Footloose9/" + row["repository"]).casefold()
                   ]
               engineering.write_text(json.dumps(packet, sort_keys=True, indent=2) + "\n")
           PY
