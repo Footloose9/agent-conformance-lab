@@ -33,9 +33,6 @@ permissions:
   contents: read
 jobs:
   dispatch:
-    concurrency:
-      group: portfolio-delivery-${{ inputs.repository }}-${{ inputs.revision }}
-      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist'
     runs-on: ubuntu-latest
     permissions:
