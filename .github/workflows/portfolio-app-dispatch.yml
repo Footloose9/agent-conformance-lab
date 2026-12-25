@@ -300,6 +300,10 @@ jobs:
       matrix:
         repository: [acpx, hyperfabric-evolution, pro-se-legal-assistant, scientia-universalis]
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/create-github-app-token@v2
         id: app
         with:
@@ -320,7 +324,8 @@ jobs:
           repo="Footloose9/$DESTINATION"
           base=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
           rows=$(gh api --paginate --slurp "repos/$repo/pulls?state=open&base=main&per_page=100")
-          jq -c --arg base "$base" --arg repo "$repo" 'flatten | map(select(.draft == false and .head.repo.full_name == $repo and (.head.ref | test("^engineering/shared-engine-[0-9a-f]{40}-" + $base + "$")))) | sort_by(.number) | last // empty' <<< "$rows" > candidate.json
+          release=$(git log -1 --format=%H HEAD -- tools/destination_evidence_projection.py tools/reconciliation_store.py tools/rara_publication.py tools/upstream_publication.py tests/test_destination_evidence_projection.py)
+          jq -c --arg release "$release" --arg base "$base" --arg repo "$repo" 'flatten | map(select(.draft == false and .head.repo.full_name == $repo and (.head.ref |  . == ("engineering/shared-engine-" + $release + "-" + $base)))) | sort_by(.number) | last // empty' <<< "$rows" > candidate.json
           if [[ ! -s candidate.json ]]; then exit 0; fi
           pr=$(jq -r .number candidate.json)
           head=$(jq -r .head.sha candidate.json)
