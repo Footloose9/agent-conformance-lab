@@ -43,8 +43,10 @@ jobs:
         run: |
           python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/proposal/source-proposal.json" . > "$RUNNER_TEMP/materialization.json"
           git diff --cached --name-only | grep -q .
-          python3 -m unittest discover -s tests
           git diff --cached --binary > "$RUNNER_TEMP/source.patch"
+          python3 -m unittest discover -s tests
+          test "$(git write-tree)" = "$(jq -r .tree "$RUNNER_TEMP/materialization.json")"
+          git diff --exit-code
       - uses: actions/upload-artifact@v4
         with:
           name: verified-source
