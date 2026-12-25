@@ -103,3 +103,23 @@ def drain(inbox, token_provider, deliver=dispatch):
     for record in inbox.pending():
         deliver(record, token_provider())
         inbox.accepted(record["identity"])
+
+def installation_token():
+    """Mint a short-lived central-only token using deployed App credentials."""
+    import time
+    import jwt
+    now = int(time.time())
+    assertion = jwt.encode({"iat": now-60, "exp": now+540,
+                            "iss": os.environ["PUBLIC_INTEGRITY_APP_ID"]},
+                           os.environ["PUBLIC_INTEGRITY_APP_PRIVATE_KEY"], algorithm="RS256")
+    headers = {"Authorization": "Bearer "+assertion, "Accept":"application/vnd.github+json",
+               "X-GitHub-Api-Version":"2022-11-28", "User-Agent":"public-integrity"}
+    with urllib.request.urlopen(urllib.request.Request(
+            f"https://api.github.com/repos/{CENTRAL}/installation", headers=headers), timeout=20) as response:
+        installation = json.load(response)["id"]
+    request = urllib.request.Request(
+        f"https://api.github.com/app/installations/{installation}/access_tokens",
+        data=json.dumps({"repositories":["agent-conformance-lab"],"permissions":{"contents":"write"}}).encode(),
+        headers=dict(headers, **{"Content-Type":"application/json"}), method="POST")
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.load(response)["token"]
