@@ -6,20 +6,19 @@ on:
       upstream_sha:
         description: Exact OpenClaw commit to qualify
         required: true
-        default: 6760613bc5fdfd1373efab44037f32642906934d
+        default: d8d473ee7269e9c9cafd59acbf57d40e8e01ef57
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: openclaw-current-head-lifecycle
+  group: openclaw-current-head-lifecycle-${{ inputs.upstream_sha }}
   cancel-in-progress: false
 
 jobs:
   lifecycle:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
     env:
       CI: "true"
       GIT_TERMINAL_PROMPT: "0"
