@@ -1,20 +1,24 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, main]
+    branches: ['**']
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
+      - tools/lifecycle_reconciler.py
+      - tests/test_census_discovery_evidence.py
       - tools/reconciliation_store.py
+      - tools/rara_*.py
       - .github/workflows/integration-census.yml
   pull_request:
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
   census:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -24,6 +28,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_public_integrity_observer.py
           python3 -m unittest discover -s tests -p test_lifecycle_reconciler.py
+          python3 -m unittest discover -s tests -p test_census_discovery_evidence.py
           python3 - <<'PY'
           from tools.census_lifecycle import integrity_action
           assert integrity_action("missing_check") == "discover_incumbent_publication"
@@ -34,9 +39,68 @@ jobs:
       - run: python3 -m tools.integration_census integration-census.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Recover prior census evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p prior-census
+          if git fetch origin refs/heads/evidence/federated-census; then
+            git archive FETCH_HEAD portfolio-ledger/census | tar -x -C prior-census
+            mv prior-census/portfolio-ledger/census prior-census/reconciliation-evidence
+          fi
+          if test -d portfolio-ledger/census; then
+            cp -r portfolio-ledger/census reconciliation-evidence
+          fi
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if response=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=completed&per_page=100") && jq -e '.workflow_runs | type == "array"' <<< "$response" >/dev/null; then
+            run_id=$(jq -r --arg branch "$branch" --argjson current "$GITHUB_RUN_ID" '[.workflow_runs[] | select(.id < $current and .head_branch == $branch)] | first | .id // empty' <<< "$response")
+          else
+            echo "::warning::Historical workflow listing unavailable; using independently retained evidence"
+            run_id=""
+          fi
+          if test -n "$run_id"; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-artifact || echo "::warning::Prior census artifact unavailable: $run_id"
+          fi
       - name: Derive lifecycle work
         if: always()
-        run: python3 -m tools.census_lifecycle integration-census.json integration-work.json
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained, historical_census, retain
+          from tools.census_lifecycle import reconcile
+          history = []
+          for root in (Path("reconciliation-evidence"), Path("prior-census/reconciliation-evidence"), Path("prior-artifact/reconciliation-evidence")):
+              for path in sorted(root.glob("*.json")):
+                  record = load_retained(root, path.stem)
+                  retain("reconciliation-evidence", record)
+                  if record.get("schema") == "retained-reconciliation-v1":
+                      history.append(historical_census(root, path.stem))
+          census = json.loads(Path("integration-census.json").read_text())
+          Path("integration-work.json").write_text(json.dumps(reconcile(census, history), indent=2, sort_keys=True))
+          PY
+      - name: Discover native RaRa candidates
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m tools.rara_candidate_discovery restoration-candidates.json
+      - name: Invoke pinned RaRa reconciliation
+        if: always()
+        run: |
+          set -euo pipefail
+          git init rara-core
+          git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 76741414d2cfa6023bc5b27d9ac3cb91e5557a37
+          git -C rara-core checkout --detach FETCH_HEAD
+          python3 -m tools.rara_federated_cycle rara-core restoration-candidates.json reconciliation-evidence
+      - name: Execute native RaRa restoration trials
+        if: always()
+        run: python3 -m tools.rara_native_restoration rara-core restoration-candidates.json reconciliation-evidence rara-restoration-artifacts
+      - name: Qualify retained RaRa engineering work
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m tools.rara_review_qualification reconciliation-evidence
       - name: Retain reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
@@ -47,5 +111,82 @@ jobs:
           path: |
             integration-census.json
             integration-work.json
+            restoration-candidates.json
+            rara-restoration-artifacts/
             reconciliation-evidence/
-          retention-days: 7
+          include-hidden-files: true
+          retention-days: 90
+  publish:
+    needs: census
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'))
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    runs-on: ubuntu-latest
+    concurrency:
+      group: census-ledger-independent
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: integration-census
+          path: census-import
+      - name: Verify and persist evidence independently of inference
+        env:
+          TARGET_BRANCH: evidence/federated-census
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained, historical_census
+          root = Path("census-import/reconciliation-evidence")
+          records = [(p.stem, load_retained(root, p.stem)) for p in root.glob("*.json")]
+          if not records:
+              raise ValueError("No retained census evidence")
+          for key, record in records:
+              if record.get("schema") == "retained-reconciliation-v1":
+                  historical_census(root, key)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin refs/heads/evidence/federated-census || true
+          if git ls-remote --exit-code origin refs/heads/evidence/federated-census >/dev/null; then
+            git worktree add --detach ../census-ledger FETCH_HEAD
+          else
+            git worktree add --detach ../census-ledger HEAD
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained, retain
+          root = Path("census-import/reconciliation-evidence")
+          for p in root.glob("*.json"):
+              retain("../census-ledger/portfolio-ledger/census", load_retained(root, p.stem))
+          PY
+          cd ../census-ledger
+          git add -f -- portfolio-ledger/census
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain native census evidence'
+            if ! git push origin "HEAD:refs/heads/$TARGET_BRANCH"; then
+              git fetch origin "refs/heads/$TARGET_BRANCH"
+              git rebase FETCH_HEAD
+              git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+            fi
+          fi
+      - name: Activate repository-scoped RaRa publication
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python3 -m tools.rara_publication ../census-ledger/portfolio-ledger/census
+          cd ../census-ledger
+          git add -f -- portfolio-ledger/census
+          if ! git diff --cached --quiet; then
+            git commit -m 'Retain RaRa publication receipts'
+            git push origin HEAD:refs/heads/evidence/federated-census
+          fi

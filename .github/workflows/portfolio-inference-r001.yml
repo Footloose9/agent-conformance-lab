@@ -10,6 +10,9 @@ on:
         description: Public issue number
         type: string
         required: false
+  workflow_run:
+    workflows: [Integration census]
+    types: [completed]
   schedule:
     - cron: '43 */6 * * *'
   push:
@@ -23,6 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -51,10 +55,17 @@ jobs:
         run: python tools/portfolio_transport.py "$REQUEST_REPOSITORY" "$REQUEST_ISSUE" --out portfolio-review-queue
       - name: Restore durable completed results
         run: |
+          set -euo pipefail
           mkdir -p portfolio-review-results
-          if test -d portfolio-ledger/results; then
-            cp -n portfolio-ledger/results/*.json portfolio-review-results/ || true
-          fi
+          for f in portfolio-ledger/results/*.json; do
+            test -f "$f" || continue
+            target="portfolio-review-results/$(basename "$f")"
+            if test -e "$target"; then
+              cmp "$f" "$target"
+            else
+              cp "$f" "$target"
+            fi
+          done
       - name: Qualify enqueue implementation
         run: python -m unittest discover -s tests -p test_portfolio_enqueue.py
       - name: Qualify discovery-to-queue without inference
@@ -88,14 +99,37 @@ jobs:
           for packet in portfolio-review-queue/*.json; do
             python rara-client/tools/hosted_review.py "$packet" --model "$MODEL" --results portfolio-review-results --execute
           done
+      - name: Reconcile completed advisory work
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
+          mkdir -p portfolio-receipts
+          PYTHONPATH=tools python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from portfolio_work_reconciliation import advisory_receipts, reconcile
+          plan = json.loads(Path("dispatch-plan.json").read_text())
+          discovery = json.loads(Path("discovery.json").read_text())
+          receipts = advisory_receipts(plan)
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          trigger = event.get("workflow_run", {})
+          receipts["execution"] = {"run_id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"], "head": os.environ["GITHUB_SHA"], "trigger_run_id": trigger.get("id"), "trigger_attempt": trigger.get("run_attempt"), "trigger_head": trigger.get("head_sha")}
+          for name, value in (("work-receipts", receipts), ("work-reconciliation", reconcile(discovery, receipts))):
+              Path("portfolio-receipts", name + ".json").write_text(json.dumps(value, sort_keys=True, indent=2))
+          PY
       - name: Generate accounting receipts
+        if: always()
         run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
       - name: Generate result routes
+        if: always()
         run: python tools/portfolio_routes.py portfolio-review-queue portfolio-review-results --output portfolio-receipts/routes.json
       - name: Prepare advisory delivery envelopes
+        if: always()
         run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
       - name: Persist completed public review evidence
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001'
+        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001')
         run: |
           set -euo pipefail
           mkdir -p portfolio-ledger/results
@@ -104,12 +138,21 @@ jobs:
             target="portfolio-ledger/results/$(basename "$f")"
             if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
           done
-          cp portfolio-receipts/*.json portfolio-ledger/
-          git add -f -- portfolio-review-queue/*.json
-          git add -f -- portfolio-ledger/results/*.json portfolio-ledger/ledger.json portfolio-ledger/routes.json portfolio-ledger/delivery.json
+          for f in portfolio-receipts/*.json; do
+            test -f "$f" || continue
+            cp "$f" portfolio-ledger/
+          done
+          for f in portfolio-review-queue/*.json portfolio-ledger/results/*.json portfolio-ledger/*.json; do
+            test -f "$f" || continue
+            git add -f -- "$f"
+          done
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
-            git push origin "HEAD:${GITHUB_REF}"
+            if ! git push origin "HEAD:${GITHUB_REF}"; then
+              git fetch origin "$GITHUB_REF"
+              git rebase FETCH_HEAD
+              git push origin "HEAD:${GITHUB_REF}"
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always()

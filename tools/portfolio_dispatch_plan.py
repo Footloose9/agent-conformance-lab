@@ -7,6 +7,7 @@ from portfolio_request import build
 
 def plan(discovery, queue, results):
     known = {}
+    receipts = {}
     for path in sorted(queue.glob("*.json")):
         packet = json.loads(path.read_text(encoding="utf-8"))
         packet["approved_for_external_inference"] = True
@@ -16,10 +17,20 @@ def plan(discovery, queue, results):
         raw = path.read_bytes()
         result = json.loads(raw)
         if result.get("status") == "completed" and result.get("packet_sha256") in known:
-            known[result["packet_sha256"]].append(hashlib.sha256(raw).hexdigest())
+            result_digest = hashlib.sha256(raw).hexdigest()
+            known[result["packet_sha256"]].append(result_digest)
+            receipts[result_digest] = {"review_key": result.get("review_key"), "packet_sha256": result["packet_sha256"], "result_sha256": result_digest, "authority": "advisory"}
     rows = []
     for work in discovery["work"]:
         repo, number = work["repository"], work["issue"]
+        identity = {k: work[k] for k in ("repository", "issue", "source_head", "issue_body_sha256")}
+        if hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest() != work["work_key"]:
+            raise ValueError("discovery work identity mismatch")
+        meta = get(f"repos/{repo}")
+        head = get(f"repos/{repo}/commits/{meta['default_branch']}")["sha"]
+        if head != work["source_head"]:
+            rows.append({**work, "state": "rediscover"})
+            continue
         issue = get(f"repos/{repo}/issues/{number}")
         body = issue.get("body") or ""
         if issue.get("state") != "open" or hashlib.sha256(body.encode()).hexdigest() != work["issue_body_sha256"]:
@@ -35,7 +46,11 @@ def plan(discovery, queue, results):
         matches = sorted(set(known.get(digest, [])))
         rows.append({**work, "state": "reuse_advisory" if matches else "review_proposed",
                      "packet": packet, "packet_sha256": digest, "advisory_digests": matches,
-                     "source_revision_verified_by_advisory": False})
+                     "source_revision_verified_by_advisory": False,
+                     "engineering_complete": False,
+                     "advisory_receipts": [receipts[m] for m in matches],
+                     "result_scope": "issue-content-only",
+                     "execution_binding": hashlib.sha256(json.dumps([work["work_key"], digest], separators=(",", ":")).encode()).hexdigest()})
     return {"schema": "portfolio-dispatch-plan.v1", "work": rows}
 
 if __name__ == "__main__":

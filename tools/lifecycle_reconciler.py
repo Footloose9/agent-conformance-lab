@@ -88,6 +88,16 @@ def validate_event(key, event, spec):
 
 
 def summarize(spec, events, payment=None):
+    validate_spec(spec)
+    key = digest(canonical(['lifecycle-work-v1', spec]))
+    events = list(events)
+    identities = {}
+    for event in events:
+        validate_event(key, event, spec)
+        previous = identities.setdefault(event['id'], event)
+        if previous != event:
+            raise ValueError('conflicting event identity')
+    events = list(identities.values())
     candidate = spec['candidate']
     legacy, completed = [], []
     projection = project(candidate, legacy)
