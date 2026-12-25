@@ -7,6 +7,7 @@ from portfolio_request import build
 
 def plan(discovery, queue, results):
     known = {}
+    receipts = {}
     for path in sorted(queue.glob("*.json")):
         packet = json.loads(path.read_text(encoding="utf-8"))
         packet["approved_for_external_inference"] = True
@@ -16,7 +17,9 @@ def plan(discovery, queue, results):
         raw = path.read_bytes()
         result = json.loads(raw)
         if result.get("status") == "completed" and result.get("packet_sha256") in known:
-            known[result["packet_sha256"]].append(hashlib.sha256(raw).hexdigest())
+            result_digest = hashlib.sha256(raw).hexdigest()
+            known[result["packet_sha256"]].append(result_digest)
+            receipts[result_digest] = {"review_key": result.get("review_key"), "packet_sha256": result["packet_sha256"], "result_sha256": result_digest, "authority": "advisory"}
     rows = []
     for work in discovery["work"]:
         repo, number = work["repository"], work["issue"]
@@ -45,6 +48,7 @@ def plan(discovery, queue, results):
                      "packet": packet, "packet_sha256": digest, "advisory_digests": matches,
                      "source_revision_verified_by_advisory": False,
                      "engineering_complete": False,
+                     "advisory_receipts": [receipts[m] for m in matches],
                      "result_scope": "issue-content-only",
                      "execution_binding": hashlib.sha256(json.dumps([work["work_key"], digest], separators=(",", ":")).encode()).hexdigest()})
     return {"schema": "portfolio-dispatch-plan.v1", "work": rows}
