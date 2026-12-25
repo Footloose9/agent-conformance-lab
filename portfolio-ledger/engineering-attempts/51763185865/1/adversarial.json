@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The filter override can miss a configured external command. Git permits `=` in a filter subsection name, but `git -c key=value` splits at the first `=`. Building the override by concatenation therefore does not reliably neutralize every filter discovered by `git config`. Pass keys and values separately through Git's configuration environment, or reject keys that cannot be overridden safely before running `status` or `apply`.",
+    "The cleanliness check can invoke Git inside initialized submodules. The parent repository's filter scan does not cover filters configured only in a submodule, and the parent scope and mode checks run after `status`. Reject initialized submodules before the cleanliness check, or explicitly validate them under the same no-external-command policy. The current test checks command-line flags, not whether a filter ran.",
+    "The unchanged publication workflow still treats a successful candidate-writable test job as regression evidence. Reconstructing the reviewed tree in the publisher protects the published bytes, but it does not attest that the required tests ran against those bytes. The new documentation correctly identifies this as unresolved; do not treat this patch as closing the verification gap. Keep the test verdict outside the candidate's write boundary and bind it to the exact base and tree."
+  ],
+  "proposal_sha256": "56b837412d2675414b9fbc3db847fabc9759fa59e58874807d59e4156d445d81",
+  "base": "7c39ad4403b9b9d9ca1abe883ff4a839d0a73b7e",
+  "response_id": "resp_008c471d8a4c5f8e016b2e3c831ce887d08a836a62ea3e360f",
+  "usage": {
+    "input_tokens": 11151,
+    "input_tokens_details": {
+      "cache_write_tokens": 11068,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11068
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1831,
+    "output_tokens_details": {
+      "reasoning_tokens": 1552
+    },
+    "total_tokens": 12982
+  }
+}
