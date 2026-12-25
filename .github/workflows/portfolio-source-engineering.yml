@@ -8,6 +8,8 @@ on:
       - tools/portfolio_source_adversary.py
       - .github/workflows/portfolio-source-engineering.yml
   workflow_dispatch:
+  repository_dispatch:
+    types: [portfolio-engineering-recovery]
   workflow_run:
     workflows: [Portfolio inference R001]
     types: [completed]
