@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "2309c194283c8bc2ab20e275efff52c4a3ddef14",
+      "source_head": "386242bc5720a267a38a424e3e0e2e0566b18052",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "e5f97243aaba2007eec5aa139dc9170bc77d5c4e798fd9137270862a620bc3b8"
+      "work_key": "68ba11f9841c4cc6c30ca072d635b68e10be9c380d59fc75f64ddffc95a0524c"
     },
     {
       "authority": "proposal",
@@ -48,10 +48,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "c262f7a9d682d0cc2f180030a5fb9afa89cc1964",
+      "source_head": "833beb517834ab27f3bfb10d2e53a4f4ce6f56f2",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "f0d56f1b335b0e4970f2e851ed82c4d29b22f916f58077719924b7f2d055aa22"
+      "work_key": "b82df781ac8d0a7c56d8b2b438de9132b9040fd54c9e4b7509e114ce6a9d3354"
     },
     {
       "authority": "proposal",
@@ -71,11 +71,13 @@
       "issue": 1,
       "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
       "repository": "footloose9/scientia-universalis",
-      "result_digests": [],
-      "source_head": "faed36e57b4bc82f292e17b91bf47c2f58c8204d",
-      "state": "review_required",
+      "result_digests": [
+        "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
+      ],
+      "source_head": "98e5eceea2b778c2b3b66d108c3a41251cffb5f6",
+      "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "f5724c1d993e88f264be00f40ce1eb9e76f926ff97ae6219cd2e06baa31a4d89"
+      "work_key": "c27b93d66ec793f9b09b10ec43b7e6e87709347f5132517be50ae4a9a5e0bb0b"
     }
   ]
 }
