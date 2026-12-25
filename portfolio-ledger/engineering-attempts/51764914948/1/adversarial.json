@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Verification evidence is not independent. The `verify` job runs candidate-controlled unittest code with write access to the receipt and regression log later uploaded as evidence. Reconstructing the reviewed tree in `publish` protects the published source, but it does not establish that the regression result is trustworthy. The workflow still sets `regression_job_success` for non-rebased publications. Capture the result in a trusted harness outside the candidate's writable environment and bind it to the exact base and tree before making that claim.",
+    "The rebase path publishes a different base and tree from the ones reviewed and tested. Publishing a draft for fresh qualification is reasonable, but the supplied context does not show a promotion gate that requires fresh review and native tests for the rebased revision, or that enforces the tested baseline at merge time. The new documentation says promotion currently accepts rebased receipts. Require those checks before promotion; a prior approval and a new CI dispatch are not substitutes.",
+    "The materializer inherits Git repository and index selectors. For example, an inherited `GIT_INDEX_FILE` can make both the final apply and `write-tree` readback succeed against an alternate index while leaving the requested checkout's normal index unstaged. `--show-prefix` does not verify index identity. Require the expected repository, worktree, and checkout index before mutation, and add a unittest that verifies redirected state is rejected without modifying the checkout."
+  ],
+  "proposal_sha256": "5027325c1c8528b6f0b9e43feae9de30d149f239626385635c7688ad14caa72e",
+  "base": "2885e8cb490c20abc367de1c604ba253fc94f128",
+  "response_id": "resp_0c46f7120566661f016b2e4293485087d1b6f58e2273b8ba00",
+  "usage": {
+    "input_tokens": 11619,
+    "input_tokens_details": {
+      "cache_write_tokens": 11536,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11536
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1840,
+    "output_tokens_details": {
+      "reasoning_tokens": 1527
+    },
+    "total_tokens": 13459
+  }
+}
