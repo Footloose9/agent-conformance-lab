@@ -116,6 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.destinations.outputs.token }}
           CENTRAL_TOKEN: ${{ github.token }}
+          COMPLETION_EVENT: ${{ toJSON(github.event.client_payload) }}
         run: |
           set -euo pipefail
           git fetch origin refs/heads/evidence/federated-census
@@ -134,7 +135,15 @@ jobs:
           done < <(jq -r '.[].workflow_runs[] | select(.conclusion == "success") | .id' <<< "$dispatch_runs")
           for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
-            runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?branch=main&status=completed&per_page=100") || continue
+            if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && "$(jq -r '.identity // empty' <<< "$COMPLETION_EVENT")" != "" ]]; then
+              [[ "$(jq -r .repository <<< "$COMPLETION_EVENT")" == "${repo,,}" ]] || continue
+              target=$(jq -r .run <<< "$COMPLETION_EVENT")
+              [[ "$target" =~ ^[0-9]+$ ]]
+              runs=$(gh api "repos/$repo/actions/runs/$target" | jq -c '[{workflow_runs:[.]}]')
+              jq -e --argjson event "$COMPLETION_EVENT" '.[0].workflow_runs[0] | .id == $event.run and .run_attempt == $event.attempt and .head_sha == $event.head and .head_branch == "main" and .path == ".github/workflows/portfolio-publication.yml" and .status == "completed"' <<< "$runs" >/dev/null
+            else
+              runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?branch=main&status=completed&per_page=100") || continue
+            fi
             while IFS= read -r row; do
               run=$(jq -r .id <<< "$row")
               attempt=$(jq -r .run_attempt <<< "$row")
