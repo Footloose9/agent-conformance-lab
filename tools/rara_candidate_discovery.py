@@ -19,6 +19,18 @@ def discover(fetch=get):
                 branch_name = branch["name"]
                 candidate = branch["commit"]["sha"]
                 role = next((role for prefix, role in (("evidence/", "evidence_ledger"), ("preservation/", "preserved_submission"), ("engineering/source-", "active_engineering"), ("rara/review-", "active_restoration"), ("rara/upstream-", "active_upstream")) if branch_name.startswith(prefix)), None)
+                if role and role.startswith("active_"):
+                    from urllib.parse import urlencode
+                    query = urlencode({"state":"all","head":"Footloose9:"+branch_name})
+                    reviews = pages(repo + "/pulls?" + query, fetch=fetch)
+                    exact = [pr for pr in reviews if pr["head"]["sha"] == candidate and pr["head"]["repo"] and pr["head"]["repo"]["full_name"].lower() == name]
+                    if not any(pr["state"] == "open" for pr in exact):
+                        comparison = fetch(repo + "/compare/" + head + "..." + candidate)
+                        disposition = "already_integrated" if comparison["ahead_by"] == 0 else "recovery_required"
+                        packet["observations"].append({"repository":name,"branch":branch_name,"candidate":candidate,"observed_head":head,"disposition":disposition,"reviews":[pr["number"] for pr in exact]})
+                        if disposition == "recovery_required":
+                            packet["candidates"].append({"repository":name,"baseline":comparison["merge_base_commit"]["sha"],"candidate":candidate,"branch":branch_name,"recovery_required":True})
+                        continue
                 if role:
                     packet["observations"].append({"repository": name, "branch": branch_name, "candidate": candidate, "observed_head": head, "disposition": role})
                     continue
