@@ -43,7 +43,8 @@ def publish(root, digest):
             def current():
                 return git("ls-remote", "origin", "HEAD").split()[0]
             if current() != d["base"]:
-                raise ValueError("stale baseline")
+                receipt.update(status="rediscovery_required", observed_head=current(), reason="stale_baseline")
+                return retain(root, receipt)
             git("checkout", "--detach", d["base"])
             git("apply", "--index", "-", input=raw)
             if git("write-tree") != d["tree"]:
@@ -59,7 +60,8 @@ def publish(root, digest):
                 revision = git("-c", "user.name=RaRa", "-c", "user.email=rara@users.noreply.github.com",
                                "commit-tree", d["tree"], "-p", d["base"], "-m", "RaRa restoration review " + digest)
                 if current() != d["base"]:
-                    raise ValueError("baseline changed")
+                    receipt.update(status="rediscovery_required", observed_head=current(), reason="baseline_changed")
+                    return retain(root, receipt)
                 git("push", "--force-with-lease=" + ref + ":", "origin", revision + ":" + ref)
             if git("ls-remote", "origin", ref).split()[0] != revision:
                 raise ValueError("publication readback mismatch")
@@ -105,7 +107,7 @@ def consume(root):
     root = Path(root)
     records = [(p.stem, load_retained(root, p.stem)) for p in sorted(root.glob("*.json"))]
     published = {v["publication_work"] for _, v in records
-                 if v.get("schema") == "portfolio-rara-publication-receipt.v1" and v.get("status") == "published"}
+                 if v.get("schema") == "portfolio-rara-publication-receipt.v1" and v.get("status") in ("published", "rediscovery_required")}
     for digest, value in records:
         if value.get("schema") == "portfolio-rara-publication-work.v1" and digest not in published:
             if os.environ.get("RARA_PUBLICATION_REPOSITORY") and value["dispatch"]["repository"] != os.environ["RARA_PUBLICATION_REPOSITORY"].lower():
