@@ -106,3 +106,9 @@
 !docs/evidence/openai-cloud-structural-r002/51704706486/restored-evaluation.json
 !docs/evidence/openai-cloud-structural-r002/51704706486/run-result.json
 !docs/evidence/openai-cloud-structural-r002/51704706486/trace-event.json
+
+!tools/
+!tools/acl62_compare.py
+!tools/test_acl62_compare.py
+!.github/workflows/assimilate-protocol-c013.yml
+!.github/workflows/paid-protocol-c013.yml
