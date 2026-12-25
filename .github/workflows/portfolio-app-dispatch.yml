@@ -32,6 +32,7 @@ jobs:
           owner: Footloose9
           repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis
           permission-actions: write
+          permission-contents: read
       - name: Deliver source event
         env:
           GH_TOKEN: ${{ steps.destination.outputs.token }}
@@ -50,8 +51,14 @@ jobs:
             [[ "$actual" =~ ^[0-9a-f]{40}$ ]]
             REVISION="$actual"
           fi
-          gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main
-          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" '{schema:"portfolio-native-dispatch.v1",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
+          dispatch=$(printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SOURCE" "$REVISION" | sha256sum | cut -d' ' -f1)
+          workflow=$(gh api "repos/Footloose9/$SOURCE/contents/.github/workflows/portfolio-publication.yml?ref=$REVISION" --jq .content | base64 -d)
+          if ! grep -q 'dispatch_id:' <<< "$workflow"; then
+            echo "::error::Destination causal receiver not yet deployed"
+            exit 1
+          fi
+          gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$REVISION"
+          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" '{dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v1",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
       - uses: actions/upload-artifact@v4
         with:
           name: native-dispatch
