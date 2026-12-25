@@ -13,7 +13,7 @@ on:
   repository_dispatch:
     types: [portfolio-state-change]
   workflow_run:
-    workflows: [Integration census]
+    workflows: [Integration census, Portfolio app dispatch]
     types: [completed]
   push:
     branches: ["main", "feat/portfolio-inference-provider-r001", "feat/portfolio-auto-dispatch-r001"]
