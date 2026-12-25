@@ -1,0 +1,43 @@
+name: Assimilate paid protocol C013
+on:
+  push:
+    branches: [feat/paid-protocol-c013]
+    paths: [.github/workflows/assimilate-protocol-c013.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  assimilate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          name: engineering-response
+          run-id: 51727095483
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Extract exact paid output and test
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          raw=json.loads(Path("recovered/engineering-response.json").read_text())
+          assert raw["status"]=="completed"
+          texts=[c["text"] for o in raw["output"] for c in o.get("content",[]) if c.get("type")=="output_text"]
+          assert len(texts)==1
+          result=json.loads(texts[0])
+          assert set(result["files"])=={"acl62_compare.py","test_acl62_compare.py"}
+          for name,lines in result["files"].items():
+              assert isinstance(lines,list) and all(isinstance(x,str) for x in lines)
+              path=Path("tools")/name
+              with path.open("x") as f:
+                  f.write("\n".join(lines)+"\n")
+          PY
+          python3 -m unittest discover -s tools -p test_acl62_compare.py
+      - name: Commit qualified implementation
+        # Exact paths admitted by repository publication policy.
+        run: |
+          git add tools/acl62_compare.py tools/test_acl62_compare.py
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Assimilate completed paid protocol comparator C013'
+          git push origin HEAD:feat/paid-protocol-c013
