@@ -1,4 +1,6 @@
 """Synthetic regression cases for isolated source materialization."""
+import os
+from unittest.mock import patch
 import subprocess
 import tempfile
 import unittest
@@ -51,6 +53,24 @@ class MaterializationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             materialize(proposal,self.root)
         self.assertEqual(self.git("status","--porcelain"),"")
+
+    def test_symlink_rejection_is_nonmutating(self):
+        proposal = {"base":self.base,"patch":"diff --git a/tools/link b/tools/link\nnew file mode 120000\n--- /dev/null\n+++ b/tools/link\n@@ -0,0 +1 @@\n+outside.txt\n"}
+        with self.assertRaises(ValueError):
+            materialize(proposal,self.root)
+        self.assertEqual(self.git("status","--porcelain"),"")
+
+    def test_ambient_git_index_is_ignored(self):
+        with patch.dict(os.environ, {"GIT_INDEX_FILE":str(self.root/"absent-index")}):
+            result = materialize(self.proposal("tools/a.txt"),self.root)
+        self.assertEqual(result["tree"],self.git("write-tree").strip())
+        self.assertFalse((self.root/"absent-index").exists())
+
+    def test_dirty_checkout_rejected(self):
+        (self.root/"tools/a.txt").write_text("uncommitted\n")
+        with self.assertRaises(ValueError):
+            materialize(self.proposal("tools/a.txt"),self.root)
+        self.assertEqual((self.root/"tools/a.txt").read_text(),"uncommitted\n")
 
 if __name__ == "__main__":
     unittest.main()
