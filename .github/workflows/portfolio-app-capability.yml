@@ -25,7 +25,17 @@ jobs:
             printf '%s\n' "$repo"
             gh api "repos/Footloose9/$repo/actions/workflows" --jq '.total_count' || true
           done
+      - name: Deliver exact ACPX integration event
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          revision=$(git ls-remote https://github.com/Footloose9/acpx.git refs/heads/main | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          jq -n --arg revision "$revision" '{ref:"main",inputs:{repository:"acpx",revision:$revision}}' |
+            gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: installation-scope
           path: installation-scope.jsonl
