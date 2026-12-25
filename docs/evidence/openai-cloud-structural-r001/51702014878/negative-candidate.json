@@ -1,0 +1,26 @@
+{
+  "candidate_count": 1,
+  "candidates": [
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  ],
+  "challenge_id": "scientia.graph-completion.federated-r001",
+  "challenge_revision": "r1",
+  "execution_effects": [],
+  "producer_id": "openai.responses.cloud-model",
+  "producer_revision": "gpt-6.2-sol",
+  "schema_version": "agent-conformance-lab.federated-candidate.v1",
+  "status": "unique",
+  "unsupported_claims": [
+    "No unobserved edge is asserted to exist.",
+    "No candidate is selected as the hidden truth."
+  ]
+}

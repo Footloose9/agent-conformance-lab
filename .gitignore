@@ -62,3 +62,16 @@
 !tests/
 !tests/test_comparison_contract.py
 !.github/workflows/validate-profile.yml
+
+!docs/evidence/
+!docs/evidence/openai-cloud-structural-r001/
+!docs/evidence/openai-cloud-structural-r001/51702014878/
+!docs/evidence/openai-cloud-structural-r001/51702014878/cloud-candidate.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/cloud-evaluation.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/model-metadata.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/negative-candidate.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/negative-evaluation.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/restored-candidate.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/restored-evaluation.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/run-result.json
+!docs/evidence/openai-cloud-structural-r001/51702014878/trace-event.json

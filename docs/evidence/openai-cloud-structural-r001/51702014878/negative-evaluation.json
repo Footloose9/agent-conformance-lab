@@ -1,0 +1,15 @@
+{
+  "accepted": false,
+  "challenge_id": "scientia.graph-completion.federated-r001",
+  "challenge_revision": "r1",
+  "evaluator_id": "independent.structural-completion-evaluator",
+  "evaluator_revision": "r1",
+  "expected_candidate_count": 4,
+  "expected_status": "ambiguous",
+  "reasons": [
+    "candidate set differs from independently recomputed set",
+    "status must be ambiguous"
+  ],
+  "schema_version": "agent-conformance-lab.federated-evaluation.v1",
+  "side_effects_observed": []
+}
