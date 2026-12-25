@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking: The second hunk for tools/portfolio_source_inference.py declares 15 new lines but contains 16. The workflow uses git apply --check --index without --recount, so the proposal cannot be materialized as submitted. Regenerate the diff.",
+    "The literal pathspec still matches descendants if the selected path is a directory in either external revision. A file-to-directory change can therefore put multiple files into external_delta, contrary to the one-component evidence limit. Compare the exact leaf entries or reject directory transitions, and add a regression test.",
+    "The destination inventory matches on names alone. It can select a Python-named symlink or submodule entry; git show then returns a symlink target as if it were source, or can fail on a missing submodule commit and make the whole inventory unavailable despite another valid candidate. Filter destination candidates to regular-file entries before selection and test the fallback.",
+    "Essential review context is missing: the full inference module and adversarial reviewer were not supplied. The excerpts do not establish how base is captured, whether the test's fetch mock matches the actual Git helper, or how untrusted external source and rights text are kept separate from instructions in the model request. Supply those files for review. The test uses unittest, and the patch was not executed."
+  ],
+  "proposal_sha256": "771c74c79f190092ae55c0df75190c405e625d092a9001fb13b5d7f7edcbe549",
+  "base": "4573e946aad8ab83411fdada82ddcd7deba1472d",
+  "response_id": "resp_0fbd1f2ac665ec74016b2e44295a3c87d1864c20eb10b69536",
+  "usage": {
+    "input_tokens": 10311,
+    "input_tokens_details": {
+      "cache_write_tokens": 10228,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10228
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1309,
+    "output_tokens_details": {
+      "reasoning_tokens": 1016
+    },
+    "total_tokens": 11620
+  }
+}
