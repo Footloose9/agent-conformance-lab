@@ -36,6 +36,7 @@ jobs:
           PY
           python3 -m unittest discover -s tools -p test_acl62_compare.py
       - name: Commit qualified implementation
+        # Exact paths admitted by repository publication policy.
         run: |
           git add tools/acl62_compare.py tools/test_acl62_compare.py
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Assimilate completed paid protocol comparator C013'
