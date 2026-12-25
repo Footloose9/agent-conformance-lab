@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The loader silently replaces invalid UTF-8 with U+FFFD before sending blobs for review. Valid Python files can declare a non-UTF-8 encoding, so the reviewer can receive altered source while the receipt still names the exact base. Honor Python source encoding declarations and fail explicitly on undecodable required inputs rather than silently substituting characters.",
+    "The context selection is broad where it should be selective and narrow where dependencies are known. Every Python file under tools/ and src/ is sent on every request, but the loader omits typed-temporal-dogfood.yml and validate-profile.yml, both explicitly dispatched by the supplied engineering workflow. Select context from the changed files and their actual dependencies, and report missing dependencies or provider-limit failures explicitly.",
+    "Essential review context is missing from the supplied evidence: the unchanged request construction, response parsing, and receipt-writing code in tools/portfolio_source_adversary.py. The new unittest assumes specific interfaces at all three points. Supply the exact-base remainder so those assumptions and the proposal digest binding can be checked."
+  ],
+  "proposal_sha256": "a85aba811019f2f4a7f5cb4b2f84b101b2af290c999c78613642da5a824c43c6",
+  "base": "e3b99f7268ed6d609818bea3ccd7d911bba19b1f",
+  "response_id": "resp_0cb397c024b4c841016b2e502453a887d1b31171bcd4067f2b",
+  "usage": {
+    "input_tokens": 10922,
+    "input_tokens_details": {
+      "cache_write_tokens": 10839,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10839
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 636,
+    "output_tokens_details": {
+      "reasoning_tokens": 395
+    },
+    "total_tokens": 11558
+  }
+}
