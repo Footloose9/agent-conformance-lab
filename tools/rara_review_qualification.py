@@ -59,6 +59,8 @@ def qualify(root):
                                 "patch_digest": work["patch_digest"],
                                 "required": "destination_native_ci",
                                 "authority": "review-only"}
+                            result["regression_dispatch"]["review_branch"] = "rara/review-" + path.stem
+                            result["regression_dispatch"]["work_digest"] = path.stem
                         else:
                             result["status"] = "patch_conflict"
                 if get(name + "/commits/" + meta["default_branch"])["sha"] != head:
