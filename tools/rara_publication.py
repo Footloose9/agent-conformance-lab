@@ -59,7 +59,7 @@ def publish(root, digest):
                                "commit-tree", d["tree"], "-p", d["base"], "-m", "RaRa restoration review " + digest)
                 if current() != d["base"]:
                     raise ValueError("baseline changed")
-                git("push", "origin", revision + ":" + ref)
+                git("push", "--force-with-lease=" + ref + ":", "origin", revision + ":" + ref)
             if git("ls-remote", "origin", ref).split()[0] != revision:
                 raise ValueError("publication readback mismatch")
             receipt.update(status="published", revision=revision)
@@ -67,5 +67,22 @@ def publish(root, digest):
         receipt.update(status="publication_failed", error_type=type(exc).__name__)
     return retain(root, receipt)
 
+def consume(root):
+    root = Path(root)
+    records = [(p.stem, load_retained(root, p.stem)) for p in sorted(root.glob("*.json"))]
+    published = {v["publication_work"] for _, v in records
+                 if v.get("schema") == "portfolio-rara-publication-receipt.v1" and v.get("status") == "published"}
+    for digest, value in records:
+        if value.get("schema") == "portfolio-rara-publication-work.v1" and digest not in published:
+            try:
+                print(publish(root, digest))
+            except Exception as exc:
+                retain(root, {"schema": "portfolio-rara-publication-receipt.v1",
+                    "publication_work": digest, "status": "publication_failed",
+                    "error_type": type(exc).__name__, "merge_authorized": False})
+
 if __name__ == "__main__":
-    print(publish(*sys.argv[1:]))
+    if len(sys.argv) == 2:
+        consume(sys.argv[1])
+    else:
+        print(publish(*sys.argv[1:]))
