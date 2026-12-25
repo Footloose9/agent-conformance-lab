@@ -20,6 +20,11 @@ def plan(discovery, queue, results):
     rows = []
     for work in discovery["work"]:
         repo, number = work["repository"], work["issue"]
+        meta = get(f"repos/{repo}")
+        head = get(f"repos/{repo}/commits/{meta['default_branch']}")["sha"]
+        if head != work["source_head"]:
+            rows.append({**work, "state": "rediscover"})
+            continue
         issue = get(f"repos/{repo}/issues/{number}")
         body = issue.get("body") or ""
         if issue.get("state") != "open" or hashlib.sha256(body.encode()).hexdigest() != work["issue_body_sha256"]:
@@ -35,7 +40,8 @@ def plan(discovery, queue, results):
         matches = sorted(set(known.get(digest, [])))
         rows.append({**work, "state": "reuse_advisory" if matches else "review_proposed",
                      "packet": packet, "packet_sha256": digest, "advisory_digests": matches,
-                     "source_revision_verified_by_advisory": False})
+                     "source_revision_verified_by_advisory": False,
+                     "execution_binding": hashlib.sha256(json.dumps([work["work_key"], digest], separators=(",", ":")).encode()).hexdigest()})
     return {"schema": "portfolio-dispatch-plan.v1", "work": rows}
 
 if __name__ == "__main__":
