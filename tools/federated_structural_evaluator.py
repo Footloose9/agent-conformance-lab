@@ -21,6 +21,8 @@ def normalized_edges(values: Any) -> set[tuple[int, int]]:
             raise ValueError("edge endpoints must be integers")
         if left >= right:
             raise ValueError("edge endpoints must be normalized")
+        if (left, right) in result:
+            raise ValueError("duplicate edge")
         result.add((left, right))
     return result
 
@@ -28,11 +30,15 @@ def normalized_edges(values: Any) -> set[tuple[int, int]]:
 def expected_candidates(challenge: dict[str, Any]) -> list[list[list[int]]]:
     semantics = challenge["semantics"]
     node_count = semantics["node_count"]
+    if type(node_count) is not int or node_count < 0:
+        raise ValueError("node_count must be a nonnegative integer")
     required = normalized_edges(semantics["required_edges"])
     forbidden = normalized_edges(semantics["forbidden_edges"])
     if required & forbidden:
         raise ValueError("required and forbidden observations overlap")
     possible = {(left, right) for left in range(node_count) for right in range(left + 1, node_count)}
+    if not (required | forbidden) <= possible:
+        raise ValueError("observation outside declared node universe")
     unknown = sorted(possible - required - forbidden)
     expected: list[list[list[int]]] = []
     for mask in range(1 << len(unknown)):
@@ -62,10 +68,16 @@ def main() -> int:
     if not isinstance(observed, list):
         reasons.append("candidate list is not an array")
     else:
-        canonical_observed = sorted(observed)
-        if canonical_observed != expected:
-            reasons.append("candidate set differs from independently recomputed set")
-        if len(observed) != candidate.get("candidate_count"):
+        try:
+            canonical_observed = sorted(
+                [[left, right] for left, right in sorted(normalized_edges(graph))]
+                for graph in observed
+            )
+            if canonical_observed != expected:
+                reasons.append("candidate set differs from independently recomputed set")
+        except ValueError as exc:
+            reasons.append("invalid candidate edges: " + str(exc))
+        if type(candidate.get("candidate_count")) is not int or len(observed) != candidate.get("candidate_count"):
             reasons.append("candidate_count does not match candidate list")
     expected_status = "unique" if len(expected) == 1 else "ambiguous"
     if candidate.get("status") != expected_status:
