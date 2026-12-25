@@ -46,7 +46,7 @@ def census(fetch=get, integrity_fetch=None):
                     observation=observe(config,fetch=integrity_fetch or (lambda path: fetch(path.removeprefix("/repos/Footloose9/"))))
                 except Exception as exc:
                     observation={"outcome":"observation_unavailable","error_type":type(exc).__name__}
-                entry["pull_requests"].append({"number":pr["number"],"head":sha,"base":pr["base"]["sha"],"draft":pr["draft"],"runs":[{"id":r["id"],"name":r["name"],"status":r["status"],"conclusion":r["conclusion"]} for r in runs if r["head_sha"]==sha],"qualification":"unestablished","integrity_spec":spec,"public_integrity":observation})
+                entry["pull_requests"].append({"number":pr["number"],"head":sha,"base":pr["base"]["sha"],"draft":pr["draft"],"runs":[{"id":r["id"],"name":r["name"],"status":r["status"],"conclusion":r["conclusion"],"head_sha":r["head_sha"],"workflow_id":r.get("workflow_id"),"run_attempt":r.get("run_attempt"),"repository_id":(r.get("repository") or {}).get("id"),"event":r.get("event"),"updated_at":r.get("updated_at")} for r in runs if r["head_sha"]==sha],"qualification":"unestablished","integrity_spec":spec,"public_integrity":observation})
             entry["complete"]=True
             entry["integrity_complete"]=all(p["public_integrity"]["outcome"]!="observation_unavailable" for p in entry["pull_requests"])
         except Exception as exc:
