@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "The dirty-checkout guard can miss a staged submodule deletion. `ls-files --stage -v` only inspects entries still in the index, and `git status --ignore-submodules=all` can suppress the deletion relative to HEAD. An unrelated authorized edit can then reach the real `git apply --index`; the tree mismatch is detected only after the checkout has been modified. Compare the staged index against the base with submodule changes visible before applying anything.",
+    "The Git wrapper leaves `core.ignoreStat` enabled when configured. Git can mark files updated by `git apply --index` as assume-unchanged, but the patch checks for hidden index entries only before applying. The materializer can therefore return a checkout in which later worktree edits are missed by the workflow's `git diff --exit-code` check. Override `core.ignoreStat=false` and recheck index flags after applying.",
+    "The publisher still bypasses preflight when the destination baseline changes. The old-base authorization does not establish that the rebased edit satisfies the mode and filter checks on the new base, yet the write-enabled job applies it directly. Keep draft publication separate from promotion, but run the same preflight against the exact new base before modifying the publisher checkout.",
+    "Publisher reconstruction proves the staged tree identity, not what the verification job tested. That job discovers tests from the candidate-controlled checkout, and its final tree and diff checks cannot establish that independent regression checks ran. The draft PR still describes the result as verified. Report the narrower result accurately and require trusted, revision-bound checks before treating it as regression evidence."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0c3473abf0f2da5d016b2e44ccc72887d28dfa719e12948715",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 11501,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11501
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 4085,
+    "output_tokens_details": {
+      "reasoning_tokens": 3731
+    },
+    "total_tokens": 15669
+  }
+}
