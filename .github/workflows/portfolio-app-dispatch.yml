@@ -32,7 +32,7 @@ jobs:
     concurrency:
       group: portfolio-delivery-${{ inputs.repository }}-${{ inputs.revision }}
       cancel-in-progress: false
-    if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile
+    if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -387,3 +387,43 @@ jobs:
             promotion.json
             promotion-activation.json
           if-no-files-found: ignore
+
+  rara-advisory:
+    if: (github.event_name == 'workflow_dispatch' && (inputs.reconcile || inputs.repository == 'clawmas-repository-archaeologist')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: portfolio-rara-advisory
+      cancel-in-progress: false
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: rara
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: clawmas-repository-archaeologist
+          permission-actions: write
+          permission-contents: read
+      - name: Recover and deliver RaRa advisory obligation
+        env:
+          GH_TOKEN: ${{ steps.rara.outputs.token }}
+          REQUESTED: ${{ inputs.revision }}
+          SOURCE: ${{ inputs.repository }}
+        run: |
+          set -euo pipefail
+          repo=Footloose9/clawmas-repository-archaeologist
+          revision=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
+          if [[ "$SOURCE" == clawmas-repository-archaeologist ]]; then test "$REQUESTED" = "$revision"; fi
+          ledger=$(git ls-remote https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census | cut -f1)
+          [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
+          dispatch=$(printf '%s\n' portfolio-rara-advisory.v1 "$repo" "$revision" "$ledger" | sha256sum | cut -d' ' -f1)
+          runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$revision&per_page=100")
+          run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
+          if [[ -z "$run" ]]; then
+            gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision"
+          fi
+          jq -n --arg repo "$repo" --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" '{schema:"portfolio-rara-advisory-dispatch.v1",repository:$repo,revision:$revision,observed_ledger:$ledger,dispatch_id:$dispatch,state:"accepted"}' > rara-dispatch.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rara-advisory-dispatch
+          path: rara-dispatch.json
