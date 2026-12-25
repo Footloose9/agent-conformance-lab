@@ -87,7 +87,7 @@ def build_index(source):
             }
     return candidates
 
-def project(source, destination, repository):
+def project(source, destination, repository, index=None):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve() or destination.resolve().is_relative_to(source.resolve()):
         raise ValueError("projection must be separate from source")
@@ -96,7 +96,13 @@ def project(source, destination, repository):
     repository = repository.casefold()
     if not re.fullmatch(r"footloose9/[a-z0-9_.-]+", repository):
         raise ValueError("invalid destination")
-    candidates = build_index(source)
+    if index is None:
+        candidates = build_index(source)
+    else:
+        expected = {p.stem for p in source.glob('*.json')}
+        if index.get('version') != 1 or set(index['entries']) != expected:
+            raise ValueError('index coverage mismatch')
+        candidates = {k:v for k,v in index['entries'].items() if v is not None}
     selected = {k for k, v in candidates.items()
                 if v["repository"].casefold() == repository}
     # Include scope-less failure receipts linked to selected work.
@@ -122,4 +128,25 @@ def project(source, destination, repository):
 
 if __name__ == "__main__":
     import sys
-    print(json.dumps(project(*sys.argv[1:]), sort_keys=True))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("source")
+    parser.add_argument("destination")
+    parser.add_argument("repository")
+    parser.add_argument("--git-root")
+    parser.add_argument("--revision")
+    parser.add_argument("--prefix", default="portfolio-ledger/census")
+    parser.add_argument("--previous-index")
+    parser.add_argument("--output-index")
+    args = parser.parse_args()
+    index = None
+    if args.git_root and args.revision:
+        previous = json.loads(Path(args.previous_index).read_text()) if args.previous_index else None
+        index = revision_index(args.source, args.git_root, args.revision, args.prefix, previous)
+    elif args.previous_index or args.output_index or args.git_root or args.revision:
+        parser.error("revision indexing requires both --git-root and --revision")
+    result = project(args.source, args.destination, args.repository, index)
+    if args.output_index:
+        from tools.reconciliation_store import canonical
+        Path(args.output_index).write_bytes(canonical(index))
+    print(json.dumps(result, sort_keys=True))
