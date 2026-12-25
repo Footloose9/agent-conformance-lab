@@ -137,6 +137,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -224,6 +225,18 @@ jobs:
               git -C "$RUNNER_TEMP/ledger" push origin "HEAD:$ledger_ref"
             fi
           fi
+      - name: Activate native CI on published revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          receipt=$(find "$RUNNER_TEMP/receipt" -name '*.json' -print -quit)
+          branch=$(jq -r .branch "$receipt")
+          revision=$(jq -r .revision "$receipt")
+          test "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$revision"
+          for workflow in typed-temporal-dogfood.yml integration-census.yml validate-profile.yml; do
+            gh workflow run "$workflow" --ref "$branch"
+          done
   retain-attempt:
     needs: [infer, adversarial, verify, publish]
     if: always() && needs.infer.result != 'skipped'
