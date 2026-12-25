@@ -9,6 +9,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      recover_intent:
+        description: Exact durable dispatch identity to recover
+        required: false
+        type: string
       reconcile:
         description: Recover existing promotion obligations
         type: boolean
@@ -54,8 +58,18 @@ jobs:
         id: closure
         env:
           SOURCE: ${{ inputs.repository }}
+          RECOVER: ${{ inputs.recover_intent }}
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
+          if [[ -n "$RECOVER" ]]; then
+            [[ "$RECOVER" =~ ^[0-9a-f]{64}$ ]]
+            git fetch origin "refs/heads/evidence/dispatch-intent/$RECOVER"
+            git show FETCH_HEAD:intent.json > "$RUNNER_TEMP/recovery.json"
+            jq -e --arg repo "Footloose9/$SOURCE" --arg revision "$REVISION" --arg id "$RECOVER" '.repository == $repo and .revision == $revision and .dispatch_id == $id and (.package_revision | test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/recovery.json"
+            echo "package=$(jq -r .package_revision "$RUNNER_TEMP/recovery.json")" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           case "$SOURCE" in
             acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;;
             *) exit 1 ;;
@@ -476,3 +490,46 @@ jobs:
             rara-dispatch.json
             rara-native-run.json
             rara-binding/native-binding.json
+
+  recover-intents:
+    if: (github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab
+          permission-actions: write
+      - name: Recover unresolved original packages
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          while read -r sha ref; do
+            [[ -n "$ref" ]] || continue
+            id=${ref##*/}
+            [[ "$id" =~ ^[0-9a-f]{64}$ ]]
+            git fetch origin "$ref"
+            git show FETCH_HEAD:intent.json > intent.json
+            repo=$(jq -r .repository intent.json)
+            revision=$(jq -r .revision intent.json)
+            source=${repo#Footloose9/}
+            case "$source" in acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;; *) exit 1 ;; esac
+            fulfilled=false
+            while read -r csha cref; do
+              [[ -n "$cref" ]] || continue
+              git fetch origin "$cref"
+              if git show FETCH_HEAD:completion.json | jq -e --arg id "$id" '.dispatch.dispatch_id == $id and .execution.conclusion == "success" and any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' >/dev/null; then fulfilled=true; break; fi
+            done < <(git ls-remote origin "refs/heads/evidence/dispatch-completion/$id/*")
+            if [[ "$fulfilled" == true ]]; then continue; fi
+            actual=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
+            if [[ "$actual" != "$revision" ]]; then
+              echo "::notice::Historical intent $id retained; destination advanced"
+              continue
+            fi
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-app-dispatch.yml/dispatches" -f ref=main -f "inputs[repository]=$source" -f "inputs[revision]=$revision" -f "inputs[recover_intent]=$id"
+          done < <(git ls-remote origin 'refs/heads/evidence/dispatch-intent/*')
