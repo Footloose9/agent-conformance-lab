@@ -1,0 +1,1 @@
+{"base": "65bef191f881cfa7b91d06ddfdbf12a8ac10fb33", "paths": ["docs/portfolio-materializer-effective-config.md", "tests/test_portfolio_materializer_effective_config.py", "tools/portfolio_source_materialization.py"], "regression_verified": false, "status": "materialized", "tree": "ac75536a0dfae99dd3cc5d412be15e51425717b1"}

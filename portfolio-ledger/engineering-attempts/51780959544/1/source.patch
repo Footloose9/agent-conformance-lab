@@ -1,0 +1,110 @@
+diff --git a/docs/portfolio-materializer-effective-config.md b/docs/portfolio-materializer-effective-config.md
+new file mode 100644
+index 0000000..150bb0f
+--- /dev/null
++++ b/docs/portfolio-materializer-effective-config.md
+@@ -0,0 +1,17 @@
++# Source materializer configuration boundary
++
++Does the existing conversion-filter restriction match the configuration Git
++uses? The offline regression tests require included and worktree-specific
++filter definitions to block a valid proposal without changing the index or
++guide. An unrelated configuration value mentioning `filter.` must not block it.
++
++Retained run 51780330081 identified this gap. The current materializer already
++quarantines proposal objects and promotes only reachable objects, so this change
++does not replay earlier object-store patches. Both hosted callers use the same
++materializer for original-base reconstruction. No current local issue or
++research work digest was supplied for this repair.
++
++The publisher's separate rebase apply is outside this guard. Promotion excludes
++rebased receipts, but accurate draft labeling and merge-time base enforcement
++remain open. Tree reconstruction is not independent regression evidence. Missed
++events, partial publication, and destination-local authority remain separate.
+diff --git a/tests/test_portfolio_materializer_effective_config.py b/tests/test_portfolio_materializer_effective_config.py
+new file mode 100644
+index 0000000..bc1d443
+--- /dev/null
++++ b/tests/test_portfolio_materializer_effective_config.py
+@@ -0,0 +1,64 @@
++import os
++import shutil
++import subprocess
++import tempfile
++import unittest
++from pathlib import Path
++
++from tools.portfolio_source_materialization import materialize
++
++
++@unittest.skipUnless(shutil.which("git"), "Git is required for materialization")
++class MaterializerEffectiveConfigTest(unittest.TestCase):
++    def setUp(self):
++        temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(temporary.cleanup)
++        self.root = Path(temporary.name)
++        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
++        self.git("init", "-q", "--template=", "--object-format=sha1")
++        self.guide = self.root / "docs/guide.txt"
++        self.guide.parent.mkdir()
++        self.guide.write_bytes(b"original guide\n")
++        self.git("add", "-f", "--", "docs/guide.txt")
++        self.git(
++            "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++            "-c", "commit.gpgsign=false", "commit", "-qm", "baseline",
++        )
++        base = self.git("rev-parse", "HEAD").decode("ascii").strip()
++        self.guide.write_bytes(b"revised guide\n")
++        patch = self.git("diff", "--binary", "--", "docs/guide.txt").decode("utf-8")
++        self.git("restore", "--worktree", "--", "docs/guide.txt")
++        self.proposal = {"base": base, "patch": patch}
++
++    def git(self, *args):
++        return subprocess.check_output(
++            ["git", "-C", str(self.root), *args], env=self.env,
++        )
++
++    def assert_rejected_without_staging(self):
++        index = self.root / ".git/index"
++        before = index.read_bytes()
++        with self.assertRaisesRegex(ValueError, "conversion filters require separate qualification"):
++            materialize(self.proposal, self.root)
++        self.assertEqual(index.read_bytes(), before)
++        self.assertEqual(self.guide.read_bytes(), b"original guide\n")
++
++    def test_included_filter_definition_is_rejected(self):
++        included = self.root / ".git/conversions.cfg"
++        included.write_bytes(b'[filter "fixture"]\n\trequired = true\n')
++        self.git("config", "include.path", "conversions.cfg")
++        self.assert_rejected_without_staging()
++
++    def test_worktree_filter_definition_is_rejected(self):
++        self.git("config", "extensions.worktreeConfig", "true")
++        self.git("config", "--worktree", "filter.fixture.required", "true")
++        self.assert_rejected_without_staging()
++
++    def test_unrelated_config_value_does_not_block_materialization(self):
++        self.git("config", "fixture.note", "filter.example is not configured")
++        receipt = materialize(self.proposal, self.root)
++        self.assertEqual(receipt["paths"], ["docs/guide.txt"])
++        self.assertEqual(receipt["tree"].encode("ascii"), self.git("write-tree").strip())
++        self.assertEqual(self.guide.read_bytes(), b"revised guide\n")
++        self.assertFalse(receipt["regression_verified"])
+diff --git a/tools/portfolio_source_materialization.py b/tools/portfolio_source_materialization.py
+index 625ab90..182b910 100644
+--- a/tools/portfolio_source_materialization.py
++++ b/tools/portfolio_source_materialization.py
+@@ -25,8 +25,10 @@ def materialize(proposal, checkout):
+         raise ValueError("stale base")
+     if any(row.startswith(b"160000 ") for row in git("ls-tree","-r","-z",base).split(b"\0")):
+         raise ValueError("submodule checkout requires separate qualification")
+-    if git("config","--local","--list").lower().find(b"filter.") >= 0:
+-        raise ValueError("local conversion filters require separate qualification")
++    # Inspect effective keys before status or checkout can use a conversion driver.
++    keys = git("config", "--includes", "--null", "--name-only", "--list").split(b"\0")
++    if any(key.startswith(b"filter.") for key in keys):
++        raise ValueError("conversion filters require separate qualification")
+     sparse = subprocess.run(["git", "-C", str(checkout), "config", "--bool", "--get", "core.sparseCheckout"], env=env, capture_output=True, check=False)
+     if sparse.returncode not in (0, 1) or sparse.stdout.strip() == b"true":
+         raise ValueError("sparse checkout requires separate qualification")
