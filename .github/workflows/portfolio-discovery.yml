@@ -1,0 +1,29 @@
+name: Portfolio discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/portfolio-discovery-r001", "main"]
+    paths: ["tools/portfolio_dispatch_plan.py", "tests/test_portfolio_dispatch_plan.py", "tools/portfolio_discovery.py", "tools/portfolio_work_reconciliation.py", "tests/test_portfolio_discovery.py", "tests/test_portfolio_work_reconciliation.py", ".github/workflows/portfolio-discovery.yml"]
+permissions:
+  contents: read
+  issues: read
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_portfolio_discovery.py
+      - run: python3 -m unittest discover -s tests -p test_portfolio_work_reconciliation.py
+      - run: python3 tools/portfolio_discovery.py > discovery.json
+      - run: python3 -m unittest discover -s tests -p test_portfolio_dispatch_plan.py
+      - run: python3 tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-ledger/results > dispatch-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-discovery
+          path: |
+            discovery.json
+            dispatch-plan.json
