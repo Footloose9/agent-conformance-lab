@@ -11,9 +11,17 @@ from tools.upstream_assimilation import trial
 def cycle(root):
     root = Path(root)
     seen = set()
+    def review(result, key):
+        if result["status"] != "clean":
+            return
+        raw = base64.b64decode(result["artifacts"]["merge.patch"], validate=True)
+        repo, base, revision = (result[k] for k in ("repository", "base", "revision"))
+        patch = retain(root, {"schema":"portfolio-rara-patch.v1","repository":repo,"target_revision":base,"source_revision":revision,"sha256":hashlib.sha256(raw).hexdigest(),"encoding":"base64","content":base64.b64encode(raw).decode(),"authority":"review-only"})
+        retain(root, {"schema":"portfolio-upstream-review-work.v1","repository":repo,"target_revision":base,"source_revision":revision,"tree":result["tree"],"patch_digest":patch,"receipt_digest":key,"required_checks":["destination_native_ci","diff_review"],"engineering_complete":False})
     for p in root.glob("*.json"):
         v = load_retained(root, p.stem)
         if v.get("schema") == "portfolio-upstream-trial.v1" and v.get("status") in ("clean", "conflict", "already_integrated"):
+            review(v, p.stem)
             seen.add((v["repository"], v["base"], v["revision"]))
     for name in REPOS:
         repo = "footloose9/" + name
@@ -33,12 +41,7 @@ def cycle(root):
                 result = trial(repo, parent["full_name"], base, revision, tmp)
                 result["artifacts"] = {p.name: base64.b64encode(p.read_bytes()).decode() for p in Path(tmp).iterdir() if p.name != "receipt.json"}
                 key = retain(root, result)
-                if result["status"] == "clean":
-                    raw = (Path(tmp) / "merge.patch").read_bytes()
-                    if not raw:
-                        continue
-                    patch = retain(root, {"schema":"portfolio-rara-patch.v1","repository":repo,"target_revision":base,"source_revision":revision,"sha256":hashlib.sha256(raw).hexdigest(),"encoding":"base64","content":base64.b64encode(raw).decode(),"authority":"review-only"})
-                    retain(root, {"schema":"portfolio-upstream-review-work.v1","repository":repo,"target_revision":base,"source_revision":revision,"tree":result["tree"],"patch_digest":patch,"receipt_digest":key,"required_checks":["destination_native_ci","diff_review"],"engineering_complete":False})
+                review(result, key)
         except Exception as exc:
             retain(root, {"schema":"portfolio-upstream-discovery-failure.v1","repository":repo,"error_type":type(exc).__name__})
 
