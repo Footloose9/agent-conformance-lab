@@ -153,6 +153,20 @@ def main():
                 local_research.append(entry)
             else:
                 remote_research.append(entry)
+    # Preserve stable work identities and distinguish prior investigation from adoption.
+    prior_research = {}
+    if recovery.is_dir():
+        for receipt in sorted(recovery.glob("*/*/receipt.json")):
+            record = json.loads(receipt.read_text(encoding="utf-8"))
+            if record.get("repository","").lower() != os.environ.get("GITHUB_REPOSITORY","").lower():
+                continue
+            proposal_path = receipt.parent / "source-proposal.json"
+            if not proposal_path.is_file():
+                continue
+            proposal_record = json.loads(proposal_path.read_text(encoding="utf-8"))
+            for digest in proposal_record.get("research_work_observed", []):
+                prior_research.setdefault(digest, []).append({"run":receipt.parent.parent.name,"attempt":receipt.parent.name,"stages":record.get("stages",{})})
+    task["prior_research_attempts"] = prior_research
     task["local_research_work"] = local_research
     task["remote_research_routing"] = remote_research
     task["objective"] += " Select local research work by relevance to the current mission; remote records are routing observations only. Cite work_digest in proposed research documentation to support later reconciliation."
@@ -190,6 +204,7 @@ def main():
     normalized = subprocess.run(["git","apply","--recount","--check","--index","-"],input=patch.encode(),capture_output=True)
     proposal["patch_preflight"] = {"applicable_with_recount": normalized.returncode == 0}
     proposal.update(base=base,work_identity=identity,response_id=result["id"],usage=result.get("usage"))
+    proposal["research_work_observed"] = [entry["work_digest"] for entry in local_research]
     Path("source-proposal.json").write_text(json.dumps(proposal,indent=2))
 
 if __name__=="__main__":
