@@ -77,3 +77,19 @@ Reuse incumbent repository workflows and native pull requests. Inference is an o
 Separate stable semantic obligation identity from revision-bound execution identity; reuse results only when relevant source, dependencies and verification assumptions remain applicable. Serialize conflicting publication operations, not independent repository engineering. Do not mistake concurrency controls for semantic deduplication.
 
 Priority: correct suspension semantics; activate deterministic source work through existing destination-native paths; reconcile semantic identities; address ACPX #17 and the other current repository obligations; verify and integrate substantive improvements. Qualify future providers without inference expenditure; prefer qualified zero-cost options, and require explicit owner authorization for resumption and any paid budget. Preserve the separate RaRa worker scope.
+
+## Owner-approved adversarial convergence plan — 2026-12-25
+
+For the current integration, the five active destinations are ACL, ACPX, Hyperfabric Evolution, Pro Se Legal Assistant and Scientia Universalis. Preserve the separately operated RaRa repository; do not modify it under this workstream. The inference suspension remains controlling.
+
+Replace repeated global batch consumption with destination-scoped, independently recoverable, evidence-bound work. Extend incumbent machinery rather than introducing another orchestrator.
+
+1. Project eligible destination work and its transitive content-addressed dependencies, including relevant publication and review receipts. Preserve the complete historical store; validate digest identity and projection coverage. Avoid transferring unrelated records.
+2. Persist individual work outcomes and recover partial attempts. Separate stable obligation identity, revision-bound execution identity and observed effects. Reuse valid outcomes; reconcile changed dependencies and classify failures without blindly repeating unchanged attempts.
+3. Close authenticated event delivery using incumbent GitHub App authority. Retain original event identity separately from current reconciliation revision; acknowledge durable consumption, not merely dispatch acceptance. Do not introduce periodic polling as the primary trigger or distribute credentials without authorization.
+4. Bind publication, native regression, independent review and merge observations to exact candidate and baseline. A successful workflow with failed work is not engineering completion. Preserve failures and do not reopen superseded or deliberately closed work without new eligibility.
+5. Demonstrate a substantive repository obligation through native discovery, execution, verification, integration, durable assimilation and subsequent event activation without conversational intervention.
+
+Execute independent productive work concurrently where resources permit. Retry publication only on qualifying observed state advancement; surface unchanged failures and conflicts. No arbitrary iteration ceilings, forced overwrites, historical deletion, local inference or autonomous model inference.
+
+Observed baseline: all five main branches contain or reference the corrected publication engine. Multiple hosted destination jobs retrieved the engine and full census but were interrupted by runner shutdown. Repeated full-store decoding is a verified source inefficiency, not a proven cause of shutdown. Permanent event delivery and end-to-end autonomous operation are not established. Measure actual transfer, execution and recovery outcomes before claiming repair.
