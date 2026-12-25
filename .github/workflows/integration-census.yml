@@ -43,7 +43,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p prior-census
-          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=success&per_page=100" --jq ".workflow_runs[] | select(.id < $GITHUB_RUN_ID and .head_branch == \"$GITHUB_HEAD_REF\") | .id" | head -n 1)
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=success&per_page=100" --jq ".workflow_runs[] | select(.id < $GITHUB_RUN_ID and .head_branch == \"$branch\") | .id" | head -n 1)
           if test -n "$run_id"; then
             gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-census
           fi
@@ -53,12 +54,13 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          from tools.reconciliation_store import load_retained, historical_census
+          from tools.reconciliation_store import load_retained, historical_census, retain
           from tools.census_lifecycle import reconcile
           root = Path("prior-census/reconciliation-evidence")
           history = []
           for path in sorted(root.glob("*.json")):
               record = load_retained(root, path.stem)
+              retain("reconciliation-evidence", record)
               if record.get("schema") == "retained-reconciliation-v1":
                   history.append(historical_census(root, path.stem))
           census = json.loads(Path("integration-census.json").read_text())
