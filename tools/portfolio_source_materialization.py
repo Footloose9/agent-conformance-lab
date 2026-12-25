@@ -18,11 +18,18 @@ def materialize(proposal, checkout):
     patch = proposal["patch"].encode()
     git("apply", "--check", "--index", "-", input=patch)
     git("apply", "--index", "-", input=patch)
-    paths = git("diff", "--cached", "--name-only", "-z").decode().split("\0")
+    paths = git("diff", "--cached", "--no-renames", "--name-only", "-z").decode().split("\0")
     paths = [p for p in paths if p]
     if not paths or any(not p.startswith(("tools/", "tests/", "src/", "docs/")) for p in paths):
         git("reset", "--hard", base)
         raise ValueError("proposal outside source scope")
+    # Reject special file modes and inspect both sides of every change.
+    raw = git("diff", "--cached", "--no-renames", "--raw", "-z").split(b"\0")
+    for header in raw[0:-1:2]:
+        modes = header.split()[:2]
+        if len(modes) != 2 or any(m.lstrip(b":") not in (b"000000", b"100644", b"100755") for m in modes):
+            git("reset", "--hard", base)
+            raise ValueError("unsupported source file mode")
     return {"base": base, "tree": git("write-tree").decode().strip(), "paths": paths, "status": "materialized", "regression_verified": False}
 
 if __name__ == "__main__":
