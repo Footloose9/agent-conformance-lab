@@ -1,0 +1,9 @@
+{
+  "event_type": "portfolio-state-change",
+  "client_payload": {
+    "repository": "Footloose9/pro-se-legal-assistant",
+    "revision": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+    "event": "push",
+    "run_id": "51803062250"
+  }
+}
