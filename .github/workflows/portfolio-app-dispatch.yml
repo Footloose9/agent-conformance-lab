@@ -252,7 +252,59 @@ jobs:
           run=$(jq -r .id native-completion.json)
           attempt=$(jq -r .run_attempt native-completion.json)
           gh api "repos/$repo/actions/runs/$run/attempts/$attempt/jobs" > native-jobs.json
-          jq -s '{schema:"portfolio-native-completion.v1",dispatch:.[0],execution:.[1],jobs:.[2].jobs}' native-dispatch.json native-completion.json native-jobs.json > "$RUNNER_TEMP/completion.json"
+          mkdir -p "$RUNNER_TEMP/effect-receipts"
+          gh run download "$run" --repo "$repo" --name native-engineering-receipts --dir "$RUNNER_TEMP/effect-receipts" || echo "::notice::No retained effect artifact"
+          git fetch origin "$(jq -r .package_revision native-dispatch.json)"
+          git show FETCH_HEAD:manifest.json > "$RUNNER_TEMP/effect-manifest.json"
+          python3 - "$RUNNER_TEMP/effect-receipts" "$RUNNER_TEMP/effect-manifest.json" "$repo" > "$RUNNER_TEMP/effect-qualification.json" <<'PY'
+          import json, sys, subprocess
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained
+          root = Path(sys.argv[1])
+          manifest = json.load(open(sys.argv[2]))
+          repo = sys.argv[3].lower()
+          rows = {p.stem:load_retained(root,p.stem) for p in root.glob("*.json")}
+          def api(path):
+              return json.loads(subprocess.check_output(["gh","api",path],text=True))
+          outcomes = []
+          for key in manifest["records"]:
+              work = rows.get(key)
+              if work is None:
+                  outcomes.append({"work":key,"state":"missing_record"})
+                  continue
+              schema = work.get("schema")
+              if schema not in ("portfolio-rara-publication-work.v1","portfolio-upstream-review-work.v1"):
+                  continue
+              verified = []
+              for pubkey,pub in rows.items():
+                  if pub.get("status") != "published" or pub.get("publication_work",pub.get("work")) != key:
+                      continue
+                  d = pub.get("dispatch",pub)
+                  if d.get("repository") != repo:
+                      continue
+                  for reviewkey,receipt in rows.items():
+                      if receipt.get("publication_receipt",receipt.get("publication")) != pubkey:
+                          continue
+                      review = receipt.get("review",{})
+                      if not isinstance(review.get("number"),int):
+                          continue
+                      pr = api(f"repos/{repo}/pulls/{review['number']}")
+                      revision = pub["revision"]
+                      base = d["base"]
+                      commit = api(f"repos/{repo}/git/commits/{revision}")
+                      parents = [p["sha"] for p in commit["parents"]]
+                      expected = [base] + ([d["source"]] if schema == "portfolio-upstream-review-work.v1" else [])
+                      if commit["tree"]["sha"] != d["tree"] or parents != expected:
+                          continue
+                      if pr["head"]["sha"] != revision or pr["head"]["repo"]["full_name"].lower() != repo or pr["base"]["repo"]["full_name"].lower() != repo:
+                          continue
+                      if not pr["merged"] and (pr["state"] != "open" or pr["base"]["sha"] != base):
+                          continue
+                      verified.append({"publication":pubkey,"review_receipt":reviewkey,"pr":pr["number"],"revision":revision,"tree":d["tree"],"merged":pr["merged"],"merge_commit":pr["merge_commit_sha"]})
+              outcomes.append({"work":key,"state":"publication_verified" if verified else "unresolved","evidence":verified})
+          print(json.dumps({"schema":"portfolio-effect-qualification.v1","repository":repo,"outcomes":outcomes,"publication_fulfilled":all(x["state"]=="publication_verified" for x in outcomes) and all(k in rows for k in manifest["records"])},sort_keys=True))
+          PY
+          jq -s '{schema:"portfolio-native-completion.v1",dispatch:.[0],execution:.[1],jobs:.[2].jobs,effects:.[3]}' native-dispatch.json native-completion.json native-jobs.json "$RUNNER_TEMP/effect-qualification.json" > "$RUNNER_TEMP/completion.json"
           blob=$(git hash-object -w "$RUNNER_TEMP/completion.json")
           tree=$(printf '100644 blob %s\tcompletion.json\n' "$blob" | git mktree)
           ref="refs/heads/evidence/dispatch-completion/$dispatch/$run/$attempt"
@@ -602,7 +654,7 @@ jobs:
             while read -r csha cref; do
               [[ -n "$cref" ]] || continue
               git fetch origin "$cref"
-              if git show FETCH_HEAD:completion.json | jq -e --arg id "$id" '.dispatch.dispatch_id == $id and .execution.conclusion == "success" and any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' >/dev/null; then fulfilled=true; break; fi
+              if git show FETCH_HEAD:completion.json | jq -e --arg id "$id" '.dispatch.dispatch_id == $id and .execution.conclusion == "success" and .effects.publication_fulfilled == true and any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' >/dev/null; then fulfilled=true; break; fi
             done < <(git ls-remote origin "refs/heads/evidence/dispatch-completion/$id/*")
             if [[ "$fulfilled" == true ]]; then continue; fi
             actual=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
