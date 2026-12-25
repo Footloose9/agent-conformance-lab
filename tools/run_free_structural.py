@@ -47,5 +47,16 @@ if __name__=="__main__":
     native.write_json(a.output/"model-metadata.json",meta)
     candidate.update(schema_version="agent-conformance-lab.federated-candidate.v1",producer_id="openrouter.chat.free",producer_revision=meta["returned_model"],challenge_id=challenge["challenge_id"],challenge_revision=challenge["challenge_revision"],execution_effects=[],unsupported_claims=[])
     native.write_json(a.output/"candidate.json",candidate)
-    result=native.evaluate(a.challenge,a.output/"candidate.json",a.output/"evaluation.json",False)
+    import subprocess, sys
+    completed=subprocess.run([sys.executable,"tools/federated_structural_evaluator.py","--challenge",str(a.challenge),"--candidate",str(a.output/"candidate.json"),"--output",str(a.output/"evaluation.json")],capture_output=True,text=True)
+    result=json.loads((a.output/"evaluation.json").read_text())
+    native.write_json(a.output/"outcome.json",{"accepted":result["accepted"],"evaluator_exit_code":completed.returncode,"model":meta["returned_model"],"usage":meta["usage"]})
+    if not result["accepted"] or completed.returncode != 0:
+        raise SystemExit("Candidate rejected; evidence retained")
+    negative=dict(candidate)
+    negative["status"]="unique" if candidate["status"]=="ambiguous" else "ambiguous"
+    native.write_json(a.output/"negative-candidate.json",negative)
+    rejected=native.evaluate(a.challenge,a.output/"negative-candidate.json",a.output/"negative-evaluation.json",True)
+    if rejected["accepted"]:
+        raise RuntimeError("negative control accepted")
     print(json.dumps({"model":meta["returned_model"],"usage":meta["usage"],"accepted":result["accepted"]}))
