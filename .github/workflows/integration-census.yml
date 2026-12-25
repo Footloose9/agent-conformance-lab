@@ -168,10 +168,9 @@ jobs:
           git -C ../census-ledger reset --hard HEAD
           python3 - <<'PY'
           from pathlib import Path
-          from tools.reconciliation_store import load_retained, retain
-          root = Path("census-import/reconciliation-evidence")
-          for p in root.glob("*.json"):
-              retain("../census-ledger/portfolio-ledger/census", load_retained(root, p.stem))
+          from tools.reconciliation_store import import_retained
+          result = import_retained("census-import/reconciliation-evidence", "../census-ledger/portfolio-ledger/census")
+          print("Imported:", len(result["imported"]), "Reused:", len(result["reused"]))
           PY
           cd ../census-ledger
           git add -f -- portfolio-ledger/census
