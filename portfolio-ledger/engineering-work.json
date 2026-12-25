@@ -13,8 +13,69 @@
       "engineering_complete": false,
       "engineering_key": "b99bcd67e6b5a4d8c85c499d804de29f57f7a0c3c72cedbf71df9eaa313bf94b",
       "execution_binding": "7d5af6603f7d960f19aa0406a382ee2269345102f7eaf772f7cf4399a4e558b7",
-      "federation_context": [],
-      "historical_restoration_context": [],
+      "federation_context": [
+        {
+          "authority": "observation",
+          "next_action": "reconcile_engineering_work",
+          "origin_run_id": "51783643697",
+          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
+          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
+        }
+      ],
+      "historical_restoration_context": [
+        {
+          "action": "verify_successor_behavior_not_replay",
+          "authority": "historical_observation",
+          "candidate": "SDK 2.7.0",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "superseded",
+          "reported_successors": [
+            "upstream #1045",
+            "upstream #1124"
+          ],
+          "repository": "acpx"
+        },
+        {
+          "action": "verify_successor_behavior_not_replay",
+          "authority": "historical_observation",
+          "candidate": "development-f97df933f4",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "superseded",
+          "reported_successors": [
+            "upstream #1045",
+            "upstream #1124"
+          ],
+          "repository": "acpx"
+        },
+        {
+          "action": "verify_successor_behavior_not_replay",
+          "authority": "historical_observation",
+          "candidate": "production-a22bb93b48",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "superseded",
+          "reported_successors": [
+            "upstream #1045",
+            "upstream #1124"
+          ],
+          "repository": "acpx"
+        },
+        {
+          "action": "verify_successor_behavior_not_replay",
+          "authority": "historical_observation",
+          "candidate": "fix/acpx-1005-preserve-config-values",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "superseded",
+          "reported_successors": [
+            "upstream #1045",
+            "upstream #1124"
+          ],
+          "repository": "acpx"
+        }
+      ],
       "issue": 17,
       "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
       "repository": "footloose9/acpx",
@@ -38,10 +99,35 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "6255ed219e42698841a1a85b4161a25cb66f5d50fd62c5c21b7808446bd073d7",
-      "execution_binding": "305da8af54bf0b2afaf1f5d12db15e7620b1f90c01b575be958592b5793f8ddd",
+      "engineering_key": "761a53c71a5dc8694962a7ddb5b52cd59abe9665fb06c639ff130e00221f8237",
+      "execution_binding": "7e4c5aba59f6d25c7acc811213bc4c24ede084c3efba8008f03b994a19d94623",
       "federation_context": [],
-      "historical_restoration_context": [],
+      "historical_restoration_context": [
+        {
+          "action": "verify_current_retention_not_replay",
+          "authority": "historical_observation",
+          "candidate": "docs/agent-conformance-mission",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "integrated",
+          "merge_sha": "9948259c756f49ecb8b088739ec159ac4a462440",
+          "merge_verified": true,
+          "pr": 3,
+          "repository": "agent-conformance-lab"
+        },
+        {
+          "action": "verify_current_retention_not_replay",
+          "authority": "historical_observation",
+          "candidate": "feat/public-research-website-r001",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "integrated",
+          "merge_sha": "4b30677f6e1d8f5480cbc830cfcc93382162f84b",
+          "merge_verified": true,
+          "pr": 4,
+          "repository": "agent-conformance-lab"
+        }
+      ],
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
@@ -51,9 +137,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "88611e35a56921cc3406cba9bcc319d8b7ed0c7d",
+      "source_head": "e5c89fa2cbc6710c60b3784f85cc9cae27542210",
       "state": "source_discovery_required",
-      "work_key": "3caac18747eb1df092e6855f8d7980b603520163ad2baa978c7bfc792cdf40d6"
+      "work_key": "cd2e0a92671c4e00d82c39f188f50e4f512dc747778d835d31e72247673edf40"
     },
     {
       "advisory_receipts": [
@@ -67,7 +153,15 @@
       "engineering_complete": false,
       "engineering_key": "25a01de073781e491c1a73a10fe7d864b5a4aa691ca324fc14d5938dbd8ad427",
       "execution_binding": "075305c70c8c4d715fd07de81ddaee40edac78d3d29cf6922312a1730c61feea",
-      "federation_context": [],
+      "federation_context": [
+        {
+          "authority": "observation",
+          "next_action": "observe_destination",
+          "origin_run_id": "51783643697",
+          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
+          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
+        }
+      ],
       "historical_restoration_context": [],
       "issue": 12,
       "issue_body_sha256": "b1bacb6d885d306553cf4452f082be7abdfa5c1957ada01440926524aa43de1c",
@@ -94,7 +188,15 @@
       "engineering_complete": false,
       "engineering_key": "bf5ba69a51eea5cb245fe83798b301e4026fa7bfe34203d6f47f8c7abca551f8",
       "execution_binding": "940292211d21c40a0c057ae1bb3caa41e3a1ee2171dbd6296146bfce787384fb",
-      "federation_context": [],
+      "federation_context": [
+        {
+          "authority": "observation",
+          "next_action": "reconcile_engineering_work",
+          "origin_run_id": "51783643697",
+          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
+          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
+        }
+      ],
       "historical_restoration_context": [],
       "issue": 144,
       "issue_body_sha256": "ae291bd80415d889bff704f419c229b5ed5ad6cf70417e84e054ab14b8e6ecef",
@@ -121,8 +223,29 @@
       "engineering_complete": false,
       "engineering_key": "18b54bc15c0f8eb080b973bd3234df118a78a533168a86f2fabfab9e4a9cc202",
       "execution_binding": "e0683a81a405ca81561a1d98dfcc4a405c396d6b208c48b848e1da61649d004f",
-      "federation_context": [],
-      "historical_restoration_context": [],
+      "federation_context": [
+        {
+          "authority": "observation",
+          "next_action": "reconcile_engineering_work",
+          "origin_run_id": "51783643697",
+          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
+          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
+        }
+      ],
+      "historical_restoration_context": [
+        {
+          "action": "verify_current_retention_not_replay",
+          "authority": "historical_observation",
+          "candidate": "research/r011-temporal-source-lineage",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "integrated",
+          "merge_sha": "fb0a22b26d5fb1397869b338fb0a5ba895dca458",
+          "merge_verified": true,
+          "pr": 20,
+          "repository": "pro-se-legal-assistant"
+        }
+      ],
       "issue": 5,
       "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
       "repository": "footloose9/pro-se-legal-assistant",
@@ -148,7 +271,15 @@
       "engineering_complete": false,
       "engineering_key": "ecb550a37a453c28dd305a3b6b1440b61ac293ed4f1652c8d07dfffe636d10ee",
       "execution_binding": "3df0ce0a84f78016b8549d44e88371ac57ef0a827cdbc94e0f7dd72354537634",
-      "federation_context": [],
+      "federation_context": [
+        {
+          "authority": "observation",
+          "next_action": "reconcile_engineering_work",
+          "origin_run_id": "51783643697",
+          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
+          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
+        }
+      ],
       "historical_restoration_context": [],
       "issue": 1,
       "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
