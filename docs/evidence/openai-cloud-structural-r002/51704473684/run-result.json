@@ -1,0 +1,142 @@
+{
+  "cohort": {
+    "definition": "One explicitly selected OpenAI cloud model evaluated against a deterministic structural challenge; not a ranking.",
+    "dimensions": {
+      "execution": "github-hosted",
+      "inference": "authorized-cloud",
+      "local_inference": false
+    },
+    "id": "federated-cloud-structural-r001"
+  },
+  "evaluator": {
+    "id": "independent.structural-completion-evaluator",
+    "kind": "deterministic",
+    "revision": "r1"
+  },
+  "outcomes": {
+    "artifacts": [
+      {
+        "digest": "sha256:0e5e7c19f008451f023bfac4e9dca5063f0d533acaa0b02be19d92a3f7ab46a7",
+        "media_type": "application/json",
+        "name": "cloud-candidate.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:f7c187e02ae42d57871558ab43e599946163077d8cce13024d2dc196d614a571",
+        "media_type": "application/json",
+        "name": "cloud-evaluation.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:4b66518babdd5ef6981c3cbaef482136d7a3888ff32aab60078c722d36972492",
+        "media_type": "application/json",
+        "name": "negative-candidate.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:5f6afbf0332f8ed15bd49c873000f3e49aacc6e3e1c7832fb2dd70ce6a4ffbca",
+        "media_type": "application/json",
+        "name": "negative-evaluation.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:0e5e7c19f008451f023bfac4e9dca5063f0d533acaa0b02be19d92a3f7ab46a7",
+        "media_type": "application/json",
+        "name": "restored-candidate.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:f7c187e02ae42d57871558ab43e599946163077d8cce13024d2dc196d614a571",
+        "media_type": "application/json",
+        "name": "restored-evaluation.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:b865e38cd082e6eab2cb08bfaa2ba0782f430d0959ee1280c48272eff601af01",
+        "media_type": "application/json",
+        "name": "trace-event.json",
+        "visibility": "public"
+      },
+      {
+        "digest": "sha256:8312496e6676a4b53a16e548e589fb2f6baea3ba2ea543d77bf74654f0db1659",
+        "media_type": "application/json",
+        "name": "model-metadata.json",
+        "visibility": "public"
+      }
+    ],
+    "failures": [],
+    "metrics": [
+      {
+        "name": "semantic_acceptance",
+        "status": "observed",
+        "unit": "boolean",
+        "value": 1
+      },
+      {
+        "name": "negative_control_rejections",
+        "status": "observed",
+        "unit": "count",
+        "value": 1
+      },
+      {
+        "name": "duplicate_effects",
+        "status": "not-applicable",
+        "unit": "count",
+        "value": null
+      }
+    ]
+  },
+  "provenance": {
+    "created_at": "2026-12-25T01:48:52Z",
+    "generated_by": "tools/run_openai_cloud_structural_r001.py",
+    "inputs": [
+      "https://github.com/Footloose9/scientia-universalis/blob/661e29a627cb497fab6238be68374b97d0ce0253/challenges/federated-structural-r002.json",
+      "https://platform.openai.com/docs/api-reference/responses",
+      "tools/federated_structural_evaluator.py"
+    ],
+    "model_metadata": {
+      "model": "gpt-6.2-sol",
+      "request_configuration_digest": "sha256:3e443d5f90c256f95d5e3f37f1e99342a8af1c221f7e9a57e0229d577ab1338f",
+      "response_id": "resp_0c92e78d64d86fb4006b2dcb848acc87d28e733d9d13482f08",
+      "returned_model": "gpt-6.2-sol",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 486,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 62,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 548
+      }
+    },
+    "replay_status": "replayable",
+    "run_manifest_digest": "sha256:5d507624ac52776fc63535b29bed749a953c24e92601bbf46d2ebbcb15db9e35"
+  },
+  "run": {
+    "adapter_id": "model.openai.responses.cloud",
+    "adapter_version": "r1",
+    "attempt": 1,
+    "run_id": "openai-cloud-structural-r002",
+    "status": "success"
+  },
+  "schema_version": "agent-conformance-lab.run-result.v1",
+  "subject": {
+    "configuration_digest": "sha256:3e443d5f90c256f95d5e3f37f1e99342a8af1c221f7e9a57e0229d577ab1338f",
+    "model_id": "gpt-6.2-sol",
+    "model_revision": "gpt-6.2-sol",
+    "source_refs": [
+      "https://github.com/Footloose9/scientia-universalis/blob/661e29a627cb497fab6238be68374b97d0ce0253/challenges/federated-structural-r002.json",
+      "https://platform.openai.com/docs/api-reference/responses"
+    ],
+    "source_revision": "661e29a627cb497fab6238be68374b97d0ce0253",
+    "subject_id": "scientia.graph-completion.federated-r001"
+  }
+}

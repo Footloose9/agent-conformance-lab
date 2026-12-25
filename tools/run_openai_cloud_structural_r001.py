@@ -111,6 +111,8 @@ def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, 
     candidate = json.loads(text)
     metadata = {
         "model": model,
+        "returned_model": raw.get("model"),
+        "request_configuration_digest": "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest(),
         "response_id": raw.get("id"),
         "status": raw.get("status"),
         "usage": raw.get("usage", {})
@@ -138,6 +140,7 @@ def main() -> int:
     parser.add_argument("--challenge", type=Path, required=True)
     parser.add_argument("--scientia-revision", required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--run-id", default="openai-cloud-structural-r001")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -145,17 +148,18 @@ def main() -> int:
     created_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     events = [
         {
-            "event_id": "evt-001", "sequence": 1, "kind": "run-start", "timestamp": created_at,
+            "event_id": "evt-001", "sequence": 1, "kind": "run-start", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "status": "observed", "actor": {"kind": "runner", "id": "github-hosted", "version": "r1"},
             "visibility": "public", "data": {"scientia_revision": args.scientia_revision, "model": args.model}
         },
         {
-            "event_id": "evt-002", "sequence": 2, "kind": "model-request", "timestamp": created_at,
+            "event_id": "evt-002", "sequence": 2, "kind": "model-request", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "status": "emitted", "actor": {"kind": "model", "id": args.model, "version": "cloud"},
             "visibility": "public", "data": {"api": "Responses", "structured_output": True, "raw_input": "excluded"}
         }
     ]
     candidate, metadata = call_responses(args.model, challenge)
+    write_json(args.output / "model-metadata.json", metadata)
     candidate.update({
         "schema_version": "agent-conformance-lab.federated-candidate.v1",
         "producer_id": "openai.responses.cloud-model",
@@ -169,7 +173,7 @@ def main() -> int:
         ]
     })
     events.append({
-        "event_id": "evt-003", "sequence": 3, "kind": "model-response", "timestamp": created_at,
+        "event_id": "evt-003", "sequence": 3, "kind": "model-response", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "observed", "actor": {"kind": "model", "id": args.model, "version": "cloud"},
         "visibility": "public", "data": {
             "response_id": metadata.get("response_id"),
@@ -184,15 +188,18 @@ def main() -> int:
     evaluation_path = args.output / "cloud-evaluation.json"
     accepted = evaluate(args.challenge, candidate_path, evaluation_path, False)
     events.append({
-        "event_id": "evt-004", "sequence": 4, "kind": "scorer-result", "timestamp": created_at,
+        "event_id": "evt-004", "sequence": 4, "kind": "scorer-result", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "observed", "actor": {"kind": "evaluator", "id": "independent.structural-completion-evaluator", "version": "r1"},
         "visibility": "public", "data": {"accepted": accepted["accepted"], "candidate_count": accepted["expected_candidate_count"]}
     })
 
     negative = dict(candidate)
-    negative["status"] = "unique"
-    negative["candidate_count"] = 1
-    negative["candidates"] = candidate["candidates"][:1]
+    if challenge["semantics"]["expected_status"] == "ambiguous":
+        negative["status"] = "unique"
+        negative["candidate_count"] = 1
+        negative["candidates"] = candidate["candidates"][:1]
+    else:
+        negative["status"] = "ambiguous"
     negative_path = args.output / "negative-candidate.json"
     write_json(negative_path, negative)
     negative_eval_path = args.output / "negative-evaluation.json"
@@ -200,7 +207,7 @@ def main() -> int:
     if rejected["accepted"]:
         raise RuntimeError("negative control was accepted")
     events.append({
-        "event_id": "evt-005", "sequence": 5, "kind": "failure", "timestamp": created_at,
+        "event_id": "evt-005", "sequence": 5, "kind": "failure", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "failed", "actor": {"kind": "evaluator", "id": "independent.structural-completion-evaluator", "version": "r1"},
         "visibility": "public", "data": {"case": "negative-control", "classification": "task", "expected": True}
     })
@@ -212,24 +219,24 @@ def main() -> int:
     if not restored["accepted"]:
         raise RuntimeError("restored cloud result was not accepted")
     events.append({
-        "event_id": "evt-006", "sequence": 6, "kind": "scorer-result", "timestamp": created_at,
+        "event_id": "evt-006", "sequence": 6, "kind": "scorer-result", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "observed", "actor": {"kind": "evaluator", "id": "independent.structural-completion-evaluator", "version": "r1"},
         "visibility": "public", "data": {"case": "restored", "accepted": True}
     })
     events.append({
-        "event_id": "evt-007", "sequence": 7, "kind": "run-end", "timestamp": created_at,
+        "event_id": "evt-007", "sequence": 7, "kind": "run-end", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "observed", "actor": {"kind": "runner", "id": "github-hosted", "version": "r1"},
         "visibility": "public", "data": {"status": "success", "local_inference": False, "paid_inference": True}
     })
 
-    challenge_url = "https://github.com/Footloose9/scientia-universalis/blob/" + args.scientia_revision + "/challenges/federated-structural-r001.json"
+    challenge_url = "https://github.com/Footloose9/scientia-universalis/blob/" + args.scientia_revision + "/challenges/" + args.challenge.name
     source_refs = [challenge_url, "https://platform.openai.com/docs/api-reference/responses"]
     trace_path = args.output / "trace-event.json"
     write_json(trace_path, {
         "schema_version": "agent-conformance-lab.trace-event.v1",
         "trace": {
-            "trace_id": "openai-cloud-structural-r001",
-            "run_id": "openai-cloud-structural-r001",
+            "trace_id": args.run_id,
+            "run_id": args.run_id,
             "publication_status": "public-sanitized",
             "redaction_policy": "Raw prompts, raw model output, credentials, and private paths are excluded."
         },
@@ -238,7 +245,7 @@ def main() -> int:
     result = {
         "schema_version": "agent-conformance-lab.run-result.v1",
         "run": {
-            "run_id": "openai-cloud-structural-r001",
+            "run_id": args.run_id,
             "adapter_id": "model.openai.responses.cloud",
             "adapter_version": "r1",
             "status": "success",
@@ -250,7 +257,7 @@ def main() -> int:
             "source_refs": source_refs,
             "model_id": args.model,
             "model_revision": args.model,
-            "configuration_digest": digest(args.challenge)
+            "configuration_digest": metadata["request_configuration_digest"]
         },
         "cohort": {
             "id": "federated-cloud-structural-r001",
@@ -290,7 +297,7 @@ def main() -> int:
         "media_type": "application/json", "visibility": "public"
     })
     write_json(args.output / "run-result.json", result)
-    print("OPENAI CLOUD STRUCTURAL R001 PASS: evaluator accepted cloud result and rejected negative control")
+    print(f"OPENAI CLOUD STRUCTURAL PASS ({args.run_id}): evaluator accepted cloud result and rejected negative control")
     return 0
 
 

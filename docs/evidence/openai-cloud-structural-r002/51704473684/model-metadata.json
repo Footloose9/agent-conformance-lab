@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.2-sol",
+  "request_configuration_digest": "sha256:3e443d5f90c256f95d5e3f37f1e99342a8af1c221f7e9a57e0229d577ab1338f",
+  "response_id": "resp_0c92e78d64d86fb4006b2dcb848acc87d28e733d9d13482f08",
+  "returned_model": "gpt-6.2-sol",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 486,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 62,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 548
+  }
+}
