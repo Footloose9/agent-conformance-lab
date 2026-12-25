@@ -347,9 +347,19 @@ jobs:
                           continue
                       if not pr["merged"] and (pr["state"] != "open" or pr["base"]["sha"] != base):
                           continue
-                      verified.append({"publication":pubkey,"review_receipt":reviewkey,"pr":pr["number"],"revision":revision,"tree":d["tree"],"merged":pr["merged"],"merge_commit":pr["merge_commit_sha"]})
-              outcomes.append({"work":key,"state":"publication_verified" if verified else "unresolved","evidence":verified})
-          print(json.dumps({"schema":"portfolio-effect-qualification.v1","repository":repo,"outcomes":outcomes,"publication_fulfilled":all(x["state"]=="publication_verified" for x in outcomes) and all(k in rows for k in manifest["records"])},sort_keys=True))
+                      merge_proof = None
+                      if pr["merged"]:
+                          merge = pr["merge_commit_sha"]
+                          main = api(f"repos/{repo}/git/ref/heads/main")["object"]["sha"]
+                          mc = api(f"repos/{repo}/git/commits/{merge}")
+                          mp = [p["sha"] for p in mc["parents"]]
+                          ancestry = api(f"repos/{repo}/compare/{merge}...{main}")
+                          candidate = api(f"repos/{repo}/compare/{revision}...{merge}")
+                          if pr["base"]["ref"] == "main" and ancestry["status"] in ("identical","ahead") and candidate["status"] in ("identical","ahead") and (revision in mp or merge == revision):
+                              merge_proof = {"merge_commit":merge,"merge_tree":mc["tree"]["sha"],"parents":mp,"observed_main":main,"candidate":revision,"state":"integrated"}
+                      verified.append({"publication":pubkey,"review_receipt":reviewkey,"pr":pr["number"],"revision":revision,"tree":d["tree"],"merged":pr["merged"],"merge_commit":pr["merge_commit_sha"],"integration":merge_proof})
+              outcomes.append({"work":key,"state":"publication_verified" if verified else "unresolved","integration_state":"integrated" if any(v["integration"] for v in verified) else "not_established","evidence":verified})
+          print(json.dumps({"schema":"portfolio-effect-qualification.v1","repository":repo,"outcomes":outcomes,"integration_fulfilled":bool(outcomes) and all(x.get("integration_state")=="integrated" for x in outcomes) and all(k in rows for k in manifest["records"]),"publication_fulfilled":all(x["state"]=="publication_verified" for x in outcomes) and all(k in rows for k in manifest["records"])},sort_keys=True))
           PY
           jq -s '{schema:"portfolio-native-completion.v1",dispatch:.[0],execution:.[1],jobs:.[2].jobs,effects:.[3]}' native-dispatch.json native-completion.json native-jobs.json "$RUNNER_TEMP/effect-qualification.json" > "$RUNNER_TEMP/completion.json"
           blob=$(git hash-object -w "$RUNNER_TEMP/completion.json")
