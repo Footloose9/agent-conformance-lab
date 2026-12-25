@@ -54,3 +54,12 @@ The six public repositories define authorized development destinations, not disc
 ## Transport separation and provider availability
 
 Use native Git object and ref transport for source, history, revision comparisons, durable evidence and synchronization wherever sufficient. Use GitHub service APIs for service-specific metadata, issues, pull requests, Actions administration and otherwise unavailable artifacts. Use OpenAI inference for substantive intelligence. Do not make independent inference or local deterministic processing contingent on unrelated GitHub metadata requests. Preserve incomplete service observations and reconcile them when available; honor provider rate limits and retry guidance. Reuse retained immutable evidence and avoid repeated service queries for unchanged identities. Never substitute missing authorization or verification with assumed success.
+
+## Core convergence reconciliation — 2026-12-25
+
+Owner direction: use incumbent hosted API inference and native GitHub execution to reconcile cross-repository dispatch, autonomous correction, ecosystem assimilation and end-to-end convergence. Continue productive engineering concurrently. Treat convergence as an observed outcome, not an assumed consequence.
+
+- Dispatch: qualify existing GitHub application identity and repository-scoped permissions; deliver revision-bound events, retain failures and reconcile undelivered events. OpenAI inference may reason about failures but does not substitute for GitHub authentication.
+- Correction: consume retained rejected proposals and adversarial findings before new inference; isolate Git hooks, filters, replacement refs and submodule effects; keep trusted verification outside candidate-controlled execution. Require exact reviewed revision and baseline at promotion; requalification follows substantive changes.
+- Assimilation: discover connected upstreams, forks, dependencies and research; qualify novelty, rights, provenance and compatibility; record consumption and destination-native verification. Use incremental parallel work and preserve partial success.
+- Completion evidence: a real source change produces a downstream action, independently verified integration and durable receipts without ChatGPT intervention. Missing links remain explicit. No new credential or permission expansion is implied by this policy.
