@@ -1,7 +1,7 @@
 """Discover fork upstreams and retain revision-bound assimilation evidence."""
 import base64
 import hashlib
-import json
+import subprocess
 import tempfile
 from pathlib import Path
 from tools.integration_census import REPOS, get
@@ -23,9 +23,8 @@ def cycle(root):
             if not parent or parent.get("private"):
                 continue
             base = get(name + "/commits/" + meta["default_branch"])["sha"]
-            comparison = get(name + "/compare/" + base + "..." + parent["owner"]["login"] + ":" + parent["default_branch"])
-            revision = comparison["commits"][-1]["sha"] if comparison["commits"] else comparison["merge_base_commit"]["sha"]
-            if comparison["ahead_by"] == 0:
+            revision = subprocess.check_output(["git", "ls-remote", "https://github.com/" + parent["full_name"] + ".git", "refs/heads/" + parent["default_branch"]], text=True).split()[0]
+            if base == revision:
                 retain(root, {"schema":"portfolio-upstream-trial.v1","repository":repo,"base":base,"revision":revision,"status":"already_integrated"})
                 continue
             if (repo, base, revision) in seen:
