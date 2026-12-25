@@ -9,10 +9,10 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "f752085d993c2af5fe4d1d44d0e0828eaaf04fad",
+      "source_head": "6cede9cf630353bfba0b17087dc7ff38bf4a5ff5",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "a260281f83aabd84cfb5855e34c9a04be49dd583f90b374f1dd845aee3ba0b4d"
+      "work_key": "94d08691aaea875c56025d16181662b97a06755fa1b92ac644221bf40aef9449"
     },
     {
       "authority": "proposal",
@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "15e4bcdaa44be5958de399049d4d493da8b5b599",
+      "source_head": "3ae7d70116852edc7db9a199112c4b3c3fb03af7",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "3a82de3c37d18a48405cf58f54e8681f93052e49f66d8feed60f8c3576e93068"
+      "work_key": "d66f6af5e96bc04837830124058b36f8dfc978c6feb39d55c0ec6b6f564432fa"
     },
     {
       "authority": "proposal",
