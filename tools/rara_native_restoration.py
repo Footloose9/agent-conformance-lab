@@ -69,7 +69,13 @@ def execute(source, packet, ledger, artifacts):
                 "sha256": digest, "encoding": "base64",
                 "content": base64.b64encode(raw).decode("ascii"),
                 "authority": "review-only"})
-        retain(ledger, receipt)
+        receipt_digest = retain(ledger, receipt)
+        for relative, patch_digest in sorted(receipt["retained_patches"].items()):
+            retain(ledger, {"schema": "portfolio-rara-review-work.v1",
+                "repository": name, "target_revision": head,
+                "receipt_digest": receipt_digest, "patch_digest": patch_digest,
+                "artifact": relative, "required_checks": ["current_head", "patch_integrity", "regression", "diff_review"],
+                "authority": "proposal", "engineering_complete": False})
 
 if __name__ == "__main__":
     execute(*sys.argv[1:])
