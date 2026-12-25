@@ -28,7 +28,17 @@ def external_source(record, comparison):
         paths = git("diff","--no-ext-diff","--no-renames","--name-only","-z",ancestor,revision).decode("utf-8",errors="surrogateescape").split("\\0")
         paths = [p for p in paths if p]
         rights = [p for p in git("ls-tree","-z","--name-only",revision).decode().split("\\0") if p.upper().startswith(("LICENSE","COPYING","NOTICE"))]
-        return {"state":"source_inventory","changed_paths":paths,
+        # Select one overlapping tracked component, rather than transmit the whole fork.
+        tracked = set(subprocess.check_output(["git","ls-files","-z"],env=env).decode(errors="replace").split("\\0"))
+        candidates = sorted(p for p in paths if p in tracked and p.startswith(("src/","tools/","tests/")) and p.endswith(".py"))
+        selected = candidates[0] if candidates else None
+        evidence = {}
+        if selected:
+            evidence["path"] = selected
+            evidence["external_delta"] = git("diff","--no-ext-diff","--no-textconv",ancestor,revision,"--",selected).decode(errors="replace")
+            evidence["destination_source"] = subprocess.check_output(["git","show","HEAD:"+selected],env=env).decode(errors="replace")
+        evidence["rights_text"] = {p:git("show",revision+":"+p).decode(errors="replace") for p in rights if git("cat-file","-t",revision+":"+p).strip()==b"blob"}
+        return {"state":"source_inventory","selected_evidence":evidence,"remaining_candidates":candidates[1:],"changed_paths":paths,
                 "change_summary":git("diff","--no-ext-diff","--no-textconv","--stat",ancestor,revision).decode(errors="replace"),
                 "rights_files":rights,"rights_verified":False,
                 "source_revision":revision,"ancestor":ancestor}
