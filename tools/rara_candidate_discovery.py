@@ -30,7 +30,7 @@ def discover(fetch=get):
                         "disposition": "already_integrated",
                         "evidence": "https://api.github.com/repos/" + name + "/compare/" + head + "..." + candidate})
         except Exception as exc:
-            packet["errors"].append({"repository": name, "error": type(exc).__name__})
+            packet["errors"].append({"repository": name, "error": type(exc).__name__, "http_status": getattr(exc, "code", None)})
     return packet
 
 if __name__ == "__main__":
