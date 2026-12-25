@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The materializer verifies the final index tree, not the worktree that the verification job will execute. For example, an allowed change to a nested .gitattributes can change checkout-time line endings for an unchanged sibling without rewriting that sibling. The index still matches, and git diff can report no change because Git normalizes the file when comparing it. Run verification from a fresh checkout of the validated tree, and add a regression test for attribute changes affecting unchanged files.",
+    "The publisher reconstructs the reviewed tree, but that proves source identity, not regression success. The verification job runs candidate-controlled unittest code in the same environment that produces the regression log and receipt, and publication records regression_job_success for every non-rebased candidate that reaches that step. Keep the authoritative test harness and evidence writer outside the candidate's control, and bind the observed result to the exact base and tree.",
+    "The documentation acknowledges that promotion can accept a rebased receipt, but the patch adds no enforcement. Review of the original delta and native checks on the rebased head do not establish independent review of the rebased delta or freshness of the merge baseline. Require review and native verification for the exact rebased candidate, and enforce baseline freshness at merge time."
+  ],
+  "proposal_sha256": "e24ee2e0f11b8d68ff65c02eadff4646bf3661d72e53fe17f27b43f42fd805f2",
+  "base": "8c35f90ab3b77c31bf410232e650fe138486e874",
+  "response_id": "resp_0a0f925a97e16bbb016b2e3a75ef7887d0870bb8327813f7ff",
+  "usage": {
+    "input_tokens": 10516,
+    "input_tokens_details": {
+      "cache_write_tokens": 10433,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10433
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1497,
+    "output_tokens_details": {
+      "reasoning_tokens": 1220
+    },
+    "total_tokens": 12013
+  }
+}
