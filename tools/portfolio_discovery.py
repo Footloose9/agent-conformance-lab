@@ -1,11 +1,15 @@
 """Read-only discovery of explicitly selected public portfolio issues."""
 import hashlib
 import json
+import os
 from urllib.request import Request, urlopen
 from portfolio_request import PORTFOLIO
 
 def get(path):
-    req = Request("https://api.github.com/" + path, headers={"Accept": "application/vnd.github+json", "User-Agent": "portfolio-discovery"})
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "portfolio-discovery"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    req = Request("https://api.github.com/" + path, headers=headers)
     with urlopen(req, timeout=30) as response:
         return json.load(response)
 
