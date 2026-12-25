@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "fb4321c702808c3a3e133b457458bef0e613abee",
+      "source_head": "73745b0a405e95ceeaa984598e198b19e310df5a",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "b4f79f087277be8827f08b03e2e68bf298eb25dd286909d2104d08e669ca729e"
+      "work_key": "b74518a3c324648139ceb26297cfe2b9e291470c873df6b305311f0e400a5c9a"
     },
     {
       "authority": "proposal",
@@ -48,10 +48,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "451a95617e99b53d4646dfef8930c9ecdeb8161d",
+      "source_head": "077d1d34f248cc896da4022b7fb228c6a6ba36db",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "0b9f11899c7847e64fb0492ba155bc143c24408aa076754ab4c781aa5f3d3804"
+      "work_key": "c1401ff33a4453554f169d2a29bf4107878985eaf48fdf175825c196502a6abe"
     },
     {
       "authority": "proposal",
