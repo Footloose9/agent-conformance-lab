@@ -12,7 +12,7 @@ on:
         required: false
   push:
     branches: ["feat/portfolio-inference-provider-r001"]
-    paths: ["portfolio-review-queue/*.json"]
+    paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
 permissions:
   contents: write
 concurrency:
@@ -46,6 +46,12 @@ jobs:
           REQUEST_REPOSITORY: ${{ inputs.repository }}
           REQUEST_ISSUE: ${{ inputs.issue }}
         run: python tools/portfolio_transport.py "$REQUEST_REPOSITORY" "$REQUEST_ISSUE" --out portfolio-review-queue
+      - name: Restore durable completed results
+        run: |
+          mkdir -p portfolio-review-results
+          if test -d portfolio-ledger/results; then
+            cp -n portfolio-ledger/results/*.json portfolio-review-results/ || true
+          fi
       - name: Execute approved public portfolio requests
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
