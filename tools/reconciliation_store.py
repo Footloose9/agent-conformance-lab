@@ -54,6 +54,19 @@ def load_retained(root, digest):
     return value
 
 
+def historical_census(root, record_digest):
+    """Recover the original census through a verified reconciliation link."""
+    record = load_retained(root, record_digest)
+    if record.get("schema") != "retained-reconciliation-v1":
+        raise ValueError("unexpected reconciliation schema")
+    census = load_retained(root, record["census_digest"])
+    if census.get("schema") != "integration-census-v1":
+        raise ValueError("unexpected census schema")
+    if census["complete"] != record["complete"]:
+        raise ValueError("historical completeness mismatch")
+    return census
+
+
 def reconcile(root,census,work):
     if census["complete"] != work["census_complete"]:
         raise ValueError("census completeness mismatch")
