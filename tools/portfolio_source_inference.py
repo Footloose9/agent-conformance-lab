@@ -123,6 +123,20 @@ def main():
                 task["ecosystem_review"]["source_inventory"] = {"state":"unavailable","error_type":type(exc).__name__}
             task["objective"] += " Evaluate the external discovery as an advisory research opportunity; do not claim source-level novelty or assimilate code without source and rights evidence."
             break
+    # Independent projects need comparative research, not a shared Git ancestor.
+    independent = {}
+    if ecosystem.is_dir():
+        for record_path in sorted(ecosystem.glob("*.json")):
+            raw = json.loads(record_path.read_text(encoding="utf-8"))
+            if raw.get("schema") != "portfolio-independent-research-observation.v1":
+                continue
+            record = load_retained(ecosystem, record_path.stem)
+            if record["destination"] not in ("Agent Conformance Lab", "Federation"):
+                continue
+            key = (record["external_repository"], record["source_revision"])
+            independent[key] = record
+    task["independent_research_observations"] = list(independent.values())
+    task["objective"] += " Evaluate independent research observations as leads, not verified implementation or rights evidence. Prefer a concrete comparison or synthetic interoperability test over speculative adoption. Never claim external source inspection from a revision observation alone."
     task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
     task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
