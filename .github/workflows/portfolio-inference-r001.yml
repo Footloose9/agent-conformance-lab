@@ -86,8 +86,46 @@ jobs:
           python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
           cp -r portfolio-review-queue qualification-queue
           python tools/portfolio_enqueue.py dispatch-plan.json qualification-queue
-      - name: Discover and enqueue qualified public work
+      - name: Authorize retained ACPX event recovery
         if: github.ref == 'refs/heads/main'
+        id: event-app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: acpx
+          permission-actions: read
+      - name: Recover retained ACPX state event
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ steps.event-app.outputs.token }}
+        run: |
+          set -euo pipefail
+          repo=Footloose9/acpx
+          head=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          runs=$(gh api "repos/$repo/actions/workflows/portfolio-state-event.yml/runs?event=push&head_sha=$head&per_page=100")
+          run=$(jq -r '.workflow_runs | map(select(.status == "completed")) | first | .id // empty' <<< "$runs")
+          if [[ -z "$run" ]]; then
+            echo "::notice::No completed state event for current ACPX revision"
+            exit 0
+          fi
+          dest="$RUNNER_TEMP/acpx-state-event"
+          mkdir -p "$dest" portfolio-receipts
+          if ! gh run download "$run" --repo "$repo" --name portfolio-state-event --dir "$dest"; then
+            echo "::warning::Current ACPX event artifact unavailable"
+            exit 0
+          fi
+          jq -e --arg repo "$repo" --arg head "$head" --arg run "$run" '
+            .event_type == "portfolio-state-change" and
+            (.client_payload.repository | ascii_downcase) == ($repo | ascii_downcase) and
+            .client_payload.revision == $head and .client_payload.run_id == $run and
+            .client_payload.event == "push"
+          ' "$dest/portfolio-state-event.json" >/dev/null
+          jq -S --arg run "$run" --arg head "$head" '{schema:"portfolio-retained-state-event.v1",event:.,source_run_id:$run,source_revision:$head,authority:"observation",engineering_complete:false}' "$dest/portfolio-state-event.json" > portfolio-receipts/acpx-state-event.json
+      - name: Discover and enqueue qualified public work
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
