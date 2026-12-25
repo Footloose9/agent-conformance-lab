@@ -43,6 +43,18 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(self.git("write-tree"),before)
         self.assertEqual(self.git("status","--porcelain"),"")
 
+    def test_rename_into_scope_rejects_original_path(self):
+        self.git("config", "diff.renames", "true")
+        self.git("mv", "outside.txt", "tools/outside.txt")
+        proposal = {"base": self.base, "patch": self.git("diff", "--cached", "--binary", "-M")}
+        self.git("reset", "--hard", self.base)
+        self.assertIn("rename from outside.txt", proposal["patch"])
+        with self.assertRaisesRegex(ValueError, "outside source scope"):
+            materialize(proposal, self.root)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertTrue((self.root/"outside.txt").is_file())
+        self.assertFalse((self.root/"tools/outside.txt").exists())
+
     def test_recount(self):
         proposal = self.proposal("tools/a.txt")
         proposal["patch"] = proposal["patch"].replace("@@ -1 +1 @@","@@ -1,2 +1,2 @@")
