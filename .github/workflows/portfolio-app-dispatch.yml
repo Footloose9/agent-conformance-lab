@@ -49,6 +49,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
       - name: Publish destination closure
         id: closure
         env:
@@ -107,9 +108,23 @@ jobs:
             echo "::error::Destination causal receiver not yet deployed"
             exit 1
           fi
-          existing=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100" | jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | length')
-          if [[ "$existing" == 0 ]]; then
+          # Persist immutable intent before the external effect.
+          intent="refs/heads/evidence/dispatch-intent/$dispatch"
+          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg package "$PACKAGE" --arg dispatch "$dispatch" '{repository:$repository,revision:$revision,package_revision:$package,dispatch_id:$dispatch}' > "$RUNNER_TEMP/intent.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/intent.json")
+          tree=$(printf '100644 blob %s\tintent.json\n' "$blob" | git mktree)
+          if ! git ls-remote --exit-code origin "$intent" >/dev/null; then
+            commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Dispatch intent $dispatch")
+            git push origin "$commit:$intent" || git ls-remote --exit-code origin "$intent" >/dev/null
+          fi
+          git fetch origin "$intent"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
+          runs=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
+          existing=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
+          if [[ -z "$existing" ]]; then
             gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$REVISION" -f "inputs[package_revision]=$PACKAGE"
+          elif jq -e --arg id "$existing" 'any(.[].workflow_runs[]; (.id|tostring) == $id and .status == "completed" and .conclusion != "success")' <<< "$runs" >/dev/null; then
+            gh api --method POST "repos/Footloose9/$SOURCE/actions/runs/$existing/rerun"
           fi
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v2",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
       - uses: actions/upload-artifact@v4
@@ -127,8 +142,8 @@ jobs:
           repo="Footloose9/$SOURCE"
           # Wait only for the outstanding causal obligation, not a periodic scan.
           while :; do
-            runs=$(gh api "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
-            run=$(jq -r --arg dispatch "$dispatch" '[.workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | if length == 1 then .[0].id elif length == 0 then empty else error("ambiguous dispatch") end' <<< "$runs")
+            runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
+            run=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
             if [[ -n "$run" ]]; then break; fi
             sleep 10
           done
