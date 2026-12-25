@@ -118,6 +118,7 @@ jobs:
           from portfolio_work_reconciliation import advisory_receipts, reconcile
           plan = json.loads(Path("dispatch-plan.json").read_text())
           discovery = json.loads(Path("discovery.json").read_text())
+          Path("portfolio-receipts/engineering-work.json").write_text(json.dumps({"schema":"portfolio-engineering-work-set.v1","work":plan["engineering_work"]}, sort_keys=True, indent=2))
           receipts = advisory_receipts(plan)
           event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
           trigger = event.get("workflow_run", {})
