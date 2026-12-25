@@ -1,7 +1,7 @@
 name: Scientia proof dogfood
 on:
   push:
-    branches: [feat/scientia-proof-dogfood-r023]
+    branches: [feat/scientia-proof-dogfood-r023, feat/native-benchmark-c011]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +19,16 @@ jobs:
           git -C scientia checkout --detach FETCH_HEAD
       - name: Benchmark
         run: python3 tools/scientia_proof_dogfood.py scientia proof-results.json
+      - name: Normalize and validate native evidence
+        if: always()
+        run: |
+          python3 tools/benchmark_run_result.py proof-results.json structural "$GITHUB_SHA" "$GITHUB_RUN_ID" run-result.json
+          python3 tools/validate_run_result.py run-result.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: scientia-proof-results
-          path: proof-results.json
+          path: |
+            proof-results.json
+            run-result.json
           retention-days: 7

@@ -1,7 +1,7 @@
 name: Typed temporal dogfood
 on:
   push:
-    branches: [feat/typed-temporal-r032, main]
+    branches: [feat/typed-temporal-r032, main, feat/native-benchmark-c011]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -18,9 +18,16 @@ jobs:
           git -C scientia fetch --depth=1 https://github.com/Footloose9/scientia-universalis.git 3b7a88a437113acc33450e05287d8fafa3ad50cf
           git -C scientia checkout --detach FETCH_HEAD
           python3 tools/typed_temporal_dogfood.py scientia temporal-results.json
+      - name: Normalize and validate native evidence
+        if: always()
+        run: |
+          python3 tools/benchmark_run_result.py temporal-results.json temporal "$GITHUB_SHA" "$GITHUB_RUN_ID" run-result.json
+          python3 tools/validate_run_result.py run-result.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: temporal-results
-          path: temporal-results.json
+          path: |
+            temporal-results.json
+            run-result.json
           retention-days: 7
