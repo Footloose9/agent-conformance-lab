@@ -50,4 +50,4 @@ jobs:
           name: federated-structural-r001-evidence
           path: artifacts/federated-structural-r001
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
