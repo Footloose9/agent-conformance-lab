@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The pristine-checkout gate relies on `git status`, which can trust cached file metadata instead of reading the file. With `core.checkStat=minimal` and `core.trustctime=false`, a tracked file with matching size and mtime can contain different bytes without appearing dirty. An unchanged test or source file can therefore differ from the authorized tree while both status checks and `git write-tree` pass. Use a fresh checkout from trusted objects or verify tracked contents independently of the index stat cache.",
+    "The filter guard confuses attribute values with Git's status labels. `git check-attr` prints `unspecified`, `set`, and `unset` for attribute states that do not select a named driver. If an unused driver is configured with one of those names, the intersection check can reject a legitimate proposal. Distinguish attribute states from literal driver names and add a regression test for the collision.",
+    "The publisher still creates a draft described as 'verified in a separate hosted job' when it has rebased the candidate. The earlier review and tests covered the pre-rebase tree, not the revision named in the draft. Although the receipt marks the candidate as rebased, the PR is misleading. Label the rebased revision as awaiting fresh review and tests, and bind verification claims to the exact revision and destination baseline."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_01839d634fbb4272016b2e451306a487d186a081c5aabfed24",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 11501
+    },
+    "output_tokens": 3248,
+    "output_tokens_details": {
+      "reasoning_tokens": 2951
+    },
+    "total_tokens": 14832
+  }
+}
