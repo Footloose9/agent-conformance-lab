@@ -27,6 +27,7 @@ The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves or
 The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
 The [hosted MCP session qualification](docs/MCP_HOSTED_SESSION_R002.md) exercises a bounded loopback HTTP/JSON-RPC session on GitHub-hosted infrastructure, including transient failure, retry/recovery, falsification, and restored evidence.
 The [Federated Structural Workload R001](docs/FEDERATED_STRUCTURAL_WORKLOAD_R001.md) exchanges a versioned Scientia challenge with a deterministic reference agent and independent evaluator on GitHub-hosted infrastructure.
+The [Federated MCP Workload R002](docs/FEDERATED_MCP_WORKLOAD_R002.md) executes the same challenge through the pinned official Python MCP SDK while retaining the R001 evaluator.
 The [structural-state capability track](docs/STRUCTURAL_STATE_CAPABILITY_TRACK.md) exposes the implemented synthetic fixture and its exact external-source boundary.
 The [protocol track](docs/PROTOCOL_TRACK.md) keeps MCP and A2A compatibility as separate pinned lanes, while ACP remains a distinct historical/migration lane.
 The [A2A/OpenClaw current-head refresh](docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R003.md) records the latest public pins and preserves UNKNOWN/HOLD status where no current-head behavioral run exists.
