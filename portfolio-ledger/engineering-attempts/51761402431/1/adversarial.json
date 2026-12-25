@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The verify job does not produce independent regression evidence. It runs unittest discovery from the candidate tree, which can modify the tests, and gives that process write access to the materialization receipt and regression log. Reconstructing the reviewed tree in the publish job confirms tree identity, not which tests ran or whether they passed. Use a trusted runner that keeps the test outcome and receipt outside candidate control and binds them to the exact base and tree.",
+    "The publish job applies a stale candidate to a new base without rerunning materialization, independent review, or regression verification on that base. Although the receipt records rebased=true and regression_job_success=false, the draft PR body still says the candidate was verified. Either stop and requalify on the new base or publish an explicitly unverified draft that cannot be promoted until fresh review and required checks pass. The promotion implementation was not supplied, so that gate cannot be confirmed.",
+    "The materializer checks HEAD and the staged tree after applying the patch, but does not check that the worktree matches the staged tree. An allowed change to a nested .gitattributes file can change how Git normalizes existing tracked files that the patch never rewrites. The CLI can therefore issue a materialization receipt without establishing that the worktree used for testing matches the authorized tree. Verify that postcondition before issuing the receipt and add a regression test for attribute changes."
+  ],
+  "proposal_sha256": "3579104c2a8bb6f6bf50d84cab0255a9ddc33737945dbbaf532bb6ea093ad6df",
+  "base": "e49b13374094dad6bb6eb683f3f29dd88a4dc3e7",
+  "response_id": "resp_0e259b323d4093dc016b2e3afafd8487d090b2ea63b40d58b9",
+  "usage": {
+    "input_tokens": 10754,
+    "input_tokens_details": {
+      "cache_write_tokens": 10671,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10671
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2516,
+    "output_tokens_details": {
+      "reasoning_tokens": 2207
+    },
+    "total_tokens": 13270
+  }
+}
