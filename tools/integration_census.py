@@ -31,6 +31,34 @@ def pages(path,key=None,fetch=get):
             break
         page+=1
 
+def workflow_receipt(repo, run, fetch):
+    receipt = {k: run.get(k) for k in ("id", "name", "status", "conclusion",
+               "head_sha", "workflow_id", "run_attempt", "event", "updated_at")}
+    receipt["repository_id"] = (run.get("repository") or {}).get("id")
+    receipt["jobs"] = []
+    receipt["jobs_complete"] = False
+    if run.get("status") != "completed":
+        return receipt
+    try:
+        ident, attempt = run["id"], run["run_attempt"]
+        if type(ident) is not int or ident < 1 or type(attempt) is not int or attempt < 1:
+            raise ValueError("invalid workflow attempt")
+        path = repo + "/actions/runs/" + str(ident) + "/attempts/" + str(attempt) + "/jobs"
+        jobs = list(pages(path, "jobs", fetch))
+        if any(j.get("run_id") != ident or j.get("run_attempt") != attempt
+               or j.get("head_sha") != run["head_sha"] for j in jobs):
+            raise ValueError("job scope mismatch")
+        if len({j["id"] for j in jobs}) != len(jobs):
+            raise ValueError("duplicate job identity")
+        receipt["jobs"] = [{k: j.get(k) for k in ("id", "name", "run_id",
+                            "run_attempt", "head_sha", "status", "conclusion", "steps")}
+                           for j in jobs]
+        receipt["jobs_complete"] = True
+    except Exception as exc:
+        receipt["jobs_error"] = type(exc).__name__
+    return receipt
+
+
 def census(fetch=get, integrity_fetch=None):
     result=[]
     for repo in REPOS:
@@ -46,7 +74,7 @@ def census(fetch=get, integrity_fetch=None):
                     observation=observe(config,fetch=integrity_fetch or (lambda path: fetch(path.removeprefix("/repos/Footloose9/"))))
                 except Exception as exc:
                     observation={"outcome":"observation_unavailable","error_type":type(exc).__name__}
-                entry["pull_requests"].append({"number":pr["number"],"head":sha,"base":pr["base"]["sha"],"draft":pr["draft"],"runs":[{"id":r["id"],"name":r["name"],"status":r["status"],"conclusion":r["conclusion"],"head_sha":r["head_sha"],"workflow_id":r.get("workflow_id"),"run_attempt":r.get("run_attempt"),"repository_id":(r.get("repository") or {}).get("id"),"event":r.get("event"),"updated_at":r.get("updated_at")} for r in runs if r["head_sha"]==sha],"qualification":"unestablished","integrity_spec":spec,"public_integrity":observation})
+                entry["pull_requests"].append({"number":pr["number"],"head":sha,"base":pr["base"]["sha"],"draft":pr["draft"],"runs":[workflow_receipt(repo,r,fetch) for r in runs if r["head_sha"]==sha],"qualification":"unestablished","integrity_spec":spec,"public_integrity":observation})
             entry["complete"]=True
             entry["integrity_complete"]=all(p["public_integrity"]["outcome"]!="observation_unavailable" for p in entry["pull_requests"])
         except Exception as exc:
