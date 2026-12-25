@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "f48ba80e0a1d9c17f3aa83fa2e333d1dcd577614378266d7af97d24c126414d8",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_06ed4af2fc8c62c7016b2e250c36bc87d29313efb3577951c0",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 203,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 635,
+    "output_tokens_details": {
+      "reasoning_tokens": 47
+    },
+    "total_tokens": 838
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLiUNgcB2i5U38bKeyPaAC2geLRTAQUcnK_iDAmxawEw2NI4EVXWSPkFCcA2AGKs5G3OG9Qazthpa5ceP845bypx7XugeSNVUjz3taki-rZyupQV87uqTpUGUTujTWKqR4xNYifYPnjZxYtysNKffvCy2K9NRAgelxUwMf2vSpTRsLWNdLq95Jl6liL5IEEfPnpvhFQPk5wiRLIA3O_2E2jSg20OQYLQWHeJAcuHyYzAKUrYAydaxhgi401K_Sr_aMp_HJF992-x5gGZJF1KZo_SEZt7hljJlDv-8RG22HT6riVTKqA6cACr2H3BQl4gIpsp1JhFfjAl89BdwO8qMrlJT-tnYfrNl28m9YxH86wTePyDhxVJ0BBfACt3LfxZHzS0e61VRoF15qBplVEGkrTH8g85hgbOPDimS4b4DbA9TOcHfdsANjAaBTUZ3C0VQ-aHrCnCBVQh0eQHR-jHpa1hKWV27xTW633DZt3xB1FZFLWqEyrmDEZV5eyXJJe6lRi8qhu9KXmDvfydAes71SmjY6FiYTAZd9bf7EdnvHeQIcJUOeHWdPGqbmp2RxefRVoPh0JeoRA3eM0vlAn1LtF91CXvbPIlOHJEnAJ4O_MKV3vgRcbWccZ45GH-Mb9jso4Q2h3AW5rbFnWS1RvZd1uLVsQO_jiu12R57it4lwLKIPwV5ow1whxGZdatrJRy4qoSEAUkxFTnvfkIOvaX1e_d8Hut3-FH7i4qKoqUm4FOvGct2F-NLHmqNSNmHzsyXm_l0u-X651yq9zJjFVavpn60oQTI8clH-XIAnxlx1LCvqCJWMhhpNsR4GvCByEXwlqSOTuJftv6ktm-x-ICO8yxmDmWfm9sDPrKZC91IKWjjf36kfihW3LH0-2ncZNaEzlRWYfaQZKBnQHpq35JI16rOtMtap_nN_zf6yHTQx0q41FKDmE1hYq1j9Tl6d_4yQq2KxPs8sVBceeuTrSNhAhRRxAXuDKPQRcv4I8c4i9WdmlP1YlWfq3YqlbH153Yr0NCdSTgTp_sQY7vYMDMu9n6slKvjBFT13k3qwenQ9XVdnuI6BkQvSFgO9U2HPzFM0_mIoXBTN5hvGjmNOIT6KTTwIERjns6dsxiR_QMROKNLypFISak7mgoU648tVphUDxAlGZ3sPSmovLvXCWUFibEcibzYOzn5wZ0JbMovZIWhceDzYqu_pmiTkTnmU8v6VItEt6FujuV0NDSiSoX2xfHxuQd0yhnN44M9J9xepxEFcbgjfpO0S-p3yYnNj0J6g-Zi5pizhIvBT4DqtMS4QuTz7n6eccid6EuHX7QCK-vgWBmNhw4WTCogLKH0p1YI9-RKAxVMxtyjLSnTF9R3PwqZ8Qf_4bTdt_KuLprFDy6-jQa0nBkN3tEEIJD1bhV93nSg7Kpa7YsosPe5Msar1SNh2ICwslf-pABHJKPPCS1JufvhjSjb5ETLRy_HRu-PvK_MtDe-M4lE7NzhdEozuDFtBNbH80MwbT9lmp5Wudqm9H6x1PvNI4L73y9cwYcuLVXzAczjQOYn9ZWK_5O_zfa_y6Vm6oTSXr6kPFZbm8DuDdPaoNOyhPKKSqOptf_KahI555_dIXKRqYZx0jq5_UGgxViEi0TZPm06rLfrskBIbAE70oIxaWICUgPvRjo-kht1SQsb57jLdU3Mryqzra9XsTpUKVBMCU79R1d5Co22SxDRmEet--52pBQhzZxjncf7gA5YAwsh4ueIh4rNmCO7ooNe9_-dW80WMefpmDMdTENpKRvL5X6lp6Vu-tLpqd9781f_8dr7qU_OJ7FPmP4TwDO9tFgXu8U7DmXcKDjzQt-TyUyvqRTDS5HMWTDyQLIUC0D85NWRma7mpizZvvTeHWdIKUgWCNuTPpj9LjyqfxxNXOkC41iobmDslsQtndzV0iODa8FDf12V_RWNEBRp1E_tAPl8vOPZhZzhTftjDTiXd42GlxVqy7_-9JpLESKhGLOvqKceD6zI5Va54WeAurLGbXZke5BTmIGYiiuGE8GAPzTnORGmxm8U-M-DWR0_3Vgm6x2LA7hD-9zxlcB20RRJd45s5_g9RIK3V8JbQMaQId6rakTlBur2rXWwYMBmtYCarZh8kIVgdBluS3qhw1K3GmOFMstVhCe86f_Fk1d1EigAzcQy6yoWm5nIK6QY3pSKrc5TIWc1CEOD81AF3OP9ZYriLx2_Zo7LEROn81L8EAEN8lGtPczYxamPwcEsRWv_Rw6jrCUpPy6Zx8ENMvSWV-0NAHL39NdYNVAfCeBEf_bs8bpA8-XcVLV5e-NfhzjZEwq6h-hNeo10nMcJKLtFzwG_yr55nQp1PtLAkjRt_wtqtVQVfysu4tlGPrRCciQGOxW5xuUvu9GS8vbkOvUVwuIMdQL7-UMbKNcODwWwIN1KoHFEyWtViBxR91KpmtyUW49eHThSlIDPaeOSSrKfhFZ_ZxgMzfXjwSKDYQdoJJ8BNsFrMqlR3ISqelEtOlc7kmsAX-W2bgGByCR8Z8UH9FbkZzEuphlmIwaZHgXalWfiG7Vn2PtcVB06Gql5i2ENlUse67RPQy3Riebt32hJUwZsBN3od15gWYZ9_jbiiA0UrT_2-s1V2oD2RPhzvshupbeHGR4Djqe80_rEkfay7XTppFrmaqvV5XkPScNgMIpT3qBheWKrhnXJsENObQOidnwkdxGVn5YAU6yS_FbLd1UtgylQaa9h3j2S8E_M9_DbR9t8m8dFhTwBsaERy86j7oBKkCSJUaxWgKu5cE5Lu8kHlUGKWaOY4tYbmEjxmWbYeQhxAKgIz81BHYDDdzu22B8j2WevaicugdHo4Hs501sTu7dbG06ZmEokvtVzAPohff1SUQbpK9oNr7PGWHy4AvHhiPt8anhGqjVTVzRERpz7bjr7bBVz7a97Z9Vbh5z0lZV74Ngcre8e1S4u7X3YtbUWz8KEZfLYRyUKMQHd24DKTo2dMY_jpub0wnBEAGZ8HO3Rj6P1SXd7ayC02q10VJ06hwJESkjgwS1d_Lp06JtF0rmTjxDa6D2knHHrq9jpoBtjreIRBW2EJyiiG7Ofb83OTGm4NUtGXCvM85dI6DL7a092m1m6ygUuj8ccDWsZQrX_ewtl_tiAEjV4Sl3_6RlKpSPOwKQPoSXrAIYgmE3SLKdjnEwT7RqLoNxxj4yiR-xe27Ya5_NPionC",
+      "id": "rs_06ed4af2fc8c62c7016b2e250de72887d29c6b92327e83a37b",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "**No fork\u2013upstream behavior difference is established by the supplied evidence.** The only source is the public excerpt for `footloose9/acpx#17`; it contains no commit IDs, source diffs, test results, or CI records. The regression plan should start by pinning both revisions, not by restoring a historical patch.\n\n### What the packet establishes\n\n- **Observed:** `footloose9/acpx#17` identifies configuration preservation and session/transport behavior as comparison priorities. It calls for a revision-bound comparison, focused tests and fixes where warranted, upstream compatibility, and native CI review.\n- **Reported, not verified:** The excerpt says historical restoration candidates were reported superseded. That is not evidence that they are redundant at the current heads, nor evidence that they should be replayed.\n- **Unknown:** Which revisions are current, whether their implementations differ in behavior, what compatibility contract applies to each path, and whether any fix has landed or passed CI.\n\n### Source-bound regression plan\n\n1. **Pin the comparison.** Record the fork and upstream commit IDs and, if available, their merge base. For each candidate difference, cite the file and symbol at both revisions, the relevant test or documented contract, and the observable behavior. If a source path cannot be traced on either side, mark it unverified rather than inferring equivalence.\n2. **Trace the two priority areas before selecting a fix.** For configuration, follow values from load and merge through any write-back path. For session/transport, follow session creation or reuse through the relevant transport transition and cleanup. Select a candidate only when the pinned sources show a concrete behavioral difference and a test or documented contract establishes which behavior is expected.\n3. **Write the smallest test that distinguishes the behavior.** The following are conditional test designs, not findings:\n\n   | Area | Proposed regression test |\n   |---|---|\n   | Configuration preservation | Update one supported setting in a synthetic configuration fixture. Assert that the intended setting changes and that unrelated values the contract requires preserving remain intact. Use inert placeholders for credential fields; no real credentials are needed. |\n   | Session/transport | Use a deterministic fake transport to model one source-supported transition, such as disconnect followed by a new request. Assert the documented outcome for session reuse or replacement and, where relevant, cleanup of the previous transport. Do not assume reconnect or retry is required. |\n\n4. **Keep the fix and completion criteria narrow.** Record the test outcome at both pinned revisions. For a confirmed missing behavior, require the focused test to fail on the unmodified revision being fixed and pass with the patch, with existing compatibility checks still passing. Bind the comparison, patch, and native CI results to the PR revision. If no gap is substantiated, report the paths checked and what remains unverified; an advisory comparison is not a delivered fix.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_06ed4af2fc8c62c7016b2e250de72487d2a1ffdfbec4f945d5",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
+}

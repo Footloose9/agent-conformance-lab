@@ -44,6 +44,15 @@
       "repository": "footloose9/scientia-universalis",
       "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
       "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
+    },
+    {
+      "authority": "advisory",
+      "delivery": "pending",
+      "issue": 17,
+      "issue_url": "https://github.com/footloose9/acpx/issues/17",
+      "repository": "footloose9/acpx",
+      "result_sha256": "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782",
+      "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
     }
   ],
   "schema": "portfolio-result-routes.v1"

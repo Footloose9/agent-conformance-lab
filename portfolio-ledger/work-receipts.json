@@ -1,23 +1,34 @@
 {
   "execution": {
     "attempt": "1",
-    "head": "d7afcee984ef5a84fb5ad966b77633b3a6a8c46a",
-    "run_id": "51746950319",
-    "trigger_attempt": null,
-    "trigger_head": null,
-    "trigger_run_id": null
+    "head": "60ee8dff0b2c8cda1a59d5d38245dc2ff8daf0cf",
+    "run_id": "51753001430",
+    "trigger_attempt": 1,
+    "trigger_head": "60ee8dff0b2c8cda1a59d5d38245dc2ff8daf0cf",
+    "trigger_run_id": 51750055721
   },
   "receipts": [
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "2026f4f475d8c86f38db6db4d106f2f0c84ef3b5d498cc92a51795dde5b3b667",
+      "execution_binding": "82e9cc64d4e8489626036b84ac119c10c7f3ec5da510c0eca294142f0f7e0e58",
+      "packet_sha256": "f48ba80e0a1d9c17f3aa83fa2e333d1dcd577614378266d7af97d24c126414d8",
+      "result_sha256": "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782",
+      "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09",
+      "scope": "issue-content-only",
+      "status": "completed",
+      "work_key": "12dc3dbc3570dfadd5a8ef6311554444399b456fcff640cf98e83d0468937613"
+    },
+    {
+      "authority": "advisory",
+      "engineering_complete": false,
+      "execution_binding": "95bf37cc60f13af416dc1626d57c6f5234cf0f0f36b571d938826e74ca49cf2c",
       "packet_sha256": "77fe0efd976aefc52ac7385b271acca133ba66e245ad9e228f17cd62415416a3",
       "result_sha256": "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6",
       "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "68b4b23a36b190219cd48e6d0821184d73e55713366a66ce6a193dae9ee1b45f"
+      "work_key": "c75c7183ecb9d5721f3171e7ef0ea14dfb6e20e1d24bbe272160d102005f0a00"
     },
     {
       "authority": "advisory",

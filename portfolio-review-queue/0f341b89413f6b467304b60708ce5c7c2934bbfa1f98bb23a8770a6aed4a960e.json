@@ -1,0 +1,12 @@
+{
+  "approved_for_external_inference": false,
+  "evidence": [
+    {
+      "issue": 17,
+      "public_issue_excerpt": "Compare current fork and upstream heads for missing execution reliability fixes, especially configuration preservation and session/transport behavior. Historical restoration candidates were reported superseded; do not replay without current evidence. Produce revision-bound comparison, select concrete missing behavior, implement focused regression tests and fixes where needed, and submit native CI-reviewed PR. Preserve upstream compatibility and existing credentials. Advisory results are not engineering completion.",
+      "repository": "footloose9/acpx"
+    }
+  ],
+  "question": "Design a source-bound regression plan; distinguish observed facts from unverified claims.",
+  "task": "architectural_reasoning"
+}

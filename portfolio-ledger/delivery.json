@@ -39,6 +39,14 @@
       "issue": 1,
       "repository": "footloose9/scientia-universalis",
       "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
+    },
+    {
+      "body": "<!-- portfolio-review:c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09 -->\nHosted advisory review completed.\n\nReview key: `c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09`\nResult SHA-256: `0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782`\nToken usage: `{\"input_tokens\": 203, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 635, \"output_tokens_details\": {\"reasoning_tokens\": 47}, \"total_tokens\": 838}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09 -->",
+      "issue": 17,
+      "repository": "footloose9/acpx",
+      "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
     }
   ],
   "schema": "portfolio-delivery.v1"

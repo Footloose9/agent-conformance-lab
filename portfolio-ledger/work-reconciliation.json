@@ -3,16 +3,29 @@
   "work": [
     {
       "authority": "proposal",
+      "issue": 17,
+      "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
+      "repository": "footloose9/acpx",
+      "result_digests": [
+        "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
+      ],
+      "source_head": "b5acbffe813f28b4841dfa6f3d84187bd1b147ee",
+      "state": "receipt_present",
+      "title": "Reconcile upstream ACPX execution reliability and regression coverage",
+      "work_key": "12dc3dbc3570dfadd5a8ef6311554444399b456fcff640cf98e83d0468937613"
+    },
+    {
+      "authority": "proposal",
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "d7afcee984ef5a84fb5ad966b77633b3a6a8c46a",
+      "source_head": "60ee8dff0b2c8cda1a59d5d38245dc2ff8daf0cf",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "68b4b23a36b190219cd48e6d0821184d73e55713366a66ce6a193dae9ee1b45f"
+      "work_key": "c75c7183ecb9d5721f3171e7ef0ea14dfb6e20e1d24bbe272160d102005f0a00"
     },
     {
       "authority": "proposal",
