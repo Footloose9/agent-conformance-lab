@@ -366,11 +366,16 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.central.outputs.token }}
           DESTINATION: ${{ matrix.repository }}
+          DESTINATION_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          if [[ ! -s promotion.json ]]; then exit 0; fi
-          revision=$(jq -er '.mergeCommit.oid' promotion.json)
+          revision=$(GH_TOKEN="$DESTINATION_TOKEN" gh api "repos/Footloose9/$DESTINATION/git/ref/heads/main" --jq .object.sha)
+          if [[ -s promotion.json ]]; then
+            test "$revision" = "$(jq -er '.mergeCommit.oid' promotion.json)"
+          fi
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          receiver=$(GH_TOKEN="$DESTINATION_TOKEN" gh api "repos/Footloose9/$DESTINATION/contents/.github/workflows/portfolio-publication.yml?ref=$revision" --jq .content | base64 -d)
+          if ! grep -q "package_revision:" <<< "$receiver"; then exit 0; fi
           gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches -f ref=main -f "inputs[repository]=$DESTINATION" -f "inputs[revision]=$revision"
           jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"dispatch_accepted"}' > promotion-activation.json
       - uses: actions/upload-artifact@v4
