@@ -160,7 +160,7 @@ jobs:
               source = source.replace('  workflow_dispatch:\n', '  workflow_dispatch:\n    inputs:\n      dispatch_id:\n        required: false\n        type: string\n      expected_revision:\n        required: false\n        type: string\n')
           if 'run-name:' not in source:
               source = source.replace('on:\n', "run-name: Portfolio publication $" + "{{ inputs.dispatch_id || github.sha }}\non:\n", 1)
-          source = re.sub(r'  schedule:\n    - cron: [^\n]+\n', '', source)
+          # Preserve existing delivery until causal transport is qualified.
           marker = '      - name: Retrieve pinned engineering engine and retained work'
           guard = """      - name: Bind native execution to dispatch
         env:
@@ -184,58 +184,7 @@ jobs:
           name: native-execution-binding
           path: @TEMP@/native-binding.json
 """
-          source = source.replace('@EXPECTED@', '
-          PY
-          if git diff --quiet; then exit 0; fi
-          base=$(git rev-parse HEAD)
-          branch="engineering/shared-engine-$RELEASE-$base"
-          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
-            git fetch origin "refs/heads/$branch"
-            git diff --quiet FETCH_HEAD -- "$file"
-          else
-            git switch -c "$branch"
-            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
-            git push origin "HEAD:refs/heads/$branch"
-          fi
-          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
-          if [[ -z "$existing" ]]; then
-            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
-          fi
- + '{{ inputs.expected_revision }}').replace('@DISPATCH@', '
-          PY
-          if git diff --quiet; then exit 0; fi
-          base=$(git rev-parse HEAD)
-          branch="engineering/shared-engine-$RELEASE-$base"
-          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
-            git fetch origin "refs/heads/$branch"
-            git diff --quiet FETCH_HEAD -- "$file"
-          else
-            git switch -c "$branch"
-            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
-            git push origin "HEAD:refs/heads/$branch"
-          fi
-          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
-          if [[ -z "$existing" ]]; then
-            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
-          fi
- + '{{ inputs.dispatch_id }}').replace('@TEMP@', '
-          PY
-          if git diff --quiet; then exit 0; fi
-          base=$(git rev-parse HEAD)
-          branch="engineering/shared-engine-$RELEASE-$base"
-          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
-            git fetch origin "refs/heads/$branch"
-            git diff --quiet FETCH_HEAD -- "$file"
-          else
-            git switch -c "$branch"
-            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
-            git push origin "HEAD:refs/heads/$branch"
-          fi
-          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
-          if [[ -z "$existing" ]]; then
-            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
-          fi
- + '{{ runner.temp }}')
+          source = source.replace('@EXPECTED@', chr(36) + '{{ inputs.expected_revision }}').replace('@DISPATCH@', chr(36) + '{{ inputs.dispatch_id }}').replace('@TEMP@', chr(36) + '{{ runner.temp }}')
           path.write_text(source)
           PY
           if git diff --quiet; then exit 0; fi
