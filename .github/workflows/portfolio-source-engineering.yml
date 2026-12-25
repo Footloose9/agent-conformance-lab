@@ -202,6 +202,7 @@ jobs:
           pr=$(gh pr list --head "$branch" --base main --state open --json number,headRefOid --jq ".[] | select(.headRefOid == \"$revision\") | .number")
           [[ "$pr" =~ ^[0-9]+$ ]]
           if [[ "$rebased" == true ]]; then
+            gh pr ready "$pr"
             echo "::notice::Rebased candidate published for fresh native review; prior verification is not transferable."
             exit 0
           fi
