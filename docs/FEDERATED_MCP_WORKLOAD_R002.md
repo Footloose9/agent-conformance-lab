@@ -51,3 +51,30 @@ It does not establish:
 
 The next MCP increment should replace the repository-owned peer with an
 independently maintained MCP server implementation or compatibility fixture.
+
+
+## Hosted execution evidence
+
+The manual GitHub-hosted run completed successfully:
+
+| Evidence | Identifier |
+| --- | --- |
+| Workflow run | [51693833415](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51693833415) |
+| Job | `159798548090` |
+| Agent Lab commit | `3ebb0c81ba0c56412bb3115163bcd33dfc9c70aa` |
+| Scientia source revision | `192786ee033079eb567ff8035ffda3b4ae3c0ab6` |
+| Artifact | [federated-mcp-r002-evidence](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51693833415/artifacts/17812395653) |
+| Artifact digest | `sha256:a10f67e49359784dda8b616afdbd592574cfc6710651157b374bd9b685b46661` |
+
+Observed results:
+
+- exact Scientia checkout passed;
+- official `mcp==2.4.1` wheel hash verification passed;
+- SDK initialization recovered after one deliberate transient failure;
+- tool discovery and execution passed;
+- semantic equivalence with R001 was observed;
+- the unchanged independent evaluator rejected the negative control;
+- the restored result was accepted;
+- typed result and normalized trace validation passed.
+
+This qualifies the official SDK client against the repository-owned loopback peer at the stated scope. It does not qualify an independently maintained MCP server, complete MCP conformance, duplicate-effect prevention, or production readiness.
