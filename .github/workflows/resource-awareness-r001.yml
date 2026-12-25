@@ -1,0 +1,62 @@
+name: Provider resource awareness
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/resource-awareness-r001]
+    paths: [".github/workflows/resource-awareness-r001.yml", "tools/economic_allocator.py", "tests/test_economic_allocator.py", "tools/resource_reservations.py", "tests/test_resource_reservations.py", "tools/reserved_execution.py", "tests/test_reserved_execution.py", "tools/inference_metric_observations.py", "tests/test_inference_metric_observations.py"]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify economic allocation
+        run: |
+          python3 -m unittest discover -s tests -p test_economic_allocator.py
+          python3 -m unittest discover -s tests -p test_resource_reservations.py
+          python3 -m unittest discover -s tests -p test_inference_metric_observations.py
+          python3 -m unittest discover -s tests -p test_reserved_execution.py
+      - name: Observe resource availability
+        env:
+          OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          from pathlib import Path
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,key):
+              if not key: return {"state":"credential_missing"}
+              try:
+                  with opener.open(urllib.request.Request(url,headers={"Authorization":"Bearer "+key}),timeout=30) as r:
+                      return {"state":"observed","data":json.load(r)}
+              except urllib.error.HTTPError as e:
+                  return {"state":"unavailable","http_status":e.code}
+              except (OSError,ValueError):
+                  return {"state":"unknown"}
+          key=os.environ.get("OPEN_ROUTER")
+          k=get("https://openrouter.ai/api/v1/key",key)
+          c=get("https://openrouter.ai/api/v1/credits",key)
+          o=get("https://api.openai.com/v1/models",os.environ.get("OPENAI_API_KEY"))
+          def select(r,fields):
+              if r["state"]!="observed": return r
+              return {"state":"observed",**{f:r["data"].get("data",{}).get(f) for f in fields}}
+          result={"openrouter_key":select(k,["usage","limit","limit_remaining","free_model_daily_requests"]),"openrouter_credits":select(c,["total_credits","total_usage"]),"openai_model_access":o["state"],"openai_credit_balance":None,"paid_inference_authorized_by_observation":False}
+          def availability(row, field):
+              if row["state"] != "observed": return row["state"]
+              value = row.get(field)
+              return "unknown" if value is None else ("available" if value > 0 else "exhausted")
+          public = {"openrouter_key_access":result["openrouter_key"]["state"],"openrouter_credit_access":result["openrouter_credits"]["state"],"openai_model_access":result["openai_model_access"],"openai_credit_balance":"unknown","paid_inference_authorized_by_observation":False}
+          Path("resource-observation.json").write_text(json.dumps(public,indent=2))
+          print("Resource observation saved; no inference performed.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resource-observation
+          path: resource-observation.json
