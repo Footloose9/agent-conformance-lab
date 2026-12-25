@@ -80,7 +80,7 @@ jobs:
             if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
           done
           cp portfolio-receipts/*.json portfolio-ledger/
-          git add portfolio-ledger
+          git add -f -- portfolio-ledger/results/*.json portfolio-ledger/ledger.json portfolio-ledger/routes.json portfolio-ledger/delivery.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
             git push origin HEAD:refs/heads/feat/portfolio-inference-provider-r001
