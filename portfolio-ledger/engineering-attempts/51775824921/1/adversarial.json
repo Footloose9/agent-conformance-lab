@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "The loader silently changes review evidence by decoding every blob with UTF-8 replacement. The operating policy previously used strict UTF-8 decoding; malformed policy bytes now reach the reviewer as altered text instead of stopping the request. Python also permits non-UTF-8 source encodings, so valid source can be misrepresented. Decode policy and workflow text strictly, honor declared Python source encodings, and add a regression test for decoding failures.",
+    "Essential baseline context is missing. The supplied evidence omits the unchanged request, verdict, and receipt handling in tools/portfolio_source_adversary.py, so the new mock response and receipt assertions cannot be checked against the actual code. It also omits the promotion workflow and merge guard cited by the new documentation. Supply the relevant exact-base code and retained evidence, or remove the unsupported operational claims from the document."
+  ],
+  "proposal_sha256": "7956bdfccc09242a94b4ad9843d905b8443f3a436a35ca3f413c5f5b6364b888",
+  "base": "4af25a58aa5ff44679724b259123438fce12c315",
+  "response_id": "resp_0881652bcc0db136016b2e5224c90c87d2ac5da1d6e94e313e",
+  "usage": {
+    "input_tokens": 11268,
+    "input_tokens_details": {
+      "cache_write_tokens": 11185,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11185
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 716,
+    "output_tokens_details": {
+      "reasoning_tokens": 516
+    },
+    "total_tokens": 11984
+  }
+}
