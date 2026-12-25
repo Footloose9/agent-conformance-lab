@@ -29,11 +29,11 @@ def external_source(record, comparison, base=None):
         git("init","--bare")
         git("fetch","--no-tags","https://github.com/"+repo+".git",revision)
         git("merge-base","--is-ancestor",ancestor,revision)
-        paths = git("diff","--no-ext-diff","--no-renames","--name-only","-z",ancestor,revision).decode("utf-8",errors="surrogateescape").split("\\0")
+        paths = git("diff","--no-ext-diff","--no-renames","--name-only","-z",ancestor,revision).decode("utf-8",errors="surrogateescape").split("\0")
         paths = [p for p in paths if p]
-        rights = [p for p in git("ls-tree","-z","--name-only",revision).decode().split("\\0") if p.upper().startswith(("LICENSE","COPYING","NOTICE"))]
+        rights = [p for p in git("ls-tree","-z","--name-only",revision).decode().split("\0") if p.upper().startswith(("LICENSE","COPYING","NOTICE"))]
         # Select one overlapping tracked component, rather than transmit the whole fork.
-        tracked = set(subprocess.check_output(["git","ls-tree","-r","--name-only","-z",destination],env=env).decode(errors="replace").split("\\0"))
+        tracked = set(subprocess.check_output(["git","ls-tree","-r","--name-only","-z",destination],env=env).decode(errors="replace").split("\0"))
         candidates = sorted(p for p in paths if p in tracked and p.startswith(("src/","tools/","tests/")) and p.endswith(".py"))
         selected = candidates[0] if candidates else None
         evidence = {}
@@ -46,6 +46,29 @@ def external_source(record, comparison, base=None):
                 "change_summary":git("diff","--no-ext-diff","--no-textconv","--stat",ancestor,revision).decode(errors="replace"),
                 "rights_files":rights,"rights_verified":False,
                 "source_revision":revision,"ancestor":ancestor}
+
+def independent_source(record):
+    import re
+    import tempfile
+    repo, revision = record["external_repository"], record["source_revision"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo) or not re.fullmatch(r"[0-9a-f]{40}",revision):
+        raise ValueError("invalid independent source identity")
+    env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","SSL_CERT_FILE","SSL_CERT_DIR","SYSTEMROOT")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1",GIT_TERMINAL_PROMPT="0",GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL=os.devnull)
+    with tempfile.TemporaryDirectory() as tmp:
+        def git(*args):
+            return subprocess.check_output(["git","-C",tmp,"-c","core.hooksPath="+os.devnull,*args],env=env)
+        git("init","--bare")
+        git("fetch","--depth=1","--no-tags","https://github.com/"+repo+".git",revision)
+        if git("rev-parse","FETCH_HEAD").decode().strip()!=revision:
+            raise ValueError("external revision mismatch")
+        paths = git("ls-tree","-r","--name-only","-z",revision).decode(errors="replace").split("\0")
+        docs = {}
+        for p in paths:
+            if "/" not in p and p.upper().startswith(("README","LICENSE","COPYING","NOTICE")):
+                blob = git("show",revision+":"+p)
+                docs[p] = {"sha256":hashlib.sha256(blob).hexdigest(),"text":blob.decode(errors="replace")}
+        return {"source_revision":revision,"paths":[p for p in paths if p],"documents":docs,"rights_verified":False}
 
 def main():
     base = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
@@ -166,6 +189,13 @@ def main():
             proposal_record = json.loads(proposal_path.read_text(encoding="utf-8"))
             for digest in proposal_record.get("research_work_observed", []):
                 prior_research.setdefault(digest, []).append({"run":receipt.parent.parent.name,"attempt":receipt.parent.name,"stages":record.get("stages",{})})
+    selected = sorted(local_research,key=lambda entry:(len(prior_research.get(entry["work_digest"],[])),entry["work_digest"]))
+    if selected:
+        entry = selected[0]
+        try:
+            task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"inventory":independent_source(entry["work"])}
+        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"state":"unavailable","error_type":type(exc).__name__}
     task["prior_research_attempts"] = prior_research
     task["local_research_work"] = local_research
     task["remote_research_routing"] = remote_research
