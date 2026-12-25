@@ -81,7 +81,10 @@ jobs:
           git init rara-core
           git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 76741414d2cfa6023bc5b27d9ac3cb91e5557a37
           git -C rara-core checkout --detach FETCH_HEAD
-          python3 tools/rara_federated_cycle.py rara-core restoration-candidates.json reconciliation-evidence
+          python3 -m tools.rara_federated_cycle rara-core restoration-candidates.json reconciliation-evidence
+      - name: Execute native RaRa restoration trials
+        if: always()
+        run: python3 -m tools.rara_native_restoration rara-core restoration-candidates.json reconciliation-evidence rara-restoration-artifacts
       - name: Retain reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
@@ -93,6 +96,7 @@ jobs:
             integration-census.json
             integration-work.json
             restoration-candidates.json
+            rara-restoration-artifacts/
             reconciliation-evidence/
           retention-days: 90
   publish:
