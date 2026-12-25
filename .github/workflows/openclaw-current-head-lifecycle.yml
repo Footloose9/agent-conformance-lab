@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/lifecycle-evidence/baseline.log"
 
       - name: Run deliberate expiry-retry negative control
         shell: bash
@@ -110,10 +110,11 @@ jobs:
           path.write_text(text.replace(target, replacement, 1))
           PY
           set +e
-          (cd upstream && node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism)
+          (cd upstream && node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism) > "$RUNNER_TEMP/lifecycle-evidence/negative.log" 2>&1
           rc="$?"
           set -e
-          echo "Negative-control exit: $rc"
+          cat "$RUNNER_TEMP/lifecycle-evidence/negative.log"
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/lifecycle-evidence/negative-exit"
           cp "$RUNNER_TEMP/discovery-retry.before-negative.ts" "$source_file"
           test "$rc" -ne 0
           git -C upstream diff --check
@@ -123,4 +124,13 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run --config test/vitest/vitest.gateway-server.config.ts src/gateway/server-chat-metadata-lifecycle.catalog-renewal.test.ts --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/lifecycle-evidence/restored.log"
+          git diff --exit-code
+
+      - name: Retain qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifecycle-evidence-${{ inputs.upstream_sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lifecycle-evidence
+          if-no-files-found: warn
