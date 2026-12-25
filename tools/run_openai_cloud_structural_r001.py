@@ -31,10 +31,9 @@ SCHEMA = {
                 "type": "array",
                 "items": {
                     "type": "array",
-                    "prefixItems": [{"type": "integer"}, {"type": "integer"}],
+                    "items": {"type": "integer"},
                     "minItems": 2,
-                    "maxItems": 2,
-                    "items": False
+                    "maxItems": 2
                 }
             }
         }
