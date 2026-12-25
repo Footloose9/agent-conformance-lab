@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "The new test hunk declares 82 lines but contains 84. The supplied preflight establishes applicability only with recount, while the native materializer uses `git apply --check --index` and `git apply --index` without recount. The preflight therefore does not establish that CI will materialize the submitted patch faithfully, including the final two assertions about rights evidence. Regenerate the diff and check it using the exact materializer commands.",
+    "Essential source context is missing. The excerpt omits the setup of `git`, `env`, and `destination`, as well as the caller that consumes the inventory. The selected diff relies on inherited literal-pathspec handling: `--` ends option parsing but does not make a path literal. Without the omitted code, this review cannot confirm that the selected path is interpreted literally, that the destination blob lookup is isolated from replacement refs, or that the inventory is passed to inference under the intended evidence boundary."
+  ],
+  "proposal_sha256": "021150dbe12f47d45c283afeb856229d210dbf25f5895b1ad8a18d3ed3442b60",
+  "base": "c1c56da2273c6338a664be8dc9a89de7dae8a8a7",
+  "response_id": "resp_0d633d0615bdeb2b016b2e4cff7ecc87d1bd69709e29257974",
+  "usage": {
+    "input_tokens": 11038,
+    "input_tokens_details": {
+      "cache_write_tokens": 10955,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10955
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1062,
+    "output_tokens_details": {
+      "reasoning_tokens": 842
+    },
+    "total_tokens": 12100
+  }
+}
