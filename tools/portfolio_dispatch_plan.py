@@ -1,0 +1,48 @@
+"""Prepare issue review proposals; existing advisory evidence is not engineering completion."""
+import hashlib
+import json
+from pathlib import Path
+from portfolio_discovery import get
+from portfolio_request import build
+
+def plan(discovery, queue, results):
+    known = {}
+    for path in sorted(queue.glob("*.json")):
+        packet = json.loads(path.read_text(encoding="utf-8"))
+        packet["approved_for_external_inference"] = True
+        digest = hashlib.sha256(json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        known[digest] = []
+    for path in sorted(results.glob("*.json")):
+        raw = path.read_bytes()
+        result = json.loads(raw)
+        if result.get("status") == "completed" and result.get("packet_sha256") in known:
+            known[result["packet_sha256"]].append(hashlib.sha256(raw).hexdigest())
+    rows = []
+    for work in discovery["work"]:
+        repo, number = work["repository"], work["issue"]
+        issue = get(f"repos/{repo}/issues/{number}")
+        body = issue.get("body") or ""
+        if issue.get("state") != "open" or hashlib.sha256(body.encode()).hexdigest() != work["issue_body_sha256"]:
+            rows.append({**work, "state": "rediscover"})
+            continue
+        try:
+            _, packet = build(repo, number, body)
+        except ValueError:
+            rows.append({**work, "state": "unsupported_excerpt"})
+            continue
+        approved = {**packet, "approved_for_external_inference": True}
+        digest = hashlib.sha256(json.dumps(approved, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        matches = sorted(set(known.get(digest, [])))
+        rows.append({**work, "state": "reuse_advisory" if matches else "review_proposed",
+                     "packet": packet, "packet_sha256": digest, "advisory_digests": matches,
+                     "source_revision_verified_by_advisory": False})
+    return {"schema": "portfolio-dispatch-plan.v1", "work": rows}
+
+if __name__ == "__main__":
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("discovery", type=Path)
+    p.add_argument("queue", type=Path)
+    p.add_argument("results", type=Path)
+    a = p.parse_args()
+    print(json.dumps(plan(json.loads(a.discovery.read_text()), a.queue, a.results), indent=2))
