@@ -30,3 +30,11 @@ The owner directs the federation to operate independently of ChatGPT. Reuse incu
 - Completion means demonstrated native discovery, source correction, independent review, tests, publication, integration, durable history and subsequent activation without conversational intervention.
 
 Prioritize execution recovery, durable work identity and reuse, cross-repository activation, operational reconciliation and substantive repository missions concurrently. A queued run is not execution; a committed correction is not demonstrated repair. Record actual blockers and adapt from evidence.
+
+## Federated execution implementation sequence
+
+RaRa owns shared discovery and recovery; ACL supplies shared execution contracts and qualification; each destination owns native verification and integration. OpenAI supplies semantic implementation and independent review. Reuse existing authorization before provisioning anything new.
+
+Select revision-bound work records containing destination, observed defect or opportunity, relevant source and dependencies, prior attempts, required verification and stable causal identity. Independent work proceeds concurrently. Classify runner, API, patch, regression, stale baseline, permission and persistence failures separately; reuse completed inference and change strategy on unchanged failure.
+
+Implement concurrently where dependencies permit: inspect existing authorization and runner state; complete Hyperfabric integration; extend incumbent RaRa discovery; replace hardcoded ACL task selection; generalize destination execution and verification; reconcile causal recovery; activate native workers; demonstrate integration and subsequent activation. Continue substantive domain development throughout. No new orchestration framework or arbitrary execution ceilings.
