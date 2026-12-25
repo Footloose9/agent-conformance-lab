@@ -96,3 +96,25 @@ class DiscoveryEvidenceTests(unittest.TestCase):
         result = summarize(pr['integrity_spec'], discovery_events(pr) + native_events(pr))
         self.assertEqual(result['completed'], ['discovered', 'executed'])
         self.assertEqual((result['next'], result['reason']), ('tested', 'failed_evidence'))
+
+
+class ChunkedEvidenceTests(__import__("unittest").TestCase):
+    def test_roundtrip_transfer_and_corruption(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from tools import reconciliation_store as store
+        import hashlib
+        value = {"payload": "abcdefgh" * 100}
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            with patch.object(store, "CHUNK_BYTES", 64):
+                key = store.retain(a, value)
+                self.assertEqual(key, hashlib.sha256(store.canonical(value)).hexdigest())
+                self.assertEqual(store.load_retained(a, key), value)
+                self.assertEqual(store.retain(b, store.load_retained(a, key)), key)
+                self.assertEqual(store.load_retained(b, key), value)
+                self.assertEqual(store.retain(b, value), key)
+                chunk = next((Path(b) / "chunks").iterdir())
+                chunk.write_bytes(b"corrupt")
+                with self.assertRaises(ValueError):
+                    store.load_retained(b, key)
