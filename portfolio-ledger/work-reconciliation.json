@@ -19,11 +19,13 @@
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
-      "result_digests": [],
-      "source_head": "66918b4adab3863ddb2ca4805d71cd392181d0ad",
-      "state": "review_required",
+      "result_digests": [
+        "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
+      ],
+      "source_head": "37996b59322fa2d8347dfb2542f489c1550d63df",
+      "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "981dd243fc0d17eafd0ab7f34459dcdf87c8eff6a63ad3d454db23bad4dcdcfc"
+      "work_key": "d36d764930a532254c21fe5019d312aeda16e19f916d7627ddf867a701bd55be"
     },
     {
       "authority": "proposal",
@@ -33,10 +35,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "7b3e754d5f0d6c82340420ea4dfec06ec04da42f",
+      "source_head": "ecb93ff7f96c608f64c1dcc8a467637fb20b832b",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "5634173710adf359de07818341e7a1a935484c0a2d0900d0eb17af5a3a28378a"
+      "work_key": "7a1e29f152a517a08814799c9b9a1251056df2dc4d0621a0a5c56cbb685b6ebe"
     },
     {
       "authority": "proposal",
