@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "The selected diff passes the raw filename after `--`, but `--` ends option parsing; it does not make a Git pathspec literal. Unless the omitted Git helper or environment explicitly enforces literal matching, `tools/[a].py` will not reliably select itself and can select `tools/a.py` instead. That can pair one file's external delta with another file's destination source. Enforce literal matching at this call or supply the unchanged code that guarantees it.",
+    "Essential context is missing: the full `external_source` preamble and its caller are not supplied. Without them, the review cannot confirm that the destination is resolved to the intended immutable commit, that replacement refs and inherited Git settings cannot alter the evidence reads, or that the test's subprocess wrapper is compatible with the helper's arguments. Patch applicability with recount does not establish those properties or show that the tests pass under `python3 -m unittest discover -s tests`."
+  ],
+  "proposal_sha256": "a36abf16da54cda22a84958f8bc87ba97ee3ff726f8a15439c283cf498a536bc",
+  "base": "ae84d7f2a12aeae6ed478cbc05f0c3d9ee18cec4",
+  "response_id": "resp_0c2d13c5b3ce3315016b2e4edd7f0487d099875a3edd1ff2a0",
+  "usage": {
+    "input_tokens": 11815,
+    "input_tokens_details": {
+      "cache_write_tokens": 11732,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11732
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 882,
+    "output_tokens_details": {
+      "reasoning_tokens": 661
+    },
+    "total_tokens": 12697
+  }
+}
