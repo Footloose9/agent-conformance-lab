@@ -10,11 +10,14 @@ on:
         description: Public issue number
         type: string
         required: false
+  schedule:
+    - cron: '43 */6 * * *'
   push:
     branches: ["main", "feat/portfolio-inference-provider-r001"]
     paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
 permissions:
   contents: write
+  issues: read
 concurrency:
   group: portfolio-inference-r001
   cancel-in-progress: false
@@ -52,6 +55,15 @@ jobs:
           if test -d portfolio-ledger/results; then
             cp -n portfolio-ledger/results/*.json portfolio-review-results/ || true
           fi
+      - name: Discover and enqueue qualified public work
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/portfolio_discovery.py > discovery.json
+          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
+          python tools/portfolio_enqueue.py dispatch-plan.json portfolio-review-queue
       - name: Execute approved public portfolio requests
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
