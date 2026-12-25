@@ -150,9 +150,17 @@ jobs:
           done
           if ! git -C "$RUNNER_TEMP/destination-ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/destination-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain destination native execution observations'
-            until git -C "$RUNNER_TEMP/destination-ledger" push origin HEAD:refs/heads/evidence/federated-census; do
-              git -C "$RUNNER_TEMP/destination-ledger" fetch origin refs/heads/evidence/federated-census
-              git -C "$RUNNER_TEMP/destination-ledger" rebase FETCH_HEAD
+            ledger="$RUNNER_TEMP/destination-ledger"
+            observed=$(git -C "$ledger" rev-parse HEAD^)
+            while ! git -C "$ledger" push origin HEAD:refs/heads/evidence/federated-census; do
+              git -C "$ledger" fetch origin refs/heads/evidence/federated-census
+              advanced=$(git -C "$ledger" rev-parse FETCH_HEAD)
+              if [[ "$advanced" == "$observed" ]] || ! git -C "$ledger" merge-base --is-ancestor "$observed" "$advanced"; then
+                echo "::error::Publication failed without a qualifying remote branch advancement"
+                exit 1
+              fi
+              git -C "$ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' rebase "$advanced"
+              observed="$advanced"
             done
           fi
   deterministic:
