@@ -14,6 +14,7 @@
       "engineering_key": "b99bcd67e6b5a4d8c85c499d804de29f57f7a0c3c72cedbf71df9eaa313bf94b",
       "execution_binding": "7d5af6603f7d960f19aa0406a382ee2269345102f7eaf772f7cf4399a4e558b7",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 17,
       "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
       "repository": "footloose9/acpx",
@@ -37,9 +38,10 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "9d289b27e8b2be4bc227f20ebece3724904ca7187180cb1b55d383b55ab59415",
-      "execution_binding": "5fca17344aac3422b45a064fa5d4243b94f6694dd0a0fbb7b89879d1d8c176ef",
+      "engineering_key": "6255ed219e42698841a1a85b4161a25cb66f5d50fd62c5c21b7808446bd073d7",
+      "execution_binding": "305da8af54bf0b2afaf1f5d12db15e7620b1f90c01b575be958592b5793f8ddd",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
@@ -49,9 +51,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "0524274caec5f075a5f10769c40eb740d32f4993",
+      "source_head": "88611e35a56921cc3406cba9bcc319d8b7ed0c7d",
       "state": "source_discovery_required",
-      "work_key": "9fdd8c50610ba662a28cd295b4dc109a70b6bb86a4af55915a1feabd1585446d"
+      "work_key": "3caac18747eb1df092e6855f8d7980b603520163ad2baa978c7bfc792cdf40d6"
     },
     {
       "advisory_receipts": [
@@ -66,6 +68,7 @@
       "engineering_key": "25a01de073781e491c1a73a10fe7d864b5a4aa691ca324fc14d5938dbd8ad427",
       "execution_binding": "075305c70c8c4d715fd07de81ddaee40edac78d3d29cf6922312a1730c61feea",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 12,
       "issue_body_sha256": "b1bacb6d885d306553cf4452f082be7abdfa5c1957ada01440926524aa43de1c",
       "repository": "footloose9/clawmas-repository-archaeologist",
@@ -92,6 +95,7 @@
       "engineering_key": "bf5ba69a51eea5cb245fe83798b301e4026fa7bfe34203d6f47f8c7abca551f8",
       "execution_binding": "940292211d21c40a0c057ae1bb3caa41e3a1ee2171dbd6296146bfce787384fb",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 144,
       "issue_body_sha256": "ae291bd80415d889bff704f419c229b5ed5ad6cf70417e84e054ab14b8e6ecef",
       "repository": "footloose9/hyperfabric-evolution",
@@ -118,6 +122,7 @@
       "engineering_key": "18b54bc15c0f8eb080b973bd3234df118a78a533168a86f2fabfab9e4a9cc202",
       "execution_binding": "e0683a81a405ca81561a1d98dfcc4a405c396d6b208c48b848e1da61649d004f",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 5,
       "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
       "repository": "footloose9/pro-se-legal-assistant",
@@ -144,6 +149,7 @@
       "engineering_key": "ecb550a37a453c28dd305a3b6b1440b61ac293ed4f1652c8d07dfffe636d10ee",
       "execution_binding": "3df0ce0a84f78016b8549d44e88371ac57ef0a827cdbc94e0f7dd72354537634",
       "federation_context": [],
+      "historical_restoration_context": [],
       "issue": 1,
       "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
       "repository": "footloose9/scientia-universalis",
