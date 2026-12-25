@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The unchanged verification workflow still treats candidate-controlled tests as independent regression evidence. The proposal may change `tests/` and the modules those tests import, and the workflow runs them in the same job that holds the receipt and log. The publisher's fresh reconstruction checks the reviewed tree, but it does not independently establish what was tested. Before recording `regression_job_success`, require a trusted harness to record the outcome outside candidate-writable state and bind it to the exact base and tree.",
+    "The unchanged publisher can open a draft PR for a rebased tree whose new base/tree pair has not passed the original review or tests. Its receipt correctly marks the rebase and withholds regression success, but the PR still says it was verified, and the workflow provides no fresh independent review for that pair. Label the draft unverified and require fresh review and native tests before promotion.",
+    "The materializer silently disables required Git filters for both checkout checks and final application. In a checkout using a required filter such as Git LFS, a successful receipt can identify the correct index tree while leaving pointer bytes where a normal checkout would hydrate the file. Reject affected paths that require filters, or use a separate trusted materialization path with an explicit hydration policy. Add a unittest regression for the supported behavior."
+  ],
+  "proposal_sha256": "ae3527b13d3a0d323d5fc75e365f00c1c18c4af13a5014d596e722a07f974575",
+  "base": "7fdd0ab1fe4e3ad3081daa96a6b932cf9b69af20",
+  "response_id": "resp_081203fa3d27124f016b2e4258faa487d2ae2acf9a574eeba2",
+  "usage": {
+    "input_tokens": 11128,
+    "input_tokens_details": {
+      "cache_write_tokens": 11045,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11045
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2461,
+    "output_tokens_details": {
+      "reasoning_tokens": 2174
+    },
+    "total_tokens": 13589
+  }
+}
