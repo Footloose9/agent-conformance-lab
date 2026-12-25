@@ -219,6 +219,15 @@ jobs:
               git show FETCH_HEAD:completion.json > "$RUNNER_TEMP/prior-completion.json"
               jq -e --arg dispatch "$dispatch" --arg package "$PACKAGE" --arg run "$existing" --arg attempt "$attempt" '.dispatch.dispatch_id == $dispatch and .dispatch.package_revision == $package and (.execution.id|tostring)==$run and (.execution.run_attempt|tostring)==$attempt' "$RUNNER_TEMP/prior-completion.json"
               if ! jq -e '.effects.publication_fulfilled == true' "$RUNNER_TEMP/prior-completion.json" >/dev/null; then unresolved=true; fi
+              while read -r sha observation_ref; do
+                [[ -n "$sha" ]] || continue
+                git fetch origin "$observation_ref"
+                git show FETCH_HEAD:completion.json > "$RUNNER_TEMP/prior-observation.json"
+                if jq -e --arg dispatch "$dispatch" --arg package "$PACKAGE" --arg run "$existing" --arg attempt "$attempt" '.dispatch.dispatch_id == $dispatch and .dispatch.package_revision == $package and (.execution.id|tostring)==$run and (.execution.run_attempt|tostring)==$attempt and .effects.publication_fulfilled == true' "$RUNNER_TEMP/prior-observation.json" >/dev/null; then
+                  unresolved=false
+                  break
+                fi
+              done < <(git ls-remote origin "refs/heads/evidence/dispatch-observation/$dispatch/$existing/$attempt/*")
             fi
           fi
           if [[ -z "$existing" ]]; then
