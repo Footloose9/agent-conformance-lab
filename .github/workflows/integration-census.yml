@@ -1,10 +1,12 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, main]
+    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, feat/lifecycle-evidence-c017, main]
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
+      - tools/lifecycle_reconciler.py
+      - tests/test_census_discovery_evidence.py
       - tools/reconciliation_store.py
       - .github/workflows/integration-census.yml
   pull_request:
@@ -24,6 +26,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_public_integrity_observer.py
           python3 -m unittest discover -s tests -p test_lifecycle_reconciler.py
+          python3 -m unittest discover -s tests -p test_census_discovery_evidence.py
           python3 - <<'PY'
           from tools.census_lifecycle import integrity_action
           assert integrity_action("missing_check") == "discover_incumbent_publication"
