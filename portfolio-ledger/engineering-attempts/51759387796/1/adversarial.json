@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking \u2014 Materialization does not enforce its no-execution boundary. Git commands that write the index can invoke the post-index-change hook, and the final `git apply --index` can invoke checkout filters. Trusted Git configuration is not enough: a configured hook can point into a directory changed by the proposal, and candidate-controlled attributes can select configured filters. Disable hooks and external filters in the materialization environment, and add regression coverage for that boundary.",
+    "Blocking \u2014 The exact-base check does not account for Git replacement refs. `rev-parse HEAD` can report the expected commit ID while `read-tree`, `diff`, and `status` use a replacement object. The scope check and final tree comparison can then agree with each other even though the result includes changes outside the allowed paths relative to the actual base commit. Disable replacement-object lookup consistently for all Git subprocesses and test that the literal base tree is used.",
+    "Evidence integrity remains unresolved in the supplied workflow. The publisher independently reconstructs the reviewed tree, but that does not prove that regression tests ran against it: candidate-controlled code runs in the job that produces the verification evidence. The new documentation correctly acknowledges this limitation. Do not treat the published receipt as independent regression attestation until a trusted verifier binds the result to the exact base and tree."
+  ],
+  "proposal_sha256": "60ea926b558d0ff5124230ec9d1adb2092e62e457c1f408e2156dcd86a8fc8de",
+  "base": "f5caeba578e415b99b1684b9e2b6b8d7cccfb14a",
+  "response_id": "resp_0927589bccc90485016b2e3505207c87d1a003c308f4ad4721",
+  "usage": {
+    "input_tokens": 9161,
+    "input_tokens_details": {
+      "cache_write_tokens": 9093,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9093
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2950,
+    "output_tokens_details": {
+      "reasoning_tokens": 2658
+    },
+    "total_tokens": 12111
+  }
+}
