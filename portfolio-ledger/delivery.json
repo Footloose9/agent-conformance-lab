@@ -1,6 +1,14 @@
 {
   "envelopes": [
     {
+      "body": "<!-- portfolio-review:1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037 -->\nHosted advisory review completed.\n\nReview key: `1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037`\nResult SHA-256: `3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02`\nToken usage: `{\"input_tokens\": 689, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 986, \"output_tokens_details\": {\"reasoning_tokens\": 50}, \"total_tokens\": 1675}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037 -->",
+      "issue": 144,
+      "repository": "footloose9/hyperfabric-evolution",
+      "review_key": "1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037"
+    },
+    {
       "body": "<!-- portfolio-review:393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85 -->\nHosted advisory review completed.\n\nReview key: `393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85`\nResult SHA-256: `4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5`\nToken usage: `{\"input_tokens\": 1238, \"input_tokens_details\": {\"cache_write_tokens\": 1179, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 1179}, \"cached_tokens\": 0}, \"output_tokens\": 1091, \"output_tokens_details\": {\"reasoning_tokens\": 42}, \"total_tokens\": 2329}`\n\nEngineering findings require independent review before implementation.",
       "delivery": "pending",
       "idempotency_marker": "<!-- portfolio-review:393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85 -->",
@@ -23,6 +31,14 @@
       "issue": 12,
       "repository": "footloose9/clawmas-repository-archaeologist",
       "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
+    },
+    {
+      "body": "<!-- portfolio-review:7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457 -->\nHosted advisory review completed.\n\nReview key: `7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457`\nResult SHA-256: `f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823`\nToken usage: `{\"input_tokens\": 297, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 662, \"output_tokens_details\": {\"reasoning_tokens\": 57}, \"total_tokens\": 959}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457 -->",
+      "issue": 1,
+      "repository": "footloose9/scientia-universalis",
+      "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
     }
   ],
   "schema": "portfolio-delivery.v1"

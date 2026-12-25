@@ -1,0 +1,12 @@
+{
+  "approved_for_external_inference": false,
+  "evidence": [
+    {
+      "issue": 1,
+      "public_issue_excerpt": "## Purpose\n\nAdopt the working [Open Source Conformance Standard](https://github.com/Footloose9/agent-conformance-lab/pull/7) for the scientific atlas.\n\n## Required review\n\nRecord:\n\n- source identity, revision, license, and attribution for each imported catalogue or linked material;\n- the distinction between published claims, formal proofs, finite computations, empirical evidence, and hypotheses;\n- units, assumptions, uncertainty, and transformation limits;\n- reproducible commands and environment requirements;\n- correction, contribution, and security paths;\n- known gaps and counter-evidence;\n- the exact commit reviewed.\n\nThe standard is compatible with federating external libraries rather than copying or silently endorsing them. It does not require a universal scientific quality score.",
+      "repository": "footloose9/scientia-universalis"
+    }
+  ],
+  "question": "Design a source-bound regression plan; distinguish observed facts from unverified claims.",
+  "task": "architectural_reasoning"
+}

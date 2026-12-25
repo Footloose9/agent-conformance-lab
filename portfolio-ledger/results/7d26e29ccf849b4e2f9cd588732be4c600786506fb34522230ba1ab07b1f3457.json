@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_099a1a05a0ead923016b2ddd16e76887d0a26fa2f93d17a80b",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 297,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 662,
+    "output_tokens_details": {
+      "reasoning_tokens": 57
+    },
+    "total_tokens": 959
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLd0YbdNQoXymvv8hVSgWM3C-reGWxpXSNPRW5GQAlGSFWpTFmrttgFOsZQj1xwUoMBx2BVJEEtkY1_aXdXYEDrK12TVKeEg3olAzdXz_NHp1QGJGcjHK2WY1LX_UZB3O0nPS0czUvoKvqwaUFsqDe3fKlEbCwL5JHp3ZjjrtsIfJFgYWZoOvC5DavVj-4Gu8OmFw93WFTK-ch3iqRUID_8lBcl3VmjWycktk9XJ5XTEZr2MniIHSzvyp1wZHDI-4QycHIpy6IRq9EV6ITpXlhEiR0NBW8MppGrotdll9QSxumavT72-q-i93omE5gcUdNw_6LwLv3mtiELpB9tbVSD05nXXgCGCTi9L6IIS3m6EQfO3dM0ZRxCXh1qoSUJOHLRjIVsg4OE4Z2nWcbj53X_plYmZWa45B3ZaFnPMH2R9qA5_PxT2nBBD3YD-hYzKnNJyve0QiAtzfSnRifSNdyAsC1NWdI5PavDdJ3B9AlbF36720epcwCoqMqFtT26C9SExQjmwqQ5xdIdcCWpuZhcwQ4mpdxCUVRyyaQIJjmTKsai6-eD_B-sKpl6m7mxP36zAkB6OsNlHcGy5Ys1Mtx5os6gY77UZxdUreJ-a0WDSpwuH26FoVOmxx-zumdIU640z51JX53boUC0CDognJ4PNKDOTOmJstgMHk7dG5k9P7gBPzDTrx77dvROvhASVAMvK_2CXe12wKVY-S2E5GJZNCw-7iw0Dq-f7kCsxDlyedyk1gf3SEDk4Nq2GY78WHBoG0eX3YuAcHbMxKYnif0OCFg5eXUVA8lIdGLgF5TJJn93GEfWrjTBBAG-S9YN0tpihJqgmAUv6q_7sSAJixokw9r6Gwx0WK1X_41DyxRaDCEPtRBtLnGa-B5gg0fMYb3y8fwyGmwjECgrAVlbbs8EUcb5z0d5tEt5XIuNqPiDZ8HaYlcqhicFaZN8CAl_U83Z9LHrIxhehjm2MerEJt1B7VtGuPWFnBPDOx32D6dAluImAMiPDcscypUasxJ0Eb8IkfY4PD44f9Om8qTemSIhK6RQCMnkmK-wVbmbMKkBTJaifaFSMRcE5ZLWIvoZbsS139ULQHABlkqQT7HGyoFSDWfETj5Z-pq4oFDXtxY25Yrg8jFgbOSa5lavdRwBm_TDOIsX8Wt_D-iKo2tdzU1aijEM8bycSAvrYo79TkN2PafJLbkQF6P2b3_2u89n4jZ2Q27nU4P54ipugA4s6znxW7cAiNjVLTpqBETmeXj8hWnpO0N66E-4Yxm2Qzf-fNxu3QJ8k1x9dOcM4YGeZcN9sdVhyR2n6GDDPq5jUKThprN_DolmFAVE-BFJz0FkKQUYdc626pgZfOL0cLvhnBzagNk2KiXr61QsdCQvl5Y6gMsq6hmZYfd3SZXpIDo4snZ37VEhtCNoQ8jYOq3YQYkHoLUTrMarPDE5KnpId146v2uMBBMOB9rXniJH1qH-1rdjns54NHrJZNb7hArVgiXBTCeGG8wVJjg5rJQEGSrdZDOrbVnthHK4qsGKWtEA2BEuYh1Ob7_W7Mm77RED-JV11dXg0nCdIkbwtgrpZLfyaGrLlJjMEr9o-x_0AvSfx-GHE5-3NhvBt7r6PV4lXIWfSif0fGfGWyVaZoMtCBlDutussMyJH5CAVE_eu1BpR7Uv9ATFUgRqO1s3d7G3lSyP_i1MFwvYgmZmgCdUfT81zg9JE_Xl0KVTbtplb1IBycLpSTrdmkmKoEqLqUWzc2FuiRTjl0RqiYF52oUuD-Ztox_vO5q0jGJ0HtVtc6HPzEiUY23dTq-kjpiS-9YUdwBKbTK2bVENH2v5FVxU5jf9E6XGaumuaHM7UHtbj6pb9XDxrBR32AyL4ilDECH--P6oeDiEJUhid2dJG4f0Vd-qB_uOl36YK1tNvwPskh4cYe8_CDCqVOjvRSO9nSZVkKJ8j1EdS6wg4ZuLbhZHneQqihwFeonUSr4eF8yFXtObBm6iVPDemQBn3R5zriCmSzR9hrQ9I6QDsIXL81apvX2P4Mf9CTIRgls0OGXTaPDOLIOPKtqsr24epUGQkDHSmqVFnXSrCnDeqDh7lvleQ56A_ZkMacZzFUe5hpkfXY9qiKxL1XaWO-8_saiQpIMZWB1GSxR2fYgeTchUkZvpRw6MMZONUzAIqg0EyKDUsnnviFGP2kq_428vm7zdyGdLoJs6xtVsSrXnBN6HB18SyylRF9j9SMBhV0J3hxRbNwMe12Hco7TLx3xqNB4hyzM7upDwJrd8V5633NxkK068SChaDr4x3iCxvOmvu_VvykbALCfGJ59IRpq_uhdIGJ8d2kQ2j76yWKRajDkZ79OPLMozdU5M239URE_t2EweiHXv9vZfvOJcJI-woEE80BqCCyEikVqcg1_PLS8OGrFC8SHduGh8116MBrJ1CRNZGUY5yfq0wyebBnCnUSuXRSGq1tJgCV8hvyuqSMzGen9Pj1wIlisfFZunolNu755SBrG78UUjrDPdkWXiOLNvzl33BH-s73MXpJXRAkdUGGqyCnVC5x7vSPgXKUsCiFTE-k4jKRbFeOmOr37Xz2-PWoM0Gq4SxbayHCk9sdbzK44Jb2wHOKXqM915g6cBBbBXhPoaxWKkcNL50DzErTqgSKvPyiuGbar1i0OPyEwTRJfbAEjAuRW2TqQPtBTbmdNHm7t7j1LFNMayuNgzEKtyX_lt5GRN-HqheANBdH9A4W2e3-mxAC7ZmNwHjqubJrUpfS8ZE3LX0SzaoP-1CbIG5pxrax1qyfULEXrFpiYm4exI2ILFoHs7uETftWD6ILV4d403k_7qocDn5PhA5r3MhQsya5OoFne-t75LQVIqWRv05VpEFfQRTHWS3zfA6a5A8GziTGxPX9q1oAMZkaLKQ_PKwn68RRw1vy9X_GxXl1tfuLQ3_LNCDRP7IUkQlgQ2XCll3rUV7GN2pE_-JrPLFC0xR0AMxlbqnRcNdhPjE_y_2iAKffFrwrFANCsbc8mk__9lSC9z7wuJk-g7IOBQyHxNgYYStYvuhSb_ab-ii6tSvG5WqqyVhE6F4j2VvmaAQMMPMWt7xkCUjfbp2G2epaWRwhXN7sI9V8pf6IADxZr_CrxgAGSkWmRu2d1FKBCslHbvzEhJ5AvVYtBCvesisV0EQBsnmdd-BJijCVbRmma1sJ3sKsbcnbCE4c_dzR_y34Grt0yDSj65jxAkE3b3eZDuHOzflQ1QhkjzgXOlWY5pBiVXrsHi5xfzgKrnnVr_lWzSsaA1giWcN9Yx5mJwpcsGN6Y8BwV1rF39R9O3bRRNz0TDL73Clw1XC4-02QfJxG42bpNarQ9ZyFGvDXz4xi9gqnYlWXpG7aV9WVK3JkA4JOgnz5PmA=",
+      "id": "rs_099a1a05a0ead923016b2ddd1878d887d086c13f7877edfc08",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "**The packet supports a regression plan, not an implementation comparison.** Issue `footloose9/scientia-universalis#1` states what the atlas review should record. It does not show that those requirements are implemented. The issue links to `Footloose9/agent-conformance-lab#7`, but the packet contains neither the PR text nor its revision. No functional differences, conformance, or equivalence can be established from this evidence.\n\n### Proposed source-bound regression tests\n\nThese are proposed checks, not observed behavior. Each is grounded in `footloose9/scientia-universalis#1`; none assumes additional requirements from the linked PR.\n\n| Area | Test fixture and expected result |\n|---|---|\n| Provenance and attribution | Use one imported catalogue and one linked resource. Each review record identifies the source, its revision, its license, and its attribution. A missing license or revision is reported as a gap, not inferred. |\n| Evidence classification | Use examples of a published claim, a formal proof, a finite computation, empirical evidence, and a hypothesis. The review distinguishes them: publication alone does not establish proof, and a finite computation does not establish a universal claim. |\n| Units and transformation limits | Use a quantity with stated units, assumptions, and uncertainty, plus a transformation with a limited domain. The record preserves or explicitly updates those details and flags a result outside the stated domain. |\n| Reproducibility documentation | Compare a record that documents commands and environment requirements with one missing an environment requirement. Flag the omission through document inspection; do not infer successful reproduction from documentation alone. |\n| Corrections, contributions, and security | Use a review record with a contribution path but no documented correction or security reporting path. Report each missing path separately rather than treating the contribution path as evidence for all three. |\n| Gaps and counter-evidence | Use a claim with supplied counter-evidence and an unresolved gap. Both remain visible alongside the claim; an absent counter-evidence entry is not presented as proof that none exists. |\n| Commit binding | Use two otherwise identical review records tied to different atlas commits. A finding for one commit does not carry over to the other. Keep the reviewed atlas commit distinct from revisions of individual sources. |\n| Federation without endorsement | Use a linked library that is neither copied nor assigned a universal quality score. Neither omission is a failure under the issue\u2019s stated scope, and the link alone does not imply atlas endorsement. |\n\nFor a later implementation comparison, record each result against the **implementation, exact commit, test case, and supporting artifact**. Use **not assessed** when artifacts are missing; reserve **pass** or **fail** for observed behavior. The minimum missing evidence is a commit-pinned artifact for each implementation being compared, plus a revision-pinned copy of `Footloose9/agent-conformance-lab#7` before attributing any requirements to the standard itself.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_099a1a05a0ead923016b2ddd1883ec87d0aa130199e4000a81",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
+}

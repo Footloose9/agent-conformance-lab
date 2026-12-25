@@ -4,6 +4,23 @@
       "authority": "advisory",
       "monetary_cost": null,
       "response_metadata": {
+        "packet_sha256": "e200cc0b92982bc23527c893ac81fc9126a213a9058a8549984c5ac4e2b161a9",
+        "reported_model": "gpt-6.2-sol",
+        "requested_model": "gpt-6.2-sol",
+        "response_id": "resp_00909aa945914762016b2ddd08bbf087d095a53534c0f3ed89"
+      },
+      "result_sha256": "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02",
+      "review_key": "1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037",
+      "usage": {
+        "input_tokens": 689,
+        "output_tokens": 986,
+        "total_tokens": 1675
+      }
+    },
+    {
+      "authority": "advisory",
+      "monetary_cost": null,
+      "response_metadata": {
         "packet_sha256": "ee65ac6f16b83651ce51694d306c028a9f14828af1f24ab8bcfbdcb9cd40b980",
         "reported_model": "gpt-6.2-sol",
         "requested_model": "gpt-6.2-sol",
@@ -50,12 +67,29 @@
         "output_tokens": 880,
         "total_tokens": 1229
       }
+    },
+    {
+      "authority": "advisory",
+      "monetary_cost": null,
+      "response_metadata": {
+        "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
+        "reported_model": "gpt-6.2-sol",
+        "requested_model": "gpt-6.2-sol",
+        "response_id": "resp_099a1a05a0ead923016b2ddd16e76887d0a26fa2f93d17a80b"
+      },
+      "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
+      "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457",
+      "usage": {
+        "input_tokens": 297,
+        "output_tokens": 662,
+        "total_tokens": 959
+      }
     }
   ],
   "schema": "portfolio-inference-receipts.v1",
   "totals": {
-    "input_tokens": 2206,
-    "output_tokens": 3030,
-    "total_tokens": 5236
+    "input_tokens": 3192,
+    "output_tokens": 4678,
+    "total_tokens": 7870
   }
 }

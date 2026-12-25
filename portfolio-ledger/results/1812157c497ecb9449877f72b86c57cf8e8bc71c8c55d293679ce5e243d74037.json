@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "e200cc0b92982bc23527c893ac81fc9126a213a9058a8549984c5ac4e2b161a9",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_00909aa945914762016b2ddd08bbf087d095a53534c0f3ed89",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 689,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 986,
+    "output_tokens_details": {
+      "reasoning_tokens": 50
+    },
+    "total_tokens": 1675
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLd0KPhfyUAnbnE7j_W3oELKqYclwHya-B_ZticCfBpOMor1P2tFrfAI2NLE0CnK7TnEqfwpJ_jbIB0GpA-WaN6G9b6N9zMixl7OPIFizskDuoHT1cFFtihGTBpa_K9iofKu0TPL2K0DZuk7G9JwcnRZCoxNVplMTzwsATPzWM0zRL7J9XDdE_Ped7TCFtkVr3RJgfjrEHWLtiLG98Qidoom4fofUnhQwCwVqIhKe5EPBOfJPjcDN0k8ECiBEe5h777VjaJ4Jn1Yd66pkPbCNlLB1e0f49svy17ep-Qcax5VBMCR8Fd5ZQGFYjK-SVgKv2z0SR0HLGGZXeR1xtkV7UUxiGnGly1_ccNTPrq5oHx6osJ5uMTYN-8irmYieulSue7vt2N1xl__TrWQkfdpyTzkdW_hUDgoq73896QY2c3FPmr6BzMTuk9oAyAuYV-V02lvV19jdKPhmpJNCp_0ujW9lcY2gtNfyvnr-17klc9d0VOX_mHslK_-UoyM7x8KhDMQvd5vcpZNg-pLiAkHmNJeqd5wkF_wPhNc591SlWfTGQNeGuhLXJYg_LEM-se_ZOGX_-dHB-dCmAb-xLWDkY9Q26fg_u-MDfDBgwEHzj_FtZCBevWKF6O9JuiGMzJJFhCBnE6y7jLsTdq5PHuzZGA0n50Uss0SFjJC1ICskB-VYYnwZ2XHKTPBZtB3rhwCIv5H6LoBtr9J3HGZNccK7id8qDPK0vUvhe7zJmpfARY1-YK8uMPfJJCe5EXgc9l80fJ39Ts5hBDxbzdZzXhhUj_2iy5Q9DZwTaDXXgf080rx913IvHOekq6fzxBAkDRkLyw3aOcWXZZ1dCf29HgzmQSSVlLgkQUplEqWdqUCyQ400dWxKytUJpcoIn9ZvR8PxgOY2K-uzLIWFEbmnfUcGjz0-ckvtRXqvRqnADPjB7nm8gDm_ahw4FtzcexGmoraHa0r2scScJKx1BcOiqx4tEMLoi5tmyfewAYMFFxNuG6SyghpLKND61m0dwNc-jY-eYPR1idwDnTiNnR-QuC-m0IPmEqT94Dk1GG2CkyMCFl6AbEpHFjUTE-IqIqANjTB1Ylnly47_TjOIcDY-pbDUGVSSn-qiwLVRZbF6tnNUZALAKKvefG5MZg8-QGgM4LnIte_W1kpA6J0ehngxT5cGp8lRo3beKF8TbcLiennQJggQ8mioYeHC3-ivyH30LKzyTnbpeISqh8eNjvhxAWkr9WsvQbqKglwP98ExF_ZrCfhxZheQGwmFO0uiFCEf1yT8_7x5Go0Bz8IqwmBntXMVX_mCSIMhNENSfhLw_8bLPMpxmywlvZn2MvujEpnT7hYD3gDXDvtM4zAKBUf-6Mf1SfDEYQObBT6VHd6ujiHnPNuBYqqSuQvDw7ZSogH4zB0b0YEfSMpYGWTVDjjhPLF1Ky7-uQEygC-Xf3vT6ZNJppZv7gwe-TgoeMQZ444nH9xS_kn21Gu1Gqdp3gLKarGhCLOjdXxsYdhWRZ3Y39BypZoPlhN6gXiYlNITqWuFog85lQHbdfTGmtbpB_1yliHMqlJ8FZqDdAzxU2t97KqKqj-5O6SPsffSH-blZMqDp5Ls-QE32jQ6KHQe0bqDgiBv5pzjuD7yYIZpr8vzXO03lb1rEIP49Hle5fRI9F2p0u0VCpXFm8b1mYKOz4Q0l-_J1feTsJCHhCDX87XsQ2TS9Ss4xKsNeJLRZHKAI_iIPMDS2h5TZ4oxKamSSraO7GR5XNb5nou2aRu7r_MkgNLoI4XPrXPiF92PkOWoN7VUKP-Stlt0JNKrnLrBsXLmueu2YahtzBBN1PYfmv00IUZz-qCnKF-uBgyC_Gy6ycaqk-gOPwNXdkYZ1Z7gQO882qGjagmNKNALRy2JwAZ6I1qAedlmqeqAmwYd9JNrUg28_NiA9_jF7hznUPOWJ28Cst2fPRK43EqAGf-VE3jAqiQpohANf-TdGzTgLMDO3a7rYaPG1vVYXQRtD4AicxeiBTkIj91K18bHN4KIwslEcz1jPbRu4pPw7i6_4UzGBiNR9RC5m1EqRjZ9R0okXwfBXhOs0sWeD1vBnGz9T2cAYj0Mfq-VFMkbdbt9KLRMV3qAXhf8bOqPSylWbGivKNQ9igbAhtfTWWHnGgx_ugjtYxgq722v_6nQYLxkxP8x1cDpfexeF49hsytl3Up6yAiGaeY3oWvNINOMpd9SYquEMCC98dRUgn8ao9mXURnxp0cZl9yle9aFDeROOkcD8_yOVJZle_0IG6miJU4Fj-31DQgJWR2Fto-2nJhdYdYL7_3Z13Y-YI3lOnXY_ljGw-QtW2G6UakkVYFp2wn7mEaMVx1_o8QKp8ReMO2QGt4eV68Mz0yQhRoPzl5BU1BG9TF62ma0MuuxJuFAtQ-rYgujugvyPLMXp5jHwuOdmizkb41DG6UuTDtdHnObezXn7dPBJ9FZ0gw4i3TtcHKRyi6b0hZAFtFpMCXP-Tn3Lsmm-dqHrF7LjPPbzE8xDdVgfwjkZQZwhQuSAMH1HIOHH2vX64dAAn6L1R1I_GRy6T0gIPK-_yGfgLT-DbjSLsCIa8OHECQuUO28RTKaOIakqHftiDs05sQOPTvH8jdOswspquc44PXg1wz2CmGbxEnAbJrtJ7DnjD7OxNlWWEoY97w_KTWLGANYl7VYMTR5IkKeiGCiLDQsTIkDOuXGaa8nL3NIQwN5YgbYluc1JbyV1EoXYauJOjp3frGi1eargJKBWkTetNaYB_a8Afu7jAdp6tSmdFKY1VuHr3eDvNG-UD5kSU7UxGsiB3K26PISW17xsa63h8dn6HhqW8XGfm1R_ViI4k-mKO1jOuht4Tc7Lefa_dNzL8AqMKNJDZspnWqJETcMtQeFuFR-x6PIZS7qk6GWdakn8X8cEXFpUY1VxWot1TPjaJXbQRPlNufCGCtnBT58fY9b48ObDd6gNI8J8V-jqdw9n2nWq9rMLbN0uJC2ZGM3Xpm6vw9LYff6wukSllJHF-TlpD_3ICCkxemEpKY0wbnXwNecOM2WHPu1EDR6fS4IpuwfEIUZh6-1CIHSg0pzabLrDstkU-j1VZAk9FC6a4e3HRUxIwnsK5SpkoF-s_A1nIxfSnXiVWTjSVALSWKUYj9yoGAezV51UpvtUlB3OLoZtFdhRp0MYXumSX_dPSfgj8Xjtppj06H9PNGQGHvhqb496NDtsZFKcynvwGez-z9TZtxfciojP5f5GAY-V7ljJTZbtHlDmYp96hjY4cPmexOuqImJ",
+      "id": "rs_00909aa945914762016b2ddd0a9e6887d0beeaad80fdf18360",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "## Evidence boundary and comparison verdict\n\nThe only supplied source is `footloose9/hyperfabric-evolution`, issue **#144** (\u201cpacket #144\u201d). It describes a proposed **paper-only** qualification track. It does not supply repository code, a pinned revision, test results, historical transaction records, or a second implementation. **No functional difference or equivalence between implementations can be established.** The comparison below is a set of requirements and proposed tests, not a report of observed behavior.\n\nPacket #144 explicitly calls for issuer-exact accounting, transaction-index replay, per-venue conservation, Batch-family reconciliation, and decision-time availability checks. Its named negative controls are fixture *requirements*, not verified historical examples. No historical reproduction, accounting result, or trading opportunity is established by the packet.\n\n## Source-bound regression plan\n\nBefore a fixture can count as a historical regression, its manifest should identify the implementation revision, network, validated ledger hash, transaction hash and index, applicable protocol rules, source provenance, and history or pagination coverage. A synthetic fixture can test an invariant but cannot satisfy the historical-reproduction criterion. Expected results should come from pinned evidence and an independently specified calculation, not from the implementation under test. If required evidence is missing, mark the case **unverified**; paper-decision logic should reject the sample rather than fill the gap by inference.\n\nAll proposed cases below derive from packet **#144**.\n\n| Area | Proposed control and pass condition |\n|---|---|\n| **Asset identity and units** | Include two issued assets with the same currency code but different issuers, plus native XRP. An issuer mismatch must reject the route or reconciliation; it must never merge balances or offers. Assert native drops, issued decimals, fee units, provenance, and protocol-specific rounding separately. |\n| **Transaction-index replay and DEX crossing** | Use a ledger where an earlier transaction changes offer funding and a later transaction changes the book again. Reconstruct the state immediately before the target transaction and assert eligible funded amounts, crossing amounts, and residual offer quality. Add an unfunded offer, stale state, and an incomplete paginated history. The unfunded offer must not contribute liquidity; stale or incomplete evidence must not silently pass. |\n| **AMM reserves and price impact** | Pin before/after reserves, LP supply, and applicable fee, issuer, and transfer rules. Check signed reserve changes and separately account for transfer and fee effects. Compare a size-specific quote and price impact against a pinned expectation under the applicable curve and rounding rules. An extreme-depletion case must trip the risk gate, not emit a buy decision or present the reserve ratio as a guaranteed market-wide price. |\n| **Mixed routes and deduplication** | Include a DEX+AMM case and a three-AMM-plus-DEX case. Present duplicate observations of the same validated transaction hash. Assert one transaction-level record while retaining each participating venue\u2019s distinct signed effects. Keep a pathfinding candidate, any evidenced autobridging, the evidenced execution route, and observable market state separate; leave unsupported route details unknown. |\n| **Batch-family accounting** | Use an ordinary Batch control with pinned parent and child outcomes, plus a case with distinct signer and fee-payer roles. Assert recorded child statuses, attribution to the evidenced payer, and family cash-flow reconciliation without counting parent and child effects twice. Do not infer common beneficial ownership from Batch membership or signer roles. |\n| **Decision-time replay** | Pair a state reconstructable after validation with an offer first observed only after the simulated decision cutoff. Accounting replay may use validated evidence to establish what happened; the paper decision must reject inputs not demonstrably available by the cutoff. Include observation and decision latency, failed routes, capital constraints, and a no-action baseline. Report hypothetical after-cost results and uncertainty separately from individual historical outcomes. |\n| **Paper-only boundary** | Define negative tests for attempted signing, submission, trading, secret access, scheduling, and unauthorized protected effects. Using inert boundary fixtures, require rejection and zero calls to protected interfaces. A passing paper regression must not be treated as live-capital authority. |\n\n## How to compare implementations once evidence exists\n\nApply the same pinned fixtures and expected results to each named revision. Record each case as **pass**, **fail**, **unsupported**, or **unverified**, with citations to both the packet requirement and the supporting artifact. A reproduced output difference on the same fixture supports a functional-difference claim. Matching outputs support agreement **only for that fixture and revision**. With packet #144 alone, every implementation verdict remains **unverified**.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_00909aa945914762016b2ddd0aa9ec87d0b434627255a09748",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037"
+}
