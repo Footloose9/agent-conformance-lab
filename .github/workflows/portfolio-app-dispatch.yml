@@ -106,11 +106,16 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Check whether release is superseded
         id: current
         run: |
           set -euo pipefail
-          latest=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          latest=$(git log -1 --format=%H HEAD -- tools/destination_evidence_projection.py tools/reconciliation_store.py tools/rara_publication.py tools/upstream_publication.py tests/test_destination_evidence_projection.py .github/workflows/portfolio-app-dispatch.yml)
           echo "eligible=$([[ "$latest" == "$GITHUB_SHA" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2
         if: steps.current.outputs.eligible == 'true'
