@@ -32,6 +32,8 @@ def main():
         task["objective"] += " Reconcile retained failed attempts against current source; recover useful work and correct observed failures without blindly replaying stale patches."
     for name in ("tools/portfolio_source_adversary.py", "tools/rara_native_restoration.py", "tools/rara_review_qualification.py", "tools/rara_publication.py", "tools/upstream_cycle.py", "tools/upstream_publication.py", ".github/workflows/portfolio-source-recovery.yml", ".github/workflows/portfolio-source-promotion.yml"):
         task["architecture"][name] = Path(name).read_text()
+    task["operating_policy"] = Path("docs/federated-engineering-operating-policy.md").read_text(encoding="utf-8")
+    task["objective"] += " Apply the supplied owner-directed operating policy to work selection and implementation."
     task["architecture"]["tools/portfolio_source_inference.py"] = Path(__file__).read_text()
     task["objective"] += " Prefer reuse and integration of incumbent RaRa restoration, qualification and publication functions over parallel implementations."
     # Discover operational restrictions from the actual tracked source, not a fixed list.
