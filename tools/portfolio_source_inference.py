@@ -6,7 +6,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-def external_source(record, comparison):
+def external_source(record, comparison, base=None):
     import re
     import tempfile
     repo = record["external_repository"]
@@ -16,7 +16,11 @@ def external_source(record, comparison):
         raise ValueError("invalid external source identity")
     if not ancestor or not re.fullmatch(r"[0-9a-f]{40}", ancestor):
         return {"state":"unresolved_common_ancestor"}
-    env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1", "GIT_TERMINAL_PROMPT":"0"}
+    env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_LITERAL_PATHSPECS="1")
+    destination = base or subprocess.check_output(["git","rev-parse","HEAD"],env=env,text=True).strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", destination):
+        raise ValueError("invalid destination revision")
     # Never forward inference credentials to Git subprocesses.
     env.pop("OPENAI_API_KEY", None)
     with tempfile.TemporaryDirectory() as tmp:
@@ -29,14 +33,14 @@ def external_source(record, comparison):
         paths = [p for p in paths if p]
         rights = [p for p in git("ls-tree","-z","--name-only",revision).decode().split("\\0") if p.upper().startswith(("LICENSE","COPYING","NOTICE"))]
         # Select one overlapping tracked component, rather than transmit the whole fork.
-        tracked = set(subprocess.check_output(["git","ls-files","-z"],env=env).decode(errors="replace").split("\\0"))
+        tracked = set(subprocess.check_output(["git","ls-tree","-r","--name-only","-z",destination],env=env).decode(errors="replace").split("\\0"))
         candidates = sorted(p for p in paths if p in tracked and p.startswith(("src/","tools/","tests/")) and p.endswith(".py"))
         selected = candidates[0] if candidates else None
         evidence = {}
         if selected:
             evidence["path"] = selected
             evidence["external_delta"] = git("diff","--no-ext-diff","--no-textconv",ancestor,revision,"--",selected).decode(errors="replace")
-            evidence["destination_source"] = subprocess.check_output(["git","show","HEAD:"+selected],env=env).decode(errors="replace")
+            evidence["destination_source"] = subprocess.check_output(["git","show",destination+":"+selected],env=env).decode(errors="replace")
         evidence["rights_text"] = {p:git("show",revision+":"+p).decode(errors="replace") for p in rights if git("cat-file","-t",revision+":"+p).strip()==b"blob"}
         return {"state":"source_inventory","selected_evidence":evidence,"remaining_candidates":candidates[1:],"changed_paths":paths,
                 "change_summary":git("diff","--no-ext-diff","--no-textconv","--stat",ancestor,revision).decode(errors="replace"),
@@ -114,7 +118,7 @@ def main():
             if historical:
                 task["objective"] += " Reassess historical external evidence against current destination source; do not assume historical divergence remains novel."
             try:
-                task["ecosystem_review"]["source_inventory"] = external_source(record, comparison)
+                task["ecosystem_review"]["source_inventory"] = external_source(record, comparison, base)
             except (OSError, subprocess.CalledProcessError, ValueError) as exc:
                 task["ecosystem_review"]["source_inventory"] = {"state":"unavailable","error_type":type(exc).__name__}
             task["objective"] += " Evaluate the external discovery as an advisory research opportunity; do not claim source-level novelty or assimilate code without source and rights evidence."
@@ -147,6 +151,10 @@ def main():
         raise RuntimeError("inference incomplete")
     output="".join(c["text"] for item in result["output"] if item.get("type")=="message" for c in item["content"] if c.get("type")=="output_text")
     proposal=json.loads(output)
+    # Normalize hunk counts deterministically before independent review.
+    patch = proposal["patch"]
+    normalized = subprocess.run(["git","apply","--recount","--check","--index","-"],input=patch.encode(),capture_output=True)
+    proposal["patch_preflight"] = {"applicable_with_recount": normalized.returncode == 0}
     proposal.update(base=base,work_identity=identity,response_id=result["id"],usage=result.get("usage"))
     Path("source-proposal.json").write_text(json.dumps(proposal,indent=2))
 
