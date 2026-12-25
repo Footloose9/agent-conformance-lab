@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "The temporary index isolates preflight writes, but it does not establish the materializer's no-execution guarantee. The real `git apply --index` can invoke configured checkout filters selected by attributes, and the scope rules permit `.gitattributes` changes under the allowed roots. A trusted Git configuration can still reference a helper in the mutable checkout. Enforce a filter-free materialization environment or verify that all applicable helpers are trusted and outside the candidate tree before running this in the write-enabled publisher.",
+    "The clean-checkout check does not establish that the worktree matches the reviewed executable modes. With `core.fileMode=false`, `git status` can report clean despite an executable-bit change on an otherwise unchanged tracked file. The final `git write-tree` check only verifies the index, so materialization can succeed with a worktree whose execution behavior differs from the staged tree. Enforce mode-aware cleanliness where executable bits are supported, and add a regression test.",
+    "The hosted verification result is not independent evidence for the reviewed tree. The proposal can change the tests that `unittest discover` executes, and that code runs in the same job that owns the verification artifacts. Publisher reconstruction establishes the staged tree's identity, not what was tested. Bind the base, tree, test invocation, and outcome from a trusted runner outside the candidate's write boundary.",
+    "The rebase path still creates a PR described as verified even though the receipt explicitly marks regression verification false for rebased candidates. The new documentation also says promotion accepts rebased receipts, but the promotion gate was not supplied for review. Label rebased drafts unverified and require fresh review and test evidence for the new base and tree before promotion."
+  ],
+  "proposal_sha256": "7482dd5c140939520cf8e16bbcc803d1d3ba144abb279f1909a1e908126b31e1",
+  "base": "a5bcbc9cbdcf57a3abff2dde3155ce3c8c882424",
+  "response_id": "resp_035b7fba1aa16deb016b2e38c09cb087d1b3a75592a67adf86",
+  "usage": {
+    "input_tokens": 10136,
+    "input_tokens_details": {
+      "cache_write_tokens": 10053,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10053
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1706,
+    "output_tokens_details": {
+      "reasoning_tokens": 1334
+    },
+    "total_tokens": 11842
+  }
+}
