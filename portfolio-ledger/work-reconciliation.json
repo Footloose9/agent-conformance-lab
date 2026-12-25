@@ -19,11 +19,13 @@
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
-      "result_digests": [],
-      "source_head": "79836701276e862d8eb5d4ff8cf0e2759ab49ecc",
-      "state": "review_required",
+      "result_digests": [
+        "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
+      ],
+      "source_head": "4767124b37adf55683f26ea9ecbfb495768e1f54",
+      "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "4d7aeb595684d8c7ec4521a7ed6174becaba7fc3589efce584c4dc977703fd7a"
+      "work_key": "51bbd474343366d356258bf4f71e82e690b4fe5c5e2647fca6941701ea3d4326"
     },
     {
       "authority": "proposal",
@@ -33,10 +35,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "2074be21c95dabfe20fa552d14ba6cfc7aefa4c5",
+      "source_head": "2ed2e1dabce462d5e0ae53e09b11c38585193766",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "397ed36e527dd8fe026f637d159ffae1142aa3555dacb802813be15063c5092a"
+      "work_key": "0326b01229d4cd7112b241a67434c20ec9a0cf0a17483da5672d55931061673b"
     },
     {
       "authority": "proposal",
@@ -46,10 +48,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "833beb517834ab27f3bfb10d2e53a4f4ce6f56f2",
+      "source_head": "6c7832c8fa4c0635a79447fdeea6133d676778cb",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "b82df781ac8d0a7c56d8b2b438de9132b9040fd54c9e4b7509e114ce6a9d3354"
+      "work_key": "23f0a5c25fc1857a565fc5ba121de3a58a7e5b5e9b9d908b9f0dc2536f877a5f"
     },
     {
       "authority": "proposal",
