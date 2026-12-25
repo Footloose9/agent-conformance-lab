@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The canonical patch depends on Git's configured diff context. With `diff.context=0`, preflight can accept a normal source edit, then emit a zero-context patch that the final `git apply --index` rejects. Set an explicit nonzero context when generating the canonical patch and add a unittest covering this configuration.",
+    "The workflow does not establish that the reconstructed tree passed regression tests. The verify job runs candidate-controlled Python in the same writable environment as the checkout, materialization receipt, and regression log. Reconstructing the reviewed tree in the publish job protects the published bytes, but comparing tree IDs against that receipt does not authenticate the test evidence. Capture the test outcome outside the candidate's writable environment and bind it to the exact base and tree before recording regression success.",
+    "The publish job uses the same PR body for rebased and non-rebased candidates, claiming both were verified in a separate hosted job. Its own receipt correctly marks the rebased tree as unverified. The PR body should state that the rebased tree requires fresh review and tests."
+  ],
+  "proposal_sha256": "17e39923d8f6a02e281ec0b1de925410406638183c54a35a916465ddb479353c",
+  "base": "0d8f5c2da2c43064ac2fd0394755e449689c9012",
+  "response_id": "resp_08c082f620404310016b2e2e9120d487d2b0032437315cb155",
+  "usage": {
+    "input_tokens": 8523,
+    "input_tokens_details": {
+      "cache_write_tokens": 8455,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 8455
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1378,
+    "output_tokens_details": {
+      "reasoning_tokens": 1135
+    },
+    "total_tokens": 9901
+  }
+}
