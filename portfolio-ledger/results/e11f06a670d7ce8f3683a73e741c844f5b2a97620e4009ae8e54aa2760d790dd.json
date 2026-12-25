@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "16c9c74c856a0dd7c7f242f0eacb7b3372ab0cb79b8b521cadd6e268a76d581a",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_0c7eee908e8c1d8c016b2e275b9cec87d0b0a4b2f36c613b95",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 255,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1035,
+    "output_tokens_details": {
+      "reasoning_tokens": 57
+    },
+    "total_tokens": 1290
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLiddx66K6a2EJ4TqDe9dDxEXU623vOo06e1AmkFzO3yadgcY0KS2xyXI4s05QkcESSYLjNu82458dioPQUeQVFoYkijszDO6EVdmKQluTVzGIifoAfLOXA1LY6Wls2YUxlv7P2XgE2gILVZnd334BJ5TsP6cnnUR8lWVA2n3o0InDErvShfS-3sjJqts_1InA04jIJL47Hvj7GkyEg8NJTy0m_O3wXUJ-AF_fH01IjVCgPHdwrHOvcGCFkF5kDKulb-IsLbVhE3r2b9N34aUhytccZcmcP2sjAA1qlQyt3ptW6VdJV7xGjYjbbDv5_kps0rGEvXCsANVBDMjewEuIQdHiSSjn3PBcf6jVw0JKlSTC9m5aGXLXlx6s3fJbFiR_O0wRCNjushFLPp13f7VRf46JZ6e6kXyAIQL9KOBgM6rvJ3u3qQpcdQmp0gpML2r3Kc9j11Pg3oSB5S-PGuSsakvntd-bfp0z8LknVJClIlUgM4yjHmGELQz4WmYdXyFFCwo2ruY-p61gQ7mooo0yzNSb4BhW-Gs2rnCrlYSbwzn46pnJpff8BbOkNQYMkJptyVpHD6Ni1VTCxz0KPVGJa8Zh4Rw_NrhO1F3wyBSkGGMVnkciKorSF2pbgiO8ZPHITxsdAilmHldfF0kypYkwUhPQfv1z-RE5GN2gPB9GQJ4R2rJC8Z26lWPmMeM9FyZWcxbEDau8AViWfDn1QZ7RQnR75HW96Jl7uinNpT-I328BefH4ZvMOMDTM2NvMbNg-b2C6vWiVypT4v5lnt1yA9YCxDSSUavRaEshlNClfwSLcYXeoFZffTbXwHS-Pjd-da-nkheQAFsqFf-qS51AsuqNiIFUep0Fx9vHvfJ5GcUPkqq9W-uduMdzAj1HkHgAicZznlPYLSFR075nzgPKkkcfLSSf-FhNirNR_EO8GY0r4FoqekOLT85WMpHwhkt7oco5mpRAlGmsX44Snyn8dgoeQurB6YYZouVVvCCcpSh8Yp2C6KjzKUhsoXxKT-A31BPklDCnJc_fVl0LmtAOpKw0sLnOnlvrYxVpzUWFwfuUCO4md37E09HNBPy8O8ZZuhfEOHZ-oqrKDmgk7MgoGCC4ToaAXNevPX-jBPvaRMxhezA1cj2pIMWSdargdrIEYxIZhG_9CsvmBAT2XY9yh-9BOQCuNoLVeDYp1ygekIFxJSuqNufmKNVNbIRKyqX0JJCg5sVAVt4SX5M1CLyqZSV_CBQFfBjR5xVAoNFL6JtdT5kCeWUERks9wfAY_-AsAcydYtw5v3Lp1RPEgRKAo-QL_LF4kQzkfOlZiwnbyrhkZ0QuAFBmE8J-EDFoWRmfIlk8TDrHyZleM8UFS23XtSJQVrOkrmjZpk0Oqgq7e3IG5br-nUJSdatdcc1JT5MdtUghPbtzqdXfjN2wA7yjdWOtUegZw2BrRpGRDfzGrBtjN6NJVXOBOTbS_EjI-BsaDpDTz0dLjSbwMCx0yEv01MLSlsQRHx2JIvmuenH1oI4epy0JZQ9u0-u4Rued2f1FuZXpC-2o3t8YxwhJ-MMzZRox7LOIQcSsq1jp2kZ6yVx2_H6N79_CJzX8SD0sMOIWJnuPWneO7Ty3-ggForjFQeGUqak29sR1MdnplI6cJTruS5YjoS2078OSjarJYU1-Fyh-bpbOAw1eruJxT_106EpkF4NmJLSZEU0Wvk8ijwIX1ogrsZzNjlQqwrmL9WoNPOJrJ98mBt7L25bawmv7eSlYUvxXGIp1TyYG3o4v1qn77haFtjmO9rRfdRyZj2ucStUoEQfxsX5q7-OnhqK6fJGwcl1neFoD9v6jso25Wx3W1EzRfgBc9B-wjaav9tHKufH2Vu15SdBcXs91-klwmWyPsEIk86rsx1L3LKTMH0qWitapiGBShxo4xqGJi8HxrRau0z8taSocIMv9a9vw4xAy5_bqA2Ld9SH0EIMvT76D67smSPYnkR8EzNTnE2egcxQhsnhA10K4b3pQwFmCNJeQ0M7YChmACY-7PQJNB21cMMGAayTyuUeyGogza4EbNlevCd9PF6St3__DlzFc6yZruUEr4Whc_aOfZduioC7TCU6T8GAWegTPxYNB-m_aTNvSzkOsPgwTgv37FYtBG0cNFvC90o2OG5wbJxNC6NX1kbfILdUjeBY78sQUZvIYGmQM7X0jleT1d8ccgQcm8Tk-ofrmR2ov2YZtt54Vo7SajrN4DAzXksJgceO2u200Q3Rt44dmdxT1rHRG39PWPIDncqfq1V5FHlkIntyZe8RDErbxBCrX0DC62swtPCEkXSuOQdo3iNk7AbgIJcagVE4jVEZUkfakoiLqtuCb46WxhxHYr4nDDDENPc-0eGXqgWq8Zb84GNoIAAvCvDTxsLvazObH3egfTNgXtyzY330GX58PHSiDaMpC2gi6i9WM5I5hSnmeAxt8Q-wG7sf69SADTKpl9Du8VYMUMolmMPvb4WLEH4Qq7LbyyiFz6JRSGV5495hPR9JF0vGZHLn2aRrgbnmLDpQaqcN984bfw9N-WU-J8Lwbcxmg3LWnrnTCFyBskSf900Qbh3yFZHBXIVlL0DJTXVY1RqiOOwLbjUUxwG2_p8cRpJFtsMv4l7hhVwhAJM41kq9h667p4jtGTA1zYlrTxVcbD3VrfvInb8Xug7dOh6RUw2E7iqPsToyOf1QbkqfTRa0WpCjZQ35xebenJFN7uKWHpVMU_vJOBIaxzLgXShAnYF4q4l6_MLBAPMIGYMzTJsQ1iQxNN2o_bcXfaAEjxlPDCp8c_TTv_IznjsHmPQXSswmb3ByNY8ZmeHHkVIwmrRIg9Zjfr3WjwPTvFluoT94uRW5S82aeJCY35gJPGeGrR2n_ari9d7JEDZVRLIumxCopwuuiZvFwjcz8clurf8ElW6JtnwdbEzivMP7TlMGBHjwLdrqvXpITVOrVVr6PwtExGrEYDoDIXoDw5K6S9qPENckLRdnzYVq4FjhAC0aW8dm3JSgMyC8vOJ4EjyF1n7-VynEfnwrqb6-DLCCLFmMlwOyP8jRTXRzcuiz-R4esh9EjZjnc6favnJjrhz2TdP5FheZZfLefWYltTqBDbBWwRb7gs-dTNP3KVmTo9hFPVASKOx2tDqLsYxXWb9ee-BPt9CaOyWj9z_T-p-2npwN_uzmvsqQx1CnURtZELop1h1kE6a6-K5ffHViJjwoXGFgNWJqfpFEGsoEtLYeN_ojfS0EEVNbNGQOlB2hXxUKCAsOHBzco3OM2XzKAKo6Av6OSiZJvv2K6sXD-Oh1JsW60wHMuFH6RNO5A9hxFHMQRw4P5X_e_MI4xeyt5FFHPE2VOfrgrkkU7ygWBdQ==",
+      "id": "rs_0c7eee908e8c1d8c016b2e275d612487d0b2a0d459ee43275a",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "## Evidence boundary\n\n**Packet #136** (`footloose9/agent-conformance-lab`) identifies PR #136, reports head `78192bb3d09eb389b58fccba53e54a907014d709`, and names four files. Its excerpt claims upstream assimilation, durable trial recovery, and two-parent publication. The packet contains no file contents, base revision, diff, or CI results. I have not fetched the files. The behaviors below are **proposed acceptance criteria**, not findings about the implementation.\n\nNo functional differences between revisions can be established from packet #136 alone. The file mappings below are review starting points based on their names, not verified ownership.\n\n## Regression plan\n\n| Area and candidate source | Regression case and pass criterion |\n|---|---|\n| **Destination PR creation** \u2014 `tools/upstream_publication.py`, `tools/upstream_cycle.py` | Use a fixture where the source and intended destination differ and both have a branch with the same name. Assert that the PR targets the intended destination repository and base ref, with the intended head repository and ref. Simulate successful creation with a lost response, then retry: recover the existing matching PR, do not create a duplicate, and do not adopt a PR whose repository or refs differ. |\n| **Stale baseline race** \u2014 `tools/upstream_assimilation.py`, `tools/upstream_cycle.py`, `tools/upstream_publication.py` | Evaluate a trial against base `B0`, then advance the destination to `B1` before publication. Repeat with the advance after the last freshness read but before the remote write. The `B0` result must not be promoted as validated against `B1`. If the remote operation cannot enforce that condition atomically, test that reconciliation detects the race and blocks promotion, even if a branch or draft PR already exists. |\n| **Interrupted publication** \u2014 `tools/upstream_cycle.py`, `tools/upstream_publication.py` | Inject interruption after the branch update but before PR creation, and after PR creation but before its identity is stored. Resume from persisted state. Assert convergence on the same candidate and one matching PR. Add a negative case where the branch changed or a recorded PR no longer matches: recovery must report the mismatch rather than overwrite the branch or adopt the PR. |\n| **Exact parent and tree verification** \u2014 `tools/upstream_publication.py`, `tools/upstream_assimilation.py` | Build an independent fixture with two known parent commits and a known expected tree. Accept the candidate only when the ordered parent list and tree ID match exactly. Reject swapped parents, an extra parent, an incorrect parent, and the correct parents with a different tree. Verify the commit referenced by the published ref, not just the local candidate. The required parent order is not specified in the packet; confirm it from source or requirements before fixing the test oracle. |\n| **Native CI promotion** \u2014 `.github/workflows/integration-census.yml`, `tools/upstream_cycle.py` | Provide a passing result for a prior candidate and a pending or failed result for the current one. Assert no promotion. Add wrong-workflow and wrong-repository results as negative cases; promote only on success from the designated workflow for the current candidate. If CI evaluates a PR merge commit rather than the head, verify the binding between that evaluated commit and the intended head and base. Packet #136 does not establish the actual trigger or evaluated SHA. |\n| **Conflict remediation** \u2014 `tools/upstream_assimilation.py`, `tools/upstream_cycle.py`, `tools/upstream_publication.py` | Create divergent edits that conflict. Assert that the trial records a blocked state tied to its input commits and cannot be promoted. Supply a resolution, then advance the baseline before reevaluation. Assert that the old resolution cannot carry forward a passing verdict: the resolved candidate must be evaluated against the current inputs and receive fresh CI evidence before promotion. |\n\n## Implementation recommendations and comparison criteria\n\n- **Persist immutable identities at phase boundaries.** Record the destination repository and ref, baseline and upstream commit IDs, candidate commit and tree IDs, and remote PR identity. Use those values to reconcile retries rather than inferring identity from branch names.\n- **Separate publication from promotion.** A branch or PR can exist without being eligible for promotion. Require parent/tree verification, baseline freshness, and CI evidence bound to the candidate at the promotion boundary.\n- **Review the same cases against the head and its comparison base once both are supplied.** Trace the repository/ref selection, persisted state transitions, remote-write ordering, commit verification, and workflow event-to-SHA binding. Report each observed difference with a revision and file/line citation. Until then, mark each behavior **unverified**, not absent, implemented, or equivalent.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0c7eee908e8c1d8c016b2e275d6e7887d081734abcac4193d3",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd"
+}

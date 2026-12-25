@@ -47,6 +47,14 @@
       "issue": 17,
       "repository": "footloose9/acpx",
       "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
+    },
+    {
+      "body": "<!-- portfolio-review:e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd -->\nHosted advisory review completed.\n\nReview key: `e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd`\nResult SHA-256: `4f04abdb17ac608e493171911b0c4a923e46bb7cd2a115745cc890ed7118063b`\nToken usage: `{\"input_tokens\": 255, \"input_tokens_details\": {\"cache_write_tokens\": 0, \"cache_write_tokens_details\": {\"ttl_12h_tokens\": 0, \"ttl_30m_tokens\": 0}, \"cached_tokens\": 0}, \"output_tokens\": 1035, \"output_tokens_details\": {\"reasoning_tokens\": 57}, \"total_tokens\": 1290}`\n\nEngineering findings require independent review before implementation.",
+      "delivery": "pending",
+      "idempotency_marker": "<!-- portfolio-review:e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd -->",
+      "issue": 136,
+      "repository": "footloose9/agent-conformance-lab",
+      "review_key": "e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd"
     }
   ],
   "schema": "portfolio-delivery.v1"

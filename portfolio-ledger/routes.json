@@ -53,6 +53,15 @@
       "repository": "footloose9/acpx",
       "result_sha256": "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782",
       "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
+    },
+    {
+      "authority": "advisory",
+      "delivery": "pending",
+      "issue": 136,
+      "issue_url": "https://github.com/footloose9/agent-conformance-lab/issues/136",
+      "repository": "footloose9/agent-conformance-lab",
+      "result_sha256": "4f04abdb17ac608e493171911b0c4a923e46bb7cd2a115745cc890ed7118063b",
+      "review_key": "e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd"
     }
   ],
   "schema": "portfolio-result-routes.v1"

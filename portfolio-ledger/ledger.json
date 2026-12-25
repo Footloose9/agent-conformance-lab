@@ -101,12 +101,29 @@
         "output_tokens": 635,
         "total_tokens": 838
       }
+    },
+    {
+      "authority": "advisory",
+      "monetary_cost": null,
+      "response_metadata": {
+        "packet_sha256": "16c9c74c856a0dd7c7f242f0eacb7b3372ab0cb79b8b521cadd6e268a76d581a",
+        "reported_model": "gpt-6.2-sol",
+        "requested_model": "gpt-6.2-sol",
+        "response_id": "resp_0c7eee908e8c1d8c016b2e275b9cec87d0b0a4b2f36c613b95"
+      },
+      "result_sha256": "4f04abdb17ac608e493171911b0c4a923e46bb7cd2a115745cc890ed7118063b",
+      "review_key": "e11f06a670d7ce8f3683a73e741c844f5b2a97620e4009ae8e54aa2760d790dd",
+      "usage": {
+        "input_tokens": 255,
+        "output_tokens": 1035,
+        "total_tokens": 1290
+      }
     }
   ],
   "schema": "portfolio-inference-receipts.v1",
   "totals": {
-    "input_tokens": 3395,
-    "output_tokens": 5313,
-    "total_tokens": 8708
+    "input_tokens": 3650,
+    "output_tokens": 6348,
+    "total_tokens": 9998
   }
 }
