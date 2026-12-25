@@ -1,0 +1,58 @@
+"""Qualify retained restoration proposals against current public source."""
+import base64
+import hashlib
+import subprocess
+import tempfile
+import sys
+from pathlib import Path
+from tools.integration_census import REPOS, get
+from tools.reconciliation_store import load_retained, retain
+
+def qualify(root):
+    root = Path(root)
+    for path in sorted(root.glob("*.json")):
+        work = load_retained(root, path.stem)
+        if work.get("schema") != "portfolio-rara-review-work.v1":
+            continue
+        result = {"schema": "portfolio-rara-qualification.v1", "work_digest": path.stem,
+                  "engineering_complete": False, "merge_authorized": False}
+        try:
+            repo = work["repository"]
+            if repo not in {"footloose9/" + r for r in REPOS}:
+                raise ValueError("outside portfolio")
+            name = repo.split("/")[1]
+            patch = load_retained(root, work["patch_digest"])
+            receipt = load_retained(root, work["receipt_digest"])
+            for record in (patch, receipt):
+                if any(record[k] != work[k] for k in ("repository", "target_revision")):
+                    raise ValueError("scope mismatch")
+            if patch["schema"] != "portfolio-rara-patch.v1" or receipt["schema"] != "portfolio-rara-native-restoration.v1":
+                raise ValueError("schema mismatch")
+            if receipt["retained_patches"].get(work["artifact"]) != work["patch_digest"]:
+                raise ValueError("receipt linkage mismatch")
+            raw = base64.b64decode(patch["content"], validate=True)
+            if hashlib.sha256(raw).hexdigest() != patch["sha256"] or receipt["artifacts"].get(work["artifact"]) != patch["sha256"]:
+                raise ValueError("patch digest mismatch")
+            meta = get(name)
+            head = get(name + "/commits/" + meta["default_branch"])["sha"]
+            if head != work["target_revision"]:
+                result["status"] = "rediscover"
+            else:
+                with tempfile.TemporaryDirectory() as tmp:
+                    clone = Path(tmp) / "repo"
+                    subprocess.run(["git", "clone", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True)
+                    subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True)
+                    check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True)
+                    result["status"] = "patch_applicable" if check.returncode == 0 else "patch_conflict"
+                    result["patch_check_exit"] = check.returncode
+                    result["diagnostic_sha256"] = hashlib.sha256(check.stderr).hexdigest()
+                    result["regression_verified"] = False
+                if get(name + "/commits/" + meta["default_branch"])["sha"] != head:
+                    result["status"] = "rediscover"
+        except Exception as exc:
+            result["status"] = "qualification_error"
+            result["error_type"] = type(exc).__name__
+        retain(root, result)
+
+if __name__ == "__main__":
+    qualify(sys.argv[1])
