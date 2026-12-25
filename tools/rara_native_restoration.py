@@ -59,6 +59,8 @@ def execute(source, packet, ledger, artifacts):
             if not patch.is_file() or patch.is_symlink():
                 continue
             raw = patch.read_bytes()
+            if not raw.strip():
+                continue
             digest = hashlib.sha256(raw).hexdigest()
             relative = str(patch.relative_to(out))
             if receipt["artifacts"].get(relative) != digest:
@@ -70,6 +72,8 @@ def execute(source, packet, ledger, artifacts):
                 "content": base64.b64encode(raw).decode("ascii"),
                 "authority": "review-only"})
         receipt_digest = retain(ledger, receipt)
+        if receipt.get("error") or len(receipt["steps"]) != 2 or any(step["exit_code"] != 0 for step in receipt["steps"]):
+            continue
         for relative, patch_digest in sorted(receipt["retained_patches"].items()):
             retain(ledger, {"schema": "portfolio-rara-review-work.v1",
                 "repository": name, "target_revision": head,
