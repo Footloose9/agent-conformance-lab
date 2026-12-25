@@ -115,7 +115,8 @@ jobs:
           records = []
           for p in sorted(src.glob('*.json')):
               row = load_retained(src, p.stem)
-              if row.get('repository','').casefold() != sys.argv[3].casefold():
+              repository = row.get('repository') or row.get('dispatch', {}).get('repository', '')
+              if repository.casefold() != sys.argv[3].casefold():
                   continue
               if row.get('schema') not in ('portfolio-upstream-publication.v1','portfolio-upstream-review-receipt.v1','portfolio-rara-publication-receipt.v1','portfolio-rara-review-receipt.v1'):
                   continue
