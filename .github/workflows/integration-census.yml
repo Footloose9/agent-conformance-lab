@@ -53,7 +53,12 @@ jobs:
             cp -r portfolio-ledger/census reconciliation-evidence
           fi
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=completed&per_page=100" | jq -r --arg branch "$branch" --argjson current "$GITHUB_RUN_ID" '[.workflow_runs[] | select(.id < $current and .head_branch == $branch)] | first | .id // empty')
+          if response=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=completed&per_page=100") && jq -e '.workflow_runs | type == "array"' <<< "$response" >/dev/null; then
+            run_id=$(jq -r --arg branch "$branch" --argjson current "$GITHUB_RUN_ID" '[.workflow_runs[] | select(.id < $current and .head_branch == $branch)] | first | .id // empty' <<< "$response")
+          else
+            echo "::warning::Historical workflow listing unavailable; using independently retained evidence"
+            run_id=""
+          fi
           if test -n "$run_id"; then
             gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-artifact || echo "::warning::Prior census artifact unavailable: $run_id"
           fi
