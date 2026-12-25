@@ -88,6 +88,23 @@ def load_retained(root, digest):
     return value
 
 
+def import_retained(source, destination):
+    """Import only absent records; verify existing records before reuse."""
+    source, destination = Path(source), Path(destination)
+    imported, reused = [], []
+    for path in sorted(source.glob("*.json")):
+        key = path.stem
+        if (destination / path.name).is_file():
+            load_retained(destination, key)
+            reused.append(key)
+            continue
+        value = load_retained(source, key)
+        if retain(destination, value) != key:
+            raise ValueError("import identity mismatch")
+        imported.append(key)
+    return {"imported": imported, "reused": reused}
+
+
 def historical_census(root, record_digest):
     """Recover the original census through a verified reconciliation link."""
     record = load_retained(root, record_digest)
