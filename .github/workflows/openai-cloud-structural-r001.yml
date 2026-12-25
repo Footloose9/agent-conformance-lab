@@ -1,0 +1,70 @@
+name: OpenAI cloud structural evaluation R001
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "One explicitly selected OpenAI model ID; this is not a ranking run"
+        required: true
+        default: "gpt-6.2-sol"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  openai-cloud-structural-r001:
+    runs-on: ubuntu-24.04
+    env:
+      SCIENTIA_REVISION: 192786ee033079eb567ff8035ffda3b4ae3c0ab6
+      SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
+      OPENAI_MODEL: ${{ inputs.model }}
+    steps:
+      - name: Check out Agent Conformance Lab
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Require explicit cloud API authorization
+        shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${OPENAI_API_KEY:-}" || {
+            echo "OPENAI_API_KEY is absent; no request will be sent."
+            exit 1
+          }
+
+      - name: Fetch exact Scientia challenge revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init scientia-source
+          git -C scientia-source remote add origin "$SCIENTIA_REPOSITORY"
+          git -C scientia-source fetch --depth 1 origin "$SCIENTIA_REVISION"
+          git -C scientia-source checkout --detach "$SCIENTIA_REVISION"
+          test "$(git -C scientia-source rev-parse HEAD)" = "$SCIENTIA_REVISION"
+          test -f scientia-source/challenges/federated-structural-r001.json
+
+      - name: Run one selected OpenAI cloud evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python tools/run_openai_cloud_structural_r001.py             --challenge scientia-source/challenges/federated-structural-r001.json             --scientia-revision "$SCIENTIA_REVISION"             --model "$OPENAI_MODEL"             --output artifacts/openai-cloud-structural-r001
+
+      - name: Validate typed result and normalized trace
+        run: |
+          python tools/validate_run_result.py artifacts/openai-cloud-structural-r001/run-result.json
+          python tools/validate_trace_event.py artifacts/openai-cloud-structural-r001/trace-event.json
+
+      - name: Upload sanitized evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: openai-cloud-structural-r001-evidence
+          path: artifacts/openai-cloud-structural-r001
+          if-no-files-found: error
+          retention-days: 7
