@@ -63,6 +63,14 @@ jobs:
           else
             echo "::notice::No downloadable prior proposal; reconcile retained evidence instead."
           fi
+      - name: Recover ecosystem evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/ecosystem"
+          if git ls-remote --exit-code origin refs/heads/evidence/federated-census >/dev/null; then
+            git fetch origin refs/heads/evidence/federated-census
+            git rev-parse FETCH_HEAD > "$RUNNER_TEMP/recovery/ecosystem-revision"
+            git archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/ecosystem"
+          fi
       - name: Check unchanged engineering inputs
         id: work
         run: |
@@ -76,6 +84,7 @@ jobs:
       - if: steps.prior.outputs.cache-hit != 'true'
         run: python3 tools/portfolio_source_inference.py
         env:
+          RARA_ECOSYSTEM_DIR: ${{ runner.temp }}/ecosystem/portfolio-ledger/census
           RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
