@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "The supplied unified diff is malformed. The existing-file hunks starting at old lines 80, 105, and 122 declare 7, 12, and 8 old lines but contain only 6, 11, and 7. The new test-file hunk declares 77 lines but adds 79. The patch as submitted cannot pass the workflow's `git apply --check --index` step.",
+    "Essential caller and authority context is missing. The patch makes `RARA_PUBLICATION_REPOSITORY` mandatory for direct publication and makes unscoped batch calls silently leave work pending. The supplied source does not include the census publication step, the other supported callers, or the full publication implementation. The mocked tests verify local routing behavior, but they do not establish that existing authorized callers supply the selector or that the matching path still enforces qualification and destination-local authority. Supply those sources and verify the caller contract before approval."
+  ],
+  "proposal_sha256": "9c984ce31779174594bfd049b3b98314e4bac273b1d4444180325000c79091ef",
+  "base": "255387dcbc5e86a079cd663c06d05c2ab0a7d0e9",
+  "response_id": "resp_0c972239350fd252016b2e491862cc87d19db810b661bd1036",
+  "usage": {
+    "input_tokens": 10176,
+    "input_tokens_details": {
+      "cache_write_tokens": 10093,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10093
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 742,
+    "output_tokens_details": {
+      "reasoning_tokens": 523
+    },
+    "total_tokens": 10918
+  }
+}
