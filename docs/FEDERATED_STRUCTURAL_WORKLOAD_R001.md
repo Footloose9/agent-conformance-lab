@@ -79,3 +79,19 @@ Observed results:
 - artifact upload completed with eight evidence files.
 
 This run qualifies the bounded federated workload at the stated deterministic scope. It does not qualify a live protocol, a third-party implementation, a model, or production deployment.
+
+
+## Retained hosted execution evidence
+
+The workflow retention was extended from seven to thirty days in PR #109. A fresh manual run against the merged maintenance commit completed successfully:
+
+| Evidence | Identifier |
+| --- | --- |
+| Workflow run | [51694785581](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51694785581) |
+| Job | 159801688375 |
+| Agent Lab commit | 06d73ddc522f61d9b69901363962e7baabcd527e |
+| Artifact | [federated-structural-r001-evidence](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51694785581/artifacts/17811538667) |
+| Artifact digest | sha256:e12606a31c76144da989ce62eef5014175d4febf5ce3ff87fec404dc2a944986 |
+| Artifact expiration | 2027-01-24T00:33:51Z |
+
+The hosted job completed the exact-source checkout, deterministic workload, typed-result validation, normalized-trace validation, and artifact upload steps successfully. This is an evidence-preservation rerun; it does not expand the workload's qualification scope.
