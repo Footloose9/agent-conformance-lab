@@ -1,0 +1,65 @@
+name: Recover retained federation evidence
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/portfolio-federation-evidence-recovery.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: portfolio-federation-evidence-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Recover exact historical artifact without dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/federation.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17847673795/zip" > "$archive"
+          echo "13eec651481c7ddc58182427156562c21e9059df53440a021211f6f1d45ba153  $archive" | sha256sum -c -
+          export ARCHIVE="$archive"
+          export RECOVERED="$RUNNER_TEMP/recovered"
+          python3 - <<'PY'
+          import os, zipfile, json
+          from pathlib import Path
+          expected = {"installation-scope.jsonl", "dispatch-receipts.jsonl", "destination-outcomes.jsonl", "destination-delivery.txt"}
+          dest = Path(os.environ["RECOVERED"])
+          dest.mkdir()
+          with zipfile.ZipFile(os.environ["ARCHIVE"]) as z:
+              names = z.namelist()
+              if len(names) != len(expected) or set(names) != expected:
+                  raise ValueError("Unexpected artifact inventory")
+              for name in names:
+                  data = z.read(name)
+                  if name.endswith(".jsonl"):
+                      for line in data.splitlines():
+                          if line.strip():
+                              json.loads(line)
+                  (dest / name).write_bytes(data)
+          PY
+      - name: Publish recovered evidence to incumbent ledger
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/evidence/source-engineering
+          git checkout --detach FETCH_HEAD
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          path=portfolio-ledger/federation-executions/51783643697/1
+          mkdir -p "$path"
+          for f in "$RUNNER_TEMP/recovered/"*; do
+            target="$path/$(basename "$f")"
+            if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
+          done
+          git add -f -- "$path"
+          if ! git diff --cached --quiet; then
+            git commit -m 'Recover exact federation evidence from run 51783643697 attempt 1'
+            git push origin HEAD:refs/heads/evidence/source-engineering
+          fi
