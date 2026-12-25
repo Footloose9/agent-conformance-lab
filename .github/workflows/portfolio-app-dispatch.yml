@@ -318,13 +318,19 @@ jobs:
           jq -s '{schema:"portfolio-native-completion.v1",dispatch:.[0],execution:.[1],jobs:.[2].jobs,effects:.[3]}' native-dispatch.json native-completion.json native-jobs.json "$RUNNER_TEMP/effect-qualification.json" > "$RUNNER_TEMP/completion.json"
           blob=$(git hash-object -w "$RUNNER_TEMP/completion.json")
           tree=$(printf '100644 blob %s\tcompletion.json\n' "$blob" | git mktree)
-          ref="refs/heads/evidence/dispatch-completion/$dispatch/$run/$attempt"
+          observation=$(sha256sum "$RUNNER_TEMP/completion.json" | cut -d' ' -f1)
+          ref="refs/heads/evidence/dispatch-observation/$dispatch/$run/$attempt/$observation"
           if ! git ls-remote --exit-code origin "$ref" >/dev/null; then
             commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Native completion $dispatch $run $attempt")
             git push origin "$commit:$ref" || git ls-remote --exit-code origin "$ref" >/dev/null
           fi
           git fetch origin "$ref"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
+          # Keep the original completion immutable; newer observations have their own identity.
+          original="refs/heads/evidence/dispatch-completion/$dispatch/$run/$attempt"
+          if ! git ls-remote --exit-code origin "$original" >/dev/null; then
+            git push origin "FETCH_HEAD:$original" || git ls-remote --exit-code origin "$original" >/dev/null
+          fi
       - uses: actions/upload-artifact@v4
         if: steps.delivery.outputs.owned == 'true'
         with:
