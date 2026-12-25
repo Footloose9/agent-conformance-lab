@@ -11,17 +11,9 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "b99bcd67e6b5a4d8c85c499d804de29f57f7a0c3c72cedbf71df9eaa313bf94b",
-      "execution_binding": "7d5af6603f7d960f19aa0406a382ee2269345102f7eaf772f7cf4399a4e558b7",
-      "federation_context": [
-        {
-          "authority": "observation",
-          "next_action": "reconcile_engineering_work",
-          "origin_run_id": "51783643697",
-          "source_path": "portfolio-ledger/federation-executions/51783643697/1/federation-reconciliation.json",
-          "source_sha256": "2c176603b66908f988752c1d3e95574399bdc53d1006fdb541971a922ba75823"
-        }
-      ],
+      "engineering_key": "e93d415222e1eef6dae5a69452b5be7e10202318847e952e798f95eae5bf4771",
+      "execution_binding": "b3b6bd4ac2d9a996ccbfa9453c908b42218f9a9108e2c3b9c296e24d73790361",
+      "federation_context": [],
       "historical_restoration_context": [
         {
           "action": "verify_successor_behavior_not_replay",
@@ -85,9 +77,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "fd99b2a1e90b300c460b031c4eb4d15511128ba9",
+      "source_head": "f752085d993c2af5fe4d1d44d0e0828eaaf04fad",
       "state": "source_discovery_required",
-      "work_key": "7da50d66df7622bb7ba7ca61714d06d2d34f0fd0949643b091c35865292a8220"
+      "work_key": "a260281f83aabd84cfb5855e34c9a04be49dd583f90b374f1dd845aee3ba0b4d"
     },
     {
       "advisory_receipts": [
@@ -99,8 +91,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "761a53c71a5dc8694962a7ddb5b52cd59abe9665fb06c639ff130e00221f8237",
-      "execution_binding": "7e4c5aba59f6d25c7acc811213bc4c24ede084c3efba8008f03b994a19d94623",
+      "engineering_key": "0df23712e7098b9225a5fe345e5817f9a085a40ab9b026ba175db388d75e0567",
+      "execution_binding": "9e24e634da65ad54b29909839f97f605fc65e4f53c157e6f901dec86cf3b0662",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -137,9 +129,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "e5c89fa2cbc6710c60b3784f85cc9cae27542210",
+      "source_head": "20738d0a62899c021160f3856c78d229b501b157",
       "state": "source_discovery_required",
-      "work_key": "cd2e0a92671c4e00d82c39f188f50e4f512dc747778d835d31e72247673edf40"
+      "work_key": "76b92dbc69e8d252248f0ebc1236298a86bfacc644c5d1c6582c2c158873768e"
     },
     {
       "advisory_receipts": [
