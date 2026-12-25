@@ -11,8 +11,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "026b4d4ff7e255e7dfdc46bf625da832d7199ac1fa1b30f12a664414463dc180",
-      "execution_binding": "1643be60e223c86f036fe745d5931342210aafbdca7f2127d0530c7a5c8e5d65",
+      "engineering_key": "d4217d3b5e5f885dda1ba5d1c0b8e13acf94ce7b751e4d26d8c89458c3b6d10e",
+      "execution_binding": "d6f7ce97e38d31b7bbc478088596976d347f0dd3d5e39ecb325136189ac735be",
       "issue": 17,
       "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
       "repository": "footloose9/acpx",
@@ -22,9 +22,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "e796d9e878c8b56e6be7400a569df641d4458c24",
+      "source_head": "6d0030a71592300756efb5a4dda5539337c74fab",
       "state": "source_discovery_required",
-      "work_key": "3338416553bb92d493b5cc04996edcebce3c33344714a41cb56f78d7c0d1cafa"
+      "work_key": "2b478cabbc36205108415a87e53abff960f650ed41e29899b79616d90807461a"
     },
     {
       "advisory_receipts": [
@@ -36,8 +36,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "5e2f759d94c9df39e6e19c95115658cce6ab5f597186ea12d5722e2daeb75b34",
-      "execution_binding": "5954cb5cdddc7967cc09a0d7bb9c97604fa098592cbf5b2d6cdb864120bd1cf6",
+      "engineering_key": "ce81e7595b246cbeeeff7a84d86240b4bcd43ccb41a01f771bb6a602f96d3bd5",
+      "execution_binding": "f05d302a240e75dc757439809028aec18b84744360225e31ad06309c68fef158",
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
@@ -47,9 +47,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "4ec5684b1ec0c4bc3115302f0d72b86464382dac",
+      "source_head": "2237d14f906734be1be242bd3c0c20a061d4ca54",
       "state": "source_discovery_required",
-      "work_key": "e55bd2eb875d1b3c3f0cc71cf69ed9263dbaf467c9c28ec1e81da3cc1052339f"
+      "work_key": "172156503abd3b7ce98688afc34b41fc61cf1fefe58384f38a61493c4dee7b73"
     },
     {
       "advisory_receipts": [
@@ -61,8 +61,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "9efbb015254fddc34100ff8d926db5c12ea6b659a8d48f666efb595be8dd7a54",
-      "execution_binding": "b44429a93ef53c8c74c1dd3355ef4fecec0961cec6dd852bc0178c7ad77f524b",
+      "engineering_key": "6ac6edbf555faeb98486eb4f826e129230463be4aeae06ffbe56bf81eb55f779",
+      "execution_binding": "69e62f208e705296a81637b264d90b72cd591d72f69d57a6d71f30653a4fc1bd",
       "issue": 12,
       "issue_body_sha256": "b1bacb6d885d306553cf4452f082be7abdfa5c1957ada01440926524aa43de1c",
       "repository": "footloose9/clawmas-repository-archaeologist",
@@ -72,9 +72,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "88005d97dc9279285728fa37d034cf6554e660f4",
+      "source_head": "e1ce3713c4bbb8746a2e319dcdafe434f67e5780",
       "state": "source_discovery_required",
-      "work_key": "5b90b3797e3685cd0171b3b3491954e004ee8a9da7a085f40946c4c78447444b"
+      "work_key": "9836372ead67a624f78dc2201e61958db3d9522515cf7cff4d9de1f72cfe57bd"
     },
     {
       "advisory_receipts": [
@@ -111,8 +111,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "813791e4b2db564b86720a00aa7831dcebd374a5df829e94c4bd2e319b88ddd4",
-      "execution_binding": "570055e77adac4319f5bb8feab74ec50343b08257176a36f2b6d62a720f358da",
+      "engineering_key": "35d337955506bbee0edce0004f059d95975b451320c19d1c3cc862d002e04b5b",
+      "execution_binding": "b1d060528dc007e380b08b557edf63671b38c260061879840a259470e1e8fe2e",
       "issue": 5,
       "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
       "repository": "footloose9/pro-se-legal-assistant",
@@ -122,9 +122,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "1c35e0089d718d01c87c23d4926f95bff822a366",
+      "source_head": "d6bc252021817e654cbfddd2ba489115b98d4fad",
       "state": "source_discovery_required",
-      "work_key": "260fbca85a7fe0dd3785336359d11c2da6095c0e8247c8da602e2022e78fd351"
+      "work_key": "ca185b1144b08927857e8ba0d88040e77a17f91e86432760dc5e273620fbbb77"
     },
     {
       "advisory_receipts": [
@@ -136,8 +136,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "fae78a3fd956b83a3d37ce66320ebd314f3dc0c3ad404f816d8356e55cddd066",
-      "execution_binding": "1807022f992d4ccfcf91f0bfe8ea9d30eb7a1cd06b7e069ef603197d9f96a078",
+      "engineering_key": "99643261af648b55f8bf8e693c097d7f19bba593ec74170236fd459d142f7e38",
+      "execution_binding": "2bc4761812d0b2df5417e3dd2ddbe8adc792876965643f79f3b87b714a1865ca",
       "issue": 1,
       "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
       "repository": "footloose9/scientia-universalis",
@@ -147,9 +147,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "3af3ad5e4b8c7c5d71bea31c9ed3503ef61b8d5f",
+      "source_head": "92621bfa6244812231c7f09c6007154de5f9a4e4",
       "state": "source_discovery_required",
-      "work_key": "5d7ca59374291abd9ff5ee0f9fea9208afce9e33679d8587f0c4419c18797b7b"
+      "work_key": "dd0014935253959911c7235907ec84c533b9c0364ec60a508efa3ecea64fa326"
     }
   ]
 }
