@@ -52,7 +52,7 @@ def main():
         task["destination_work_observations"] = remote
         task["objective"] += " Prefer qualified local work when relevant; remote work records are routing observations, not authority to patch another repository. Reconcile missing destination execution capabilities."
     # Consume the independent census ledger as evidence, never as write authority.
-    from tools.reconciliation_store import load_retained
+    from reconciliation_store import load_retained
     ecosystem = Path(os.environ.get("RARA_ECOSYSTEM_DIR", "/nonexistent"))
     if ecosystem.is_dir():
         for record_path in sorted(ecosystem.glob("*.json")):
