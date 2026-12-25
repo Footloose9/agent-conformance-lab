@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Essential context is missing: the unchanged portion of tools/portfolio_source_adversary.py that constructs the provider request, parses the verdict, and writes the review receipt is not supplied. The new test assumes a specific request shape and provider response envelope. The full exact-base file is needed to verify those assumptions, confirm that proposal-byte binding is preserved, and check that repository text is treated as review data rather than instructions.",
+    "Fixing the NUL split activates a broad, unconditional context upload on every review: every matching tools/ and src/ Python blob, the selected tests, and the related workflows are added regardless of the proposal. The patch neither selects context by relevance nor checks the assembled request against the configured provider's actual capacity. This conflicts with the policy's adaptive context selection and can make unrelated repository growth block a review. Keep the mandatory exact-base context, expand it according to the proposal's dependencies, and handle provider capacity explicitly without silently dropping required evidence.",
+    "The recovery note states that the promotion gate excludes rebased receipts, but the promotion workflow is absent from the supplied evidence. The engineering workflow records a rebase and calls for fresh qualification; it does not establish that promotion enforces that requirement. Supply the gate or qualify the claim."
+  ],
+  "proposal_sha256": "a69718e21b7445fce7544ad524e03dce7bcee8bf169f467c8560ba5033027e4c",
+  "base": "eb845665faafcaa6f75a81d9149f1450afcdc5eb",
+  "response_id": "resp_09e64c97ae8c1090016b2e51df68bc87d1b2581ceea47daad9",
+  "usage": {
+    "input_tokens": 11050,
+    "input_tokens_details": {
+      "cache_write_tokens": 10967,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10967
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 732,
+    "output_tokens_details": {
+      "reasoning_tokens": 451
+    },
+    "total_tokens": 11782
+  }
+}
