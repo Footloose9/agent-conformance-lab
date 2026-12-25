@@ -1,0 +1,28 @@
+name: Recover integrity C015
+on:
+  push:
+    branches: [feat/public-integrity-reconciliation-c015]
+    paths: [.github/workflows/recover-integrity-c015.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrity-reconciliation
+          run-id: 51728805233
+          github-token: ${{ github.token }}
+          path: recovered
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          raw=json.loads(Path("recovered/engineering-response.json").read_text())
+          assert raw["status"]=="completed"
+          texts=[c["text"] for o in raw["output"] for c in o.get("content",[]) if c.get("type")=="output_text"]
+          assert len(texts)==1
+          print(json.dumps(json.loads(texts[0]),indent=2))
+          PY
