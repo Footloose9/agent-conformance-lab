@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The new test-file hunk declares 101 added lines but contains 102. The final assertion in test_dirty_checkout_is_not_reset is outside the declared hunk and may be dropped when the patch is applied. Regenerate the diff so the full unittest is included.",
+    "The publisher does not bind the published tree to the reviewed proposal. It checks the proposal digest against the review, but takes the patch and expected tree from artifacts produced in the same job that executes candidate-controlled Python. Those artifacts can agree with each other without matching the reviewed proposal. Have the publisher independently derive the authorized tree from the reviewed proposal and publish only that tree.",
+    "The regression evidence is not isolated from the candidate. Candidate-controlled tests can modify the regression log and the materialization receipt before upload, and the post-test tree check reads that same mutable receipt. Keep the expected tree and evidence generation outside the candidate's writable environment, and attest to the test outcome for that exact tree."
+  ],
+  "proposal_sha256": "a0b35937158196ee44e9f30174ea5389d3b1c5c0e6ead344c93098047d4f7ec4",
+  "base": "359a35f96f192f96965dd7fdc7081869b03083c3",
+  "response_id": "resp_0b2191c0f443ff65016b2e2d64d88487d1a708acd9715056a6",
+  "usage": {
+    "input_tokens": 7639,
+    "input_tokens_details": {
+      "cache_write_tokens": 7571,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 7571
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1441,
+    "output_tokens_details": {
+      "reasoning_tokens": 1218
+    },
+    "total_tokens": 9080
+  }
+}
