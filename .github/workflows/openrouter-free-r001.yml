@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Discover and test free inference
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, decimal
