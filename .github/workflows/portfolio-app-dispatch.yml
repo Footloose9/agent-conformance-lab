@@ -5,6 +5,10 @@ on:
     paths: ['.github/workflows/portfolio-app-dispatch.yml']
   workflow_dispatch:
     inputs:
+      release:
+        description: Qualified shared engine revision to propagate (optional)
+        required: false
+        type: string
       repository:
         description: Source repository name
         required: true
@@ -17,7 +21,7 @@ permissions:
   contents: read
 jobs:
   dispatch:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.release == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v2
@@ -75,3 +79,72 @@ jobs:
             jq -n --arg source "$source" --arg revision "$revision" '{ref:"main",inputs:{repository:$source,revision:$revision}}' |
               gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
           done
+
+  propagate:
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: [acpx, hyperfabric-evolution, pro-se-legal-assistant, scientia-universalis]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/create-github-app-token@v2
+        id: release_app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: ${{ matrix.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - name: Propose exact shared engine release
+        env:
+          GH_TOKEN: ${{ steps.release_app.outputs.token }}
+          RELEASE: ${{ inputs.release }}
+          DESTINATION: ${{ matrix.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$RELEASE" HEAD
+          git cat-file -e "$RELEASE:tools/destination_evidence_projection.py"
+          gh auth setup-git
+          repo="Footloose9/$DESTINATION"
+          gh repo clone "$repo" destination -- --branch main
+          cd destination
+          file=.github/workflows/portfolio-publication.yml
+          python3 - "$file" "$RELEASE" <<'PY'
+          import re, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          pattern = r'(git -C engine fetch --depth 1 https://github\.com/Footloose9/agent-conformance-lab\.git )([0-9a-f]{40})'
+          matches = re.findall(pattern, source)
+          if len(matches) != 1:
+              raise ValueError("unexpected engine pin")
+          old = matches[0][1]
+          assertion = 'test "$(git -C engine rev-parse HEAD)" = ' + old
+          if source.count(assertion) != 1:
+              raise ValueError("missing exact engine assertion")
+          source = re.sub(pattern, lambda m: m[1] + sys.argv[2], source)
+          path.write_text(source.replace(assertion, assertion[:-40] + sys.argv[2]))
+          PY
+          if git diff --quiet; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="engineering/shared-engine-$RELEASE-$base"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch"
+            git diff --quiet FETCH_HEAD -- "$file"
+          else
+            git switch -c "$branch"
+            git -c user.name='public-integrity[bot]' -c user.email='public-integrity[bot]@users.noreply.github.com' commit -am "Propagate shared engine $RELEASE"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          existing=$(gh pr list --repo "$repo" --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$repo" --head "$branch" --base main --title "Propagate shared engine $RELEASE" --body "Exact shared core release; destination-native verification and protections apply."
+          fi
