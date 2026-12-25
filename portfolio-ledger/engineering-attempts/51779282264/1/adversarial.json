@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "A successful receipt does not guarantee that the changed files reached the worktree. The final `read-tree -m -u` honors sparse-checkout rules, so a change outside the sparse selection can be staged without being checked out. `write-tree` still matches, and the workflow's final `git diff --exit-code` can remain clean because the omitted path is marked skip-worktree. Reject sparse checkouts before writing destination objects or explicitly require full materialization. Add a unittest covering an accepted-path change outside the sparse selection.",
+    "The documentation overstates the rejection guarantee. Scope and mode failures occur in scratch storage, but reconstruction writes candidate objects to the destination before the tree comparison and final worktree update. If either later step fails, the call can fail with candidate objects already persisted. The mixed-scope test covers only an early rejection. Define the guarantee as preflight-only and test the post-authorization failure behavior, or keep failed materializations isolated if the intended guarantee is broader.",
+    "The supplied workflow still violates the policy's verification trust boundary: it discovers and runs tests from the candidate-modified `tests/` directory, then treats that job's success as regression evidence. The publish job independently reconstructs the reviewed tree, which establishes tree identity, not independent test integrity. Keep qualification checks and authoritative result generation outside candidate control; treat candidate-added tests as supplemental evidence."
+  ],
+  "proposal_sha256": "54f633282aef7e8d502af65e8705cbc8d288ade1e08cc9804e7ed9712e027ad5",
+  "base": "ed7b96a4074ad59cf8cfaf7bfd9b52eec24acf75",
+  "response_id": "resp_0f2a4d73f9d6bcd9016b2e56ee5a9087d29f6aa088fae2cd31",
+  "usage": {
+    "input_tokens": 11228,
+    "input_tokens_details": {
+      "cache_write_tokens": 11145,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11145
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1179,
+    "output_tokens_details": {
+      "reasoning_tokens": 871
+    },
+    "total_tokens": 12407
+  }
+}
