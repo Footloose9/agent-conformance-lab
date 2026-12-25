@@ -1,7 +1,7 @@
 name: Integration census
 on:
   push:
-    branches: [feat/native-integration-census, feat/census-lifecycle-c008, feat/durable-reconciliation-c009, feat/integrity-census-c016, feat/lifecycle-evidence-c017, main]
+    branches: ['**']
     paths:
       - tools/integration_census.py
       - tools/census_lifecycle.py
@@ -47,7 +47,7 @@ jobs:
             cp -r portfolio-ledger/census reconciliation-evidence
           fi
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=success&per_page=100" --jq ".workflow_runs[] | select(.id < $GITHUB_RUN_ID and .head_branch == \"$branch\") | .id" | head -n 1)
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-census.yml/runs?status=completed&per_page=100" | jq -r --arg branch "$branch" --argjson current "$GITHUB_RUN_ID" '[.workflow_runs[] | select(.id < $current and .head_branch == $branch)] | first | .id // empty')
           if test -n "$run_id"; then
             gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name integration-census --dir prior-census
           fi
