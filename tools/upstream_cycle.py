@@ -79,6 +79,23 @@ def _cycle(root, store):
         if v.get("schema") == "portfolio-upstream-trial.v1" and v.get("status") in ("clean", "conflict", "already_integrated"):
             review(v, p.stem)
             seen.add((v["repository"], v["base"], v["revision"]))
+    # Independent external projects are research observations, not fork merge candidates.
+    import json
+    seed_path = Path(__file__).resolve().parents[1] / "research/ecosystem-seeds-20261225.json"
+    if seed_path.is_file():
+        seeds = json.loads(seed_path.read_text(encoding="utf-8"))
+        for seed in seeds["records"]:
+            external = seed["repository"]
+            try:
+                if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", external):
+                    raise ValueError("invalid external identity")
+                rows = subprocess.check_output(["git", "ls-remote", "--symref", "https://github.com/" + external + ".git", "HEAD"], text=True).splitlines()
+                heads = [row.split()[0] for row in rows if len(row.split()) == 2 and row.split()[1] == "HEAD"]
+                if len(heads) != 1 or not re.fullmatch(r"[0-9a-f]{40}", heads[0]):
+                    raise ValueError("unresolved external HEAD")
+                retain(root, {"schema":"portfolio-independent-research-observation.v1","external_repository":external,"destination":seed["destination"],"source_revision":heads[0],"authority":"research-only","rights_verified":False,"engineering_complete":False})
+            except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+                retain(root, {"schema":"portfolio-independent-research-failure.v1","external_repository":external,"destination":seed["destination"],"error_type":type(exc).__name__})
     for name in REPOS:
         repo = "footloose9/" + name
         try:
