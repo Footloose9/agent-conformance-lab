@@ -200,17 +200,19 @@ jobs:
               source = source.replace('on:\n', "run-name: Portfolio publication $" + "{{ inputs.dispatch_id || github.sha }}\non:\n", 1)
           # Preserve existing delivery until causal transport is qualified.
           marker = '      - name: Retrieve pinned engineering engine and retained work'
-          guard = "      - name: Bind native execution to dispatch\n        env:\n          EXPECTED: @EXPECTED@\n          DISPATCH_ID: @DISPATCH@\n        run: |\n          set -euo pipefail\n          if [[ -n \"$DISPATCH_ID\" ]]; then\n            [[ \"$DISPATCH_ID\" =~ ^[0-9a-f]{64}$ ]]\n            test \"$EXPECTED\" = \"$GITHUB_SHA\"\n          fi\n          jq -n --arg dispatch \"$DISPATCH_ID\" --arg revision \"$GITHUB_SHA\" --arg run \"$GITHUB_RUN_ID\" --arg attempt \"$GITHUB_RUN_ATTEMPT\" '{dispatch_id:$dispatch,revision:$revision,run:$run,attempt:$attempt}' > \"$RUNNER_TEMP/native-binding.json\"\n"
+          guard = "      - name: Bind native execution to dispatch\n        env:\n          EXPECTED: @EXPECTED@\n          DISPATCH_ID: @DISPATCH@\n          PACKAGE: @PACKAGE@\n        run: |\n          set -euo pipefail\n          if [[ -n \"$DISPATCH_ID\" ]]; then\n            [[ \"$DISPATCH_ID\" =~ ^[0-9a-f]{64}$ ]]\n            test \"$EXPECTED\" = \"$GITHUB_SHA\"\n            [[ \"$PACKAGE\" =~ ^[0-9a-f]{40}$ ]]\n          fi\n          jq -n --arg dispatch \"$DISPATCH_ID\" --arg revision \"$GITHUB_SHA\" --arg run \"$GITHUB_RUN_ID\" --arg attempt \"$GITHUB_RUN_ATTEMPT\" --arg package \"$PACKAGE\" '{package_revision:$package,dispatch_id:$dispatch,revision:$revision,run:$run,attempt:$attempt}' > \"$RUNNER_TEMP/native-binding.json\"\n"
           if 'name: Bind native execution to dispatch' not in source:
               if marker not in source:
                   raise ValueError("native retrieval step missing")
               source = source.replace(marker, guard + marker)
               source += "      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: native-execution-binding\n          path: @TEMP@/native-binding.json\n"
-          source = source.replace('@EXPECTED@', chr(36) + '{{ inputs.expected_revision }}').replace('@DISPATCH@', chr(36) + '{{ inputs.dispatch_id }}').replace('@TEMP@', chr(36) + '{{ runner.temp }}')
+          source = source.replace('@EXPECTED@', chr(36) + '{{ inputs.expected_revision }}').replace('@DISPATCH@', chr(36) + '{{ inputs.dispatch_id }}').replace('@TEMP@', chr(36) + '{{ runner.temp }}').replace('@PACKAGE@', chr(36) + '{{ inputs.package_revision }}')
           if '      package_revision:' not in source:
               source = source.replace('      expected_revision:\n', '      package_revision:\n        required: false\n        type: string\n      expected_revision:\n')
           old_fetch = '          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census\n          mkdir -p "$RUNNER_TEMP/native-ledger"\n          git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"'
           new_fetch = "          mkdir -p \"$RUNNER_TEMP/native-ledger\"\n          if [[ -n \"$PACKAGE\" ]]; then\n            [[ \"$PACKAGE\" =~ ^[0-9a-f]{40}$ ]]\n            git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git \"$PACKAGE\"\n            test \"$(git -C engine rev-parse FETCH_HEAD)\" = \"$PACKAGE\"\n            git -C engine archive FETCH_HEAD | tar -x -C \"$RUNNER_TEMP/native-ledger\"\n          else\n            git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census\n            git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C \"$RUNNER_TEMP/native-ledger\"\n          fi"
+          if old_fetch not in source and 'git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git "$PACKAGE"' not in source:
+              raise ValueError('selective retrieval insertion point missing')
           if old_fetch in source:
               source = source.replace(old_fetch, new_fetch)
               source = source.replace(marker + '\n', marker + '\n        env:\n          PACKAGE: ' + chr(36) + '{{ inputs.package_revision }}\n')
@@ -219,6 +221,8 @@ jobs:
               if old_project not in source:
                   raise ValueError('projection step missing')
               source = source.replace(old_project, new_project)
+          if 'package_revision:' not in source or '"$PACKAGE"' not in source:
+              raise ValueError('selective receiver incomplete')
           path.write_text(source)
           PY
           if git diff --quiet; then exit 0; fi
