@@ -187,6 +187,7 @@ def main():
                 remote_research.append(entry)
     # Preserve stable work identities and distinguish prior investigation from adoption.
     prior_research = {}
+    reusable_evidence = {}
     if recovery.is_dir():
         for receipt in sorted(recovery.glob("*/*/receipt.json")):
             record = json.loads(receipt.read_text(encoding="utf-8"))
@@ -196,13 +197,22 @@ def main():
             if not proposal_path.is_file():
                 continue
             proposal_record = json.loads(proposal_path.read_text(encoding="utf-8"))
+            evidence = proposal_record.get("research_source_evidence")
+            if isinstance(evidence,dict) and isinstance(evidence.get("inventory"),dict):
+                fingerprint = hashlib.sha256(json.dumps(evidence,sort_keys=True,ensure_ascii=True).encode()).hexdigest()
+                if fingerprint == proposal_record.get("research_source_evidence_sha256"):
+                    reusable_evidence[evidence["work_digest"]] = evidence
             for digest in proposal_record.get("research_work_observed", []):
                 prior_research.setdefault(digest, []).append({"run":receipt.parent.parent.name,"attempt":receipt.parent.name,"stages":record.get("stages",{})})
     selected = sorted(local_research,key=lambda entry:(len(prior_research.get(entry["work_digest"],[])),entry["work_digest"]))
     if selected:
         entry = selected[0]
         try:
-            task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"inventory":independent_source(entry["work"])}
+            cached = reusable_evidence.get(entry["work_digest"])
+            if cached and cached["inventory"].get("source_revision") == entry["work"]["source_revision"]:
+                task["independent_source_evidence"] = cached
+            else:
+                task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"inventory":independent_source(entry["work"])}
         except (OSError, subprocess.CalledProcessError, ValueError) as exc:
             task["independent_source_evidence"] = {"work_digest":entry["work_digest"],"state":"unavailable","error_type":type(exc).__name__}
     task["prior_research_attempts"] = prior_research
