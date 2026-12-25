@@ -132,7 +132,7 @@ jobs:
             GH_TOKEN="$CENTRAL_TOKEN" gh run download "$origin" --repo "$GITHUB_REPOSITORY" --name native-dispatch --dir "$tmpdispatch" || continue
             jq -e --arg origin "$origin" '.origin_run == $origin and .state == "accepted" and (.dispatch_id | test("^[0-9a-f]{64}$"))' "$tmpdispatch/native-dispatch.json" >/dev/null
             cp "$tmpdispatch/native-dispatch.json" "$dispatchroot/$origin.json"
-          done < <(jq -r '.[].workflow_runs[] | select(.conclusion == "success") | .id' <<< "$dispatch_runs")
+          done < <(jq -r '.[].workflow_runs[] | select(.status == "completed") | .id' <<< "$dispatch_runs")
           for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
             if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && "$(jq -r '.identity // empty' <<< "$COMPLETION_EVENT")" != "" ]]; then
@@ -178,6 +178,8 @@ jobs:
                   receipt = json.loads(receipt_path.read_text())
                   origin = receipt['origin_run']
                   identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', origin, sys.argv[3].split('/')[1], sys.argv[6]]) + '\n').encode()).hexdigest()
+                  if receipt.get('schema') == 'portfolio-native-dispatch.v2':
+                      identity = hashlib.sha256(('\n'.join(['portfolio-native-dispatch.v2', receipt['repository'].split('/')[1], receipt['observed_revision'], receipt['package_revision']]) + '\n').encode()).hexdigest()
                   if receipt.get('dispatch_id') == binding['dispatch_id'] == identity and receipt.get('repository','').casefold() == sys.argv[3].casefold() and receipt.get('observed_revision') == sys.argv[6]:
                       package = receipt.get('package_revision')
                       if package and package == binding.get('package_revision') and len(package) == 40 and all(c in '0123456789abcdef' for c in package):
@@ -224,6 +226,8 @@ jobs:
               row = json.loads(path.read_text())
               repo = row['repository']
               identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', row['origin_run'], repo.split('/')[1], row['observed_revision']]) + '\n').encode()).hexdigest()
+              if row.get('schema') == 'portfolio-native-dispatch.v2':
+                  identity = hashlib.sha256(('\n'.join(['portfolio-native-dispatch.v2', row['repository'].split('/')[1], row['observed_revision'], row['package_revision']]) + '\n').encode()).hexdigest()
               if row.get('state') == 'accepted' and row.get('dispatch_id') == identity:
                   receipts[identity] = (row, hashlib.sha256(path.read_bytes()).hexdigest())
           for path in sorted((root/'destination-executions').glob('*/*/*/observation.json')):
