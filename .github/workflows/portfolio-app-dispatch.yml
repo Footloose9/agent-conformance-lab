@@ -28,5 +28,9 @@ jobs:
           esac
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
           actual=$(git ls-remote "https://github.com/Footloose9/$SOURCE.git" refs/heads/main | cut -f1)
-          [[ "$actual" == "$REVISION" ]]
+          if [[ "$actual" != "$REVISION" ]]; then
+            echo "::notice::Source advanced after dispatch; reconciling current main instead"
+            [[ "$actual" =~ ^[0-9a-f]{40}$ ]]
+            REVISION="$actual"
+          fi
           printf 'Source revision reconciled: %s %s\n' "$SOURCE" "$REVISION"
