@@ -40,6 +40,20 @@ def retain(root,value):
         temporary.unlink(missing_ok=True)
     return digest
 
+def load_retained(root, digest):
+    """Read a content-addressed record and verify its bytes before consumption."""
+    if not isinstance(digest, str) or len(digest) != 64 or any(
+            c not in "0123456789abcdef" for c in digest):
+        raise ValueError("invalid evidence digest")
+    data = (Path(root) / (digest + ".json")).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("retained evidence digest mismatch")
+    value = json.loads(data)
+    if canonical(value) != data:
+        raise ValueError("noncanonical retained evidence")
+    return value
+
+
 def reconcile(root,census,work):
     if census["complete"] != work["census_complete"]:
         raise ValueError("census completeness mismatch")
