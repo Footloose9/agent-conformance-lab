@@ -97,15 +97,18 @@ jobs:
           python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/proposal/source-proposal.json" . > "$RUNNER_TEMP/materialization.json"
           git diff --cached --name-only | grep -q .
           git diff --cached --binary > "$RUNNER_TEMP/source.patch"
-          python3 -m unittest discover -s tests
+          set -o pipefail
+          python3 -m unittest discover -s tests 2>&1 | tee "$RUNNER_TEMP/regression.log"
           test "$(git write-tree)" = "$(jq -r .tree "$RUNNER_TEMP/materialization.json")"
           git diff --exit-code
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: verified-source
           path: |
             ${{ runner.temp }}/source.patch
             ${{ runner.temp }}/materialization.json
+            ${{ runner.temp }}/regression.log
   publish:
     needs: verify
     runs-on: ubuntu-latest
@@ -211,12 +214,15 @@ jobs:
           fi
           dir="portfolio-ledger/engineering-attempts/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$dir"
-          for pair in source-proposal/source-proposal.json adversarial-review/adversarial.json verified-source/materialization.json verified-source/source.patch; do
+          for pair in source-proposal/source-proposal.json adversarial-review/adversarial.json verified-source/materialization.json verified-source/source.patch verified-source/regression.log; do
             if test -f "$RUNNER_TEMP/attempt-artifacts/$pair"; then
               cp "$RUNNER_TEMP/attempt-artifacts/$pair" "$dir/"
             fi
           done
           jq -n --arg repo "$GITHUB_REPOSITORY" --arg base "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg infer "$INFER_RESULT" --arg review "$REVIEW_RESULT" --arg verify "$VERIFY_RESULT" --arg publish "$PUBLISH_RESULT" '{schema:"portfolio-engineering-attempt.v1",repository:$repo,base:$base,run:$run,attempt:$attempt,stages:{infer:$infer,review:$review,verify:$verify,publish:$publish}}' > "$dir/receipt.json"
+          if test -f "$dir/regression.log"; then
+            jq -Rs '{regression_log:.}' "$dir/regression.log" > "$dir/failure.json"
+          fi
           git add -f "$dir"
           if ! git diff --cached --quiet; then
             git commit -m "Retain engineering attempt $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
