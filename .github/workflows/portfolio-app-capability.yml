@@ -19,8 +19,14 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          gh api installation/repositories --paginate --jq '.repositories[] | {full_name,permissions}'
+          gh api installation/repositories --paginate --jq '.repositories[] | {full_name,permissions}' > installation-scope.jsonl
+          cat installation-scope.jsonl
           for repo in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
             printf '%s\n' "$repo"
             gh api "repos/Footloose9/$repo/actions/workflows" --jq '.total_count' || true
           done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installation-scope
+          path: installation-scope.jsonl
+          if-no-files-found: error
