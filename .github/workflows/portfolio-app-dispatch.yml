@@ -20,14 +20,23 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/create-github-app-token@v2
+        id: destination
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis
+          permission-actions: write
       - name: Deliver source event
         env:
+          GH_TOKEN: ${{ steps.destination.outputs.token }}
           SOURCE: ${{ inputs.repository }}
           REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           case "$SOURCE" in
-            acpx|agent-conformance-lab|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|clawmas-repository-archaeologist) ;;
+            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;;
             *) exit 1 ;;
           esac
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
@@ -37,7 +46,12 @@ jobs:
             [[ "$actual" =~ ^[0-9a-f]{40}$ ]]
             REVISION="$actual"
           fi
-          printf 'Source revision reconciled: %s %s\n' "$SOURCE" "$REVISION"
+          gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main
+          jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" '{schema:"portfolio-native-dispatch.v1",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-dispatch
+          path: native-dispatch.json
   activate:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
