@@ -154,6 +154,27 @@ jobs:
           fi
           git fetch origin "$oref"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$otree"
+          # First writer binds the semantic obligation to its original retrieval coordinates.
+          binding="refs/heads/evidence/obligation-binding/$obligation"
+          if ! git ls-remote --exit-code origin "$binding" >/dev/null; then
+            bcommit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Bind obligation $obligation")
+            git push origin "$bcommit:$binding" || git ls-remote --exit-code origin "$binding" >/dev/null
+          fi
+          git fetch origin "$binding"
+          git show FETCH_HEAD:intent.json > "$RUNNER_TEMP/bound-intent.json"
+          jq -e --arg repo "Footloose9/$SOURCE" --arg revision "$REVISION" '.repository == $repo and .revision == $revision and (.package_revision|test("^[0-9a-f]{40}$")) and (.dispatch_id|test("^[0-9a-f]{64}$"))' "$RUNNER_TEMP/bound-intent.json"
+          PACKAGE=$(jq -r .package_revision "$RUNNER_TEMP/bound-intent.json")
+          dispatch=$(jq -r .dispatch_id "$RUNNER_TEMP/bound-intent.json")
+          test "$dispatch" = "$(printf '%s\n' "portfolio-native-dispatch.v2" "$SOURCE" "$REVISION" "$PACKAGE" | sha256sum | cut -d' ' -f1)"
+          git fetch origin "$PACKAGE"
+          git show FETCH_HEAD:manifest.json > "$RUNNER_TEMP/bound-manifest.json"
+          python3 - "$RUNNER_TEMP/obligation.json" "$RUNNER_TEMP/bound-manifest.json" <<'PY'
+          import json, sys
+          from tools.federated_obligation import digest
+          row, manifest = (json.load(open(p)) for p in sys.argv[1:])
+          assert row["inputs"]["closure"] == digest({k:manifest[k] for k in ("repository","roots","records")})
+          assert row["inputs"]["engine_revision"] == manifest["engine_revision"]
+          PY
           runs=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
           existing=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
           if [[ -z "$existing" ]]; then
