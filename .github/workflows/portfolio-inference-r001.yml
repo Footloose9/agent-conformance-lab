@@ -135,7 +135,8 @@ jobs:
             echo "::warning::Current metadata discovery unavailable; retaining existing qualified work"
             exit 0
           fi
-          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
+          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.tmp
+          mv dispatch-plan.tmp dispatch-plan.json
           python tools/portfolio_enqueue.py dispatch-plan.json portfolio-review-queue
       - name: Defer new inference until zero-cost provider is qualified
         run: echo 'Paid inference disabled; retained results and deterministic reconciliation remain active.'
@@ -144,8 +145,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          test -s discovery.json || exit 0
-          python tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-review-results > dispatch-plan.json
+          test -s discovery.json && test -s dispatch-plan.json || exit 0
+          # Reuse the qualified plan: no new inference runs during owner suspension.
           mkdir -p portfolio-receipts
           PYTHONPATH=tools python - <<'PY'
           import json, os
@@ -162,7 +163,7 @@ jobs:
               Path("portfolio-receipts", name + ".json").write_text(json.dumps(value, sort_keys=True, indent=2))
           PY
       - name: Assimilate retained federation observations
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
           git fetch origin refs/heads/evidence/source-engineering
