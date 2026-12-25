@@ -57,7 +57,7 @@ def validate_config(config):
     branch = config['spec']['target_ref'][len('refs/heads/'):]
     if any(part in ('', '.', '..') for part in branch.split('/')):
         raise ValueError('invalid target ref path')
-    if not positive_id(config['max_age_seconds']):
+    if config['max_age_seconds'] is not None and not positive_id(config['max_age_seconds']):
         raise ValueError('positive freshness window required')
     receipt = config['receipt']
     if receipt is not None:
@@ -220,7 +220,7 @@ def observe(config, fetch=get, clock=lambda: datetime.now(timezone.utc)):
         except ValueError:
             outcome = 'invalid_completion_time'
         else:
-            if age < 0 or age > config['max_age_seconds']:
+            if age < 0 or (config['max_age_seconds'] is not None and age > config['max_age_seconds']):
                 outcome = 'stale_or_future_completion'
     return {
         'schema': 'public-integrity-observation-v1',
