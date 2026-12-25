@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking \u2014 Regression evidence is not independent. The verify job runs `unittest discover` from the materialized candidate, which may replace the tests and modify artifacts in the same job. Publisher reconstruction verifies the staged tree, not the integrity of the test run, yet the receipt marks regression successful for every non-rebased publication. Require a trusted verifier with a test harness and result channel outside the candidate's writable environment, and bind its result to the exact base and tree.",
+    "Blocking \u2014 Exact-base verification is not enforced through integration. The publisher can replay the delta on a newer `main` and open a draft whose body describes it as verified, even though the new base/tree pair has not been independently reviewed or tested. Publishing an explicitly unverified draft can be acceptable, but the supplied changes do not establish a merge gate that requires fresh evidence after a baseline change. Provide that gate or stop publication when the baseline moves.",
+    "Security \u2014 The external-filter check covers only the top-level repository. `git status --ignore-submodules=none` can inspect initialized submodules using their own Git configuration, so a submodule's external filters are not covered by the check. Reject initialized submodules before running recursive status, or enforce the same no-external-filter rule recursively, and add a regression test."
+  ],
+  "proposal_sha256": "94097bdf101e534c9f7f9d963931a6012501f6156c7afb23a1fccd80e16fa774",
+  "base": "85f705956858438eaed909a65ecb36d83ad8d361",
+  "response_id": "resp_0a043fc5ea74373b016b2e42d7428c87d2abdd820160c06da7",
+  "usage": {
+    "input_tokens": 11784,
+    "input_tokens_details": {
+      "cache_write_tokens": 11701,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11701
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1428,
+    "output_tokens_details": {
+      "reasoning_tokens": 1138
+    },
+    "total_tokens": 13212
+  }
+}
