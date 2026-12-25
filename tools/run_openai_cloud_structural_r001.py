@@ -140,6 +140,7 @@ def main() -> int:
     parser.add_argument("--challenge", type=Path, required=True)
     parser.add_argument("--scientia-revision", required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--run-id", default=args.run_id)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -225,14 +226,14 @@ def main() -> int:
         "visibility": "public", "data": {"status": "success", "local_inference": False, "paid_inference": True}
     })
 
-    challenge_url = "https://github.com/Footloose9/scientia-universalis/blob/" + args.scientia_revision + "/challenges/federated-structural-r001.json"
+    challenge_url = "https://github.com/Footloose9/scientia-universalis/blob/" + args.scientia_revision + "/challenges/" + args.challenge.name
     source_refs = [challenge_url, "https://platform.openai.com/docs/api-reference/responses"]
     trace_path = args.output / "trace-event.json"
     write_json(trace_path, {
         "schema_version": "agent-conformance-lab.trace-event.v1",
         "trace": {
-            "trace_id": "openai-cloud-structural-r001",
-            "run_id": "openai-cloud-structural-r001",
+            "trace_id": args.run_id,
+            "run_id": args.run_id,
             "publication_status": "public-sanitized",
             "redaction_policy": "Raw prompts, raw model output, credentials, and private paths are excluded."
         },
@@ -241,7 +242,7 @@ def main() -> int:
     result = {
         "schema_version": "agent-conformance-lab.run-result.v1",
         "run": {
-            "run_id": "openai-cloud-structural-r001",
+            "run_id": args.run_id,
             "adapter_id": "model.openai.responses.cloud",
             "adapter_version": "r1",
             "status": "success",
@@ -293,7 +294,7 @@ def main() -> int:
         "media_type": "application/json", "visibility": "public"
     })
     write_json(args.output / "run-result.json", result)
-    print("OPENAI CLOUD STRUCTURAL R001 PASS: evaluator accepted cloud result and rejected negative control")
+    print(f"OPENAI CLOUD STRUCTURAL PASS ({args.run_id}): evaluator accepted cloud result and rejected negative control")
     return 0
 
 
