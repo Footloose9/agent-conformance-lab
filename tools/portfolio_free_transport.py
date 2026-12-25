@@ -22,12 +22,26 @@ def qualify(model, catalog):
         raise ValueError("Structured output support required")
     return model
 
+def select_model(catalog, preferred=None):
+    if preferred:
+        return qualify(preferred, catalog)
+    candidates = []
+    for entry in catalog['data']:
+        try:
+            qualify(entry['id'], catalog)
+        except (ValueError, KeyError, ArithmeticError, TypeError):
+            continue
+        candidates.append(entry)
+    if not candidates:
+        raise RuntimeError('No eligible free structured-output model')
+    return sorted(candidates, key=lambda m: (-m.get('context_length', 0), m['id']))[0]['id']
+
 def complete(body):
-    model = os.environ["OPENROUTER_FREE_MODEL"]
+    preferred = os.environ.get("OPENROUTER_FREE_MODEL")
     key = os.environ["OPENROUTER_API_KEY"]
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
     with urlopen(Request(BASE + "/models", headers=headers)) as response:
-        qualify(model, json.load(response))
+        model = select_model(json.load(response), preferred)
     fmt = body["text"]["format"]
     payload = {
         "model": model,
