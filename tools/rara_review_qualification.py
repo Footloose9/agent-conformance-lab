@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import sys
 from pathlib import Path
-from tools.integration_census import REPOS, get
+from tools.integration_census import REPOS, get, pages, workflow_receipt
 from tools.reconciliation_store import load_retained, retain
 
 def qualify(root):
@@ -73,6 +73,12 @@ def qualify(root):
                         if commit["tree"]["sha"] == dispatch["tree"] and [p["sha"] for p in commit["parents"]] == [head]:
                             result["published_candidate_revision"] = revision
                             result["status"] = "candidate_published"
+                            runs = list(pages(name + "/actions/runs?head_sha=" + revision, "workflow_runs"))
+                            result["native_ci"] = [workflow_receipt(name, run, get) for run in runs
+                                if run.get("head_sha") == revision and
+                                (run.get("repository") or {}).get("id") == meta["id"]]
+                            result["native_ci_observed"] = True
+                            result["regression_verified"] = False
                         else:
                             result["status"] = "review_branch_conflict"
                     except Exception as exc:
