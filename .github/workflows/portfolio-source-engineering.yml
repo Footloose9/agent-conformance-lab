@@ -181,7 +181,9 @@ jobs:
           set -euo pipefail
           [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
           base=$(git rev-parse HEAD)
-          test "$(git show -s --format=%P "$CANDIDATE")" = "$base"
+          git merge-base --is-ancestor "$base" "$CANDIDATE"
+          test "$(git merge-base "$base" "$CANDIDATE")" = "$base"
+          test "$base" != "$CANDIDATE"
           git diff --binary "$base" "$CANDIDATE" > "$RUNNER_TEMP/deterministic.patch"
           python3 -c 'import json,sys,pathlib; pathlib.Path(sys.argv[3]).write_text(json.dumps({"base":sys.argv[1],"patch":pathlib.Path(sys.argv[2]).read_text()}))' "$base" "$RUNNER_TEMP/deterministic.patch" "$RUNNER_TEMP/deterministic-proposal.json"
           python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/deterministic-proposal.json" . > "$RUNNER_TEMP/deterministic-materialization.json"
