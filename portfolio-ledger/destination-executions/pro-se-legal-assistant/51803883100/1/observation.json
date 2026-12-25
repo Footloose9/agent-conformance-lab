@@ -1,0 +1,180 @@
+{
+  "attempt": "1",
+  "authority": "observation",
+  "engineering_complete": false,
+  "head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+  "record_origin": "retained_snapshot_not_causal_execution",
+  "records": [
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "fb8de5e1d3d33bf073ebeedc5a31b815a4cc81ca3659b4460db9ea6eb0aaca36",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-5cf7bf045199f83df55438443a2b9bc65aeae57747ec4db14f00f61003d395e8",
+          "tree": "feb1f7b8f3f36798d021425d0eb372b8331b8fbb",
+          "work_digest": "5cf7bf045199f83df55438443a2b9bc65aeae57747ec4db14f00f61003d395e8"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "f266ecfb203d4be4553c4e759a62b5ee9af78ae0f5bf345122212ef5bdfaaa47",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "3fe9914ee53970b25f6986cb5b62ba6bacf2cf2702bec3764ec8ba7aecee623f"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "d2113176d07563d22cbbc2b67e734abeb1322a427d1d8ade6658b5a457578206",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-0502f9fb08e80c861e4b771e5b5a20bf648ee70647decf18040fac18aff26bc3",
+          "tree": "6721f60a9403dfe66658b9822f36532c2aec6d5f",
+          "work_digest": "0502f9fb08e80c861e4b771e5b5a20bf648ee70647decf18040fac18aff26bc3"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "e8579c2c0206100d140a46b75a43966386729f2b022fec69975ac6f2a5f4e92e",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "6addbb9754e181e05ade08041cc31924b6e5f63a094bfd7fa60136e4239c38d6"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "24dd39c24ad7b43362f64bb4cc7c0c10d3b89be65d7974f99a85e0e7c7e92c9a",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-ccf1fd44df223f865c03ff99caf542942516fbe4a442567b958eefcb68d339f3",
+          "tree": "5e1b2611474e135329851c5b96fe031cc6082b23",
+          "work_digest": "ccf1fd44df223f865c03ff99caf542942516fbe4a442567b958eefcb68d339f3"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "56601e791b86e80dfe0629639acef540bbccf3fef485d293b28826d78651bb4b",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "7d3ade1c1baa8da9d74a302e96751ca04000c1b9b15e2ec889e1c1c85a51ca16"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "737228b65a36758c0447cd270bdbf716836ed91179767e416a47fe102de2de17",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-98db864688fa3ccb6d5e517aa45dacb0691815aafba425222a9a18db14e1dcdb",
+          "tree": "063d90b1c2601292cd2c428cbf6596bd4560873e",
+          "work_digest": "98db864688fa3ccb6d5e517aa45dacb0691815aafba425222a9a18db14e1dcdb"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "2aa2a7044d5d412c2de64aa88ec3fa8f3a6fa50b0caea296db2d88db0b61e283",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "7fe33815a2617b2265a6f185efc5adb6dd093e81c43e2a4fcd6f9901048833f2"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "d2113176d07563d22cbbc2b67e734abeb1322a427d1d8ade6658b5a457578206",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-aaf8e1f5036f7d793868eaef9b35e3b4e4c7c0cd2dc6e4be669e3f406684af0a",
+          "tree": "6721f60a9403dfe66658b9822f36532c2aec6d5f",
+          "work_digest": "aaf8e1f5036f7d793868eaef9b35e3b4e4c7c0cd2dc6e4be669e3f406684af0a"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "769761567256e0568252942ebfc146284fae23e2466e7fa9c8787c4da4708145",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "8a974f393784a0d4b4b4ea11384e1d9d8b9e0bd40dc102d2bf16540a6c60df19"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "737228b65a36758c0447cd270bdbf716836ed91179767e416a47fe102de2de17",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-1569b18a74e948db7d2df9c5ee85f667eb013bb8651fb1efdf37e85e95d5c8c6",
+          "tree": "063d90b1c2601292cd2c428cbf6596bd4560873e",
+          "work_digest": "1569b18a74e948db7d2df9c5ee85f667eb013bb8651fb1efdf37e85e95d5c8c6"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "f83e19a0723619423dbaffa521ac71014298d00e7d2f7728006ab4b50d87ce91",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "c073f2e5b8ebda31e35df87c2c0074a289b84fef8b8c84d6a8916c0ddb4746d8"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "7016201fd436213aeab88e0096ee9fb2aa29371e2326f97fd50b54d80db0ef2e",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-bef6070d52c8a3e4a6b68b2b606cfdb78f04af868ff6b14bd7f7d0d2beea0fcd",
+          "tree": "c50adc32e0ea73343699b1907c3e1a79df57f671",
+          "work_digest": "bef6070d52c8a3e4a6b68b2b606cfdb78f04af868ff6b14bd7f7d0d2beea0fcd"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "6721275ceb0cce0196b0cb9f05642cbf3ebc88bd7b89f5b374d8bf4bdcb3e36b",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "d3c110ae29d193da576a7b1ea6ed3ce4ce9654468155fd214b64347c5f51a88a"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+          "patch_digest": "7016201fd436213aeab88e0096ee9fb2aa29371e2326f97fd50b54d80db0ef2e",
+          "repository": "footloose9/pro-se-legal-assistant",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-09e18cea73de9e445c909d11ef353bb846d64653dbda53e50059656fb2fe5e38",
+          "tree": "c50adc32e0ea73343699b1907c3e1a79df57f671",
+          "work_digest": "09e18cea73de9e445c909d11ef353bb846d64653dbda53e50059656fb2fe5e38"
+        },
+        "merge_authorized": false,
+        "observed_head": "d80fcfd197feceaf0b114e5ec98b34b46f94daa2",
+        "publication_work": "32b2ed2e14cd06cc7d0675e7e3d3b5a7b63029638575cd5295e2a20610beb5af",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "e461bc730488bd409ef7897df871e46755bc2fe167168283eb68ecf06db485b0"
+    }
+  ],
+  "repository": "Footloose9/pro-se-legal-assistant",
+  "run": "51803883100",
+  "schema": "portfolio-native-execution-observation.v1"
+}
