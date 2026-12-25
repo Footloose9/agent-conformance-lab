@@ -42,9 +42,13 @@ jobs:
           for packet in portfolio-review-queue/*.json; do
             python rara-client/tools/hosted_review.py "$packet" --model "$MODEL" --results portfolio-review-results --execute
           done
+      - name: Generate accounting receipts
+        run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: portfolio-review-results
-          path: portfolio-review-results/
+          path: |
+            portfolio-review-results/
+            portfolio-receipts/
           if-no-files-found: ignore
