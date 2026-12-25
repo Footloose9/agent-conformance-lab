@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "The raw cached diff does not account for empty tree entries. A valid base can contain an empty subtree outside the allowed roots. When `git write-tree` rebuilds an invalidated parent from index entries, it can drop that subtree without producing a path in the raw diff. Both the scratch and real indexes can then produce the same out-of-scope tree, so the final hash comparison does not catch it. Validate the actual base-to-result tree delta, including empty subtrees, or reject bases the index cannot round-trip.",
+    "The final readback validates HEAD and the staged tree, not the worktree that runs the tests. For example, a proposal can change `working-tree-encoding` in an allowed `.gitattributes` file for an otherwise unchanged source file. The in-place apply leaves that file's old bytes on disk, while a fresh checkout of the accepted tree can materialize different bytes. Verify in a fresh checkout of the exact validated tree under controlled Git configuration, and add an attribute-change regression test.",
+    "The publication workflow still records `regression_job_success: true` for an unrebas\u200bed candidate based on a job that runs the candidate's own tests and code. Reconstructing the reviewed tree in the publish job verifies tree identity, not the independence or integrity of the regression result. Require a trusted verification harness and a result bound to the exact base and tree before treating the candidate as qualified.",
+    "For a rebased candidate, the receipt correctly sets `regression_job_success: false`, but the draft PR still says the candidate was verified. The supplied workflow also does not show a promotion gate that requires fresh review and regression evidence for the rebased tree and checks the destination baseline at merge time. Correct the PR claim and supply evidence that those gates are enforced before promotion."
+  ],
+  "proposal_sha256": "333920acc5a2c36b1672b74d961c0b2a01318debd1a2a4d085f56bf8e9e4dc1f",
+  "base": "85cdc80d085a7ce7ea57cc22201907973eb02dcf",
+  "response_id": "resp_00c0ed6b1b88e36e016b2e3829342887d0a4485794b41572d2",
+  "usage": {
+    "input_tokens": 10079,
+    "input_tokens_details": {
+      "cache_write_tokens": 9996,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9996
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2599,
+    "output_tokens_details": {
+      "reasoning_tokens": 2204
+    },
+    "total_tokens": 12678
+  }
+}
