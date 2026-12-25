@@ -1,6 +1,15 @@
 name: Portfolio inference R001
 on:
   workflow_dispatch:
+    inputs:
+      repository:
+        description: Public portfolio repository (owner/name)
+        type: string
+        required: false
+      issue:
+        description: Public issue number
+        type: string
+        required: false
   push:
     branches: ["feat/portfolio-inference-provider-r001"]
     paths: ["portfolio-review-queue/*.json"]
@@ -31,6 +40,12 @@ jobs:
           path: portfolio-review-results
           key: portfolio-review-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: portfolio-review-
+      - name: Retrieve requested public issue
+        if: github.event_name == 'workflow_dispatch' && inputs.repository != ''
+        env:
+          REQUEST_REPOSITORY: ${{ inputs.repository }}
+          REQUEST_ISSUE: ${{ inputs.issue }}
+        run: python tools/portfolio_transport.py "$REQUEST_REPOSITORY" "$REQUEST_ISSUE" --out portfolio-review-queue
       - name: Execute approved public portfolio requests
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
