@@ -38,8 +38,13 @@ def cycle(root):
                     if not branch:
                         continue
                     from urllib.parse import quote
-                    comparison = get(name + "/compare/" + quote(meta["default_branch"], safe="") + "..." + quote(fork["owner"]["login"] + ":" + branch, safe=":"))
-                    retain(root, {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":comparison["base_commit"]["sha"],"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":[c["sha"] for c in comparison.get("commits",[])],"authority":"observation-only"})
+                    base = get(name + "/commits/" + quote(meta["default_branch"], safe=""))["sha"]
+                    revision = subprocess.check_output(["git", "ls-remote", "https://github.com/" + fork["full_name"] + ".git", "refs/heads/" + branch], text=True).split()[0]
+                    path = name + "/compare/" + base + "..." + revision
+                    comparison = get(path)
+                    commits = [c["sha"] for c in pages(path, "commits")]
+                    complete = len(set(commits)) == len(commits) == comparison["ahead_by"]
+                    retain(root, {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":commits,"commits_complete":complete,"authority":"observation-only"})
                 except Exception as exc:
                     retain(root, {"schema":"portfolio-ecosystem-comparison-failure.v1","discovery":observation,"error_type":type(exc).__name__})
             parent = meta.get("parent")
