@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The verify job runs candidate-writable tests in the same job that produces the regression log and materialization receipt. The publisher independently reconstructs the reviewed tree, but that establishes tree identity, not that a trusted regression suite passed. The PR description still says the proposal was verified, and the ledger records `regression_job_success: true` for non-rebased candidates without independent regression evidence. Use a trusted harness that binds its result to the exact base and tree, or report the result as an untrusted candidate-job outcome.",
+    "The stale-base publishing path bypasses the new materializer: it applies the staged diff directly to the new baseline and creates a draft with the same verified-proposal description. The old review is not bound to the rebased tree, and the supplied workflow does not establish a gate requiring fresh review and tests on that exact tree before promotion. Draft publication is not itself the problem; label the draft as unverified and require revision-bound qualification before promotion.",
+    "Disabling filters before the cleanliness check rejects otherwise clean checkouts whose tracked files were legitimately smudged, even when the proposal touches unrelated files. For example, a checkout containing hydrated Git LFS files no longer has an active clean filter to map those files back to the indexed pointers. The added filter test uses unchanged worktree bytes and does not cover this case. Prepare a filter-free checkout from the outset or explicitly enforce and document that prerequisite; do not re-enable helpers during materialization."
+  ],
+  "proposal_sha256": "baa6bc6b0bf09f630f143ec22bc6896f2ae454a5d4b4d606c8701da54cae4512",
+  "base": "532b680b806a488521648eca95c34ce2b8ba94e3",
+  "response_id": "resp_063e8a1570cd78f1016b2e42f16af887d28e159a763562167c",
+  "usage": {
+    "input_tokens": 11844,
+    "input_tokens_details": {
+      "cache_write_tokens": 11761,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11761
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2212,
+    "output_tokens_details": {
+      "reasoning_tokens": 1887
+    },
+    "total_tokens": 14056
+  }
+}
