@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "High \u2014 The workflow treats candidate-controlled tests as independent regression evidence. The materializer allows changes under `tests/`, and the verify job runs `unittest discover` from the candidate checkout. The publisher reconstructs the reviewed tree, but that comparison establishes tree identity, not that the intended tests ran. Nevertheless, the receipt sets `regression_job_success: true` for every non-rebased publication. Use a trusted test harness outside the candidate-writable environment and bind its result to the exact base and tree before claiming verification.",
+    "High \u2014 The publisher applies a stale candidate to a new base and publishes the resulting tree without fresh adversarial review. The receipt marks the result as rebased, but still embeds the original proposal and review alongside the new base and tree. The downstream promotion gate was not supplied, so there is no evidence that it rejects this mismatch. Stop on a stale base, or require fresh review and regression evidence bound to the rebased tree before it is eligible for promotion.",
+    "Medium \u2014 `check_checkout()` does not establish that the worktree matches the validated tree. Even with `--untracked-files=all`, `git status` omits ignored files and can omit tracked changes hidden by index flags such as assume-unchanged. The final `write-tree` check only attests to the index, so a reused checkout can return a success receipt while tests see files outside the validated tree. Enforce a freshly provisioned checkout or explicitly reject these states, and add a regression test."
+  ],
+  "proposal_sha256": "1afde11e677b687a6f38459f77867de2bbb5f83d010f696fe96a19f90c2f9406",
+  "base": "f4791fb89c5699e5c6f04f364f4e0f30e5a60cc9",
+  "response_id": "resp_00f4266006c12596016b2e3071870087d2a82482e52c4071f1",
+  "usage": {
+    "input_tokens": 8703,
+    "input_tokens_details": {
+      "cache_write_tokens": 8635,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 8635
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1879,
+    "output_tokens_details": {
+      "reasoning_tokens": 1545
+    },
+    "total_tokens": 10582
+  }
+}
