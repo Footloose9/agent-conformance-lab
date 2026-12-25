@@ -124,7 +124,28 @@ jobs:
           PY
             done < <(jq -c '.workflow_runs[]' <<< "$runs")
           done
-          git -C "$RUNNER_TEMP/destination-ledger" add -f -- portfolio-ledger/destination-executions || test ! -d "$root"
+          eventroot="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-events"
+          for name in acpx pro-se-legal-assistant scientia-universalis; do
+            repo="Footloose9/$name"
+            runs=$(gh api "repos/$repo/actions/workflows/portfolio-state-event.yml/runs?status=completed&per_page=30") || continue
+            while IFS= read -r row; do
+              run=$(jq -r .id <<< "$row")
+              head=$(jq -r .head_sha <<< "$row")
+              [[ "$run" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ ]] || continue
+              dest="$eventroot/$name/$run.json"
+              test ! -e "$dest" || continue
+              tmp=$(mktemp -d)
+              gh run download "$run" --repo "$repo" --name portfolio-state-event --dir "$tmp" || continue
+              jq -e --arg repo "$repo" --arg run "$run" --arg head "$head" '.event_type == "portfolio-state-change" and .client_payload.repository == $repo and .client_payload.run_id == $run and .client_payload.revision == $head' "$tmp/portfolio-state-event.json" >/dev/null || continue
+              mkdir -p "$(dirname "$dest")"
+              cp "$tmp/portfolio-state-event.json" "$dest"
+            done < <(jq -c '.workflow_runs[]' <<< "$runs")
+          done
+          for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events; do
+            if test -d "$RUNNER_TEMP/destination-ledger/$path"; then
+              git -C "$RUNNER_TEMP/destination-ledger" add -f -- "$path"
+            fi
+          done
           if ! git -C "$RUNNER_TEMP/destination-ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/destination-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain destination native execution observations'
             git -C "$RUNNER_TEMP/destination-ledger" push origin HEAD:refs/heads/evidence/federated-census
