@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The materializer disables only the conversion drivers listed in the parent repository's configuration. Its cleanliness and readback checks use `--ignore-submodules=none`, which can inspect initialized submodules through child Git processes. A driver configured only in a submodule is not covered by the parent's overrides. Either reject initialized submodules before worktree inspection or enforce driver isolation in child Git processes as well. Add a unittest covering this boundary.",
+    "The verification job runs candidate-controlled test code in the same writable environment as the materialization receipt and regression log, then reads the receipt back as evidence. Publication independently reconstructs the reviewed tree, which establishes tree identity but does not establish that trusted regression checks passed for that tree. Keep verifier-controlled checks and evidence outside candidate-writable state, and bind the result to the exact base and tree before setting `regression_job_success`.",
+    "On rebase, the publication workflow opens a draft and records the new base and tree alongside the old proposal and review. Marking the old regression result non-transferable is correct, but no supplied gate requires fresh approval and native verification for the rebased revision before promotion. Draft publication can remain available; promotion must fail closed until fresh evidence is bound to the rebased revision."
+  ],
+  "proposal_sha256": "3f588b14fc6c3a312efbb0b09618ae860e6c3194d117b5e27edc94080a87c1ee",
+  "base": "119baf7f046a30cff362ec6886fc7d5e3b7165d6",
+  "response_id": "resp_009802d12e615edb016b2e42a480c087d2acb1f421bb62c72b",
+  "usage": {
+    "input_tokens": 11754,
+    "input_tokens_details": {
+      "cache_write_tokens": 11671,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11671
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1620,
+    "output_tokens_details": {
+      "reasoning_tokens": 1340
+    },
+    "total_tokens": 13374
+  }
+}
