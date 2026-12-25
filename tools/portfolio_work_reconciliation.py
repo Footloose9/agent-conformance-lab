@@ -50,6 +50,51 @@ def advisory_receipts(plan):
                          "engineering_complete": False})
     return {"schema": "portfolio-work-receipts.v1", "receipts": rows}
 
+def federation_observations(dispatches, observations, completions):
+    """Join exact historical dispatch identities; profile success is not engineering completion."""
+    fields = ("repository", "expected_revision", "workflow_id", "previous_run_id", "origin_run_id")
+    def identity(row):
+        return tuple(row[k] for k in fields)
+    indexed = {}
+    for row in observations:
+        if row.get("schema") != "portfolio-destination-observation.v1":
+            raise ValueError("unknown observation schema")
+        key = identity(row)
+        if key in indexed:
+            raise ValueError("duplicate observation identity")
+        indexed[key] = row
+    if completions.get("schema") != "portfolio-destination-job-reconciliation.v1":
+        raise ValueError("unknown completion schema")
+    jobs = {}
+    for row in completions["observations"]:
+        key = (row["repository"], str(row["run_id"]))
+        if key in jobs:
+            raise ValueError("duplicate job observation")
+        jobs[key] = row
+    rows = []
+    seen = set()
+    for receipt in dispatches:
+        if receipt.get("schema") != "portfolio-dispatch-receipt.v1":
+            raise ValueError("unknown dispatch schema")
+        key = identity(receipt)
+        if key in seen:
+            raise ValueError("duplicate dispatch identity")
+        seen.add(key)
+        observed = indexed.get(key, {})
+        runs = []
+        for run in observed.get("observations", []):
+            if run["head_sha"] != receipt["expected_revision"] or int(run["id"]) <= int(receipt["previous_run_id"]):
+                raise ValueError("destination revision or run boundary mismatch")
+            completion = jobs.get((receipt["repository"], str(run["id"])), {}) if str(receipt["origin_run_id"]) == str(completions["origin_run_id"]) else {}
+            profile = any(j["name"] == "profile / repository-profile" and j["status"] == "completed" and j["conclusion"] == "success" for j in completion.get("jobs", []))
+            runs.append({**run, "profile_success_observed": profile})
+        rows.append({**receipt, "observations": runs, "causal_binding": "not_established",
+                     "engineering_complete": False, "authority": "observation",
+                     "next_action": "reconcile_engineering_work" if any(r["profile_success_observed"] for r in runs) else "observe_destination"})
+    if set(indexed) - seen:
+        raise ValueError("unmatched destination observations")
+    return {"schema": "portfolio-federation-reconciliation.v1", "work": rows}
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("discovery", type=Path)
