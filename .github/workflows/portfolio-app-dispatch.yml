@@ -80,7 +80,27 @@ jobs:
               gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
           done
 
+  qualify-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Qualify exact shared release without inference
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$RELEASE" HEAD
+          git checkout --detach "$RELEASE"
+          test "$(git rev-parse HEAD)" = "$RELEASE"
+          python3 -m unittest discover -s tests
+          git diff --exit-code
   propagate:
+    needs: qualify-release
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
     runs-on: ubuntu-latest
     strategy:
@@ -116,6 +136,7 @@ jobs:
           repo="Footloose9/$DESTINATION"
           gh repo clone "$repo" destination -- --branch main
           cd destination
+          git config credential.helper '!gh auth git-credential'
           file=.github/workflows/portfolio-publication.yml
           python3 - "$file" "$RELEASE" <<'PY'
           import re, sys
