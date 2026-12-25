@@ -1,0 +1,156 @@
+{
+  "schema": "portfolio-external-research-seed.v1",
+  "date": "2026-12-25",
+  "records": [
+    {
+      "repository": "ast-grep/ast-grep",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "GumTreeDiff/gumtree",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "Wilfred/difftastic",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "SoftwareHeritage/swh-scanner",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "joernio/joern",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "shaun031/CodeBase-Time-Machine",
+      "destination": "RaRa",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "OpenRouterTeam/tool-bench",
+      "destination": "Agent Conformance Lab",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "redhat-et/coding_agent_bench",
+      "destination": "ACPX",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "dbos-inc/dbos-transact-py",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "hatchet-dev/hatchet",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "conductor-oss/conductor",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "cloudevents/spec",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "slsa-framework/slsa",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "in-toto/in-toto",
+      "destination": "Federation",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "GUDHI/gudhi-devel",
+      "destination": "Scientia Universalis",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "netsiphd/netrd",
+      "destination": "Scientia Universalis",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "zandermoss/nautypy",
+      "destination": "Scientia Universalis",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "laws-africa/indigo",
+      "destination": "Pro Se Legal Assistant",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "dougdevitre/justice-knowledge-graph",
+      "destination": "Pro Se Legal Assistant",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "XRPLF/rippled",
+      "destination": "Hyperfabric Evolution",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "XRPLF/clio",
+      "destination": "Hyperfabric Evolution",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "XRPLF/xrpl.js",
+      "destination": "Hyperfabric Evolution",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    },
+    {
+      "repository": "XRPLF/xrpl-py",
+      "destination": "Hyperfabric Evolution",
+      "state": "discovered_unqualified",
+      "rights_verified": false
+    }
+  ],
+  "additional_sources": [
+    "https://legislation.github.io/data-documentation/",
+    "https://xrpl.org/docs/references/protocol/transactions/metadata"
+  ],
+  "qualification": [
+    "exact revision",
+    "source comparison",
+    "rights compatibility",
+    "behavioral falsification",
+    "destination native CI"
+  ],
+  "authority": "research candidates only"
+}
