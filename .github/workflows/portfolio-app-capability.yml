@@ -81,17 +81,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          root=$(mktemp -d)
+          git init "$root"
+          git -C "$root" config user.name 'github-actions[bot]'
+          git -C "$root" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$root" config credential.helper '!gh auth git-credential'
+          git -C "$root" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$root" fetch --depth=1 origin refs/heads/evidence/source-engineering
+          git -C "$root" checkout --detach FETCH_HEAD
+          path="portfolio-ledger/federation-executions/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$root/$path"
           for file in dispatch-receipts.jsonl destination-outcomes.jsonl destination-delivery.txt; do
             if [ ! -f "$file" ]; then continue; fi
-            path="portfolio-ledger/federation-executions/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/$file"
-            if gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=evidence/source-engineering" --jq .content > existing.b64 2>/dev/null; then
-              base64 -d existing.b64 > existing
-              cmp "$file" existing
+            if [ -e "$root/$path/$file" ]; then
+              cmp "$file" "$root/$path/$file"
             else
-              jq -n --arg message "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" --arg content "$(base64 -w0 "$file")" '{message:$message,content:$content,branch:"evidence/source-engineering"}' |
-                gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" --input -
+              cp "$file" "$root/$path/$file"
             fi
           done
+          git -C "$root" add -- "$path"
+          if ! git -C "$root" diff --cached --quiet; then
+            git -C "$root" commit -m "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+            git -C "$root" push origin HEAD:refs/heads/evidence/source-engineering
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
