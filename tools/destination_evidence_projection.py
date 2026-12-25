@@ -39,17 +39,19 @@ def project(source, destination, repository):
         raise ValueError("invalid destination")
     candidates = {}
     for path in sorted(source.glob("*.json")):
-        # Chunk manifests are not record headers; reconstruct to classify.
         row = load_retained(source, path.stem)
         if row.get("schema") in SCHEMAS:
-            candidates[path.stem] = row
+            candidates[path.stem] = {
+                "repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
+                "links": sorted(set(references(row))),
+            }
     selected = {k for k, v in candidates.items()
-                if (v.get("repository") or v.get("dispatch", {}).get("repository", "")).casefold() == repository}
+                if v["repository"].casefold() == repository}
     # Include scope-less failure receipts linked to selected work.
     while True:
         more = {k for k, v in candidates.items()
-                if not (v.get("repository") or v.get("dispatch", {}).get("repository"))
-                and selected.intersection(references(v))}
+                if not v["repository"]
+                and selected.intersection(v["links"])}
         if more <= selected:
             break
         selected.update(more)
