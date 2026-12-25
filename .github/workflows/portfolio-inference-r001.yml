@@ -14,7 +14,7 @@ on:
     workflows: [Integration census]
     types: [completed]
   schedule:
-    - cron: '43 */6 * * *'
+    - cron: '*/15 * * *'
   push:
     branches: ["main", "feat/portfolio-inference-provider-r001", "feat/portfolio-auto-dispatch-r001"]
     paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
