@@ -94,7 +94,7 @@ jobs:
           root="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-executions"
           for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
-            runs=$(gh api "repos/$repo/actions/workflows/portfolio-publication.yml/runs?branch=main&status=completed&per_page=20") || continue
+            runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-publication.yml/runs?branch=main&status=completed&per_page=100") || continue
             while IFS= read -r row; do
               run=$(jq -r .id <<< "$row")
               attempt=$(jq -r .run_attempt <<< "$row")
@@ -120,14 +120,14 @@ jobs:
               if row.get('schema') not in ('portfolio-upstream-publication.v1','portfolio-upstream-review-receipt.v1','portfolio-rara-publication.v1'):
                   continue
               records.append({'sha256':hashlib.sha256(raw).hexdigest(),'record':row})
-          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'records':records},sort_keys=True,indent=2)+'\n')
+          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','records':records},sort_keys=True,indent=2)+'\n')
           PY
-            done < <(jq -c '.workflow_runs[]' <<< "$runs")
+            done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
           done
           eventroot="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-events"
           for name in acpx pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
-            runs=$(gh api "repos/$repo/actions/workflows/portfolio-state-event.yml/runs?status=completed&per_page=30") || continue
+            runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-state-event.yml/runs?status=completed&per_page=100") || continue
             while IFS= read -r row; do
               run=$(jq -r .id <<< "$row")
               head=$(jq -r .head_sha <<< "$row")
@@ -139,7 +139,7 @@ jobs:
               jq -e --arg repo "$repo" --arg run "$run" --arg head "$head" '.event_type == "portfolio-state-change" and .client_payload.repository == $repo and .client_payload.run_id == $run and .client_payload.revision == $head' "$tmp/portfolio-state-event.json" >/dev/null || continue
               mkdir -p "$(dirname "$dest")"
               cp "$tmp/portfolio-state-event.json" "$dest"
-            done < <(jq -c '.workflow_runs[]' <<< "$runs")
+            done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
           done
           for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events; do
             if test -d "$RUNNER_TEMP/destination-ledger/$path"; then
