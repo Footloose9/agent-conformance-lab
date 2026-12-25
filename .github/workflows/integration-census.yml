@@ -2,9 +2,19 @@ name: Integration census
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'portfolio-ledger/**'
-      - 'portfolio-review-queue/**'
+    paths:
+      - 'tools/integration_census.py'
+      - 'tools/census_*.py'
+      - 'tools/*observer*.py'
+      - 'tools/*lifecycle*.py'
+      - 'tools/*discovery*.py'
+      - 'tools/rara_*.py'
+      - 'tools/upstream_*.py'
+      - 'tools/reconciliation_store.py'
+      - 'tests/test_*census*.py'
+      - 'tests/test_*observer*.py'
+      - 'tests/test_*lifecycle*.py'
+      - '.github/workflows/integration-census.yml'
   pull_request:
     types: [opened, synchronize, reopened, closed]
   issues:

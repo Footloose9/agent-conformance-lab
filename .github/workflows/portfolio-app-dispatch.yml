@@ -87,9 +87,8 @@ jobs:
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
           actual=$(git ls-remote "https://github.com/Footloose9/$SOURCE.git" refs/heads/main | cut -f1)
           if [[ "$actual" != "$REVISION" ]]; then
-            echo "::notice::Source advanced after dispatch; reconciling current main instead"
-            [[ "$actual" =~ ^[0-9a-f]{40}$ ]]
-            REVISION="$actual"
+            echo "::notice::Superseded destination revision; no dispatch issued"
+            exit 1
           fi
           dispatch=$(printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SOURCE" "$REVISION" | sha256sum | cut -d' ' -f1)
           workflow=$(gh api "repos/Footloose9/$SOURCE/contents/.github/workflows/portfolio-publication.yml?ref=$REVISION" --jq .content | base64 -d)
@@ -107,7 +106,14 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+      - name: Check whether release is superseded
+        id: current
+        run: |
+          set -euo pipefail
+          latest=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          echo "eligible=$([[ "$latest" == "$GITHUB_SHA" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2
+        if: steps.current.outputs.eligible == 'true'
         id: app
         with:
           app-id: '5872933'
@@ -116,6 +122,7 @@ jobs:
           repositories: agent-conformance-lab
           permission-actions: write
       - name: Activate exact shared release through incumbent receiver
+        if: steps.current.outputs.eligible == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
