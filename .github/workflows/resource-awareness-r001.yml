@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feat/resource-awareness-r001]
-    paths: [".github/workflows/resource-awareness-r001.yml", "tools/economic_allocator.py", "tests/test_economic_allocator.py"]
+    paths: [".github/workflows/resource-awareness-r001.yml", "tools/economic_allocator.py", "tests/test_economic_allocator.py", "tools/resource_reservations.py", "tests/test_resource_reservations.py", "tools/reserved_execution.py", "tests/test_reserved_execution.py", "tools/inference_metric_observations.py", "tests/test_inference_metric_observations.py"]
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_economic_allocator.py
           python3 -m unittest discover -s tests -p test_resource_reservations.py
           python3 -m unittest discover -s tests -p test_inference_metric_observations.py
+          python3 -m unittest discover -s tests -p test_reserved_execution.py
       - name: Observe resource availability
         env:
           OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
