@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The checkout checks do not establish that the worktree matches the validated tree. Both `git status` before application and `git diff --name-only` afterward can trust cached file metadata rather than read file contents. Under supported settings such as `core.trustctime=false`, timestamp-preserving changes to a tracked file outside the patch can go undetected; `ls-files -v` does not close that gap. The materializer can therefore return success while tests run against different source. Verify tracked contents independently of the existing index stat cache, or materialize into a fresh checkout controlled by the verifier.",
+    "The supplied workflow still treats candidate-controlled execution as regression evidence. Publication reconstructs the reviewed tree, which verifies what will be published, but the candidate can modify the tests and code run by `unittest discover`. The publication receipt sets `regression_job_success` from whether a rebase occurred, without an independently captured test result bound to the exact base and tree. The new documentation acknowledges this gap; the workflow must close it or stop treating the receipt as qualification evidence.",
+    "The publication workflow gives rebased draft PRs the same description as unrevised candidates: 'verified in a separate hosted job.' Its later notice correctly says prior verification is not transferable, but that notice does not correct the PR description. Mark rebased drafts as unverified and require fresh review and native tests for the destination revision before promotion."
+  ],
+  "proposal_sha256": "9feb8677146bbb3c21ad7b3812987fe441a75fa689a272ceed3d416545389138",
+  "base": "1aba454d62a795f663c86ce13d9685b6fab4bf96",
+  "response_id": "resp_083b089d51c3d8eb016b2e425b351c87d18c81a2099a65d145",
+  "usage": {
+    "input_tokens": 12122,
+    "input_tokens_details": {
+      "cache_write_tokens": 12039,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 12039
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 3140,
+    "output_tokens_details": {
+      "reasoning_tokens": 2826
+    },
+    "total_tokens": 15262
+  }
+}
