@@ -2,6 +2,7 @@
 import json
 import os
 import urllib.request
+import urllib.error
 from tools.public_integrity_observer import NoRedirect
 from pathlib import Path
 import sys
@@ -16,8 +17,17 @@ def get(path):
     headers={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"]="Bearer "+os.environ["GITHUB_TOKEN"]
-    with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(BASE+path,headers=headers),timeout=60) as response:
-        return json.load(response)
+    opener = urllib.request.build_opener(NoRedirect())
+    try:
+        with opener.open(urllib.request.Request(BASE+path,headers=headers),timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as exc:
+        if "Authorization" not in headers or exc.code not in (401, 403, 404):
+            raise
+        # Public portfolio reads need not depend on repository-scoped token access.
+        headers.pop("Authorization")
+        with opener.open(urllib.request.Request(BASE+path,headers=headers),timeout=60) as response:
+            return json.load(response)
 
 def pages(path,key=None,fetch=get):
     page=1
@@ -79,6 +89,8 @@ def census(fetch=get, integrity_fetch=None):
             entry["integrity_complete"]=all(p["public_integrity"]["outcome"]!="observation_unavailable" for p in entry["pull_requests"])
         except Exception as exc:
             entry["error_type"]=type(exc).__name__
+            if isinstance(exc, urllib.error.HTTPError):
+                entry["http_status"] = exc.code
         result.append(entry)
     return {"schema":"integration-census-v1","repositories":result,"complete":all(r["complete"] for r in result),"integrity_complete":all(r.get("integrity_complete",False) for r in result),"authority":"observation-only"}
 
