@@ -124,7 +124,7 @@ jobs:
           root="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-executions"
           dispatchroot="$RUNNER_TEMP/destination-ledger/portfolio-ledger/native-dispatches"
           mkdir -p "$dispatchroot"
-          dispatch_runs=$(GH_TOKEN="$CENTRAL_TOKEN" gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-app-dispatch.yml/runs?event=workflow_dispatch&status=completed&per_page=100")
+          dispatch_runs=$(GH_TOKEN="$CENTRAL_TOKEN" gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-app-dispatch.yml/runs?status=completed&per_page=100")
           while IFS= read -r origin; do
             [[ "$origin" =~ ^[0-9]+$ ]] || continue
             test ! -f "$dispatchroot/$origin.json" || continue
@@ -133,6 +133,32 @@ jobs:
             jq -e --arg origin "$origin" '.origin_run == $origin and .state == "accepted" and (.dispatch_id | test("^[0-9a-f]{64}$"))' "$tmpdispatch/native-dispatch.json" >/dev/null
             cp "$tmpdispatch/native-dispatch.json" "$dispatchroot/$origin.json"
           done < <(jq -r '.[].workflow_runs[] | select(.status == "completed") | .id' <<< "$dispatch_runs")
+          # Retain RaRa advisory observations separately from engineering completion.
+          rara_root="$RUNNER_TEMP/destination-ledger/portfolio-ledger/rara-advisory-executions"
+          mkdir -p "$rara_root"
+          while IFS= read -r origin; do
+            [[ "$origin" =~ ^[0-9]+$ ]] || continue
+            tmp=$(mktemp -d)
+            GH_TOKEN="$CENTRAL_TOKEN" gh run download "$origin" --repo "$GITHUB_REPOSITORY" --name rara-advisory-dispatch --dir "$tmp" || continue
+            python3 - "$tmp" "$rara_root" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          src, dest = map(Path, sys.argv[1:])
+          receipt = json.loads((src/'rara-dispatch.json').read_text())
+          run = json.loads((src/'rara-native-run.json').read_text())
+          binding = json.loads((src/'rara-binding/native-binding.json').read_text())
+          repo = 'Footloose9/clawmas-repository-archaeologist'
+          identity = hashlib.sha256(('\n'.join(['portfolio-rara-advisory.v1', repo, receipt['revision'], receipt['observed_ledger']])+'\n').encode()).hexdigest()
+          if not (receipt['repository'] == repo and receipt['dispatch_id'] == binding['dispatch_id'] == identity and receipt['revision'] == binding['revision'] == run['head_sha'] and receipt['observed_ledger'] == binding['ledger_revision'] and binding['run'] == str(run['id']) and binding['attempt'] == str(run['run_attempt']) and run['status'] == 'completed' and run['path'] == '.github/workflows/portfolio-publication.yml'):
+              raise ValueError('RaRa evidence identity mismatch')
+          row = dict(schema='portfolio-rara-advisory-observation.v1', receipt=receipt, binding=binding, conclusion=run['conclusion'], engineering_complete=False)
+          payload = (json.dumps(row, sort_keys=True, separators=(',',':'))+'\n').encode()
+          target = dest/(hashlib.sha256(payload).hexdigest()+'.json')
+          if target.exists() and target.read_bytes() != payload:
+              raise ValueError('receipt conflict')
+          target.write_bytes(payload)
+          PY
+          done < <(jq -r '.[].workflow_runs[] | .id' <<< "$dispatch_runs")
           for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
             repo="Footloose9/$name"
             if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && "$(jq -r '.identity // empty' <<< "$COMPLETION_EVENT")" != "" ]]; then
@@ -250,7 +276,7 @@ jobs:
                   raise ValueError('reconciliation identity mismatch')
               target.write_bytes(payload)
           PY
-          for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events portfolio-ledger/census portfolio-ledger/native-dispatches portfolio-ledger/dispatch-reconciliations; do
+          for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events portfolio-ledger/census portfolio-ledger/native-dispatches portfolio-ledger/dispatch-reconciliations portfolio-ledger/rara-advisory-executions; do
             if test -d "$RUNNER_TEMP/destination-ledger/$path"; then
               git -C "$RUNNER_TEMP/destination-ledger" add -f -- "$path"
             fi
