@@ -31,6 +31,10 @@ on:
         type: string
 permissions:
   contents: read
+env:
+  PUBLIC_INTEGRITY_APP_ID: '5872933'
+  FEDERATION_OWNER: Footloose9
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
   installation-scope:
     runs-on: ubuntu-latest
@@ -38,10 +42,10 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: federation
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
-          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: ${{ env.FEDERATION_REPOSITORIES }}
           permission-contents: read
           permission-actions: read
       - name: Retain actual installation repository scope
@@ -65,9 +69,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: destination
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis
           permission-actions: write
           permission-contents: read
@@ -388,9 +392,9 @@ jobs:
         if: steps.current.outputs.eligible == 'true'
         id: app
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: agent-conformance-lab
           permission-actions: write
       - name: Activate exact shared release through incumbent receiver
@@ -437,9 +441,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: release_app
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: ${{ matrix.repository }}
           permission-contents: write
           permission-pull-requests: write
@@ -542,9 +546,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: app
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: ${{ matrix.repository }}
           permission-contents: write
           permission-pull-requests: write
@@ -586,9 +590,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: central
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: agent-conformance-lab
           permission-actions: write
       - name: Activate exact promoted destination
@@ -630,9 +634,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: rara
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: clawmas-repository-archaeologist
           permission-actions: write
           permission-contents: read
@@ -748,9 +752,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: app
         with:
-          app-id: '5872933'
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: Footloose9
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: agent-conformance-lab
           permission-actions: write
       - name: Recover unresolved original packages
