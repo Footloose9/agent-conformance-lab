@@ -67,3 +67,13 @@ Owner direction: use incumbent hosted API inference and native GitHub execution 
 ## Reciprocal research and engineering cycle
 
 Inward: discover, consume, compare, qualify, assimilate. Outward: implement, integrate, verify, publish, contribute. Retain outcomes and unresolved questions as inputs to subsequent cycles. Trigger on new evidence, source revisions, or verified results; deduplicate by content and destination identity. Independent units proceed concurrently; do not require a global cycle barrier. A discovery is not an adoption, and a published result is not proof of downstream consumption.
+
+## Owner-directed deterministic activation and inference suspension — 2026-12-25
+
+This section supersedes earlier inference activation and spending directions while suspension remains in effect. All autonomous inference, free or paid, remains suspended until explicit owner authorization. No local inference. Deterministic discovery, source comparison, implementation, regression testing, review, integration and evidence retention remain active. Suspension is a deferral, not a failed engineering attempt.
+
+Reuse incumbent repository workflows and native pull requests. Inference is an optional proposal contributor, not a prerequisite for deterministic engineering. Require independent review and exact revision-bound native verification for promotion regardless of proposal origin. Preserve historical evidence, rejected proposals and unresolved obligations. Never replay a superseded restoration solely because its historical record exists.
+
+Separate stable semantic obligation identity from revision-bound execution identity; reuse results only when relevant source, dependencies and verification assumptions remain applicable. Serialize conflicting publication operations, not independent repository engineering. Do not mistake concurrency controls for semantic deduplication.
+
+Priority: correct suspension semantics; activate deterministic source work through existing destination-native paths; reconcile semantic identities; address ACPX #17 and the other current repository obligations; verify and integrate substantive improvements. Qualify future providers without inference expenditure; prefer qualified zero-cost options, and require explicit owner authorization for resumption and any paid budget. Preserve the separate RaRa worker scope.
