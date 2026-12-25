@@ -208,8 +208,8 @@ jobs:
             git fetch origin refs/heads/main
             git checkout --detach FETCH_HEAD
             test "$(git rev-parse HEAD)" = "$current"
-            git apply --check --index "$RUNNER_TEMP/rebase.patch"
-            git apply --index "$RUNNER_TEMP/rebase.patch"
+            git apply --recount --check --index "$RUNNER_TEMP/rebase.patch"
+            git apply --recount --index "$RUNNER_TEMP/rebase.patch"
             # A rebased candidate must receive fresh review and tests before promotion.
             base="$current"
             rebased=true
@@ -308,7 +308,7 @@ jobs:
             fi
           done
           jq -n --arg repo "$GITHUB_REPOSITORY" --arg base "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg infer "$INFER_RESULT" --arg review "$REVIEW_RESULT" --arg verify "$VERIFY_RESULT" --arg publish "$PUBLISH_RESULT" '{schema:"portfolio-engineering-attempt.v1",repository:$repo,base:$base,run:$run,attempt:$attempt,stages:{infer:$infer,review:$review,verify:$verify,publish:$publish}}' > "$dir/receipt.json"
-          if test -f "$dir/regression.log"; then
+          if [[ "$VERIFY_RESULT" == failure ]] && test -f "$dir/regression.log"; then
             jq -Rs '{regression_log:.}' "$dir/regression.log" > "$dir/failure.json"
           fi
           git add -f "$dir"
