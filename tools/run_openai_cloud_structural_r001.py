@@ -140,7 +140,7 @@ def main() -> int:
     parser.add_argument("--challenge", type=Path, required=True)
     parser.add_argument("--scientia-revision", required=True)
     parser.add_argument("--model", required=True)
-    parser.add_argument("--run-id", default=args.run_id)
+    parser.add_argument("--run-id", default="openai-cloud-structural-r001")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -194,9 +194,12 @@ def main() -> int:
     })
 
     negative = dict(candidate)
-    negative["status"] = "unique"
-    negative["candidate_count"] = 1
-    negative["candidates"] = candidate["candidates"][:1]
+    if challenge["semantics"]["expected_status"] == "ambiguous":
+        negative["status"] = "unique"
+        negative["candidate_count"] = 1
+        negative["candidates"] = candidate["candidates"][:1]
+    else:
+        negative["status"] = "ambiguous"
     negative_path = args.output / "negative-candidate.json"
     write_json(negative_path, negative)
     negative_eval_path = args.output / "negative-evaluation.json"
