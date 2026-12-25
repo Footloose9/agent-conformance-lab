@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking \u2014 the verification job runs candidate-controlled Python tests in the same writable environment that holds the materialization receipt and performs the final checks. The publisher independently reconstructs the tree, but that establishes tree identity, not independent regression evidence. It still records `regression_job_success: true` for an unre-based candidate on the strength of that job. An isolated verifier must bind the result to the exact base and tree, with the harness and evidence outside the candidate's write authority, before publication can claim verified status.",
+    "Blocking \u2014 the filter check treats the printed values `unset` and `unspecified` as proof that no filter is selected. `git check-attr` prints the same values for literal filter names as it does for those special attribute states. The command overrides suppress filter execution inside the materializer, but do not carry over to later workflow Git commands. Make filter authorization unambiguous and add unittest coverage for both literal-name cases.",
+    "Blocking \u2014 the stale-base publication path applies the patch directly to the new baseline in the write-enabled publisher, bypassing the new materializer. It therefore skips authorization and conversion-policy checks against the new baseline, where attributes may differ. The draft PR also uses the same verified wording for rebased and unre-based trees. Reauthorize any rebased delta against its actual baseline before pushing, and label it unverified until that exact tree has fresh review and native test evidence."
+  ],
+  "proposal_sha256": "29863ae7375a21f44a7b09afd824aa7a5370075cbb3a23d4ca550ce4323180f1",
+  "base": "4573e946aad8ab83411fdada82ddcd7deba1472d",
+  "response_id": "resp_0c7350967bc0ce34016b2e445a6c2487d09cb59f11e0084db6",
+  "usage": {
+    "input_tokens": 11581,
+    "input_tokens_details": {
+      "cache_write_tokens": 11498,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11498
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2149,
+    "output_tokens_details": {
+      "reasoning_tokens": 1834
+    },
+    "total_tokens": 13730
+  }
+}
