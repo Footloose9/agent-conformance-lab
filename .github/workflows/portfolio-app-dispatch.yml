@@ -671,6 +671,14 @@ jobs:
           jq -e --arg identity "$identity" --arg semantic "$semantic" '.identity == $identity and .semantic == $semantic and (.ledger|test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/rara-bound.json"
           ledger=$(jq -r .ledger "$RUNNER_TEMP/rara-bound.json")
           dispatch=$(printf '%s\n' portfolio-rara-advisory.v1 "$repo" "$revision" "$ledger" | sha256sum | cut -d' ' -f1)
+          effect_ref="refs/heads/evidence/rara-advisory-effects/$identity"
+          if git ls-remote --exit-code origin "$effect_ref" >/dev/null; then
+            git fetch origin "$effect_ref"
+            if git show FETCH_HEAD:effects.json | jq -e --arg repo "${repo,,}" --arg ledger "$ledger" '.schema == "portfolio-advisory-effects.v1" and .repository == $repo and .ledger_revision == $ledger and (.receipts|type) == "array"' >/dev/null; then
+              echo "::notice::Previously qualified advisory effects retained for $identity"
+              exit 0
+            fi
+          fi
           claim="refs/heads/evidence/obligation-owner/$identity"
           jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg obligation "$identity" '{run:$run,attempt:$attempt,obligation:$obligation}' > "$RUNNER_TEMP/rara-owner.json"
           blob=$(git hash-object -w "$RUNNER_TEMP/rara-owner.json")
@@ -694,6 +702,12 @@ jobs:
           run=$(jq -r --arg title "Portfolio advisory $dispatch" '[.[].workflow_runs[] | select(.display_title == $title)] | first | .id // empty' <<< "$runs")
           if [[ -z "$run" ]]; then
             gh api --method POST "repos/$repo/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$revision" -f "inputs[ledger_revision]=$ledger"
+          fi
+          if [[ -n "$run" ]]; then
+            state=$(gh api "repos/$repo/actions/runs/$run" --jq '.status + ":" + (.conclusion // "")')
+            if [[ "$state" == completed:* && "$state" != completed:success ]]; then
+              gh api --method POST "repos/$repo/actions/runs/$run/rerun"
+            fi
           fi
           # Resolve the exact native execution before returning evidence.
           while [[ -z "$run" ]]; do
