@@ -28,3 +28,19 @@ class DiscoveryEvidenceTests(unittest.TestCase):
     def test_stable_identity(self):
         pr = self.fixture()
         self.assertEqual(discovery_events(pr), discovery_events(pr))
+
+    def test_projection_rejects_foreign_or_malformed_events(self):
+        pr = self.fixture()
+        event = discovery_events(pr)[0]
+        for changes in ({'work_key': 'f'*64}, {'revision': 'd'*40},
+                        {'evidence_digest': 'invalid'}, {'status': 'unknown'}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                summarize(pr['integrity_spec'], [dict(event, **changes)])
+
+    def test_projection_replay_and_conflict(self):
+        pr = self.fixture()
+        event = discovery_events(pr)[0]
+        self.assertEqual(summarize(pr['integrity_spec'], [event, dict(event)]),
+                         summarize(pr['integrity_spec'], [event]))
+        with self.assertRaises(ValueError):
+            summarize(pr['integrity_spec'], [event, dict(event, status='fail')])
