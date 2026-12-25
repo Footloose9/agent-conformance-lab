@@ -1,0 +1,21 @@
+name: Portfolio discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/portfolio-discovery-r001", "main"]
+    paths: ["tools/portfolio_discovery.py", "tests/test_portfolio_discovery.py", ".github/workflows/portfolio-discovery.yml"]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_portfolio_discovery.py
+      - run: python3 tools/portfolio_discovery.py > discovery.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-discovery
+          path: discovery.json
