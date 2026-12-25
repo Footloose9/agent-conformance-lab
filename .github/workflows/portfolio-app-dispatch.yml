@@ -1,0 +1,38 @@
+name: Portfolio app dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Source repository name
+        required: true
+        type: string
+      revision:
+        description: Exact source revision
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab
+      - name: Deliver source event
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SOURCE: ${{ inputs.repository }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          case "$SOURCE" in
+            acpx|agent-conformance-lab|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|clawmas-repository-archaeologist) ;;
+            *) exit 1 ;;
+          esac
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          jq -n --arg repo "Footloose9/$SOURCE" --arg sha "$REVISION" --arg run "$GITHUB_RUN_ID" '{event_type:"portfolio-state-change",client_payload:{repository:$repo,revision:$sha,event:"reconciled",run_id:$run}}' | gh api repos/Footloose9/agent-conformance-lab/dispatches --input -
