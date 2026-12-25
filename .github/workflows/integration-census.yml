@@ -141,6 +141,8 @@ jobs:
           for key, record in records:
               retain("portfolio-ledger/census", record)
           PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f -- portfolio-ledger/census
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain native census evidence'
@@ -149,4 +151,17 @@ jobs:
               git rebase FETCH_HEAD
               git push origin "HEAD:refs/heads/$TARGET_BRANCH"
             fi
+          fi
+      - name: Activate repository-scoped RaRa publication
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python3 -m tools.rara_publication portfolio-ledger/census
+          git add -f -- portfolio-ledger/census
+          if ! git diff --cached --quiet; then
+            git commit -m 'Retain RaRa publication receipts'
+            git push origin HEAD:refs/heads/main
           fi
