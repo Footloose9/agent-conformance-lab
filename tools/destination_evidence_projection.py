@@ -54,7 +54,28 @@ def revision_index(source, git_root, revision, prefix, previous=None):
         if mode != "100644" or kind != "blob":
             raise ValueError("unexpected evidence tree entry")
         inventory[name.decode()[len(prefix)+1:]] = blob
-    prior = previous or {}
+    # A historical cache is not proof of its own classifications.
+    # Reuse only when independently reconstructed from the pinned source.
+    prior = {}
+    if previous:
+        try:
+            old_revision = previous["revision"]
+            git("merge-base", "--is-ancestor", old_revision, exact)
+            old_tree = git("ls-tree", "-r", "-z", old_revision, "--", prefix + "/")
+            old_inventory = {}
+            for entry in old_tree.split(b"\0"):
+                if entry:
+                    header, name = entry.split(b"\t", 1)
+                    mode, kind, blob = header.decode().split()
+                    if mode != "100644" or kind != "blob":
+                        raise ValueError("unexpected prior evidence tree entry")
+                    old_inventory[name.decode()[len(prefix)+1:]] = blob
+            if previous.get("inventory") != old_inventory:
+                raise ValueError("prior inventory mismatch")
+            # Until authenticated writer provenance is established, never trust
+            # cached classification values merely because the inventory matches.
+        except (KeyError, ValueError, subprocess.CalledProcessError):
+            pass
     if prior.get("version") != 1 or prior.get("prefix") != prefix:
         prior = {}
     old_inventory = prior.get("inventory", {})
