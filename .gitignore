@@ -112,3 +112,9 @@
 !tools/test_acl62_compare.py
 !.github/workflows/assimilate-protocol-c013.yml
 !.github/workflows/paid-protocol-c013.yml
+
+!tools/lifecycle_reconciler.py
+!tests/test_lifecycle_reconciler.py
+!tools/public_integrity_observer.py
+!tests/test_public_integrity_observer.py
+!.github/workflows/integrity-core.yml
