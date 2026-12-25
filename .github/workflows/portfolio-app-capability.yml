@@ -44,7 +44,11 @@ jobs:
             repo=${entry%:*}
             workflow=${entry#*:}
             gh api "repos/Footloose9/$repo/actions/workflows/$workflow" --jq '{name,state,path}'
+            revision=$(git ls-remote "https://github.com/Footloose9/$repo.git" refs/heads/main | cut -f1)
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+            before=$(gh api "repos/Footloose9/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&per_page=1" --jq ".workflow_runs[0].id // 0")
             if gh api --method POST "repos/Footloose9/$repo/actions/workflows/$workflow/dispatches" -f ref=main; then
+              jq -cn --arg repository "$repo" --arg revision "$revision" --arg workflow "$workflow" --arg before "$before" --arg origin "$GITHUB_RUN_ID" '{schema:"portfolio-dispatch-receipt.v1",repository:$repository,expected_revision:$revision,workflow_id:$workflow,previous_run_id:$before,origin_run_id:$origin,state:"accepted",execution_verified:false}' >> dispatch-receipts.jsonl
               printf '%s accepted\n' "$repo" >> destination-delivery.txt
             else
               printf '%s rejected\n' "$repo" >> destination-delivery.txt
@@ -59,4 +63,5 @@ jobs:
           path: |
             installation-scope.jsonl
             destination-delivery.txt
+            dispatch-receipts.jsonl
           if-no-files-found: error
