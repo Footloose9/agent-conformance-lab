@@ -70,8 +70,10 @@ jobs:
             "${prior[@]}" --output-index "$RUNNER_TEMP/projection-index.json" > "$RUNNER_TEMP/native-projection.json"
           cp "$RUNNER_TEMP/projection-index.json" "$index"
           gh auth setup-git
-          python3 -m tools.rara_publication "$scoped"
-          python3 -m tools.upstream_publication "$scoped"
+          rara_status=0
+          upstream_status=0
+          python3 -m tools.rara_publication "$scoped" || rara_status=$?
+          python3 -m tools.upstream_publication "$scoped" || upstream_status=$?
           python3 - "$scoped" "$ledger" <<'PY'
           import sys
           from tools.reconciliation_store import import_retained
@@ -80,8 +82,18 @@ jobs:
           git -C "$RUNNER_TEMP/native-ledger" add -f -- portfolio-ledger/census portfolio-ledger/projection-index.json
           if ! git -C "$RUNNER_TEMP/native-ledger" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/native-ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain deterministic native publication receipts'
-            git -C "$RUNNER_TEMP/native-ledger" push origin HEAD:refs/heads/evidence/federated-census
+            worktree="$RUNNER_TEMP/native-ledger"
+            observed="$revision"
+            while ! git -C "$worktree" push origin HEAD:refs/heads/evidence/federated-census; do
+              git -C "$worktree" fetch origin refs/heads/evidence/federated-census
+              advanced=$(git -C "$worktree" rev-parse FETCH_HEAD)
+              [[ "$advanced" != "$observed" ]] || exit 1
+              git -C "$worktree" merge-base --is-ancestor "$observed" "$advanced"
+              git -C "$worktree" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' rebase "$advanced"
+              observed="$advanced"
+            done
           fi
+          test "$rara_status" -eq 0 && test "$upstream_status" -eq 0
   destination-receipts:
     if: (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
