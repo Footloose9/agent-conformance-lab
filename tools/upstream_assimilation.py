@@ -25,6 +25,10 @@ def trial(repository, upstream, base, revision, output):
         git("fetch", "--no-tags", "https://github.com/" + repository + ".git", base)
         git("checkout", "--detach", base)
         git("fetch", "--no-tags", "https://github.com/" + upstream + ".git", revision)
+        if git("merge-base", "--is-ancestor", revision, base, check=False).returncode == 0:
+            receipt = {"schema": "portfolio-upstream-trial.v1", "repository": repository, "upstream": upstream, "base": base, "revision": revision, "status": "already_integrated", "regression_verified": False}
+            (output / "receipt.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
+            return receipt
         result = git("-c", "user.name=RaRa", "-c", "user.email=rara@example.invalid",
                      "merge", "--no-commit", "--no-ff", revision, check=False)
         conflicts = git("diff", "--name-only", "--diff-filter=U").stdout.decode().splitlines()
