@@ -23,6 +23,60 @@ def discovery_events(pr):
     return [event]
 
 
+# Narrow incumbent qualification contract; other repositories remain unqualified
+# until their native workflow and required step identities are established.
+PROFILE_POLICY = (1463327141, 461626731, "repository-profile",
+                  "Run complete Python conformance suite (synthetic and loopback)")
+
+
+def native_events(pr):
+    spec = pr["integrity_spec"]
+    repo_id, workflow_id, job_name, step_name = PROFILE_POLICY
+    if spec["repository_id"] != repo_id or spec["paid"] is not None:
+        return []
+    runs = [r for r in pr["runs"] if r.get("workflow_id") == workflow_id
+            and r.get("repository_id") == repo_id
+            and r.get("head_sha") == spec["candidate"]]
+    # Do not choose between independent runs without causal reconciliation.
+    if len(runs) != 1:
+        return []
+    run = runs[0]
+    if (run.get("status") != "completed" or not run.get("jobs_complete")
+            or type(run.get("id")) is not int or run["id"] < 1
+            or type(run.get("run_attempt")) is not int or run["run_attempt"] < 1):
+        return []
+    jobs = [j for j in run["jobs"] if j.get("name") == job_name]
+    if len(jobs) != 1:
+        return []
+    job = jobs[0]
+    if (job.get("run_id") != run["id"] or job.get("run_attempt") != run["run_attempt"]
+            or job.get("head_sha") != spec["candidate"]
+            or job.get("status") != "completed"
+            or type(job.get("id")) is not int or job["id"] < 1):
+        return []
+    steps = [s for s in (job.get("steps") or []) if s.get("name") == step_name]
+    if len(steps) != 1 or steps[0].get("status") != "completed":
+        return []
+    conclusion = steps[0].get("conclusion")
+    if conclusion not in ("success", "failure"):
+        return []
+    if conclusion == "success" and (job.get("conclusion") != "success"
+                                      or run.get("conclusion") != "success"):
+        return []
+    key = digest(canonical(["lifecycle-work-v1", spec]))
+    reference = "github-run:%d:%d:%d:%d" % (repo_id, run["id"], run["run_attempt"], job["id"])
+    events = []
+    for stage, status in (("executed", "pass"),
+                          ("tested", "pass" if conclusion == "success" else "fail")):
+        event = dict(id=reference + ":" + stage, source="github-census",
+                     work_key=key, stage=stage, status=status,
+                     revision=spec["candidate"], reference=reference,
+                     evidence_digest=digest(canonical(run)))
+        validate_event(key, event, spec)
+        events.append(event)
+    return events
+
+
 def integrity_action(outcome):
     if outcome in ("observation_unavailable", "stale_scope", "stale_check_head", "inconsistent_readback"):
         return "recover_integrity_observation"
@@ -54,7 +108,7 @@ def reconcile(census):
                 action="reconcile_check_outcomes"
             integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
             if "integrity_spec" in pr:
-                events = discovery_events(pr)
+                events = discovery_events(pr) + native_events(pr)
                 if integrity.get("schema")=="public-integrity-observation-v1":
                     state=project_with_observation(pr["integrity_spec"],events,integrity)
                 else:
