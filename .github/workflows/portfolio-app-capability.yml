@@ -1,0 +1,26 @@
+name: Portfolio app capability
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+      - name: Inspect installation scope
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh api installation/repositories --paginate --jq '.repositories[] | {full_name,permissions}'
+          for repo in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
+            printf '%s\n' "$repo"
+            gh api "repos/Footloose9/$repo/actions/workflows" --jq '.total_count' || true
+          done
