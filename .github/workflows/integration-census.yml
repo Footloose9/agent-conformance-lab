@@ -81,3 +81,42 @@ jobs:
             integration-work.json
             reconciliation-evidence/
           retention-days: 90
+  publish:
+    needs: census
+    if: always() && github.event_name == 'push' && github.repository == 'Footloose9/agent-conformance-lab'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    concurrency:
+      group: census-ledger-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: integration-census
+          path: census-import
+      - name: Verify and persist evidence independently of inference
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained, historical_census, retain
+          root = Path("census-import/reconciliation-evidence")
+          records = [(p.stem, load_retained(root, p.stem)) for p in root.glob("*.json")]
+          if not records:
+              raise ValueError("No retained census evidence")
+          for key, record in records:
+              if record.get("schema") == "retained-reconciliation-v1":
+                  historical_census(root, key)
+          for key, record in records:
+              retain("portfolio-ledger/census", record)
+          PY
+          git add -f -- portfolio-ledger/census
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain native census evidence'
+            git push origin "HEAD:$GITHUB_REF"
+          fi
