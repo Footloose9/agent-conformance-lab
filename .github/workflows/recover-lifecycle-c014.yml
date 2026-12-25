@@ -1,0 +1,29 @@
+name: Recover lifecycle C014
+on:
+  push:
+    branches: [feat/paid-lifecycle-repair-c014]
+    paths: [.github/workflows/recover-lifecycle-c014.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lifecycle-repair
+          run-id: 51727788123
+          github-token: ${{ github.token }}
+          path: recovered
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          raw=json.loads(Path("recovered/engineering-response.json").read_text())
+          assert raw["status"]=="completed"
+          texts=[c["text"] for o in raw["output"] for c in o.get("content",[]) if c.get("type")=="output_text"]
+          assert len(texts)==1
+          data=json.loads(texts[0])
+          print(json.dumps(data,indent=2))
+          PY
