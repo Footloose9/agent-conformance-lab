@@ -25,8 +25,10 @@ def materialize(proposal, checkout):
         raise ValueError("stale base")
     if any(row.startswith(b"160000 ") for row in git("ls-tree","-r","-z",base).split(b"\0")):
         raise ValueError("submodule checkout requires separate qualification")
-    if git("config","--local","--list").lower().find(b"filter.") >= 0:
-        raise ValueError("local conversion filters require separate qualification")
+    # Inspect effective keys before status or checkout can use a conversion driver.
+    keys = git("config", "--includes", "--null", "--name-only", "--list").split(b"\0")
+    if any(key.startswith(b"filter.") for key in keys):
+        raise ValueError("conversion filters require separate qualification")
     sparse = subprocess.run(["git", "-C", str(checkout), "config", "--bool", "--get", "core.sparseCheckout"], env=env, capture_output=True, check=False)
     if sparse.returncode not in (0, 1) or sparse.stdout.strip() == b"true":
         raise ValueError("sparse checkout requires separate qualification")
