@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths:
+      - tools/rara_publication.py
+      - tools/upstream_publication.py
+      - tools/reconciliation_store.py
       - tools/portfolio_source_inference.py
       - tools/portfolio_source_materialization.py
       - tools/portfolio_source_adversary.py
