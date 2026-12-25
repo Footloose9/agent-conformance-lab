@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Essential review context is missing. The diff omits the Git wrapper, destination revision resolution, and the inference caller. The visible code reads destination membership and content from the same tree, but it does not establish that the caller always supplies the captured proposal base or that Git replacement refs are disabled. Replacement refs can change the tree read for an otherwise unchanged commit ID. Supply the omitted code and regression coverage for revision binding.",
+    "The patch removes `selected_evidence.rights_text` and leaves only filenames as leads. That is consistent with treating rights as unverified, but the inference prompt and downstream consumers were not supplied. Confirm that no consumer relies on the removed field or treats a rights filename as permission to integrate.",
+    "The supplied workflow runs candidate-controlled tests in the same job that produces the verification artifacts. Its post-test Git checks verify checkout state, not the integrity of the regression result. This is a pre-existing workflow gap, not a defect introduced by the inventory change, but that job alone cannot establish independent regression evidence under the operating policy.",
+    "The new tests use `unittest` and introduce no pytest dependency. The only applicability evidence supplied is a recount-enabled preflight; it does not establish that the production materializer's plain `git apply --check --index` accepts the exact proposal. No patch or tests were executed during this review."
+  ],
+  "proposal_sha256": "e8c7e0ea90634de21d5c30701fe3924f2827c41ed56ae9025522d070f3038a92",
+  "base": "48edd5191d0dc7fdfda8378b294d219154f83a4a",
+  "response_id": "resp_077e66ffa5052879016b2e4dbbfd6487d0885d749251fd9e1e",
+  "usage": {
+    "input_tokens": 11507,
+    "input_tokens_details": {
+      "cache_write_tokens": 11424,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11424
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1599,
+    "output_tokens_details": {
+      "reasoning_tokens": 1297
+    },
+    "total_tokens": 13106
+  }
+}
