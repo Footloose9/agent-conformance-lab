@@ -168,3 +168,51 @@ jobs:
               git -C "$RUNNER_TEMP/ledger" push origin "HEAD:$ledger_ref"
             fi
           fi
+  retain-attempt:
+    needs: [infer, adversarial, verify, publish]
+    if: always() && needs.infer.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/attempt-artifacts
+      - name: Retain recoverable engineering attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INFER_RESULT: ${{ needs.infer.result }}
+          REVIEW_RESULT: ${{ needs.adversarial.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ref=refs/heads/evidence/source-engineering
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch origin "$ref"
+            git checkout --detach FETCH_HEAD
+          fi
+          dir="portfolio-ledger/engineering-attempts/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$dir"
+          for pair in source-proposal/source-proposal.json adversarial-review/adversarial.json verified-source/materialization.json verified-source/source.patch; do
+            if test -f "$RUNNER_TEMP/attempt-artifacts/$pair"; then
+              cp "$RUNNER_TEMP/attempt-artifacts/$pair" "$dir/"
+            fi
+          done
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg base "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg infer "$INFER_RESULT" --arg review "$REVIEW_RESULT" --arg verify "$VERIFY_RESULT" --arg publish "$PUBLISH_RESULT" '{schema:"portfolio-engineering-attempt.v1",repository:$repo,base:$base,run:$run,attempt:$attempt,stages:{infer:$infer,review:$review,verify:$verify,publish:$publish}}' > "$dir/receipt.json"
+          git add -f "$dir"
+          if ! git diff --cached --quiet; then
+            git commit -m "Retain engineering attempt $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+            if ! git push origin "HEAD:$ref"; then
+              git fetch origin "$ref"
+              git rebase FETCH_HEAD
+              git push origin "HEAD:$ref"
+            fi
+          fi
