@@ -10,6 +10,10 @@ on:
       - .github/workflows/portfolio-source-engineering.yml
   workflow_dispatch:
     inputs:
+      deterministic_candidate:
+        description: Exact candidate commit on a reviewed engineering branch
+        required: false
+        type: string
       recover_run:
         description: Prior native engineering run to recover
         required: false
@@ -24,6 +28,39 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  deterministic:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deterministic_candidate != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind and materialize candidate without inference
+        env:
+          CANDIDATE: ${{ inputs.deterministic_candidate }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
+          base=$(git rev-parse HEAD)
+          test "$(git show -s --format=%P "$CANDIDATE")" = "$base"
+          git diff --binary "$base" "$CANDIDATE" > "$RUNNER_TEMP/deterministic.patch"
+          python3 -c 'import json,sys,pathlib; pathlib.Path(sys.argv[3]).write_text(json.dumps({"base":sys.argv[1],"patch":pathlib.Path(sys.argv[2]).read_text()}))' "$base" "$RUNNER_TEMP/deterministic.patch" "$RUNNER_TEMP/deterministic-proposal.json"
+          python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/deterministic-proposal.json" . > "$RUNNER_TEMP/deterministic-materialization.json"
+          test "$(git write-tree)" = "$(git show -s --format=%T "$CANDIDATE")"
+      - name: Verify candidate regressions
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests 2>&1 | tee "$RUNNER_TEMP/deterministic-regression.log"
+          test "$(git write-tree)" = "$(jq -r .tree "$RUNNER_TEMP/deterministic-materialization.json")"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deterministic-verification
+          path: ${{ runner.temp }}/deterministic-*
   infer:
     outputs:
       proposal_available: ${{ steps.availability.outputs.available }}
