@@ -9,10 +9,10 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "b7f78a1065037c9bcb7f0e0d1b18e889b0b154f3",
+      "source_head": "fd99b2a1e90b300c460b031c4eb4d15511128ba9",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "9dd7fde219581a243701a4d1481079a279a39069e612fc19f5b3bd43f425ad99"
+      "work_key": "7da50d66df7622bb7ba7ca61714d06d2d34f0fd0949643b091c35865292a8220"
     },
     {
       "authority": "proposal",
@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "ed7b96a4074ad59cf8cfaf7bfd9b52eec24acf75",
+      "source_head": "fb4321c702808c3a3e133b457458bef0e613abee",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "873c7ce0bf43298f64be29be5cc4c1cce37214c6d724de6ba031e725ba32d39c"
+      "work_key": "b4f79f087277be8827f08b03e2e68bf298eb25dd286909d2104d08e669ca729e"
     },
     {
       "authority": "proposal",
@@ -35,10 +35,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "4b4cc208c37d864f32d52350c17be72e29bf3515",
+      "source_head": "b942090529ed832d24c0c292c2344a24f75de3d0",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "9a86cae05e33446adfe9add9e190ba1c23171fb0ff210a46bfc68a3420aa679b"
+      "work_key": "3c7d9fd5edc82c11893092e9a01aa1826c6f83508702b0faccd8cc535c3bcbcb"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "b71eace8e4c1688f401799205bb10b49a9d9cd6e",
+      "source_head": "23491e1d11a6ab600610f8cd8922419de06eec05",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "5e6dfda64a52b28fc6396986ad78c1df3aba5ca08c25e55172c01f373a696bd3"
+      "work_key": "17f96be076504cc001725bfa2ae1f9e8ceb11f3a57d185233ae3a540f245b7e1"
     },
     {
       "authority": "proposal",
@@ -74,10 +74,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "0a6ee9e665df8d7698bd3ddea9c2062e6299e8cc",
+      "source_head": "a3b5fe6d22ae46c1c17ab0dff35f3b5b7f4a42aa",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "aa8da6943d14bf356bcf38fe33571317bf32448a8ce8893c3db692d8f90c889d"
+      "work_key": "fcce4c2ed480f8b8e9a705e7becc1abc547a1a4fea96272b1e27f9d2184fa244"
     }
   ]
 }
