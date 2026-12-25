@@ -25,6 +25,7 @@ The versioned [neutral adapter manifest](docs/ADAPTER_MANIFEST.md) is the extens
 The versioned [typed run-result contract](docs/RUN_RESULT.md) preserves success, failure, timeout, refusal, cancellation, partial, infrastructure-error, and not-run outcomes with cohort, evaluator, artifact, and replay metadata.
 The versioned [normalized trace contract](docs/NORMALIZED_TRACE.md) preserves ordered lifecycle, model, tool, protocol, evaluator, and failure events with explicit visibility and redaction boundaries.
 The [synthetic adapter dogfood](docs/SYNTHETIC_ADAPTER.md) exercises the adapter, run-result, trace, and artifact-digest contracts end to end without network access or credentials.
+The [hosted MCP session qualification](docs/MCP_HOSTED_SESSION_R002.md) exercises a bounded loopback HTTP/JSON-RPC session on GitHub-hosted infrastructure, including transient failure, retry/recovery, falsification, and restored evidence.
 The [structural-state capability track](docs/STRUCTURAL_STATE_CAPABILITY_TRACK.md) exposes the implemented synthetic fixture and its exact external-source boundary.
 The [protocol track](docs/PROTOCOL_TRACK.md) keeps MCP and A2A compatibility as separate pinned lanes, while ACP remains a distinct historical/migration lane.
 The [A2A/OpenClaw current-head refresh](docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R003.md) records the latest public pins and preserves UNKNOWN/HOLD status where no current-head behavioral run exists.
