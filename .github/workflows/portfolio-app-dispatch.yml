@@ -294,7 +294,16 @@ jobs:
                 test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
                 gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
               else
-                echo "::notice::Candidate $head awaits native qualification; no merge performed"
+                # Continue the existing causal obligation until native checks settle.
+                gh pr checks "$pr" --repo "$repo" --watch --interval 10 || true
+                checks=$(gh pr checks "$pr" --repo "$repo" --json bucket) || true
+                if jq -e 'length > 0 and any(.[]; .bucket == "pass") and all(.[]; .bucket == "pass" or .bucket == "skipping")' <<< "$checks" >/dev/null; then
+                  test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
+                  gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
+                else
+                  echo "::error::Candidate $head lacks successful native qualification"
+                  exit 1
+                fi
               fi
             fi
           fi
