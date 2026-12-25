@@ -28,6 +28,54 @@ def references(value):
         for item in value:
             yield from references(item)
 
+def classify(row):
+    if row.get("schema") not in SCHEMAS:
+        return None
+    return {"repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
+            "links": sorted(set(references(row)))}
+
+def revision_index(source, git_root, revision, prefix, previous=None):
+    """Build a portable index from a trusted prior index and exact Git tree.
+
+    Caller must supply a previously verified index from the incumbent writer.
+    Chunk inventory changes invalidate reuse conservatively.
+    """
+    import subprocess
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(git_root), *args])
+    exact = git("rev-parse", revision + "^{commit}").decode().strip()
+    tree = git("ls-tree", "-r", "-z", exact, "--", prefix + "/")
+    inventory = {}
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        header, name = entry.split(b"\t", 1)
+        mode, kind, blob = header.decode().split()
+        if mode != "100644" or kind != "blob":
+            raise ValueError("unexpected evidence tree entry")
+        inventory[name.decode()[len(prefix)+1:]] = blob
+    prior = previous or {}
+    if prior.get("version") != 1 or prior.get("prefix") != prefix:
+        prior = {}
+    old_inventory = prior.get("inventory", {})
+    chunks_changed = {k:v for k,v in inventory.items() if k.startswith("chunks/")} != {k:v for k,v in old_inventory.items() if k.startswith("chunks/")}
+    entries = {}
+    source = Path(source)
+    actual = {p.name for p in source.glob("*.json")}
+    expected = {k for k in inventory if "/" not in k and k.endswith(".json")}
+    if actual != expected:
+        raise ValueError("evidence inventory mismatch")
+    for name in sorted(expected):
+        key = name[:-5]
+        old = prior.get("entries", {})
+        if not chunks_changed and old_inventory.get(name) == inventory[name] and key in old:
+            entries[key] = old[key]
+        else:
+            if git("hash-object", "--", str((source / name).resolve())).decode().strip() != inventory[name]:
+                raise ValueError("evidence blob mismatch")
+            entries[key] = classify(load_retained(source, key))
+    return {"version":1, "revision":exact, "prefix":prefix, "inventory":inventory, "entries":entries}
+
 def build_index(source):
     candidates = {}
     for path in sorted(Path(source).glob("*.json")):
