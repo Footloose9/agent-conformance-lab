@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Exact-base validation still honors Git replacement refs. `rev-parse HEAD` can return the requested commit ID while `read-tree` and the tree comparisons resolve replacement objects. The scope check can therefore authorize a delta against a different baseline from the one named in the receipt. Disable replacement-object resolution consistently for all materializer Git commands, and add a regression test for exact-base enforcement.",
+    "The final readback checks HEAD and the index tree, but not the worktree that callers will execute. Git attribute and conversion rules can leave tracked worktree content inconsistent with the staged tree even when `write-tree` returns the expected ID. Before emitting `materialized`, check for unstaged tracked changes and route any mismatch through the existing discard-checkout path.",
+    "The supplied verification workflow does not provide independent regression evidence. It runs candidate-writable tests in the same job and execution environment that holds the verification artifacts. Publication independently reconstructs the reviewed tree, which verifies candidate identity, but it does not prove that trusted regression checks ran against that tree. Bind the regression result to the exact base and tree from a trusted harness outside the candidate's writable environment.",
+    "The rebase path creates pull requests with an unconditional claim that the proposal was verified in a separate hosted job, even when the receipt correctly records `regression_job_success: false`. Label rebased drafts as unverified and require fresh review and regression evidence for the new base and tree before promotion. The supplied patch and workflow do not establish that promotion enforces this requirement."
+  ],
+  "proposal_sha256": "19142a2a343b41448a7e6d658e02099c99b85e9db441a9f42a3e7d8663c60311",
+  "base": "2ab05a11fcbf93f2934186c77d051d367e255679",
+  "response_id": "resp_0b2866aa98aec20a016b2e38dcfc1087d2970f4bf17ef50a8c",
+  "usage": {
+    "input_tokens": 10188,
+    "input_tokens_details": {
+      "cache_write_tokens": 10105,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10105
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1563,
+    "output_tokens_details": {
+      "reasoning_tokens": 1227
+    },
+    "total_tokens": 11751
+  }
+}
