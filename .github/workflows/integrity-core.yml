@@ -1,0 +1,19 @@
+name: Integrity core
+on:
+  push:
+    branches: [main, feat/integrate-integrity-core-c015]
+    paths: [.github/workflows/integrity-core.yml, tools/lifecycle_reconciler.py, tests/test_lifecycle_reconciler.py, tools/public_integrity_observer.py, tests/test_public_integrity_observer.py]
+  pull_request:
+    paths: [.github/workflows/integrity-core.yml, tools/lifecycle_reconciler.py, tests/test_lifecycle_reconciler.py, tools/public_integrity_observer.py, tests/test_public_integrity_observer.py]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_lifecycle_reconciler.py -v
+          python3 -m unittest discover -s tests -p test_public_integrity_observer.py -v
