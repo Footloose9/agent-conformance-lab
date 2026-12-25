@@ -202,7 +202,35 @@ jobs:
               cp "$tmp/portfolio-state-event.json" "$dest"
             done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
           done
-          for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events portfolio-ledger/census; do
+          python3 - "$RUNNER_TEMP/destination-ledger/portfolio-ledger" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          receipts = {}
+          for path in sorted((root/'native-dispatches').glob('*.json')):
+              row = json.loads(path.read_text())
+              repo = row['repository']
+              identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', row['origin_run'], repo.split('/')[1], row['observed_revision']]) + '\n').encode()).hexdigest()
+              if row.get('state') == 'accepted' and row.get('dispatch_id') == identity:
+                  receipts[identity] = (row, hashlib.sha256(path.read_bytes()).hexdigest())
+          for path in sorted((root/'destination-executions').glob('*/*/*/observation.json')):
+              row = json.loads(path.read_text())
+              binding = row.get('native_binding') or {}
+              match = receipts.get(binding.get('dispatch_id'))
+              if not match:
+                  continue
+              receipt, digest = match
+              if (row['repository'].casefold(), row['head'], row['run'], row['attempt']) != (receipt['repository'].casefold(), binding.get('revision'), binding.get('run'), binding.get('attempt')) or row['head'] != receipt['observed_revision']:
+                  continue
+              result = {'schema':'portfolio-dispatch-reconciliation.v1','dispatch_id':binding['dispatch_id'],'dispatch_receipt_sha256':digest,'observation_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'repository':row['repository'],'revision':row['head'],'run':row['run'],'attempt':row['attempt'],'state':'dispatch_identity_matched','engineering_complete':False}
+              payload = (json.dumps(result,sort_keys=True,separators=(',',':'))+'\n').encode()
+              target = root/'dispatch-reconciliations'/(hashlib.sha256(payload).hexdigest()+'.json')
+              target.parent.mkdir(parents=True,exist_ok=True)
+              if target.exists() and target.read_bytes() != payload:
+                  raise ValueError('reconciliation identity mismatch')
+              target.write_bytes(payload)
+          PY
+          for path in portfolio-ledger/destination-executions portfolio-ledger/destination-events portfolio-ledger/census portfolio-ledger/native-dispatches portfolio-ledger/dispatch-reconciliations; do
             if test -d "$RUNNER_TEMP/destination-ledger/$path"; then
               git -C "$RUNNER_TEMP/destination-ledger" add -f -- "$path"
             fi
