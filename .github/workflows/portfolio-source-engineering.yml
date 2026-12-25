@@ -133,13 +133,22 @@ jobs:
               jq -e 'any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' <<< "$jobs" >/dev/null || continue
               tmp=$(mktemp -d)
               gh run download "$run" --repo "$repo" --name native-engineering-receipts --dir "$tmp" || continue
+              binding=$(mktemp -d)
+              gh run download "$run" --repo "$repo" --name native-execution-binding --dir "$binding" || true
               mkdir -p "$dest"
-              python3 - "$tmp" "$dest" "$repo" "$run" "$attempt" "$head" <<'PY'
+              python3 - "$tmp" "$dest" "$repo" "$run" "$attempt" "$head" "$binding" <<'PY'
           import hashlib, json, sys
           from pathlib import Path
           from tools.reconciliation_store import load_retained, retain
           src, dst = map(Path, sys.argv[1:3])
           records = []
+          binding_path = Path(sys.argv[7]) / 'native-binding.json'
+          binding = None
+          if binding_path.is_file():
+              candidate = json.loads(binding_path.read_text())
+              if (candidate.get('revision'), candidate.get('run'), candidate.get('attempt')) != tuple([sys.argv[6], sys.argv[4], sys.argv[5]]):
+                  raise ValueError('native execution binding mismatch')
+              binding = candidate
           for p in sorted(src.glob('*.json')):
               row = load_retained(src, p.stem)
               repository = row.get('repository') or row.get('dispatch', {}).get('repository', '')
@@ -149,7 +158,7 @@ jobs:
                   continue
               records.append({'sha256':p.stem,'record':row})
               retain(dst.parents[3] / 'census', row)
-          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','records':records},sort_keys=True,indent=2)+'\n')
+          (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','native_binding':binding,'causal_binding':'dispatch_receipt_not_yet_verified','records':records},sort_keys=True,indent=2)+'\n')
           PY
             done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
           done
