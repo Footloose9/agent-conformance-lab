@@ -78,6 +78,16 @@ def qualify(root):
                                 if run.get("head_sha") == revision and
                                 (run.get("repository") or {}).get("id") == meta["id"]]
                             result["native_ci_observed"] = True
+                            result["native_ci_state"] = (
+                                "failure_observed" if any(run.get("conclusion") in ("failure", "cancelled", "timed_out") for run in result["native_ci"])
+                                else "completed_observed" if result["native_ci"] and all(run.get("status") == "completed" and run.get("jobs_complete") for run in result["native_ci"])
+                                else "pending_or_missing")
+                            result["destination_review"] = [
+                                {"number": pr["number"], "head": revision, "base": pr["base"]["sha"], "draft": pr["draft"]}
+                                for pr in pages(name + "/pulls?state=open")
+                                if pr["head"]["sha"] == revision and pr["head"]["ref"] == dispatch["review_branch"]
+                                and (pr["head"].get("repo") or {}).get("id") == meta["id"]
+                                and pr["base"]["ref"] == meta["default_branch"]]
                             result["regression_verified"] = False
                         else:
                             result["status"] = "review_branch_conflict"
