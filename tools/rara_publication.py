@@ -89,6 +89,14 @@ def open_review(root, receipt_digest):
     base = meta["default_branch"]
     def head(ref):
         return json.loads(gh("api", "repos/" + repo + "/git/ref/heads/" + ref))["object"]["sha"]
+    history = json.loads(gh("pr", "list", "--repo", repo, "--head", branch, "--base", base,
+                            "--state", "merged", "--json", "number,headRefOid,mergeCommit,url,isCrossRepository"))
+    for row in history:
+        if not row["isCrossRepository"] and row["headRefOid"] == revision and row.get("mergeCommit"):
+            return retain(root, {"schema": "portfolio-rara-review-receipt.v1",
+                                 "publication_receipt": receipt_digest, "repository": repo,
+                                 "revision": revision, "review": row, "status": "merged_observed",
+                                 "merge_authorized": False, "engineering_complete": False})
     if head(base) != d["base"] or head(branch) != revision:
         raise ValueError("review revision changed")
     existing = json.loads(gh("pr", "list", "--repo", repo, "--head", branch, "--base", base,
