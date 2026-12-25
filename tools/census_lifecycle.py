@@ -29,6 +29,22 @@ PROFILE_POLICY = (1463327141, 461626731, "repository-profile",
                   "Run complete Python conformance suite (synthetic and loopback)")
 
 
+def current_attempt(runs):
+    """Select only a successor within the same native run identity."""
+    if not runs or any(type(r.get("id")) is not int or r["id"] < 1
+                       or type(r.get("run_attempt")) is not int or r["run_attempt"] < 1
+                       for r in runs):
+        return None
+    if len({r["id"] for r in runs}) != 1:
+        return None
+    attempts = {}
+    for run in runs:
+        prior = attempts.setdefault(run["run_attempt"], run)
+        if prior != run:
+            return None
+    return attempts[max(attempts)]
+
+
 def native_events(pr):
     spec = pr["integrity_spec"]
     repo_id, workflow_id, job_name, step_name = PROFILE_POLICY
@@ -37,10 +53,9 @@ def native_events(pr):
     runs = [r for r in pr["runs"] if r.get("workflow_id") == workflow_id
             and r.get("repository_id") == repo_id
             and r.get("head_sha") == spec["candidate"]]
-    # Do not choose between independent runs without causal reconciliation.
-    if len(runs) != 1:
+    run = current_attempt(runs)
+    if run is None:
         return []
-    run = runs[0]
     if (run.get("status") != "completed" or not run.get("jobs_complete")
             or type(run.get("id")) is not int or run["id"] < 1
             or type(run.get("run_attempt")) is not int or run["run_attempt"] < 1):
