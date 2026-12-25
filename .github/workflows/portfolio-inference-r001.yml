@@ -147,6 +147,13 @@ jobs:
                       raise ValueError("Unexpected federation authority")
                   work.append({**row, "source_path": path, "source_sha256": __import__("hashlib").sha256(raw).hexdigest()})
           Path("portfolio-receipts/federation-work-observations.json").write_text(json.dumps({"schema":"portfolio-federation-work-observations.v1","work":work}, indent=2, sort_keys=True) + "\n")
+          restoration = json.loads(Path("portfolio-ledger/restoration-reconciliation.json").read_text())
+          if restoration["schema"] != "portfolio-restoration-reconciliation.v1":
+              raise ValueError("Unknown restoration schema")
+          candidates = restoration["candidates"]
+          identities = {(row["repository"], row["candidate"]) for row in candidates}
+          if len(identities) != len(candidates) or len(candidates) != restoration["historical_candidates"]:
+              raise ValueError("Restoration inventory mismatch")
           engineering = Path("portfolio-receipts/engineering-work.json")
           if engineering.exists():
               packet = json.loads(engineering.read_text())
@@ -155,6 +162,11 @@ jobs:
               for item in packet["work"]:
                   matches = [row for row in work if item["repository"] == "Footloose9/" + row["repository"] and item["source_head"] == row["expected_revision"]]
                   item["federation_context"] = [{"source_path": row["source_path"], "source_sha256": row["source_sha256"], "origin_run_id": row["origin_run_id"], "next_action": row["next_action"], "authority": "observation"} for row in matches]
+              for item in packet["work"]:
+                  item["historical_restoration_context"] = [
+                      {**row, "authority": "historical_observation", "engineering_complete": False}
+                      for row in candidates if item["repository"] == "Footloose9/" + row["repository"]
+                  ]
               engineering.write_text(json.dumps(packet, sort_keys=True, indent=2) + "\n")
           PY
       - name: Generate accounting receipts
