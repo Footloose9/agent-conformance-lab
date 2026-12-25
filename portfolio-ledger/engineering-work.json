@@ -36,8 +36,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "770db381e50baad664f8f8b718ff177d4da872353e9446e85aebab955d8b0b31",
-      "execution_binding": "47a9e062d39bc061362e238a81240fa3966951b4b927840253bcb080f33e11de",
+      "engineering_key": "f6f5d8fab15a61b4e484e24de5447f810f8610019a45d44fe83129de14640b8a",
+      "execution_binding": "03109cbcc78f7b0ba9d31f85ee6fa137fcfef5701f7008e313a0e32252d5ecbe",
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
@@ -47,9 +47,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "4ac0613dbd8647e582a36e9109ac5d134b47a7c6",
+      "source_head": "d37c58fc53119093f5bc1adcd7201a791dbacc78",
       "state": "source_discovery_required",
-      "work_key": "ec838ed19c91ebdcd786fe0cc780ee06fef795403d7efe22ba4af72c9def106e"
+      "work_key": "d8dfdbb1f400542361d4c84f4fb3ec675224d54f13c236b5f84d2e154e0f155c"
     },
     {
       "advisory_receipts": [
