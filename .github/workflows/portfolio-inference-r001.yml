@@ -61,6 +61,8 @@ jobs:
         run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
       - name: Generate result routes
         run: python tools/portfolio_routes.py portfolio-review-queue portfolio-review-results --output portfolio-receipts/routes.json
+      - name: Prepare advisory delivery envelopes
+        run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
