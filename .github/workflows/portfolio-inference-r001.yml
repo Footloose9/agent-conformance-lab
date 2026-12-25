@@ -13,7 +13,7 @@ on:
   repository_dispatch:
     types: [portfolio-state-change]
   workflow_run:
-    workflows: [Integration census, Portfolio app dispatch]
+    workflows: [Integration census, Portfolio app dispatch, Recover retained federation evidence]
     types: [completed]
   push:
     branches: ["main", "feat/portfolio-inference-provider-r001", "feat/portfolio-auto-dispatch-r001"]
@@ -122,6 +122,31 @@ jobs:
           receipts["execution"] = {"run_id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"], "head": os.environ["GITHUB_SHA"], "trigger_run_id": trigger.get("id"), "trigger_attempt": trigger.get("run_attempt"), "trigger_head": trigger.get("head_sha")}
           for name, value in (("work-receipts", receipts), ("work-reconciliation", reconcile(discovery, receipts))):
               Path("portfolio-receipts", name + ".json").write_text(json.dumps(value, sort_keys=True, indent=2))
+          PY
+      - name: Assimilate retained federation observations
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/evidence/source-engineering
+          mkdir -p portfolio-receipts
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          revision = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], text=True).strip()
+          paths = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", revision, "portfolio-ledger/federation-executions"], text=True).splitlines()
+          work = []
+          for path in sorted(paths):
+              if not path.endswith("/federation-reconciliation.json"):
+                  continue
+              raw = subprocess.check_output(["git", "show", revision + ":" + path])
+              data = json.loads(raw)
+              if data["schema"] != "portfolio-federation-reconciliation.v1":
+                  raise ValueError("Unknown federation schema")
+              for row in data["work"]:
+                  if row["engineering_complete"] or row["authority"] != "observation":
+                      raise ValueError("Unexpected federation authority")
+                  work.append({**row, "source_path": path, "source_sha256": __import__("hashlib").sha256(raw).hexdigest()})
+          Path("portfolio-receipts/federation-work-observations.json").write_text(json.dumps({"schema":"portfolio-federation-work-observations.v1","work":work}, indent=2, sort_keys=True) + "\n")
           PY
       - name: Generate accounting receipts
         if: always()
