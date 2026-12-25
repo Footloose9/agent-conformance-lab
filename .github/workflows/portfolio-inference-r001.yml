@@ -59,6 +59,8 @@ jobs:
           done
       - name: Generate accounting receipts
         run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
+      - name: Generate result routes
+        run: python tools/portfolio_routes.py portfolio-review-queue portfolio-review-results --output portfolio-receipts/routes.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
