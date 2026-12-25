@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The canonical diff is still sensitive to inherited Git settings. GIT_DIFF_OPTS is not covered by rev-parse --local-env-vars and can override the explicit --unified=3. A zero-context setting can make an authorized interior edit fail at the final git apply --index. Strip GIT_DIFF_OPTS from the materializer's Git environment and add a unittest that sets it after constructing the proposal; the existing diff.context test does not cover this override.",
+    "The filter check confuses Git's attribute-state markers with literal filter names. git check-attr -z reports an absent filter attribute as 'unspecified', so an unused driver named 'unspecified' causes ordinary paths to be rejected. The same ambiguity exists for 'set' and 'unset'. Handle these names explicitly and test that an unused driver is not mistaken for a selected one.",
+    "The unchanged verify/publish workflow still cannot substantiate its regression claim. Candidate-controlled tests run in the same job that produces the verification artifacts, and the publisher records regression_job_success for an unre\u00adbased candidate without independent evidence of what ran. Reconstructing the reviewed tree verifies candidate identity, not test execution. Keep this result advisory until a trusted harness records the required checks against the exact candidate revision and integration baseline."
+  ],
+  "proposal_sha256": "8d2c71b7e05954d7551022ddc73ba6a747e5cd0d86c602aed5b31fe86b1d649c",
+  "base": "c265de811feb9a49339efa53ef118fd09bb939d1",
+  "response_id": "resp_0f96f06fbee777f8016b2e44ce074487d29f4c74080fa639c5",
+  "usage": {
+    "input_tokens": 11584,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 11501
+    },
+    "output_tokens": 2676,
+    "output_tokens_details": {
+      "reasoning_tokens": 2389
+    },
+    "total_tokens": 14260
+  }
+}
