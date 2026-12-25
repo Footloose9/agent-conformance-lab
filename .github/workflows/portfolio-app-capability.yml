@@ -56,6 +56,25 @@ jobs:
           done
           cat destination-delivery.txt
           ! grep -q rejected destination-delivery.txt
+      - name: Reconcile observed destination executions
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          touch destination-outcomes.jsonl
+          if [ ! -s dispatch-receipts.jsonl ]; then exit 0; fi
+          while IFS= read -r receipt; do
+            repo=$(jq -r .repository <<< "$receipt")
+            workflow=$(jq -r .workflow_id <<< "$receipt")
+            revision=$(jq -r .expected_revision <<< "$receipt")
+            before=$(jq -r .previous_run_id <<< "$receipt")
+            runs=$(gh api "repos/Footloose9/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&head_sha=$revision&per_page=100")
+            jq -cn --argjson receipt "$receipt" --argjson runs "$runs" --arg before "$before" '
+              ($runs.workflow_runs | map(select(.id > ($before|tonumber))) | map({id,head_sha,status,conclusion,html_url})) as $observations |
+              $receipt + {schema:"portfolio-destination-observation.v1",observations:$observations,causal_binding:"not_established",execution_verified:false}
+            ' >> destination-outcomes.jsonl
+          done < dispatch-receipts.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,4 +83,5 @@ jobs:
             installation-scope.jsonl
             destination-delivery.txt
             dispatch-receipts.jsonl
+            destination-outcomes.jsonl
           if-no-files-found: error
