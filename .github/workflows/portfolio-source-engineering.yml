@@ -29,7 +29,7 @@ on:
   repository_dispatch:
     types: [portfolio-engineering-recovery]
   workflow_run:
-    workflows: [Portfolio inference R001]
+    workflows: [Portfolio inference R001, Portfolio app dispatch]
     types: [completed]
 concurrency:
   group: portfolio-source-engineering-${{ github.run_id }}
@@ -38,7 +38,7 @@ permissions:
   contents: read
 jobs:
   retained-native-publication:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Portfolio inference R001' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
