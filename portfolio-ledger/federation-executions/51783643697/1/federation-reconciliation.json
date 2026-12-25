@@ -1,0 +1,116 @@
+{
+  "schema": "portfolio-federation-reconciliation.v1",
+  "work": [
+    {
+      "authority": "observation",
+      "causal_binding": "not_established",
+      "engineering_complete": false,
+      "execution_verified": false,
+      "expected_revision": "fd99b2a1e90b300c460b031c4eb4d15511128ba9",
+      "next_action": "reconcile_engineering_work",
+      "observations": [
+        {
+          "conclusion": null,
+          "head_sha": "fd99b2a1e90b300c460b031c4eb4d15511128ba9",
+          "html_url": "https://github.com/Footloose9/acpx/actions/runs/51783700434",
+          "id": 51783700434,
+          "profile_success_observed": true,
+          "status": "queued"
+        }
+      ],
+      "origin_run_id": "51783643697",
+      "previous_run_id": "51781541613",
+      "repository": "acpx",
+      "schema": "portfolio-dispatch-receipt.v1",
+      "state": "accepted",
+      "workflow_id": "461631856"
+    },
+    {
+      "authority": "observation",
+      "causal_binding": "not_established",
+      "engineering_complete": false,
+      "execution_verified": false,
+      "expected_revision": "077d1d34f248cc896da4022b7fb228c6a6ba36db",
+      "next_action": "reconcile_engineering_work",
+      "observations": [
+        {
+          "conclusion": null,
+          "head_sha": "077d1d34f248cc896da4022b7fb228c6a6ba36db",
+          "html_url": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51783705263",
+          "id": 51783705263,
+          "profile_success_observed": true,
+          "status": "queued"
+        }
+      ],
+      "origin_run_id": "51783643697",
+      "previous_run_id": "51781545494",
+      "repository": "hyperfabric-evolution",
+      "schema": "portfolio-dispatch-receipt.v1",
+      "state": "accepted",
+      "workflow_id": "461636214"
+    },
+    {
+      "authority": "observation",
+      "causal_binding": "not_established",
+      "engineering_complete": false,
+      "execution_verified": false,
+      "expected_revision": "23491e1d11a6ab600610f8cd8922419de06eec05",
+      "next_action": "reconcile_engineering_work",
+      "observations": [
+        {
+          "conclusion": null,
+          "head_sha": "23491e1d11a6ab600610f8cd8922419de06eec05",
+          "html_url": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/51783709386",
+          "id": 51783709386,
+          "profile_success_observed": true,
+          "status": "queued"
+        }
+      ],
+      "origin_run_id": "51783643697",
+      "previous_run_id": "51781548910",
+      "repository": "pro-se-legal-assistant",
+      "schema": "portfolio-dispatch-receipt.v1",
+      "state": "accepted",
+      "workflow_id": "461631899"
+    },
+    {
+      "authority": "observation",
+      "causal_binding": "not_established",
+      "engineering_complete": false,
+      "execution_verified": false,
+      "expected_revision": "a3b5fe6d22ae46c1c17ab0dff35f3b5b7f4a42aa",
+      "next_action": "reconcile_engineering_work",
+      "observations": [
+        {
+          "conclusion": null,
+          "head_sha": "a3b5fe6d22ae46c1c17ab0dff35f3b5b7f4a42aa",
+          "html_url": "https://github.com/Footloose9/scientia-universalis/actions/runs/51783713498",
+          "id": 51783713498,
+          "profile_success_observed": true,
+          "status": "queued"
+        }
+      ],
+      "origin_run_id": "51783643697",
+      "previous_run_id": "51781552615",
+      "repository": "scientia-universalis",
+      "schema": "portfolio-dispatch-receipt.v1",
+      "state": "accepted",
+      "workflow_id": "461631938"
+    },
+    {
+      "authority": "observation",
+      "causal_binding": "not_established",
+      "engineering_complete": false,
+      "execution_verified": false,
+      "expected_revision": "b942090529ed832d24c0c292c2344a24f75de3d0",
+      "next_action": "observe_destination",
+      "observations": [],
+      "origin_run_id": "51783643697",
+      "previous_run_id": "51781556319",
+      "repository": "clawmas-repository-archaeologist",
+      "schema": "portfolio-dispatch-receipt.v1",
+      "state": "accepted",
+      "workflow_id": "461631857"
+    }
+  ]
+}
