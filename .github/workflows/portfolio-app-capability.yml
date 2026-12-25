@@ -99,7 +99,7 @@ jobs:
               cp "$file" "$root/$path/$file"
             fi
           done
-          git -C "$root" add -- "$path"
+          git -C "$root" add -f -- "$path"
           if ! git -C "$root" diff --cached --quiet; then
             git -C "$root" commit -m "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
             git -C "$root" push origin HEAD:refs/heads/evidence/source-engineering
