@@ -11,7 +11,7 @@ on:
         type: string
         required: false
   push:
-    branches: ["feat/portfolio-inference-provider-r001"]
+    branches: ["main", "feat/portfolio-inference-provider-r001"]
     paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
 permissions:
   contents: write
@@ -70,7 +70,7 @@ jobs:
       - name: Prepare advisory delivery envelopes
         run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
       - name: Persist completed public review evidence
-        if: github.ref == 'refs/heads/feat/portfolio-inference-provider-r001'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001'
         run: |
           set -euo pipefail
           mkdir -p portfolio-ledger/results
@@ -80,10 +80,11 @@ jobs:
             if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
           done
           cp portfolio-receipts/*.json portfolio-ledger/
+          git add -f -- portfolio-review-queue/*.json
           git add -f -- portfolio-ledger/results/*.json portfolio-ledger/ledger.json portfolio-ledger/routes.json portfolio-ledger/delivery.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
-            git push origin HEAD:refs/heads/feat/portfolio-inference-provider-r001
+            git push origin "HEAD:${GITHUB_REF}"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
