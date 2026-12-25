@@ -98,12 +98,16 @@ def main():
             if raw.get("schema") != "portfolio-ecosystem-review-work.v1":
                 continue
             record = load_retained(ecosystem, record_path.stem)
-            if record["repository"].lower() != os.environ.get("GITHUB_REPOSITORY", "").lower() or record["target_revision"] != base:
+            if record["repository"].lower() != os.environ.get("GITHUB_REPOSITORY", "").lower():
                 continue
+            # Historical discoveries remain research evidence, not current patch authority.
+            historical = record["target_revision"] != base
             comparison = load_retained(ecosystem, record["comparison_digest"])
-            if not comparison.get("commits_complete") or comparison["base"] != base or comparison["revision"] != record["source_revision"]:
+            if not comparison.get("commits_complete") or comparison["base"] != record["target_revision"] or comparison["revision"] != record["source_revision"]:
                 raise ValueError("ecosystem evidence binding mismatch")
-            task["ecosystem_review"] = {"work":record,"comparison":comparison}
+            task["ecosystem_review"] = {"work":record,"comparison":comparison,"current_destination":base,"historical_comparison":historical}
+            if historical:
+                task["objective"] += " Reassess historical external evidence against current destination source; do not assume historical divergence remains novel."
             try:
                 task["ecosystem_review"]["source_inventory"] = external_source(record, comparison)
             except (OSError, subprocess.CalledProcessError, ValueError) as exc:
