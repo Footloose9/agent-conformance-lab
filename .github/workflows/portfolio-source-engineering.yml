@@ -12,14 +12,13 @@ on:
       recover_run:
         description: Prior native engineering run to recover
         required: false
-        default: '51755883279'
   repository_dispatch:
     types: [portfolio-engineering-recovery]
   workflow_run:
     workflows: [Portfolio inference R001]
     types: [completed]
 concurrency:
-  group: portfolio-source-engineering
+  group: portfolio-source-engineering-${{ github.sha }}-${{ github.event.client_payload.run_id || github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: false
 permissions:
   contents: read
