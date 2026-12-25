@@ -63,6 +63,20 @@ def qualify(root):
                             result["regression_dispatch"]["work_digest"] = path.stem
                         else:
                             result["status"] = "patch_conflict"
+                dispatch = result.get("regression_dispatch")
+                if dispatch:
+                    from urllib.parse import quote
+                    try:
+                        ref = get(name + "/git/ref/heads/" + quote(dispatch["review_branch"], safe="/"))
+                        revision = ref["object"]["sha"]
+                        commit = get(name + "/git/commits/" + revision)
+                        if commit["tree"]["sha"] == dispatch["tree"] and [p["sha"] for p in commit["parents"]] == [head]:
+                            result["published_candidate_revision"] = revision
+                            result["status"] = "candidate_published"
+                        else:
+                            result["status"] = "review_branch_conflict"
+                    except Exception as exc:
+                        result["publication_observation_error"] = type(exc).__name__
                 if get(name + "/commits/" + meta["default_branch"])["sha"] != head:
                     result["status"] = "rediscover"
         except Exception as exc:
