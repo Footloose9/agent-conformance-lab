@@ -12,6 +12,7 @@ jobs:
         with:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          permission-actions: write
           owner: Footloose9
           repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
       - name: Inspect installation scope
