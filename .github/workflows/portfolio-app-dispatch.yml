@@ -1,5 +1,8 @@
 name: Portfolio app dispatch
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portfolio-app-dispatch.yml']
   workflow_dispatch:
     inputs:
       repository:
@@ -14,6 +17,7 @@ permissions:
   contents: read
 jobs:
   dispatch:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Deliver source event
@@ -34,3 +38,26 @@ jobs:
             REVISION="$actual"
           fi
           printf 'Source revision reconciled: %s %s\n' "$SOURCE" "$REVISION"
+  activate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: '5872933'
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: Footloose9
+          repositories: agent-conformance-lab
+          permission-actions: write
+      - name: Activate current destination revisions through incumbent receiver
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          for source in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
+            revision=$(git ls-remote "https://github.com/Footloose9/$source.git" refs/heads/main | cut -f1)
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+            jq -n --arg source "$source" --arg revision "$revision" '{ref:"main",inputs:{repository:$source,revision:$revision}}' |
+              gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
+          done
