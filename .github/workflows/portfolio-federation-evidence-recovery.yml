@@ -48,6 +48,7 @@ jobs:
       - name: Publish recovered evidence to incumbent ledger
         run: |
           set -euo pipefail
+          cp tools/portfolio_work_reconciliation.py "$RUNNER_TEMP/portfolio_work_reconciliation.py"
           git fetch origin refs/heads/evidence/source-engineering
           git checkout --detach FETCH_HEAD
           git config user.name 'github-actions[bot]'
@@ -58,6 +59,29 @@ jobs:
             target="$path/$(basename "$f")"
             if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
           done
+          export EVIDENCE_PATH="$path"
+          PYTHONPATH="$RUNNER_TEMP" python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from portfolio_work_reconciliation import federation_observations
+          p = Path(os.environ["EVIDENCE_PATH"])
+          def rows(name):
+              return [json.loads(line) for line in (p / name).read_text().splitlines() if line.strip()]
+          completion = p / "destination-job-reconciliation.json"
+          if completion.exists():
+              evidence = json.loads(completion.read_text())
+              blob = subprocess.check_output(["git", "hash-object", str(p / "destination-outcomes.jsonl")], text=True).strip()
+              if evidence["source_observation_blob"] != blob or evidence["origin_attempt"] != 1:
+                  raise ValueError("Completion evidence source mismatch")
+              result = federation_observations(rows("dispatch-receipts.jsonl"), rows("destination-outcomes.jsonl"), evidence)
+              assert len(result["work"]) == 5
+              assert all(not row["engineering_complete"] for row in result["work"])
+              target = p / "federation-reconciliation.json"
+              data = json.dumps(result, indent=2, sort_keys=True) + "\n"
+              if target.exists() and target.read_text() != data:
+                  raise ValueError("Conflicting reconciliation; preserve existing record")
+              target.write_text(data)
+          PY
           git add -f -- "$path"
           if ! git diff --cached --quiet; then
             git commit -m 'Recover exact federation evidence from run 51783643697 attempt 1'
