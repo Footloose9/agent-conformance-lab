@@ -51,7 +51,21 @@ def plan(discovery, queue, results):
                      "advisory_receipts": [receipts[m] for m in matches],
                      "result_scope": "issue-content-only",
                      "execution_binding": hashlib.sha256(json.dumps([work["work_key"], digest], separators=(",", ":")).encode()).hexdigest()})
-    return {"schema": "portfolio-dispatch-plan.v1", "work": rows}
+    engineering = []
+    for row in rows:
+        if row["state"] not in ("reuse_advisory", "review_proposed"):
+            continue
+        binding = {"repository": row["repository"], "source_head": row["source_head"],
+                   "work_key": row["work_key"], "issue": row["issue"],
+                   "issue_body_sha256": row["issue_body_sha256"],
+                   "execution_binding": row["execution_binding"]}
+        engineering.append({**binding,
+            "schema": "portfolio-engineering-work.v1",
+            "engineering_key": hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest(),
+            "advisory_receipts": row["advisory_receipts"],
+            "required_verification": ["exact_destination_revision", "independent_review", "destination_native_ci"],
+            "state": "source_discovery_required", "engineering_complete": False})
+    return {"schema": "portfolio-dispatch-plan.v1", "work": rows, "engineering_work": engineering}
 
 if __name__ == "__main__":
     import argparse
