@@ -772,12 +772,13 @@ jobs:
             revision=$(jq -r .revision intent.json)
             source=${repo#Footloose9/}
             case "$source" in acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;; *) exit 1 ;; esac
+            package=$(jq -r .package_revision intent.json)
             fulfilled=false
             while read -r csha cref; do
               [[ -n "$cref" ]] || continue
               git fetch origin "$cref"
-              if git show FETCH_HEAD:completion.json | jq -e --arg id "$id" '.dispatch.dispatch_id == $id and .execution.conclusion == "success" and .effects.publication_fulfilled == true and any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' >/dev/null; then fulfilled=true; break; fi
-            done < <(git ls-remote origin "refs/heads/evidence/dispatch-completion/$id/*")
+              if git show FETCH_HEAD:completion.json | jq -e --arg id "$id" --arg package "$package" --arg repo "$repo" --arg revision "$revision" '.dispatch.dispatch_id == $id and .dispatch.package_revision == $package and .dispatch.repository == $repo and .execution.head_sha == $revision and .execution.conclusion == "success" and .effects.publication_fulfilled == true and any(.jobs[]; .name == "native-engineering" and .conclusion == "success")' >/dev/null; then fulfilled=true; break; fi
+            done < <(git ls-remote origin "refs/heads/evidence/dispatch-completion/$id/*" "refs/heads/evidence/dispatch-observation/$id/*")
             if [[ "$fulfilled" == true ]]; then continue; fi
             actual=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
             if [[ "$actual" != "$revision" ]]; then
