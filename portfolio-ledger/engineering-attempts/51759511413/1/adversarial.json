@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The verify job runs candidate-controlled Python and treats its exit status and output as regression evidence. The candidate can also modify the tests being discovered. Publish reconstructs the reviewed Git tree, but that comparison proves which tree is being published, not that an independent regression suite ran against it. Use a trusted test harness and capture its result outside the candidate's execution boundary, bound to the exact base and tree.",
+    "Publish can apply the reviewed delta to a newer `main` without fresh adversarial review or regression verification for the resulting tree. Marking the receipt `rebased` does not prevent publication, and the PR body still describes the result as verified. Stop on a stale base or require fresh review and verification before publishing the rebased tree.",
+    "The quarantine isolates the preflight index and object store, but the final `git apply --index` still uses checkout attributes and configured conversion filters. The scope check permits nested `.gitattributes` changes, so a trusted Git configuration alone does not guarantee that materialization is free of filter execution or that the worktree agrees with the validated index. Enforce a filter-safe Git configuration and verify the worktree postcondition before reporting success."
+  ],
+  "proposal_sha256": "7222859e1c89a7be26ccf276f2863407d0bfb5a8a9c70c899c3d0726361663e0",
+  "base": "5d2e077eb5c837297a20cca94d68b672bcde225a",
+  "response_id": "resp_07a1dc9cf20a07b8016b2e37ef146c87d2ad51a59fe9d60ef2",
+  "usage": {
+    "input_tokens": 9445,
+    "input_tokens_details": {
+      "cache_write_tokens": 9377,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9377
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2207,
+    "output_tokens_details": {
+      "reasoning_tokens": 1939
+    },
+    "total_tokens": 11652
+  }
+}
