@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Exact-base validation does not account for Git replacement objects. `rev-parse HEAD` can return the requested commit ID while `read-tree` and `diff-tree` use a replacement commit's tree. The receipt can therefore bind the candidate to a base ID whose original tree was never validated. Disable replacement objects consistently in materialization and in the workflow commands that establish the base and tree.",
+    "The privileged publisher still applies the candidate to a worktree. `--no-ext-diff` and `--no-textconv` only constrain canonical diff generation; they do not disable checkout filters. Candidate-controlled attributes can select configured filters, and the final `write-tree` comparison does not validate the resulting worktree bytes. Keep privileged reconstruction index-only, or enforce a Git configuration and attribute policy that prevents candidate-selected filters.",
+    "The workflow records `regression_job_success=true` for unre\u00adbased candidates based on a job that runs candidate-writable tests and imports. Reconstructing the reviewed tree in the publisher verifies source identity, not which tests ran or whether they passed. Use a test harness and result capture outside candidate control, and bind the result to the exact base and tree.",
+    "The rebase path changes the base and tree after review and verification, but still creates a draft whose body describes the candidate as verified. The receipt correctly marks the prior regression result as nontransferable. Make the draft reflect that status and require fresh review and revision-bound verification before promotion."
+  ],
+  "proposal_sha256": "ee3a8f60a54ceb020a80cf05f872d35556d950253034b4ed16178e92180e5987",
+  "base": "e2cbfaef681356756bcb97dbf55726c024c2d159",
+  "response_id": "resp_0c898f36ea6ab5b0016b2e3bb2e2b087d2bf150d7329d0cfc3",
+  "usage": {
+    "input_tokens": 10547,
+    "input_tokens_details": {
+      "cache_write_tokens": 10464,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10464
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 3018,
+    "output_tokens_details": {
+      "reasoning_tokens": 2692
+    },
+    "total_tokens": 13565
+  }
+}
