@@ -4,7 +4,7 @@ import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
-from tools.integration_census import REPOS, get
+from tools.integration_census import REPOS, get, pages
 from tools.reconciliation_store import retain, load_retained
 from tools.upstream_assimilation import trial
 
@@ -27,6 +27,11 @@ def cycle(root):
         repo = "footloose9/" + name
         try:
             meta = get(name)
+            # Retain public fork identities as discovery observations, not merge authority.
+            for fork in pages(name + "/forks"):
+                if fork.get("private") or not fork.get("full_name") or not fork.get("id"):
+                    continue
+                retain(root, {"schema":"portfolio-ecosystem-discovery.v1","repository":repo,"relationship":"fork","external_repository":fork["full_name"],"external_repository_id":fork["id"],"default_branch":fork.get("default_branch"),"authority":"observation-only"})
             parent = meta.get("parent")
             if not parent or parent.get("private"):
                 continue
