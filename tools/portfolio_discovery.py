@@ -1,0 +1,36 @@
+"""Read-only discovery of explicitly selected public portfolio issues."""
+import hashlib
+import json
+from urllib.request import Request, urlopen
+from portfolio_request import PORTFOLIO
+
+def get(path):
+    req = Request("https://api.github.com/" + path, headers={"Accept": "application/vnd.github+json", "User-Agent": "portfolio-discovery"})
+    with urlopen(req, timeout=30) as response:
+        return json.load(response)
+
+def discover():
+    rows = []
+    for repo in sorted(PORTFOLIO):
+        meta = get("repos/" + repo)
+        if meta.get("private") is not False or meta.get("visibility") != "public":
+            raise ValueError("repository not public: " + repo)
+        head = get("repos/" + repo + "/commits/" + meta["default_branch"])["sha"]
+        page = 1
+        while True:
+            issues = get("repos/" + repo + "/issues?state=open&labels=federation-ready&per_page=100&page=" + str(page))
+            for issue in issues:
+                if "pull_request" in issue:
+                    continue
+                body = issue.get("body") or ""
+                identity = {"repository": repo, "issue": issue["number"], "source_head": head,
+                            "issue_body_sha256": hashlib.sha256(body.encode()).hexdigest()}
+                key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+                rows.append({**identity, "work_key": key, "title": issue["title"], "authority": "proposal"})
+            if len(issues) < 100:
+                break
+            page += 1
+    return {"schema": "portfolio-discovery.v1", "work": rows}
+
+if __name__ == "__main__":
+    print(json.dumps(discover(), indent=2, sort_keys=True))
