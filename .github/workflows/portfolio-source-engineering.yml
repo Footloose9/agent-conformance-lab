@@ -202,12 +202,10 @@ jobs:
           pr=$(gh pr list --head "$branch" --base main --state open --json number,headRefOid --jq ".[] | select(.headRefOid == \"$revision\") | .number")
           [[ "$pr" =~ ^[0-9]+$ ]]
           if [[ "$rebased" == true ]]; then
-            gh pr ready "$pr"
             echo "::notice::Rebased candidate published for fresh native review; prior verification is not transferable."
-            exit 0
           fi
           mkdir -p "$RUNNER_TEMP/receipt"
-          jq -n --arg base "$base" --arg tree "$tree" --arg revision "$revision" --arg branch "$branch" --arg pr "$pr" --arg run "$GITHUB_RUN_ID" --slurpfile proposal "$RUNNER_TEMP/proposal/source-proposal.json" --slurpfile review "$RUNNER_TEMP/review/adversarial.json" '{schema:"portfolio-source-execution.v1",base:$base,tree:$tree,revision:$revision,branch:$branch,pr:$pr,run:$run,proposal:$proposal[0],review:$review[0],regression_job_success:true}' > "$RUNNER_TEMP/receipt/$revision.json"
+          jq -n --arg base "$base" --arg tree "$tree" --arg revision "$revision" --arg branch "$branch" --arg pr "$pr" --arg run "$GITHUB_RUN_ID" --argjson rebased "$rebased" --slurpfile proposal "$RUNNER_TEMP/proposal/source-proposal.json" --slurpfile review "$RUNNER_TEMP/review/adversarial.json" '{schema:"portfolio-source-execution.v1",base:$base,tree:$tree,revision:$revision,branch:$branch,pr:$pr,run:$run,proposal:$proposal[0],review:$review[0],regression_job_success:($rebased|not),rebased:$rebased}' > "$RUNNER_TEMP/receipt/$revision.json"
           ledger_ref=refs/heads/evidence/source-engineering
           if git ls-remote --exit-code origin "$ledger_ref" >/dev/null; then
             git fetch origin "$ledger_ref"
