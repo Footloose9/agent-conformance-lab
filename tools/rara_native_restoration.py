@@ -30,7 +30,7 @@ def execute(source, packet, ledger, artifacts):
             with tempfile.TemporaryDirectory() as temp:
                 clone = Path(temp) / "repo"
                 commands = [
-                    ["git", "clone", "--no-tags", "https://github.com/Footloose9/" + repo + ".git", str(clone)],
+                    ["git", "clone", "--no-tags", "--single-branch", "https://github.com/Footloose9/" + repo + ".git", str(clone)],
                     ["git", "-C", str(clone), "checkout", "--detach", head],
                 ]
                 for command in commands:
@@ -39,6 +39,7 @@ def execute(source, packet, ledger, artifacts):
                 subprocess.run(["git", "-C", str(clone), "branch", "-f", "federated-baseline", head], check=True)
                 for row in data["candidates"]:
                     if row["repository"] == name and not row["branch"].startswith(("preservation/", "evidence/")) and (row.get("recovery_required") is True or not row["branch"].startswith(("engineering/source-", "rara/review-", "rara/upstream-"))):
+                        subprocess.run(["git", "-C", str(clone), "fetch", "--no-tags", "origin", row["candidate"]], check=True)
                         subprocess.run(["git", "-C", str(clone), "branch", "-f", "candidate-" + row["candidate"], row["candidate"]], check=True)
                 bundle = out / "bundle"
                 for script, args in [
