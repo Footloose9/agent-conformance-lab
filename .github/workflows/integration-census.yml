@@ -79,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           git init rara-core
-          git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 84b8831de90515f3aa2cfb16ca40a0428db04abc
+          git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 76741414d2cfa6023bc5b27d9ac3cb91e5557a37
           git -C rara-core checkout --detach FETCH_HEAD
           python3 tools/rara_federated_cycle.py rara-core restoration-candidates.json reconciliation-evidence
       - name: Retain reconciliation evidence
