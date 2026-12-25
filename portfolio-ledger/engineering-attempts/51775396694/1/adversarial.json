@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "findings": [
+    "Essential exact-base context is missing from the review packet. It omits the unchanged portion of `tools/portfolio_source_adversary.py`, which controls request serialization and receipt creation, and omits the promotion workflow cited as excluding rebased receipts. Supply those base blobs so the mocked request and receipt assertions, and the claimed promotion behavior, can be independently checked.",
+    "`review_source()` silently omits caller workflows that are missing or not regular blobs. The regression fixture includes only two of the four named callers and expects the request to succeed without reporting the omissions. Report caller coverage explicitly and fail closed when a caller needed to assess the proposal is unavailable.",
+    "The collector sends every Python blob under `tools/` and `src/` on every request, whether or not it is relevant to the proposal. This conflicts with the operating policy\u2019s requirement to start with relevant evidence and expand as needed. Select context from changed paths and their callers and dependencies, and make coverage explicit rather than imposing an arbitrary token cap.",
+    "Blob contents are decoded with `errors=\"replace\"`, so a valid Python file with a declared non-UTF-8 encoding can reach the reviewer as altered text without any warning. Decode Python source using its declared encoding, and report or preserve undecodable evidence rather than silently substituting characters."
+  ],
+  "proposal_sha256": "ba5b548e0344f955a08f210184802fcd53a3aa3de568810bc826f21ba2a560ab",
+  "base": "4b2c6f71124d1b43e5264c6d01785d7ca38f6628",
+  "response_id": "resp_025468813f4386b6016b2e50fdf36c87d2ac62f118adec4f3e",
+  "usage": {
+    "input_tokens": 11036,
+    "input_tokens_details": {
+      "cache_write_tokens": 10953,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10953
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 563,
+    "output_tokens_details": {
+      "reasoning_tokens": 270
+    },
+    "total_tokens": 11599
+  }
+}
