@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking evidence-integrity defect in the unchanged workflow: `verify` runs candidate-controlled tests in the same writable job that holds the materialization receipt and regression log. `publish` reconstructs the reviewed tree, which protects what gets published, but does not prove that trusted tests passed against that tree. The workflow nevertheless records `regression_job_success: true` for non-rebased publications. Keep the test harness and authoritative result outside the candidate's writable environment and bind the result to the exact base and tree.",
+    "Blocking stale-baseline defect in the unchanged workflow: when `main` moves, `publish` rebases the delta and emits a receipt for the new base and tree without fresh independent review or regression verification. The `rebased` flag and draft status disclose the change but do not enforce the promotion gate, and no downstream gate that rejects such receipts was supplied. Stop publication when the baseline changes, or require fresh review and tests for the rebased candidate before it becomes eligible for promotion.",
+    "Exact-base preflight does not disable Git replacement refs. `rev-parse HEAD` can still report the declared commit ID while `read-tree` and `diff` interpret that ID through a local replacement ref. The final readback therefore does not establish that the proposal was authorized against the tree actually recorded by the declared commit. Disable replacement objects consistently for materialization or reject checkouts that contain replacement refs."
+  ],
+  "proposal_sha256": "be15982aaf0a9a73cc3f375214112c028edb17dfbe3a38076605be7b1b74c223",
+  "base": "4ec5684b1ec0c4bc3115302f0d72b86464382dac",
+  "response_id": "resp_002691b8a2df1e52016b2e39c5ad4487d297624c19e1984b59",
+  "usage": {
+    "input_tokens": 10571,
+    "input_tokens_details": {
+      "cache_write_tokens": 10488,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 10488
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1977,
+    "output_tokens_details": {
+      "reasoning_tokens": 1664
+    },
+    "total_tokens": 12548
+  }
+}
