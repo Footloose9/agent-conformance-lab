@@ -9,6 +9,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import portfolio_dispatch_plan as d
 
 class DispatchTests(unittest.TestCase):
+    def test_obligation_stable_across_revisions_but_execution_changes(self):
+        body = "Regression investigation"
+        digest = hashlib.sha256(body.encode()).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            q = Path(tmp)/"queue"; q.mkdir()
+            r = Path(tmp)/"results"; r.mkdir()
+            rows = []
+            for repo, head in [("Footloose9/acpx", "a"*40), ("footloose9/acpx", "b"*40)]:
+                work = {"repository":repo, "issue":1, "source_head":head, "issue_body_sha256":digest}
+                work["work_key"] = hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
+                with patch.object(d, "get", side_effect=[{"default_branch":"main"}, {"sha":head}, {"state":"open","body":body}]):
+                    rows.append(d.plan({"work":[work]}, q, r)["engineering_work"][0])
+            self.assertEqual(rows[0]["obligation_key"], rows[1]["obligation_key"])
+            self.assertNotEqual(rows[0]["engineering_key"], rows[1]["engineering_key"])
+            self.assertNotEqual(rows[0]["obligation_key"], d.obligation_key("footloose9/acpx", 2, digest))
+            self.assertNotEqual(rows[0]["obligation_key"], d.obligation_key("footloose9/acpx", 1, "0"*64))
+            self.assertFalse(rows[1]["engineering_complete"])
+
     def test_reuse_and_changed_evidence(self):
         repo = "footloose9/acpx"
         body = "Regression investigation"
