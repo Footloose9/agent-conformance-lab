@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The destination write is broader than the authorization check. Scope and mode checks approve the final tree, but `prepare(scratch / \"authorized-index\")` reruns the entire patch against the destination object store. `git apply --cached` can write intermediate blobs that are absent from the approved tree, and the tree-ID comparison runs only after those writes. Promote only the objects needed by the approved tree from quarantine, and extend the accepted-case test to check the destination object inventory.",
+    "The materializer can report success in a sparse checkout without writing every changed file to the worktree. `read-tree -m -u` honors sparse checkout, while the final `write-tree` check verifies only the index. Reject sparse checkouts before materialization or verify that every changed path was materialized. The full-checkout fixture does not cover this case.",
+    "The existing verification workflow runs `unittest discover` against candidate-controlled tests and uses the resulting job success as regression evidence. Publisher reconstruction independently checks tree identity, not test integrity. This patch does not introduce that gap, but the workflow still does not meet the supplied policy's requirement to keep trusted verification outside candidate-controlled execution."
+  ],
+  "proposal_sha256": "0b7dbc9452c6dcb9b291260b902f3a824ed6230076cf25d0682e20b4da380efa",
+  "base": "fb4321c702808c3a3e133b457458bef0e613abee",
+  "response_id": "resp_06f9f5d37f21a503016b2e5734062487d188e70702a6ac95b7",
+  "usage": {
+    "input_tokens": 11289,
+    "input_tokens_details": {
+      "cache_write_tokens": 11206,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11206
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1233,
+    "output_tokens_details": {
+      "reasoning_tokens": 967
+    },
+    "total_tokens": 12522
+  }
+}
