@@ -75,6 +75,11 @@ def open_review(root, key):
     base_ref = meta["default_branch"]
     head_ref = receipt["ref"].removeprefix("refs/heads/")
     base = json.loads(gh("api", "repos/"+repo+"/commits/"+base_ref))["sha"]
+    # A merged candidate must never be reopened merely because main advanced.
+    history = json.loads(gh("pr","list","--repo",repo,"--head",head_ref,"--base",base_ref,"--state","merged","--json","number,headRefOid,mergeCommit,url,isCrossRepository"))
+    for row in history:
+        if not row["isCrossRepository"] and row["headRefOid"] == receipt["revision"] and row.get("mergeCommit"):
+            return retain(root, {"schema":"portfolio-upstream-review-receipt.v1","publication":key,"status":"merged_observed","repository":repo,"review":row,"engineering_complete":False})
     head = json.loads(gh("api", "repos/"+repo+"/git/ref/heads/"+head_ref))["object"]["sha"]
     if base != receipt["base"] or head != receipt["revision"]:
         return retain(root, {"schema":"portfolio-upstream-review-receipt.v1","publication":key,"status":"rediscovery_required","observed_base":base,"observed_head":head})
@@ -99,6 +104,8 @@ def consume(root):
         except Exception as exc:
             retain(root,{"schema":"portfolio-upstream-publication.v1","work":key,"status":"failed","error_type":type(exc).__name__})
 
+    # A retained review receipt is not proof that the PR is still open.
+    # Reconcile each published candidate against its current native state.
     for p in list(Path(root).glob("*.json")):
         v = load_retained(root,p.stem)
         if v.get("schema") == "portfolio-upstream-publication.v1" and v.get("status") == "published" and v["repository"] == os.environ.get("RARA_PUBLICATION_REPOSITORY","").lower():
