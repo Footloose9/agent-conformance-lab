@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 from tools.integration_lifecycle import project
+from tools.public_integrity_observer import project_with_observation
 
 def reconcile(census):
     work=[]
@@ -20,7 +21,10 @@ def reconcile(census):
                 action="observe_pending_checks"
             elif any(r["conclusion"]!="success" for r in runs):
                 action="reconcile_check_outcomes"
-            work.append({"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
+            integrity=pr.get("public_integrity",{"outcome":"observation_unavailable"})
+            if integrity.get("schema")=="public-integrity-observation-v1":
+                state=project_with_observation(pr["integrity_spec"],[],integrity)
+            work.append({"public_integrity":integrity,"repository":name,"pull_request":pr["number"],"head":pr["head"],"base":pr["base"],"draft":pr["draft"],"lifecycle":state,"action":action,"observed_runs":runs,"authority":"advisory"})
     return {"schema":"integration-work-v1","census_complete":census["complete"],"work":work,"merge_authorized":False}
 
 if __name__=="__main__":
