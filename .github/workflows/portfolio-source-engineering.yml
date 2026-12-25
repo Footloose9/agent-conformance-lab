@@ -42,8 +42,28 @@ jobs:
         with:
           name: source-proposal
           path: source-proposal.json
-  verify:
+  adversarial:
     needs: infer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-proposal
+          path: ${{ runner.temp }}/proposal
+      - run: python3 tools/portfolio_source_adversary.py "$RUNNER_TEMP/proposal/source-proposal.json" "$RUNNER_TEMP/adversarial.json"
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adversarial-review
+          path: ${{ runner.temp }}/adversarial.json
+  verify:
+    needs: adversarial
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
