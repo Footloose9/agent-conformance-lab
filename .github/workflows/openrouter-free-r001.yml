@@ -1,0 +1,55 @@
+name: OpenRouter free qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/openrouter-free-r001]
+    paths: [".github/workflows/openrouter-free-r001.yml"]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Discover and test free inference
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, decimal
+          from pathlib import Path
+          key = os.environ["OPENROUTER_API_KEY"]
+          if not key:
+              raise SystemExit("OPENROUTER_API_KEY unavailable")
+          base = "https://openrouter.ai/api/v1/"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def request(path, body=None):
+              req = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(), headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
+              with opener.open(req, timeout=120) as response:
+                  return json.load(response)
+          def zero(row):
+              p = row.get("pricing", {})
+              return all(k in p and decimal.Decimal(str(p[k])) == 0 for k in ("prompt","completion")) and all(decimal.Decimal(str(v)) == 0 for v in p.values() if v is not None)
+          models = [m for m in request("models")["data"] if (m["id"].endswith(":free") or m["id"] == "openrouter/free") and zero(m)]
+          Path("free-models.json").write_text(json.dumps([{"id":m["id"],"pricing":m["pricing"],"architecture":m.get("architecture"),"context_length":m.get("context_length"),"supported_parameters":m.get("supported_parameters")} for m in models], indent=2))
+          if not any(m["id"] == "openrouter/free" for m in models):
+              raise SystemExit("Free router not verified in catalog")
+          r = request("chat/completions", {"model":"openrouter/free","messages":[{"role":"user","content":"Return the integer result of 17 + 25, with no explanation."}],"max_tokens":256})
+          usage = r.get("usage", {})
+          receipt = {"model":r.get("model"),"id":r.get("id"),"usage":usage,"answer":r["choices"][0]["message"]["content"]}
+          Path("free-receipt.json").write_text(json.dumps(receipt, indent=2))
+          print(json.dumps({"catalog_count":len(models),"model":receipt["model"],"usage":usage,"answer":receipt["answer"]}))
+          if str(receipt["answer"]).strip() != "42":
+              raise SystemExit("Unexpected answer")
+          if usage.get("cost") is not None and decimal.Decimal(str(usage["cost"])) != 0:
+              raise SystemExit("Unexpected nonzero cost")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openrouter-free-evidence
+          path: |
+            free-models.json
+            free-receipt.json
