@@ -1,0 +1,70 @@
+{
+  "schema": "portfolio-work-reconciliation.v1",
+  "work": [
+    {
+      "authority": "proposal",
+      "issue": 62,
+      "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
+      "repository": "footloose9/agent-conformance-lab",
+      "result_digests": [
+        "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
+      ],
+      "source_head": "bb8c49dbc406061271858bf1f0afbb2a6b983805",
+      "state": "receipt_present",
+      "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
+      "work_key": "7431461e089cfaf72725e134ea6da000b73e1e9b4de460447f1621defa694c2f"
+    },
+    {
+      "authority": "proposal",
+      "issue": 12,
+      "issue_body_sha256": "b1bacb6d885d306553cf4452f082be7abdfa5c1957ada01440926524aa43de1c",
+      "repository": "footloose9/clawmas-repository-archaeologist",
+      "result_digests": [
+        "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
+      ],
+      "source_head": "8cb12990d5864067d57bfcc5019839a881c226fc",
+      "state": "receipt_present",
+      "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
+      "work_key": "c1fbd1427c70518836cd8b43fa2e157a696a2f64f56b42578bdeee3919b26adc"
+    },
+    {
+      "authority": "proposal",
+      "issue": 144,
+      "issue_body_sha256": "ae291bd80415d889bff704f419c229b5ed5ad6cf70417e84e054ab14b8e6ecef",
+      "repository": "footloose9/hyperfabric-evolution",
+      "result_digests": [
+        "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
+      ],
+      "source_head": "451a95617e99b53d4646dfef8930c9ecdeb8161d",
+      "state": "receipt_present",
+      "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
+      "work_key": "0b9f11899c7847e64fb0492ba155bc143c24408aa076754ab4c781aa5f3d3804"
+    },
+    {
+      "authority": "proposal",
+      "issue": 5,
+      "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
+      "repository": "footloose9/pro-se-legal-assistant",
+      "result_digests": [
+        "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
+      ],
+      "source_head": "c169ddc0c96b09df75e7c4cfe1c1b146453d597e",
+      "state": "receipt_present",
+      "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
+      "work_key": "5b9c05a5f77f40366e1ed22a75dfd0281cff592114831376b14301960f995801"
+    },
+    {
+      "authority": "proposal",
+      "issue": 1,
+      "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
+      "repository": "footloose9/scientia-universalis",
+      "result_digests": [
+        "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
+      ],
+      "source_head": "f6088cecb73baf9012318ca01b3fd87db242264a",
+      "state": "receipt_present",
+      "title": "Adopt the agnostic evidence-led open-source conformance declaration",
+      "work_key": "5bb31cf9dab0467d6c9be2a61496c4e4f1824d7f2aeaa38856a784db08cf85ba"
+    }
+  ]
+}
