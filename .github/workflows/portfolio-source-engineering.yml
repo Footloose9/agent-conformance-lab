@@ -24,10 +24,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Recover retained engineering attempts
+        run: |
+          mkdir -p "$RUNNER_TEMP/recovery"
+          if git ls-remote --exit-code origin refs/heads/evidence/source-engineering >/dev/null; then
+            git fetch origin refs/heads/evidence/source-engineering
+            if git cat-file -e FETCH_HEAD:portfolio-ledger/engineering-attempts; then
+              git archive FETCH_HEAD portfolio-ledger/engineering-attempts | tar -x -C "$RUNNER_TEMP/recovery"
+            fi
+          fi
       - name: Check unchanged engineering inputs
         id: work
         run: |
-          key=$(git ls-files -s tools tests src docs .github/workflows | sha256sum | cut -d' ' -f1)
+          key=$({ git ls-files -s tools tests src docs .github/workflows; find "$RUNNER_TEMP/recovery" -type f -print0 | sort -z | xargs -0 -r sha256sum; } | sha256sum | cut -d' ' -f1)
           echo "key=$key" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: prior
@@ -37,6 +46,7 @@ jobs:
       - if: steps.prior.outputs.cache-hit != 'true'
         run: python3 tools/portfolio_source_inference.py
         env:
+          RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
       - uses: actions/upload-artifact@v4
