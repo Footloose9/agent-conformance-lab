@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The temporary index does not isolate Git object writes. `git apply --cached` can store proposal blobs in the real repository before the path and mode checks run. A rejected proposal can therefore leave persistent data behind even when the worktree and index are unchanged. Use an isolated object store for preflight, or explicitly document and bound these writes.",
+    "The final apply is not failure-atomic. A filesystem error while `git apply --index` writes files can leave a partially modified worktree, and a failed post-apply HEAD or tree check raises only after mutation. The single-writer requirement addresses races, not write failures. Define the checkout as unusable after any failure in the final apply phase, enforce disposal in callers, and test that failure path.",
+    "The workflow still treats success from candidate-controlled unittest discovery as regression evidence. Reconstructing the reviewed tree in the publish job verifies what is published, not which tests actually ran or whether their results are trustworthy. This is a pre-existing gap noted by the new documentation, but the workflow still records `regression_job_success: true` for an unre\u00adbased candidate without independent evidence bound to the base and tree."
+  ],
+  "proposal_sha256": "96b3ecceb67d0571c3ee823b1c0b46093849113884f5c7f7b66c5b683f2b8e87",
+  "base": "5bd2e84fd385fd18071b484c2ad63b4be5b65c46",
+  "response_id": "resp_07e77ee338d0f4dc016b2e2fc489c887d18ee7c27c895f7863",
+  "usage": {
+    "input_tokens": 8868,
+    "input_tokens_details": {
+      "cache_write_tokens": 8800,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 8800
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1067,
+    "output_tokens_details": {
+      "reasoning_tokens": 801
+    },
+    "total_tokens": 9935
+  }
+}
