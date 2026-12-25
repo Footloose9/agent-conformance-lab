@@ -1,0 +1,12 @@
+{
+  "task": "architectural_reasoning",
+  "approved_for_external_inference": false,
+  "evidence": [
+    {
+      "repository": "footloose9/agent-conformance-lab",
+      "issue": 136,
+      "public_issue_excerpt": "PR #136 head 78192bb3d09eb389b58fccba53e54a907014d709 implements upstream assimilation, durable trial recovery and two-parent publication. Review public source at this revision: tools/upstream_assimilation.py, tools/upstream_cycle.py, tools/upstream_publication.py, .github/workflows/integration-census.yml. Develop concrete regression cases and implementation recommendations for destination PR creation, stale baseline races, interrupted publication, exact parent/tree verification, native CI promotion and conflict remediation. Distinguish evidence from assumptions; do not claim to have fetched files unless actually available."
+    }
+  ],
+  "question": "Design a source-bound regression plan; distinguish observed facts from unverified claims."
+}
