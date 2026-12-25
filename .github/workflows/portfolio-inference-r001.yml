@@ -39,9 +39,9 @@ jobs:
         run: |
           git init rara-client
           git -C rara-client remote add origin https://github.com/Footloose9/clawmas-repository-archaeologist.git
-          git -C rara-client fetch --depth 1 origin 2dd4e69fe4ff3c0455b609c44f2c582745d4bb14
+          git -C rara-client fetch --depth 1 origin ecb93ff7f96c608f64c1dcc8a467637fb20b832b
           git -C rara-client checkout --detach FETCH_HEAD
-          test "$(git -C rara-client rev-parse HEAD)" = 2dd4e69fe4ff3c0455b609c44f2c582745d4bb14
+          test "$(git -C rara-client rev-parse HEAD)" = ecb93ff7f96c608f64c1dcc8a467637fb20b832b
       - uses: actions/cache@v4
         with:
           path: portfolio-review-results
