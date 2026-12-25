@@ -1,0 +1,62 @@
+name: Federated MCP workload R002
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  federated-mcp-r002:
+    runs-on: ubuntu-24.04
+    env:
+      SCIENTIA_REVISION: 192786ee033079eb567ff8035ffda3b4ae3c0ab6
+      SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
+      MCP_WHEEL_SHA256: 172d0b4eca9ec477363d66482792d4f94fffed40d63983403bf4ed9d179f0681
+    steps:
+      - name: Check out Agent Conformance Lab
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch exact Scientia challenge revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init scientia-source
+          git -C scientia-source remote add origin "$SCIENTIA_REPOSITORY"
+          git -C scientia-source fetch --depth 1 origin "$SCIENTIA_REVISION"
+          git -C scientia-source checkout --detach "$SCIENTIA_REVISION"
+          test "$(git -C scientia-source rev-parse HEAD)" = "$SCIENTIA_REVISION"
+          test -f scientia-source/challenges/federated-structural-r001.json
+
+      - name: Install pinned official MCP SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip download --no-deps --only-binary=:all: "mcp==2.4.1" --dest /tmp/mcp-wheel
+          MCP_WHEEL="$(find /tmp/mcp-wheel -maxdepth 1 -name 'mcp-2.4.1-*.whl' -print -quit)"
+          test -n "$MCP_WHEEL"
+          echo "$MCP_WHEEL_SHA256  $MCP_WHEEL" | sha256sum --check --status
+          python -m pip install "$MCP_WHEEL"
+          python -c "import importlib.metadata; assert importlib.metadata.version('mcp') == '2.4.1'"
+
+      - name: Run MCP SDK federated workload
+        run: |
+          python tools/run_mcp_sdk_federated_r002.py             --challenge scientia-source/challenges/federated-structural-r001.json             --scientia-revision "$SCIENTIA_REVISION"             --output artifacts/federated-mcp-r002
+
+      - name: Validate typed result and normalized trace
+        run: |
+          python tools/validate_run_result.py artifacts/federated-mcp-r002/run-result.json
+          python tools/validate_trace_event.py artifacts/federated-mcp-r002/trace-event.json
+
+      - name: Upload federated evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: federated-mcp-r002-evidence
+          path: artifacts/federated-mcp-r002
+          if-no-files-found: error
+          retention-days: 7
