@@ -63,3 +63,7 @@ Owner direction: use incumbent hosted API inference and native GitHub execution 
 - Correction: consume retained rejected proposals and adversarial findings before new inference; isolate Git hooks, filters, replacement refs and submodule effects; keep trusted verification outside candidate-controlled execution. Require exact reviewed revision and baseline at promotion; requalification follows substantive changes.
 - Assimilation: discover connected upstreams, forks, dependencies and research; qualify novelty, rights, provenance and compatibility; record consumption and destination-native verification. Use incremental parallel work and preserve partial success.
 - Completion evidence: a real source change produces a downstream action, independently verified integration and durable receipts without ChatGPT intervention. Missing links remain explicit. No new credential or permission expansion is implied by this policy.
+
+## Reciprocal research and engineering cycle
+
+Inward: discover, consume, compare, qualify, assimilate. Outward: implement, integrate, verify, publish, contribute. Retain outcomes and unresolved questions as inputs to subsequent cycles. Trigger on new evidence, source revisions, or verified results; deduplicate by content and destination identity. Independent units proceed concurrently; do not require a global cycle barrier. A discovery is not an adoption, and a published result is not proof of downstream consumption.
