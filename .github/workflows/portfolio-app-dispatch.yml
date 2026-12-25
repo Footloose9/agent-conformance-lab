@@ -37,7 +37,7 @@ jobs:
           permission-contents: read
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - name: Publish destination closure
         id: closure
         env:
@@ -48,10 +48,12 @@ jobs:
             acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;;
             *) exit 1 ;;
           esac
-          git fetch origin refs/heads/evidence/federated-census
+          git fetch --depth 1 origin refs/heads/evidence/federated-census
           revision=$(git rev-parse FETCH_HEAD)
           engine=$(git rev-parse HEAD)
-          git worktree add --detach "$RUNNER_TEMP/census" "$revision"
+          git worktree add --detach --no-checkout "$RUNNER_TEMP/census" "$revision"
+          git -C "$RUNNER_TEMP/census" sparse-checkout set portfolio-ledger/census
+          git -C "$RUNNER_TEMP/census" checkout --detach "$revision"
           git init "$RUNNER_TEMP/package"
           mkdir -p "$RUNNER_TEMP/package/census"
           python3 -m tools.destination_evidence_projection "$RUNNER_TEMP/census/portfolio-ledger/census" "$RUNNER_TEMP/package/census" "Footloose9/$SOURCE" > "$RUNNER_TEMP/manifest.json"
