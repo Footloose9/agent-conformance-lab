@@ -17,6 +17,10 @@ def get(path):
     except HTTPError as exc:
         if "Authorization" not in headers or exc.code not in (401, 403, 404):
             raise
+        # A quota or throttling response is not an authentication failure.
+        if exc.code == 403 and (exc.headers.get("X-RateLimit-Remaining") == "0"
+                                or exc.headers.get("Retry-After") is not None):
+            raise
         headers.pop("Authorization")
         with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
             return json.load(response)
