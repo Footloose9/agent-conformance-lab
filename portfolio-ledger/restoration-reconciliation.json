@@ -1,0 +1,81 @@
+{
+  "schema": "portfolio-restoration-reconciliation.v1",
+  "source": "https://github.com/Footloose9/clawmas-repository-archaeologist/issues/12#issuecomment-8052987243",
+  "historical_candidates": 7,
+  "candidates": [
+    {
+      "repository": "acpx",
+      "candidate": "SDK 2.7.0",
+      "historical_disposition": "superseded",
+      "reported_successors": [
+        "upstream #1045",
+        "upstream #1124"
+      ],
+      "current_equivalence": "unverified",
+      "action": "verify_successor_behavior_not_replay"
+    },
+    {
+      "repository": "acpx",
+      "candidate": "development-f97df933f4",
+      "historical_disposition": "superseded",
+      "reported_successors": [
+        "upstream #1045",
+        "upstream #1124"
+      ],
+      "current_equivalence": "unverified",
+      "action": "verify_successor_behavior_not_replay"
+    },
+    {
+      "repository": "acpx",
+      "candidate": "production-a22bb93b48",
+      "historical_disposition": "superseded",
+      "reported_successors": [
+        "upstream #1045",
+        "upstream #1124"
+      ],
+      "current_equivalence": "unverified",
+      "action": "verify_successor_behavior_not_replay"
+    },
+    {
+      "repository": "acpx",
+      "candidate": "fix/acpx-1005-preserve-config-values",
+      "historical_disposition": "superseded",
+      "reported_successors": [
+        "upstream #1045",
+        "upstream #1124"
+      ],
+      "current_equivalence": "unverified",
+      "action": "verify_successor_behavior_not_replay"
+    },
+    {
+      "repository": "agent-conformance-lab",
+      "candidate": "docs/agent-conformance-mission",
+      "historical_disposition": "integrated",
+      "pr": 3,
+      "merge_sha": "9948259c756f49ecb8b088739ec159ac4a462440",
+      "merge_verified": true,
+      "current_equivalence": "unverified",
+      "action": "verify_current_retention_not_replay"
+    },
+    {
+      "repository": "agent-conformance-lab",
+      "candidate": "feat/public-research-website-r001",
+      "historical_disposition": "integrated",
+      "pr": 4,
+      "merge_sha": "4b30677f6e1d8f5480cbc830cfcc93382162f84b",
+      "merge_verified": true,
+      "current_equivalence": "unverified",
+      "action": "verify_current_retention_not_replay"
+    },
+    {
+      "repository": "pro-se-legal-assistant",
+      "candidate": "research/r011-temporal-source-lineage",
+      "historical_disposition": "integrated",
+      "pr": 20,
+      "merge_sha": "fb0a22b26d5fb1397869b338fb0a5ba895dca458",
+      "merge_verified": true,
+      "current_equivalence": "unverified",
+      "action": "verify_current_retention_not_replay"
+    }
+  ]
+}
