@@ -98,9 +98,7 @@ jobs:
           set -euo pipefail
           test -n "$OPENAI_API_KEY" || { echo "OPENAI_API_KEY unavailable"; exit 1; }
           shopt -s nullglob
-          for packet in portfolio-review-queue/*.json; do
-            python rara-client/tools/hosted_review.py "$packet" --model "$MODEL" --results portfolio-review-results --execute
-          done
+          printf '%s\\0' portfolio-review-queue/*.json | xargs -0 -r -P "$(nproc)" -I {} python rara-client/tools/hosted_review.py "{}" --model "$MODEL" --results portfolio-review-results --execute
       - name: Reconcile completed advisory work
         if: always() && github.ref == 'refs/heads/main'
         env:
