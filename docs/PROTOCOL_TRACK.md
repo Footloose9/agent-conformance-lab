@@ -8,9 +8,9 @@ safety, security, cost, and general interoperability.
 
 | Lane | Pinned subject | Current status |
 | --- | --- | --- |
-| MCP | Official MCP conformance framework at `42652fa94e5797dab97380c765564ecb2d4ccbbe` | Proposed adapter; licensing transition requires review |
-| A2A | Official A2A TCK at `5e6f37c2d38eb3d7684686243c34d365c83df49b`, with protocol reference `bdd9c9edfaeb11c33714fee059bd73c65ddda4d9` | Proposed adapter; transport and requirement level must be recorded |
-| ACP | Historical compatibility/migration lane | Separate; not canonical for MCP or A2A |
+| MCP | Official MCP conformance framework at `42652fa94e5797dab97380c765564ecb2d4ccbbe` | R002 hosted synthetic session qualified; third-party/TCK adapter and licensing review remain open |
+| A2A | Official A2A TCK at `5e6f37c2d38eb3d7684686243c34d365c83df49b`, with protocol reference `bdd9c9edfaeb11c33714fee059bd73c65ddda4d9` | Source-pinned; transport and requirement level must be recorded before hosted qualification |
+| ACP | Official ACP TCK at `9ac481c8f418471fe53cc3305990cba219f8345c`, tracking ACP spec source `6cfd016a` | Source-reviewed; hosted TCK qualification not run; historical/migration lane remains separate and non-canonical |
 
 ## R001 bounded implementation
 
