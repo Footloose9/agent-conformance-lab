@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Blocking: The new tests file has a malformed diff hunk. Its header declares 101 added lines, but the hunk contains 100. Fix or regenerate the diff; as supplied, Git cannot apply the complete proposal.",
+    "Blocking evidence-integrity defect: The hosted verify job runs unittest discovery from the candidate checkout, including candidate-controlled tests, then publication sets regression_job_success to true for every non-rebased candidate that reaches it. Reconstructing the reviewed tree in publish verifies what is being published, not whether independent regression checks ran. Use a trusted harness and record its result against the exact base and tree outside candidate-writable state.",
+    "Rebase qualification is not established: the publish job creates a draft and dispatches CI for the rebased revision, but dispatch is not a passing check and the supplied context does not show a promotion gate requiring fresh review and successful tests for that exact revision. Keep the rebased candidate unqualified until those checks pass and destination-side freshness is enforced."
+  ],
+  "proposal_sha256": "2ffee4d520a68ca0a089130e28bd95112f8519bc801e434dcea7e702f7c9c245",
+  "base": "4ff7dd9153743515af15c887307d874201ff9a27",
+  "response_id": "resp_080bcb13af5228ea016b2e388ab72487d1a878aafaceada945",
+  "usage": {
+    "input_tokens": 9893,
+    "input_tokens_details": {
+      "cache_write_tokens": 9810,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9810
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2626,
+    "output_tokens_details": {
+      "reasoning_tokens": 2396
+    },
+    "total_tokens": 12519
+  }
+}
