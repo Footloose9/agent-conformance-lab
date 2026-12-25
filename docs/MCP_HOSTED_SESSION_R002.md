@@ -1,6 +1,6 @@
 # MCP hosted session qualification R002
 
-**Status:** pending hosted execution
+**Status:** qualified for the bounded hosted synthetic session scope
 
 ## Purpose
 
@@ -46,6 +46,15 @@ requires the complete session to pass again.
 The run records only sanitized protocol metadata, counts, statuses, and content
 digests. It does not retain endpoint URLs, raw tool arguments, credentials,
 provider responses, or user data.
+
+## Hosted result
+
+| Stage | Result | Evidence |
+| --- | --- | --- |
+| Baseline session | PASS | 5 messages, 1 recovery attempt; run-result and trace validators passed |
+| Deliberate no-retry control | PASS as falsification | Exit 1; typed failure result and trace validators passed |
+| Restored session | PASS | 5 messages, 1 recovery attempt; run-result and trace validators passed |
+| Workflow | [51691258326](https://github.com/Footloose9/agent-conformance-lab/actions/runs/51691258326) | Hosted job 159789985692, GitHub Actions, Ubuntu 24.04 |
 
 ## Qualification boundary
 
