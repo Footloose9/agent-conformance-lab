@@ -4,7 +4,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from reconciliation_store import retain
+from tools.reconciliation_store import retain
 
 REVISION = "76741414d2cfa6023bc5b27d9ac3cb91e5557a37"
 
