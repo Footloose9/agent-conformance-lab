@@ -210,9 +210,20 @@ jobs:
           echo "owned=true" >> "$GITHUB_OUTPUT"
           runs=$(gh api --paginate --slurp "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$REVISION&per_page=100")
           existing=$(jq -r --arg dispatch "$dispatch" '[.[].workflow_runs[] | select(.display_title == ("Portfolio publication " + $dispatch))] | sort_by(.id) | last | .id // empty' <<< "$runs")
+          unresolved=false
+          if [[ -n "$existing" ]]; then
+            attempt=$(jq -r --arg id "$existing" '.[].workflow_runs[] | select((.id|tostring)==$id) | .run_attempt' <<< "$runs")
+            completed_ref="refs/heads/evidence/dispatch-completion/$dispatch/$existing/$attempt"
+            if git ls-remote --exit-code origin "$completed_ref" >/dev/null; then
+              git fetch origin "$completed_ref"
+              git show FETCH_HEAD:completion.json > "$RUNNER_TEMP/prior-completion.json"
+              jq -e --arg dispatch "$dispatch" --arg package "$PACKAGE" --arg run "$existing" --arg attempt "$attempt" '.dispatch.dispatch_id == $dispatch and .dispatch.package_revision == $package and (.execution.id|tostring)==$run and (.execution.run_attempt|tostring)==$attempt' "$RUNNER_TEMP/prior-completion.json"
+              if ! jq -e '.effects.publication_fulfilled == true' "$RUNNER_TEMP/prior-completion.json" >/dev/null; then unresolved=true; fi
+            fi
+          fi
           if [[ -z "$existing" ]]; then
             gh api --method POST "repos/Footloose9/$SOURCE/actions/workflows/portfolio-publication.yml/dispatches" -f ref=main -f "inputs[dispatch_id]=$dispatch" -f "inputs[expected_revision]=$REVISION" -f "inputs[package_revision]=$PACKAGE"
-          elif jq -e --arg id "$existing" 'any(.[].workflow_runs[]; (.id|tostring) == $id and .status == "completed" and .conclusion != "success")' <<< "$runs" >/dev/null; then
+          elif jq -e --arg id "$existing" --arg unresolved "$unresolved" 'any(.[].workflow_runs[]; (.id|tostring) == $id and .status == "completed" and (.conclusion != "success" or $unresolved == "true"))' <<< "$runs" >/dev/null; then
             gh api --method POST "repos/Footloose9/$SOURCE/actions/runs/$existing/rerun"
           fi
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v2",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
