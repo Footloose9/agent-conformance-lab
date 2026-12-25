@@ -1,8 +1,6 @@
 name: Paid ACPX engineering C012
 on:
-  push:
-    branches: [feat/paid-engineering-c012]
-    paths: [.github/workflows/paid-engineering-c012.yml]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -24,7 +22,7 @@ jobs:
               def redirect_request(self,*args,**kwargs):
                   return None
           req=urllib.request.Request("https://api.openai.com/v1/responses",data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"})
-          with urllib.request.build_opener(NoRedirect()).open(req,timeout=180) as response:
+          with urllib.request.build_opener(NoRedirect()).open(req,timeout=None) as response:
               result=json.load(response)
           Path("engineering-response.json").write_text(json.dumps(result,indent=2))
           print(json.dumps({"model":result.get("model"),"status":result.get("status"),"usage":result.get("usage")}))
