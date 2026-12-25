@@ -47,6 +47,20 @@ def qualify(root):
                     result["patch_check_exit"] = check.returncode
                     result["diagnostic_sha256"] = hashlib.sha256(check.stderr).hexdigest()
                     result["regression_verified"] = False
+                    if check.returncode == 0:
+                        applied = subprocess.run(["git", "-C", str(clone), "apply", "--index", "-"], input=raw, capture_output=True)
+                        result["apply_exit"] = applied.returncode
+                        if applied.returncode == 0:
+                            tree = subprocess.check_output(["git", "-C", str(clone), "write-tree"], text=True).strip()
+                            result["candidate_tree"] = tree
+                            result["status"] = "candidate_materialized"
+                            result["regression_dispatch"] = {
+                                "repository": repo, "base": head, "tree": tree,
+                                "patch_digest": work["patch_digest"],
+                                "required": "destination_native_ci",
+                                "authority": "review-only"}
+                        else:
+                            result["status"] = "patch_conflict"
                 if get(name + "/commits/" + meta["default_branch"])["sha"] != head:
                     result["status"] = "rediscover"
         except Exception as exc:
