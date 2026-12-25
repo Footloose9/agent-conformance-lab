@@ -19,9 +19,21 @@ def cycle(root):
         repo, base, revision = (result[k] for k in ("repository", "base", "revision"))
         patch = retain(root, {"schema":"portfolio-rara-patch.v1","repository":repo,"target_revision":base,"source_revision":revision,"sha256":hashlib.sha256(raw).hexdigest(),"encoding":"base64","content":base64.b64encode(raw).decode(),"authority":"review-only"})
         retain(root, {"schema":"portfolio-upstream-review-work.v1","repository":repo,"target_revision":base,"source_revision":revision,"tree":result["tree"],"patch_digest":patch,"receipt_digest":key,"required_checks":["destination_native_ci","diff_review"],"engineering_complete":False})
+    def fork_work(record, digest):
+        if not record.get("commits_complete") or record.get("ahead_by", 0) <= 0:
+            return
+        retain(root, {"schema":"portfolio-ecosystem-review-work.v1",
+                      "repository":record["discovery"]["repository"],
+                      "external_repository":record["discovery"]["external_repository"],
+                      "external_repository_id":record["discovery"]["external_repository_id"],
+                      "target_revision":record["base"],"source_revision":record["revision"],
+                      "comparison_digest":digest,"authority":"review-only",
+                      "required_checks":["source_provenance","semantic_novelty","license_compatibility","destination_native_ci"],
+                      "engineering_complete":False})
     for p in root.glob("*.json"):
         v = load_retained(root, p.stem)
         if v.get("schema") == "portfolio-ecosystem-comparison.v1" and v.get("commits_complete"):
+            fork_work(v, p.stem)
             compared.add((v["discovery"]["repository"], v["discovery"]["external_repository_id"], v["base"], v["revision"]))
         if v.get("schema") == "portfolio-upstream-trial.v1" and v.get("status") in ("clean", "conflict", "already_integrated"):
             review(v, p.stem)
@@ -50,7 +62,9 @@ def cycle(root):
                     comparison = get(path)
                     commits = [c["sha"] for c in pages(path, "commits")]
                     complete = len(set(commits)) == len(commits) == comparison["ahead_by"]
-                    retain(root, {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":commits,"commits_complete":complete,"authority":"observation-only"})
+                    record = {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":commits,"commits_complete":complete,"authority":"observation-only"}
+                    key = retain(root, record)
+                    fork_work(record, key)
                 except Exception as exc:
                     retain(root, {"schema":"portfolio-ecosystem-comparison-failure.v1","discovery":observation,"error_type":type(exc).__name__})
             parent = meta.get("parent")
