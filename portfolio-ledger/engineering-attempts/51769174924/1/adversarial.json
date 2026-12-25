@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "The checkout checks do not establish content equality. Both the initial `git status` and the final `git diff --quiet` can trust cached index stat data. With `core.trustctime=false` and `core.checkStat=minimal`, a same-size edit with a preserved mtime can go undetected. An edit to a tracked file outside the proposal can therefore survive a successful materialization receipt. Verify tracked worktree contents independently of cached stat data and add a regression test for this case.",
+    "`check_filters()` treats the display values from `git check-attr` as literal driver names. Git reports an absent filter attribute as `unspecified`, so merely configuring a driver named `unspecified` can cause an otherwise unfiltered checkout to be rejected. Distinguish attribute states from literal driver assignments and test that an unused driver does not block materialization.",
+    "The supplied workflow still cannot substantiate independent regression verification. Candidate-controlled code runs in the same job and under the same identity that produces the verification artifacts. Publication reconstructs the reviewed tree, but that does not attest to the test outcome; the receipt still sets `regression_job_success` for unre\u00adbased candidates without trusted result capture bound to the exact base and tree. This is an existing workflow defect, not one introduced by the patch."
+  ],
+  "proposal_sha256": "b19374ab291291790b02dc669199fdf303ea67d182ed4db25281accc05e50a7f",
+  "base": "4573e946aad8ab83411fdada82ddcd7deba1472d",
+  "response_id": "resp_06c5b6320cf56ebd016b2e442dc6b887d1b64d7725600707f6",
+  "usage": {
+    "input_tokens": 12059,
+    "input_tokens_details": {
+      "cache_write_tokens": 11976,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11976
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2703,
+    "output_tokens_details": {
+      "reasoning_tokens": 2410
+    },
+    "total_tokens": 14762
+  }
+}
