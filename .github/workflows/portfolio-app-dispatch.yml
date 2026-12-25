@@ -1,7 +1,5 @@
 name: Portfolio app dispatch
 on:
-  schedule:
-    - cron: '23 * * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/portfolio-app-dispatch.yml']
@@ -41,7 +39,7 @@ jobs:
           fi
           printf 'Source revision reconciled: %s %s\n' "$SOURCE" "$REVISION"
   activate:
-    if: github.event_name == 'push' || github.event_name == 'schedule'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v2
