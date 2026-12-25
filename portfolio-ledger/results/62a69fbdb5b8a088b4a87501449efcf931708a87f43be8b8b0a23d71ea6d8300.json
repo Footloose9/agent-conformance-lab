@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "77fe0efd976aefc52ac7385b271acca133ba66e245ad9e228f17cd62415416a3",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_0a48246265bd7684016b2dd3e7c45087d28bfc6a16a7d31074",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 619,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1059,
+    "output_tokens_details": {
+      "reasoning_tokens": 73
+    },
+    "total_tokens": 1678
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLdPpNrsT_KiGnMCRM9ikS3GMZlGMcsZ0a3XBwmlPJPGhc9dRSZRuLSHGaluYkmbJq4sGp7g-GcGcCv8TCqbQO10Qv-NpSBHyVgJPGTtdccCDzeQN3NPihX6h6JMcov_Ky9VjpXFKxGGzhpiyUuLBi0dHSosx4Reyd2awBu5FhPNIHQI1lrRD66r-U3R96v6YaH9_-dggL0pDeSug0IrEFttZK9suj_Y48URiC4qCgR0Fq4_I9qV5-VtZ5Us8f9tl9bnZQoUPAEkCQ9JbjLM6Jl72AV04B5_vZyF7m0Yag_rjaVTRS72vfjphKYempUcwYCK7cI7-yb4Yuk0byKPL-DQ7EppdD6_FOtz5kx4oha36SQLLeHP-eToBEDwpAFMANS0o3JxJy9ED4bYilpVfWmmZ6rheA1wtAqYKxnW5VBDJVBLMSqBog-LOxCME1Xpd5iqwkPTK_Mm_x3R9-d9ee4f8oZ2RWOnctq18LjEcc-CLCEXmPrkWdWfTwt2rastIqxXiBrLQNsl7sS3TyIdFbLRFZL9KfpcUeh_fVMNVLNcnxl3-5O_JF5eVGkRn3ji8PleDQipGlSWGKBtOk4-u0dchrT2xUMSlpolsf-Q-PQ4jXet6F5SaRuCWVwgkhFl0-TUQjYnsTItX0XC-87S3GIAaLu_vVYV_t0B7wI83xDvJImsxNRF3tV3ApLGCEPCaXNxfxrESzGMIpjUghJAP9oEfvaH6K5JsDmP0fgTVDyVDPFd2VgDhm0nTTDhgUKilUgUPX9XrT-U8X4kS3JRPP5HjZUcQCwOZMNoBPKo4N9U1DTjaRfgD21LEEzKh_1bNTswOwaGLT7v4TsxvhTSN-R1DEYe3seMQSaXJ99-h2Z0LLWvwKYyaOY9IZFp4QQmDmIkoUhQc01X0qopxS6Oh-c4GPPsNAxlIVBj30ovGID3kRcA7ttb-tJXLEBl7yfEr669cn6Few4c9eM5Aeft8olP6uHa0Q_PgrN5BoweNUABnYSay-52jPZnV9q3eZJjuHvZw2WXeP0yZRfy4vMrYzomaXXWHK6VjD1Quo7XE19lguptej4wO8rRq8mB976OUzkBWhDb9_cYXbqmyI7FzaD1N4Y9Wtex8TrwBDPI7Ka1rMYXNa_KIjcpks2QrBBscCwrDThBG9nrzDUL3i0_uFgd83AwV4SrB-WM2sU4t7vjLktJVQ4H4b5AwDcEd98GcHJ-J-9YKEIq5qDAzG5Vz7vN6sztCjPgWWVCdzKBYJzIJmC5BH80V7QBoorFO06HBhr-9Hkcho2fFq-J_mhaU16s-7kv4Af37JcJcOzM9g_-pcNYjz_k_u42QkAJtNoDTtGIo2ik5kM9d34TLnAzCqGWBE2QT04ipr_5hWDl1h-QuSVxrracAMgQIohwp6iyiExYGvGrjYeh5TSzWF_7kdw3R9UM_CEVpE3hM2vSKoSb1xPXNDVhwgw9twWUKRBE6zihCdYb_8noORpQuuN0F0CzGU9_2T3GcyHiUldqh6a5-h-Ug1gCrmwED03qDZkkMC-_wFCDPOIyL57SS10n4wsIZMAh4ELN69PSYMxWVy5DIi9oOuOZ-SA8Z9eUCi2duh4OwoBx8zyd2I6_ji4smPPngLb_W7dnJCECphUbFAILL60CKYRwW82jHFmrM6VvW7d3pOJnIKcjayVbB1MxkgRG-8h8YMB4yU7qwIE4yMY_bqtGFSSZUK96ieTpYDVX-p-xtPtlr7yK05_G7Xejz8Zg7mTjyBwq0FcXeSATzX5T2QZJCBg0XvX7cKfZlSok4Vh4fWoPODZb0m68q-MiQFBu8wA_qaq6g9hxJlkknV2lgkmygPKLqVYAGcKxnIu4eb6y5APEukhXeQv6jVJRgip7-QkSpxW9KjjQ9t1C7XjDy05TAb_sInxPIg-BjHSvHsfUPsUAZjwU9DSpyx7cLCDtmvco_i37ECmG-dHRUKbfDs1B3oOsM7HRiiXKzVK8bfcMNpx_KybRDStGg6af1_AHqf_iulvDKx630Uk3zH2dNikBh6AQMorqxi6s7mzbiXNr7VAu1EK9-pO9MgfmvmvioxIiF06xZ99VgpQH-XbD9PNp0sVWKi5HP-7Jcjl0NHfwKdwlbFmYyIYiGlnui2VTl2IDk92DX-_SxQwGBOKigFtyLAgeURqJ8FpDctPS5MyHfsg1qmeOE8PHS_n4grW7W9vAkFGGUZhc6PbGNvBuNE7kCw6v_2w1S4qCTJ0pCs6eoqPU-smjq0QNBoK_kihUuxeO6M9IqxgDCTHCcjZZzYQDxQ45819lCXa6aNPcKPEKsrJCDipaQZ7YbepolMv4bXkYjrvNsslrd46vuHBAwvlE0vdrjYfyQLUYb2KBrzvdO6gwZjVULhmR9e-OHD_zB4FbFy7U6JNka7zLrmUxItDjLoNyjKkP8EIXVX5MOUK0VIy4p8GjgDZOAkFt3GfKXQRzbAxTiFSUGloUVfKqdTJFn84JvUFXHXrObEpDBqhulEUVHlDERz26gxa70UAL0OMl8lFIwp5wxcXmvhKnNjZ48xD8uzDR4y__BHPkMCi1emnz5Pm-GpTHM2rLVkRmMr4MMM1jN_Xljl7PsFmQOmo9exJ2ig_dgE_UPQ1ZpYoC7i5whS0iTKEnuzaZjJyjS3f5uvkM7lP5nLhvb1x1-Klu2MdG3kMgRurPxVI-4XMRAvQU0Cv8d7WPBRp0N8ZqYkNeBoCp2X8APsUCKEBjfoejkOYc4T8wVCfyLBN-nN_yh0pHXuDkiRirHw6z8rewIfTV9KjHjP64t0hlVXGaGqzm_21F9_PreetmNPcRuJ9zBkxA7faZVsX7eGOTwa5L7d9mRgNQqr4-fLRVlaVI-DlSYRKtZ70tbrbMrVuRvow9V5YvwuzGk8-YUlJ9nSBweoZalx9CI7EXiJGygCSNyUEZlmCv_VgKvMFkf3ABsf4syXrlMNYkzNdL0b9kB67aS1Oa7H63fdVKXsPMUricZXaf-Voc6AysbWVvqW9o0ck-uwz438XAxwWk23GXvuwl6T0XPTviN8y5t0Q1zAlRk5DtUCetYcdgh5ewhYDW888ZiGFFncEhcD2cOHCcmNQa2P3z_39riqTq8TzQhETsueHXLuGapQMy_Th7LeEvQXBAFXTMXGSM6Tt7kdBUYBkG2LiBlKp3sL8cNWtTnkiJAdmc1_hel4WR0ijVRCO9U7WmE8rQwCUuLDtjmOisgcxMS7Brc-fIMhKADBkXHcZ-L0ZWlKV3-ANmMo034DqS2bgQkmFR30bRjvgn4W1QKE3cSFjeuv_DpL4gvolGnjGfuubp-xPR2o5ruI-inRirjyecCQQXvb7__tsNXCY98l6Yr90X4k4ubzbKtvo_cO5pn2mF4CK5AADWVwp1jYA6aGlGxPGi9vihftn3UGZ428RTvfGi3Q2JuxmwBn8G0Q9FG8tCM5XWQNGGm-POX4gQw4Jy4hhoczldK0DwwuyIugNvMMSxL7bF93yTx_YEQM7SX-6NPOH3L7Gl3_ivuaHXKVF0R22l8CKNIdEj2FF0UMkclbtfSpl5W87conMtwhV3MglU=",
+      "id": "rs_0a48246265bd7684016b2dd3e95ba087d294c5fdb1e78022ae",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "## Source-bound regression plan\n\n**Evidence source:** [`footloose9/agent-conformance-lab#62`](https://github.com/footloose9/agent-conformance-lab/issues/62), supplied excerpt only. The excerpt records pins, commit comparisons, and a limited source inspection. It contains no source diffs, test results, or review records. \u201cCurrent\u201d below means the head recorded in that excerpt, not a claim about upstream today.\n\n### A2A: compare the protocol pins against one fixed TCK\n\n**Observed in #62:** The historical catalog pin is `5f931b8a25fe66789f987ec4a55fc16ee9fe41ee`. The Lab source-registry pin, `bdd9c9edfaeb11c33714fee059bd73c65ddda4d9`, was recorded as the observed A2A `main` head and 14 commits ahead of the historical pin. The TCK remains pinned at `5e6f37c2d38eb3d7684686243c34d365c83df49b`.\n\n**Not established:** The commit count does not identify a functional difference. An unchanged TCK pin does not establish compatibility, unchanged protocol behavior, or coverage of every transport and version.\n\n**Proposed regression:** Use the historical protocol pin as the baseline and the observed head as the candidate, with the same TCK pin for both. Create one comparison row per **transport \u00d7 protocol version \u00d7 behavior**. Cite the protocol requirement and implementation location at each pin, and the TCK case and assertion that cover it. Include success, error, and lifecycle cases where the pinned sources define them. Record separately whether a row is covered, unsupported, untested, or has conflicting expectations. If a protocol requirement changed but the fixed TCK has no corresponding assertion, record a coverage gap\u2014not a pass.\n\n### OpenClaw: recover the R018 contract before testing the observed head\n\n**Observed in #62:** The historical Hyperfabric pin is `2aab24fbb4a346ee201da31821d62e079e28e707`; the observed OpenClaw head is `902de7fd0ef2a322d75b76461952b003ccc05ee`. GitHub reportedly showed the observed head 17,266 commits ahead of the R018 patch base, `cf5cf7a8c609d8b26bd81495634eda973a2e4742`. The recorded inspection did not find the `silentPendingProviders` / silent-expiry marker pattern.\n\n**Not established:** The missing markers do not show that the behavior regressed, disappeared, or moved elsewhere. The excerpt does not define R018\u2019s trigger, timing, expected state transition, or meaning of \u201csilent\u201d precisely enough to write a pass/fail assertion.\n\n**Proposed regression:**\n\n1. Preserve the historical pin, patch base, and patch blob as distinct references. Derive the trigger and observable outcome from the preserved artifact and any accompanying tests. If they do not resolve an ambiguity, record it rather than inferring a contract from a symbol name.\n2. Bind a deterministic regression specification to `902de7fd0ef2a322d75b76461952b003ccc05ee`. If the artifact confirms expiration as the trigger, use controlled time to check the state before and at the documented expiry boundary, plus a non-expiring control. Assert the required state transition and only the specific outward effects that R018 requires or forbids.\n3. Call the regression **red** only if the observed head violates that sourced assertion. Call it **green** only when evidence shows the same assertion is satisfied. If a different mechanism already covers the behavior, cite the current entry point, transition, observable outcome, and covering assertion. Do not replay R018 to manufacture a red/green result.\n\n### Qualification and crosswalk\n\n| Dimension | Status from this packet | Basis |\n|---|---|---|\n| Function | **UNKNOWN** | No scoped A2A comparison results or current-head R018 outcome. |\n| Rights | **UNKNOWN** | No rights determination for the relevant sources or artifacts is supplied. |\n| Integration | **HOLD** | Keep the historical references intact; the proposed comparison does not qualify a pin or patch change. |\n| Review | **UNKNOWN** | No completed review is evidenced. |\n| Deployment | **HOLD** | Outside the scope recorded in #62. |\n\nThe proposed portfolio crosswalk entry should link #62, the exact-pin A2A comparison matrix, and the R018 contract and regression record. Keep source observations, proposed assertions, and verified outcomes separate so that neither a fixed TCK pin nor a missing marker is mistaken for a functional result.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0a48246265bd7684016b2dd3e966bc87d299919627851fbce1",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300"
+}

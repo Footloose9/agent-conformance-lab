@@ -1,0 +1,96 @@
+name: Portfolio inference R001
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Public portfolio repository (owner/name)
+        type: string
+        required: false
+      issue:
+        description: Public issue number
+        type: string
+        required: false
+  push:
+    branches: ["main", "feat/portfolio-inference-provider-r001"]
+    paths: ["portfolio-review-queue/*.json", ".github/workflows/portfolio-inference-r001.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-inference-r001
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch pinned public inference implementation
+        run: |
+          git init rara-client
+          git -C rara-client remote add origin https://github.com/Footloose9/clawmas-repository-archaeologist.git
+          git -C rara-client fetch --depth 1 origin 2dd4e69fe4ff3c0455b609c44f2c582745d4bb14
+          git -C rara-client checkout --detach FETCH_HEAD
+          test "$(git -C rara-client rev-parse HEAD)" = 2dd4e69fe4ff3c0455b609c44f2c582745d4bb14
+      - uses: actions/cache@v4
+        with:
+          path: portfolio-review-results
+          key: portfolio-review-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-review-
+      - name: Retrieve requested public issue
+        if: github.event_name == 'workflow_dispatch' && inputs.repository != ''
+        env:
+          REQUEST_REPOSITORY: ${{ inputs.repository }}
+          REQUEST_ISSUE: ${{ inputs.issue }}
+        run: python tools/portfolio_transport.py "$REQUEST_REPOSITORY" "$REQUEST_ISSUE" --out portfolio-review-queue
+      - name: Restore durable completed results
+        run: |
+          mkdir -p portfolio-review-results
+          if test -d portfolio-ledger/results; then
+            cp -n portfolio-ledger/results/*.json portfolio-review-results/ || true
+          fi
+      - name: Execute approved public portfolio requests
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODEL: ${{ vars.RARA_OPENAI_MODEL || 'gpt-6.2-sol' }}
+        run: |
+          set -euo pipefail
+          test -n "$OPENAI_API_KEY" || { echo "OPENAI_API_KEY unavailable"; exit 1; }
+          shopt -s nullglob
+          for packet in portfolio-review-queue/*.json; do
+            python rara-client/tools/hosted_review.py "$packet" --model "$MODEL" --results portfolio-review-results --execute
+          done
+      - name: Generate accounting receipts
+        run: python tools/portfolio_receipts.py portfolio-review-results --output portfolio-receipts/ledger.json
+      - name: Generate result routes
+        run: python tools/portfolio_routes.py portfolio-review-queue portfolio-review-results --output portfolio-receipts/routes.json
+      - name: Prepare advisory delivery envelopes
+        run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
+      - name: Persist completed public review evidence
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001'
+        run: |
+          set -euo pipefail
+          mkdir -p portfolio-ledger/results
+          for f in portfolio-review-results/*.json; do
+            test -f "$f" || continue
+            target="portfolio-ledger/results/$(basename "$f")"
+            if test -e "$target"; then cmp "$f" "$target"; else cp "$f" "$target"; fi
+          done
+          cp portfolio-receipts/*.json portfolio-ledger/
+          git add -f -- portfolio-review-queue/*.json
+          git add -f -- portfolio-ledger/results/*.json portfolio-ledger/ledger.json portfolio-ledger/routes.json portfolio-ledger/delivery.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
+            git push origin "HEAD:${GITHUB_REF}"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-review-results
+          path: |
+            portfolio-review-results/
+            portfolio-receipts/
+          if-no-files-found: ignore

@@ -1,0 +1,12 @@
+{
+  "task": "architectural_reasoning",
+  "approved_for_external_inference": false,
+  "evidence": [
+    {
+      "repository": "footloose9/clawmas-repository-archaeologist",
+      "issue": 12,
+      "public_issue_excerpt": "Develop on the post-submission line; leave both preservation branches unchanged. Reuse the existing dossier, synthesize, series and gate commands rather than replacing the engine.\n\nFirst productive increment: consume the five-repository field trial (67 dispositions: 22 archive, 38 choice, 7 restoration), bind each restoration candidate to repository, baseline SHA, branch SHA and patch digest, and produce ordered recovery proposals with conflict/dependency evidence. Distinguish repository architecture (desired target structure), archaeology (observed history), and restoration architecture (proposed transition). Preserve compatibility with existing CLI and schema identifiers. Use synthetic fixtures for regression tests and GitHub-hosted execution; no local inference or credential changes. Model-assisted semantic judgments must be advisory, source-bound and separate from deterministic evidence. No automatic merge or deletion of audited source refs. Review proposed patches before integration.\n\nAcceptance: machine-readable candidate inventory, reproducible patch-series checks, explicit unresolved candidates, and a linked portfolio crosswalk. Existing dogfood branch is the starting point, subject to current-head reconciliation."
+    }
+  ],
+  "question": "Design a source-bound regression plan; distinguish observed facts from unverified claims."
+}

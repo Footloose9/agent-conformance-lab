@@ -1,0 +1,51 @@
+{
+  "schema": "repository-archaeologist.semantic-review.v1",
+  "packet_sha256": "2e637d4cd39a171c22098be8d37600d36c3e4d55b89691a7c3475ad6bd632e6c",
+  "requested_model": "gpt-6.2-sol",
+  "reported_model": "gpt-6.2-sol",
+  "response_id": "resp_0126d19bce91f0eb016b2dd5e1c9d087d1951c0a5c2b734680",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 349,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 880,
+    "output_tokens_details": {
+      "reasoning_tokens": 56
+    },
+    "total_tokens": 1229
+  },
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrLdXjInjly6YWLLZS7GclrwlzERLU-3rw7T1WI9PFEDwrtrDGZW4pbyi9FfDWo0M37ChH3PNWR32yyTJEIjw3h9rtdndbHbVv8UdT9O-uym2e5DBnEutO9V7gUbcMM7myO1KBowUAf39Qe57cwAjY_HQHfi5Cp-g5haZyWqLbr5MhUzFimZLWF_rFxmdDa1j1Zp8n-UD2mRHcSBCAo36zYxVxqFx9d9T0eTS9mEsysZ9ZtQ32zL-X5F8gdmrqpst-TUEqdwBVjqjWxEqxK7SR6mcGB6rzywBY-2Z2jkbJW5kAjIGZpZKwgBhB_aHEY951jakcadQ_2RgI0lKcG5bssy0TI9negUvaFdhDdO4szjd6GrMF95sDO9vQd7SFfW2cvxk-MWyK-KPhMahD5IYXu53x5jh2Zrz60hQzOcAOkcyV0eBbgE_nIpANMUbohcj_ZDGQJXQ5DLJJTb20ROUL8XbLyKxw7wjXRzDuCKEV6B8oyC8OXJV25HeynSa-E7Ds9_8jDexHKw4y8XbZTZORE3OkttNy87TvqSAcRyecb8JirBXM_z1-47Nz7fYTlyIiKfc3FWcQLwRYSdAlWxO73CzRtgrXWQ6OEJX0qmpri19YHsbpL2mMKkJ7-_6gpzWvdejQZCJj6FRow8RWROKY9X6bIuRNLn759kvt3N2NIJlMLmaYmXnqn1_uS64mGTxbZ-KrS2w802nugbaNMpzOaISMwuWDQNtO64vt1XWrTerMd7ZlOZ96nzXH69peIhj_4CLIdIGBoQylkDhoRxwS8eJof0-wTPPiN2VfMunRxownuaThUs9d-gS6EcZyEnVhAbHKc6f1zD5xNozX5AWmu-zui4Pibu8KAfNytJRRQNQfCI9YFh5GaO02N8A9fbZvZCcpKh5BuZvYCR0ODxZ7nITWemctmSyWFxNP-mVyz-b64Q0pf95LABts05VNXPQDi8sG4jhMrXpoQs0ZPkM5iaqRg4_efU6tF6_V9d-bU7g7zWTXe24JyQn_8GlN83invmGOm85QlR4b4VYLcDP_u2k14-m0DMFVVhgNMPcx3zIPqGzJ073pNWsnq56nXxJnYobcXQvH20t28QlHmaW6Qd4kn1od4nU9j4R_-scR1U1BLRYuY-5MjUNJvJJdHmxN04mX28q1kwJEalWnFHFR-Ru624PlGTMG7TxfFWHre_PoiBF107QL1pTf3Nt__b3GE9NjkuO_jkHs5jfn1r27qE7bNbrpjPb158iHZ25nNpZOQB6t3xAexDfMPlSeY4AyYvlGEtIfY8LcHSKzTl7kSFyDjvlkIO2aTNapIRIld3eCOr9HzgW6eXFaJLZEsuMAbUAa4xWBhiJRXEuuMiwbu5tEa-dhqVi5QP9_MbxxsL7F9uze6pm0wdL1LmrJbATxa6K-crj_9CXEuyO_rcnku94AIbx_oDTIDc42j8mbChHfggPED4XUVOxiSGYkwTSB6KnFLoB-yX_ow_TxQ_KPTs0XIoUvkYJlAiruFro6VV1EV7ENcxDfBqbL8My9pgFNQ6-DQ9e98VRUrSGodWjCVUKd7d8AZpXSqkkpbXgYplq3iK55eH2ETZI0O3p6sJyM_IZARnei_-M3cs_bsuaPslX0eTdA-fhLw0Vkd36i-J6c9CaC_WQIEQ69SNONAVisaO0rEjmVylC8TbPvDocCtXqiGp_feQbjn2l3tmRxiCEBwgaMFnF2gzJJnSDzSyIo9MfEJus3FQ3601pO3lfJCioPq4g8Ub34T1MqM5LhO1LNaEtHVNvrXoTaSxJCWkEoJUB7hqGMEr3zvVerOZYO9NUCwbbIUyPqHJrZ3wIgb422Mo4d9JYyrHoeJyYaf9Gm5oOTTXCetyTD6xpsKheOEKGDObtkre9eBMCOkGC51K47cCZCgajYWkK4NcLl51DL73xtCPUs7zE75k2YwnFn5hLh_wyNZh-zMU869YtahgsuuQAEvoHhdATazuqabppULYwvnhuBwdBPsYPpKLN9ZBJfiCO7I6nrjKoXyoVjCbL3V17g1-Lv_ZcHtDbzIDtsPko9ensGp8JagvrGbQAUYuB0LqvJaalM8XPeKlkisewLFtmHgr8w1aCjyB3CAIThmhh1QmBSzFBn08j_GYztObGmP_xL3kb2uiLaxEVr_-BDJUvZokY-2GQEAtZeWz4jkm9Er0F-rO00lo2Op4k_5N72SyhZ2LcUG1bG68lM3pcXTh0_xvKSVvvbNXvLV0iqRCeAwtch-_eQjAa6T03xQRQouLiX6lHrVcRcLClXeRoogVypftLFiH8Iet4aMZfOnwK3lN4L6Iv5ebC0RtS7-YfCP9rtOsCyQCkQeJF0u-Z_a1jkRAApeVe0CU_iQ3B2vOiuW2htWsh1UZjY3Nx6nGDm6sLyxMpPBsa1esrw5kNYMq3yp6Pf4ABWodbTb2od9cxL8USSU859LvzLlKQi3hWrxKntEuuhllJBgzZcTij1HNaor98OAP6Lx7ihxONsM0XX16Z_nECDOpO4rJeohEalmlyw5o5q3o8G5zdLT7QrqpW8rUvIPAHjRhga8rOZ9lN4yFRXD80oOhN72K9Fa7rGpdD5sqx0cp0MKcwskIXeN9rIHmczsXAenEqYYbpuCSxYtopWj39MJlwEkFKbva6f6yz9HMHnMmAyxTIpwQP7D6pQhJ3D_NemQTgdWbGv8s0ZcaXZUc4FDlc1eIuh8pDDZXKZXGVDS-gEqSoBZAfuTQNZkkzTbDdNr6_5CnH6ROSCoLOuEtflW8kcWukB-uimsWkBKGa2HiDcIoAgi4Qtq88rOFxmDXG9vRPpa3LpLh89MnspwrKUSdkhv5crQI55lAFKotdrR3yo2Om4T3RBRjZRA1Hk7KzHmkZ9Bn6U7iozhsZiH2MTx9dNMWP_wYweeDiFNKhYso1zer2gmB4cEc34e06Y7w0zey3vVBO3Ff9Zx5oLxb0UZNcGBbtJLxTXXnOkRNapjht8D-23bfcOcvH3yRwbqh5XFy25S9nKwkMadKGG66Gk_n1lb6eNTvgvF4-uT_zIRgRg6QeMctiW_TOwOqbX7YOy-7xnDB_MvN6XKDQ9FW9d67vY3U5Hp6JluXuNLEF8dE_Dv7_XZ0tdbuzSF6xNgq40jzqnFa3HxuLHWx22NzlSGSClCtzRkJWhtrdySmAQFcedgC4v6tdSfCJY62WmimU7nny4OYnYkWWH0kaPttzTYJxjDVpl4FMcFzUhAzNOIXzEDWNya5Pr6o3vuANwj5DzkPNFvxpIgKKYA0qhFeuG9ExDl6gCkFIlWakqKWIVYHFjzDy4zLiBpr8kYEtKIq7HLH1ZZ7bXKDUB29Ig6piR5uiv-1ght-GpRFqyNxntvqU_RQHJ3S-CfiOo-7y5sl-mU7foZTbtVpxD",
+      "id": "rs_0126d19bce91f0eb016b2dd5e319fc87d194ede0f5a4f366cd",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "## Evidence boundary\n\nThe only supplied source is `footloose9/clawmas-repository-archaeologist`, issue **#12**. It establishes what the issue reports and requests, not what the repository currently implements. No code, CLI or schema snapshots, branch refs, candidate records, or CI results were supplied. There is therefore no basis for a cross-repository implementation comparison or a claim of behavioral equivalence.\n\n| Topic | What issue #12 establishes | What remains unverified |\n|---|---|---|\n| Field trial | The issue reports five repositories and 67 dispositions: 22 archive, 38 choice, and 7 restoration. The counts add up to 67. | Trial membership, individual classifications, and the identity or recoverability of the seven candidates. |\n| Existing workflow | The issue names `dossier`, `synthesize`, `series`, and `gate` and calls for reusing them while preserving CLI and schema identifiers. | Their current interfaces and behavior, and whether the proposed implementation preserves either. |\n| Development lineage | The issue identifies the dogfood branch as the starting point, subject to current-head reconciliation, and calls for both preservation branches to remain unchanged. | Actual ref names and SHAs, divergence, and whether either preservation ref has moved. |\n| Recovery proposal | The issue requests source-bound candidates, ordered proposals, reproducible checks, explicit unresolved cases, and a linked portfolio crosswalk. | Whether any of those outputs exist today or satisfy the requested behavior. |\n\n## Proposed regression plan\n\nUse synthetic fixtures with explicit expected results. A fixture matching the reported **5 / 67 / 22 / 38 / 7** shape tests accounting and routing; it does not corroborate the field trial. Treat the tests below as proposed acceptance checks, not descriptions of current behavior. All are derived from issue **#12**.\n\n| Test | Expected result |\n|---|---|\n| **Inventory and source binding** | All 67 synthetic dispositions reconcile to the expected buckets, and all seven restoration entries are accounted for in the machine-readable inventory. Each fully bound candidate links to its repository, baseline SHA, branch SHA, and patch digest. A missing binding or a digest mismatch leaves the candidate visible as unresolved and ineligible for a ready proposal. |\n| **Ordering and reproducibility** | A fixture with a known dependency yields the prerequisite first; independent candidates follow a documented tie-break rule. Repeated checks against identical pinned inputs yield the same ordering and check outcomes. A conflict, missing prerequisite, or cycle is surfaced with evidence and is not silently ordered into a ready series. |\n| **Architecture versus archaeology** | A fixture in which the observed tree differs from the desired target keeps three claims distinct: observed history with source references, desired repository structure, and the proposed transition. The proposal is never presented as observed history. |\n| **Advisory judgments** | Adding, removing, or contradicting a model annotation does not change source bindings, deterministic check results, or gate outcomes derived from those checks. Any displayed judgment is labeled advisory and linked to its source evidence. |\n| **Crosswalk completeness** | Every restoration candidate links from its portfolio disposition to its inventory entry and then to either a proposal or an explicit unresolved record. Missing, duplicate, and dangling links are detected. |\n| **Compatibility and preservation** | Compare the four named command surfaces and schema identifiers against a verified baseline once supplied. With synthetic refs, proposal generation neither merges nor deletes audited source refs, and both preservation refs stay unchanged. A passing check does not substitute for patch review before integration. |\n\n**Evidence needed before sign-off:** the field-trial manifest and disposition records, the baseline CLI and schema contracts, the patch-digest convention, and the dogfood, post-submission, and preservation ref identities and SHAs. Until those are available, compatibility and current-head reconciliation remain unverified. The plan assumes GitHub-hosted regression checks with synthetic fixtures, without local inference or credential changes, as requested in issue **#12**.",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0126d19bce91f0eb016b2dd5e319f887d19358e7bdfc4219e4",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "recommendation_only": true,
+  "evidence_authenticated": false,
+  "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
+}
