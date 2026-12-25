@@ -1,0 +1,26 @@
+{
+  "approved": false,
+  "findings": [
+    "The materializer change addresses the narrow configuration bug: it checks effective Git configuration keys, including included and per-worktree settings, without treating an unrelated value containing `filter.` as a filter definition. The fixtures use standard `unittest` discovery. This review was static; the patch was not executed.",
+    "The supplied verification workflow still does not meet the operating policy's evidence-integrity requirement. It runs candidate-controlled tests in the same writable environment as the Git state and verification artifacts, then uses that job's success to record `regression_job_success` for an unre-based candidate. Reconstructing the reviewed tree in the publisher verifies what is published, not what the tests actually exercised. This is a pre-existing blocker for qualification through this workflow, not a regression introduced by the filter guard. Keep the filter fix, but require trusted, revision-bound test evidence before promotion."
+  ],
+  "proposal_sha256": "ac08178d4c85abbae696c9267f4eca3f0fac9359bdc75bc1a06eed869039cd47",
+  "base": "9055aff916493f3774cdce9a0557ca007d4795ef",
+  "response_id": "resp_0671f32bac2b00c9016b2e58fb099087d0a98e489105f79e47",
+  "usage": {
+    "input_tokens": 9967,
+    "input_tokens_details": {
+      "cache_write_tokens": 9884,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 9884
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1108,
+    "output_tokens_details": {
+      "reasoning_tokens": 903
+    },
+    "total_tokens": 11075
+  }
+}
