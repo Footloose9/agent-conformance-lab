@@ -1,0 +1,27 @@
+{
+  "approved": false,
+  "findings": [
+    "Revision binding is not verifiable from the supplied diff. It omits the part of external_source that resolves destination, validates the external revisions, and configures Git, as well as the call in main. The new fixture passes an explicit base directly, so it would still pass if the production caller omitted that base or supplied a moving ref. Provide the caller and Git setup, and add a test that exercises the production path with a checkout HEAD that differs from the captured base.",
+    "The patch removes selected_evidence.rights_text and changes the representation of path strings, but the downstream inventory consumer is not supplied. Returning filenames as leads is consistent with not claiming permission; what remains unverified is that consumers accept the new shape and keep rights qualification separate from source inventory.",
+    "The supplied workflow does not establish independent qualification under the operating policy. It runs unittest discovery from the materialized candidate, which can change both application code and tests, and then uses that job's success to record regression_job_success. The publisher's tree reconstruction establishes which tree was published, not whether a trusted verifier tested it. Require revision-bound verification controlled outside the candidate before treating that receipt as qualification."
+  ],
+  "proposal_sha256": "5af9f0600e98cdf220f7ab9e9677fb59248b71c9538af356154bf13c458e1655",
+  "base": "2e99e300300e12fec9a45054b682688cabf1bb1c",
+  "response_id": "resp_090234fb2165e0b9016b2e5019334887d0a9deb0fb64836d97",
+  "usage": {
+    "input_tokens": 11612,
+    "input_tokens_details": {
+      "cache_write_tokens": 11529,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 11529
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1168,
+    "output_tokens_details": {
+      "reasoning_tokens": 903
+    },
+    "total_tokens": 12780
+  }
+}
