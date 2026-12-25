@@ -40,6 +40,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Recover prior census evidence
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -103,6 +104,7 @@ jobs:
             integration-work.json
             restoration-candidates.json
             rara-restoration-artifacts/
+          include-hidden-files: true
             reconciliation-evidence/
           retention-days: 90
   publish:
