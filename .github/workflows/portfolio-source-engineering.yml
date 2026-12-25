@@ -5,6 +5,7 @@ on:
     paths:
       - tools/portfolio_source_inference.py
       - tools/portfolio_source_materialization.py
+      - tools/portfolio_source_adversary.py
       - .github/workflows/portfolio-source-engineering.yml
   workflow_dispatch:
   workflow_run:
@@ -73,6 +74,14 @@ jobs:
         with:
           name: source-proposal
           path: ${{ runner.temp }}/proposal
+      - uses: actions/download-artifact@v4
+        with:
+          name: adversarial-review
+          path: ${{ runner.temp }}/review
+      - name: Bind independent review to candidate
+        run: |
+          test "$(sha256sum "$RUNNER_TEMP/proposal/source-proposal.json" | cut -d' ' -f1)" = "$(jq -r .proposal_sha256 "$RUNNER_TEMP/review/adversarial.json")"
+          jq -e '.approved == true' "$RUNNER_TEMP/review/adversarial.json"
       - name: Materialize and verify
         run: |
           python3 tools/portfolio_source_materialization.py "$RUNNER_TEMP/proposal/source-proposal.json" . > "$RUNNER_TEMP/materialization.json"
