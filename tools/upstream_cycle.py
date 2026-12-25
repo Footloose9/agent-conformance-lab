@@ -3,10 +3,40 @@ import base64
 import hashlib
 import subprocess
 import tempfile
+import re
+import os
 from pathlib import Path
 from tools.integration_census import REPOS, get, pages
 from tools.reconciliation_store import retain, load_retained
 from tools.upstream_assimilation import trial
+
+def remote_head(repository, branch):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError("invalid repository identity")
+    ref = "refs/heads/" + branch
+    rows = subprocess.check_output(["git", "ls-remote", "--exit-code", "https://github.com/" + repository + ".git", ref], text=True).splitlines()
+    matches = [row.split()[0] for row in rows if row.split()[1:] == [ref]]
+    if len(matches) != 1 or not re.fullmatch(r"[0-9a-f]{40}", matches[0]):
+        raise ValueError("unresolved remote revision")
+    return matches[0]
+
+def compare_git(repository, external, base, revision):
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1", "GIT_TERMINAL_PROMPT":"0"}
+        def git(*args):
+            return subprocess.check_output(["git", "-C", tmp, "-c", "core.hooksPath=/dev/null", *args], env=env, text=True).strip()
+        git("init", "--bare")
+        for repo, sha in ((repository, base), (external, revision)):
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+                raise ValueError("invalid source binding")
+            git("fetch", "--no-tags", "https://github.com/" + repo + ".git", sha)
+        behind, ahead = map(int, git("rev-list", "--left-right", "--count", base + "..." + revision).split())
+        commits = git("rev-list", base + ".." + revision).splitlines()
+        ancestors = git("merge-base", "--all", base, revision).splitlines()
+        return {"merge_base":ancestors[0] if len(ancestors)==1 else None,
+                "merge_bases":ancestors,"status":"diverged" if ahead and behind else "ahead" if ahead else "behind" if behind else "identical",
+                "ahead_by":ahead,"behind_by":behind,"observed_commits":commits,
+                "commits_complete":len(set(commits)) == len(commits) == ahead,"transport":"git"}
 
 def cycle(root):
     root = Path(root)
@@ -42,6 +72,7 @@ def cycle(root):
         repo = "footloose9/" + name
         try:
             meta = get(name)
+            base = remote_head(repo, meta["default_branch"])
             # Retain public fork identities as discovery observations, not merge authority.
             for fork in pages(name + "/forks"):
                 if fork.get("private") or not fork.get("full_name") or not fork.get("id"):
@@ -52,17 +83,12 @@ def cycle(root):
                     branch = fork.get("default_branch")
                     if not branch:
                         continue
-                    from urllib.parse import quote
-                    base = get(name + "/commits/" + quote(meta["default_branch"], safe=""))["sha"]
-                    revision = subprocess.check_output(["git", "ls-remote", "https://github.com/" + fork["full_name"] + ".git", "refs/heads/" + branch], text=True).split()[0]
+                    revision = remote_head(fork["full_name"], branch)
                     identity = (repo, fork["id"], base, revision)
                     if identity in compared:
                         continue
-                    path = name + "/compare/" + base + "..." + revision
-                    comparison = get(path)
-                    commits = [c["sha"] for c in pages(path, "commits")]
-                    complete = len(set(commits)) == len(commits) == comparison["ahead_by"]
-                    record = {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,"merge_base":comparison["merge_base_commit"]["sha"],"status":comparison["status"],"ahead_by":comparison["ahead_by"],"behind_by":comparison["behind_by"],"observed_commits":commits,"commits_complete":complete,"authority":"observation-only"}
+                    comparison = compare_git(repo, fork["full_name"], base, revision)
+                    record = {"schema":"portfolio-ecosystem-comparison.v1","discovery":observation,"base":base,"revision":revision,**comparison,"authority":"observation-only"}
                     key = retain(root, record)
                     fork_work(record, key)
                 except Exception as exc:
@@ -70,8 +96,7 @@ def cycle(root):
             parent = meta.get("parent")
             if not parent or parent.get("private"):
                 continue
-            base = get(name + "/commits/" + meta["default_branch"])["sha"]
-            revision = subprocess.check_output(["git", "ls-remote", "https://github.com/" + parent["full_name"] + ".git", "refs/heads/" + parent["default_branch"]], text=True).split()[0]
+            revision = remote_head(parent["full_name"], parent["default_branch"])
             if base == revision:
                 retain(root, {"schema":"portfolio-upstream-trial.v1","repository":repo,"base":base,"revision":revision,"status":"already_integrated"})
                 continue
