@@ -190,6 +190,7 @@ jobs:
         run: |
           gh auth setup-git
           python3 -m tools.rara_publication ../census-ledger/portfolio-ledger/census
+          python3 -m tools.upstream_publication ../census-ledger/portfolio-ledger/census
           cd ../census-ledger
           git add -f -- portfolio-ledger/census
           if ! git diff --cached --quiet; then
