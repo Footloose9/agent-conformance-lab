@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from tools.reconciliation_store import retain, reconcile, load_retained
+from tools.reconciliation_store import retain, reconcile, load_retained, historical_census
 
 class RetentionTests(unittest.TestCase):
     def test_identity_and_corruption(self):
@@ -31,3 +31,18 @@ class RetentionTests(unittest.TestCase):
             (Path(root)/(key+".json")).write_text('{"attempt":2}')
             with self.assertRaises(ValueError):
                 load_retained(root, key)
+
+    def test_historical_census_link(self):
+        with tempfile.TemporaryDirectory() as root:
+            census = {"schema": "integration-census-v1", "complete": True,
+                      "repositories": []}
+            work = {"census_complete": True, "work": []}
+            key = reconcile(root, census, work)
+            self.assertEqual(historical_census(root, key), census)
+            record = load_retained(root, key)
+            bad = retain(root, dict(record, complete=False))
+            with self.assertRaises(ValueError):
+                historical_census(root, bad)
+            (Path(root)/(record["census_digest"]+".json")).write_text("{}")
+            with self.assertRaises(ValueError):
+                historical_census(root, key)
