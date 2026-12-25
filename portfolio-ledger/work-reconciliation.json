@@ -6,11 +6,9 @@
       "issue": 17,
       "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
       "repository": "footloose9/acpx",
-      "result_digests": [
-        "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
-      ],
+      "result_digests": [],
       "source_head": "f98ac8b612ca8dad74df0e46d6c066c0c4b50ac3",
-      "state": "receipt_present",
+      "state": "review_required",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
       "work_key": "1adec916b64a074ebcbe3ea0ad2665258dad9babccff4a83c5e963a82e5eb384"
     },
@@ -22,10 +20,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "4767124b37adf55683f26ea9ecbfb495768e1f54",
+      "source_head": "63cdccfbeab69b2f6ca1dd4b88c5d33128a82f42",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "51bbd474343366d356258bf4f71e82e690b4fe5c5e2647fca6941701ea3d4326"
+      "work_key": "042c328fb678f4ff23c14815cfb2ad31bfe465dbfecfa45cd45038aff3212bea"
     },
     {
       "authority": "proposal",
@@ -58,11 +56,9 @@
       "issue": 5,
       "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
       "repository": "footloose9/pro-se-legal-assistant",
-      "result_digests": [
-        "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
-      ],
+      "result_digests": [],
       "source_head": "689e73fff48f3ce764c81e945ca12afaa30cf19a",
-      "state": "receipt_present",
+      "state": "review_required",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
       "work_key": "8dff66d206d93a27c5183a1f63dcb2927f0dd140eed2723ce3684d0ec9376029"
     },
@@ -71,11 +67,9 @@
       "issue": 1,
       "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
       "repository": "footloose9/scientia-universalis",
-      "result_digests": [
-        "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
-      ],
+      "result_digests": [],
       "source_head": "081c695e4c4c8ddb4315f1b15d259f198388507b",
-      "state": "receipt_present",
+      "state": "review_required",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
       "work_key": "399ac5fc7b3453684946d0dee955755dbe8b3cf0606d1b96ca25befbbd8aa7ee"
     }

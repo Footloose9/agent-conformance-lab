@@ -5,95 +5,14 @@
       "advisory_receipts": [
         {
           "authority": "advisory",
-          "packet_sha256": "f48ba80e0a1d9c17f3aa83fa2e333d1dcd577614378266d7af97d24c126414d8",
-          "result_sha256": "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782",
-          "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
-        }
-      ],
-      "engineering_complete": false,
-      "engineering_key": "b442e846e443502e364decf85f883481095a1afe5dd5ff8bdc7edbccadb3f450",
-      "execution_binding": "d85d1678458ca9b445bfae6aad7eb3a84c0c421f99b6646ab4f5b6764f148f95",
-      "federation_context": [],
-      "historical_restoration_context": [
-        {
-          "action": "verify_successor_behavior_not_replay",
-          "authority": "historical_observation",
-          "candidate": "SDK 2.7.0",
-          "current_equivalence": "unverified",
-          "engineering_complete": false,
-          "historical_disposition": "superseded",
-          "reported_successors": [
-            "upstream #1045",
-            "upstream #1124"
-          ],
-          "repository": "acpx"
-        },
-        {
-          "action": "verify_successor_behavior_not_replay",
-          "authority": "historical_observation",
-          "candidate": "development-f97df933f4",
-          "current_equivalence": "unverified",
-          "engineering_complete": false,
-          "historical_disposition": "superseded",
-          "reported_successors": [
-            "upstream #1045",
-            "upstream #1124"
-          ],
-          "repository": "acpx"
-        },
-        {
-          "action": "verify_successor_behavior_not_replay",
-          "authority": "historical_observation",
-          "candidate": "production-a22bb93b48",
-          "current_equivalence": "unverified",
-          "engineering_complete": false,
-          "historical_disposition": "superseded",
-          "reported_successors": [
-            "upstream #1045",
-            "upstream #1124"
-          ],
-          "repository": "acpx"
-        },
-        {
-          "action": "verify_successor_behavior_not_replay",
-          "authority": "historical_observation",
-          "candidate": "fix/acpx-1005-preserve-config-values",
-          "current_equivalence": "unverified",
-          "engineering_complete": false,
-          "historical_disposition": "superseded",
-          "reported_successors": [
-            "upstream #1045",
-            "upstream #1124"
-          ],
-          "repository": "acpx"
-        }
-      ],
-      "issue": 17,
-      "issue_body_sha256": "ae706d908f0408629c026f748960e67d4a058c383dace2aa26fa87acb42b7b46",
-      "obligation_key": "36af432dc0c75d9cf665c47ecd3190cb1310bd1562743fae388893600821da86",
-      "repository": "footloose9/acpx",
-      "required_verification": [
-        "exact_destination_revision",
-        "independent_review",
-        "destination_native_ci"
-      ],
-      "schema": "portfolio-engineering-work.v1",
-      "source_head": "f98ac8b612ca8dad74df0e46d6c066c0c4b50ac3",
-      "state": "source_discovery_required",
-      "work_key": "1adec916b64a074ebcbe3ea0ad2665258dad9babccff4a83c5e963a82e5eb384"
-    },
-    {
-      "advisory_receipts": [
-        {
-          "authority": "advisory",
           "packet_sha256": "77fe0efd976aefc52ac7385b271acca133ba66e245ad9e228f17cd62415416a3",
           "result_sha256": "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6",
           "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300"
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "c7c4da4ef2e45ba2c565d7dbcf980c80bee3c5fece04447df4fb12b5ba70d939",
-      "execution_binding": "b33012386533a6968f90f6d016415db3264d6130ba8a4b29a629cf581c327be9",
+      "engineering_key": "17a196521201dcc24b9c8888a1d2473560e67246e2052e54d3367ed65ea6ac3a",
+      "execution_binding": "98397c5a53e4e4f0cd92fb522be5e80309cfa2c2dde636b0ce0486738126d006",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -131,9 +50,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "4767124b37adf55683f26ea9ecbfb495768e1f54",
+      "source_head": "63cdccfbeab69b2f6ca1dd4b88c5d33128a82f42",
       "state": "source_discovery_required",
-      "work_key": "51bbd474343366d356258bf4f71e82e690b4fe5c5e2647fca6941701ea3d4326"
+      "work_key": "042c328fb678f4ff23c14815cfb2ad31bfe465dbfecfa45cd45038aff3212bea"
     },
     {
       "advisory_receipts": [
@@ -190,75 +109,6 @@
       "source_head": "6c7832c8fa4c0635a79447fdeea6133d676778cb",
       "state": "source_discovery_required",
       "work_key": "23f0a5c25fc1857a565fc5ba121de3a58a7e5b5e9b9d908b9f0dc2536f877a5f"
-    },
-    {
-      "advisory_receipts": [
-        {
-          "authority": "advisory",
-          "packet_sha256": "ee65ac6f16b83651ce51694d306c028a9f14828af1f24ab8bcfbdcb9cd40b980",
-          "result_sha256": "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5",
-          "review_key": "393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85"
-        }
-      ],
-      "engineering_complete": false,
-      "engineering_key": "84f603cec679c6f01df91214a2133359ccb96dbc1e540eef3e9a905c01c0a022",
-      "execution_binding": "c0645d29ba9a1a7dafa77d6fefc3996279c4e94a32499bed9e0f256027825199",
-      "federation_context": [],
-      "historical_restoration_context": [
-        {
-          "action": "verify_current_retention_not_replay",
-          "authority": "historical_observation",
-          "candidate": "research/r011-temporal-source-lineage",
-          "current_equivalence": "unverified",
-          "engineering_complete": false,
-          "historical_disposition": "integrated",
-          "merge_sha": "fb0a22b26d5fb1397869b338fb0a5ba895dca458",
-          "merge_verified": true,
-          "pr": 20,
-          "repository": "pro-se-legal-assistant"
-        }
-      ],
-      "issue": 5,
-      "issue_body_sha256": "5ca0103b1bba3010427baa2b2dec26e3beccbcd0d61cdc52e66310c0fed3080f",
-      "obligation_key": "96fa3d061ca7d0b92be63b80b24199b983eb62b4c1b00df9b5be5ccea74bb421",
-      "repository": "footloose9/pro-se-legal-assistant",
-      "required_verification": [
-        "exact_destination_revision",
-        "independent_review",
-        "destination_native_ci"
-      ],
-      "schema": "portfolio-engineering-work.v1",
-      "source_head": "689e73fff48f3ce764c81e945ca12afaa30cf19a",
-      "state": "source_discovery_required",
-      "work_key": "8dff66d206d93a27c5183a1f63dcb2927f0dd140eed2723ce3684d0ec9376029"
-    },
-    {
-      "advisory_receipts": [
-        {
-          "authority": "advisory",
-          "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
-          "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
-          "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
-        }
-      ],
-      "engineering_complete": false,
-      "engineering_key": "e80ee247239f507fa84226aa0abc5630d7efb2f77c4fb07aa38d72fca81e9460",
-      "execution_binding": "543233c8b13f413bd26d97f932f278a97ec3408819940e6271b397bdab732495",
-      "federation_context": [],
-      "historical_restoration_context": [],
-      "issue": 1,
-      "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
-      "obligation_key": "89fc79b763f2debfb55a6bb0c2b3c251c42cf8fb4844166a707c86b2fdac98ba",
-      "repository": "footloose9/scientia-universalis",
-      "required_verification": [
-        "exact_destination_revision",
-        "independent_review",
-        "destination_native_ci"
-      ],
-      "schema": "portfolio-engineering-work.v1",
-      "source_head": "081c695e4c4c8ddb4315f1b15d259f198388507b",
-      "state": "source_discovery_required",
-      "work_key": "399ac5fc7b3453684946d0dee955755dbe8b3cf0606d1b96ca25befbbd8aa7ee"
     }
   ]
 }
