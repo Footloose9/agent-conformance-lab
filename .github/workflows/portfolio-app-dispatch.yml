@@ -11,14 +11,13 @@ on:
         required: true
         type: string
 permissions:
-  contents: write
+  contents: read
 jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
       - name: Deliver source event
         env:
-          GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.repository }}
           REVISION: ${{ inputs.revision }}
         run: |
@@ -28,4 +27,6 @@ jobs:
             *) exit 1 ;;
           esac
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-          jq -n --arg repo "Footloose9/$SOURCE" --arg sha "$REVISION" --arg run "$GITHUB_RUN_ID" '{event_type:"portfolio-state-change",client_payload:{repository:$repo,revision:$sha,event:"reconciled",run_id:$run}}' | gh api repos/Footloose9/agent-conformance-lab/dispatches --input -
+          actual=$(git ls-remote "https://github.com/Footloose9/$SOURCE.git" refs/heads/main | cut -f1)
+          [[ "$actual" == "$REVISION" ]]
+          printf 'Source revision reconciled: %s %s\n' "$SOURCE" "$REVISION"
