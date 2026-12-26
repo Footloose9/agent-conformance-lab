@@ -31,6 +31,13 @@ class WebhookTests(unittest.TestCase):
         p["repository"]["full_name"] = "other/acpx"
         self.assertIsNone(completion(*signed(p), "workflow_run", SECRET))
 
+    def test_rara_completion_is_in_scope(self):
+        payload = fixture()
+        payload["repository"]["full_name"] = "Footloose9/clawmas-repository-archaeologist"
+        payload["workflow_run"]["head_repository"]["full_name"] = "Footloose9/clawmas-repository-archaeologist"
+        result = completion(*signed(payload), "workflow_run", SECRET)
+        self.assertEqual(result["repository"], "footloose9/clawmas-repository-archaeologist")
+
     def test_replay_and_interruption(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"inbox.db"
