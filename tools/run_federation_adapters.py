@@ -541,7 +541,12 @@ python3 -m venv --system-site-packages "{install_root}"
     )
     record["declared_runtime"] = adapter["runtime"]
     record["declared_capability_side_effects"] = capability["side_effects"]
+    record["declared_command"] = command_text
     record["isolated_install_root"] = str(install_root)
+    if returncode != 0 or timed_out:
+        record["diagnostic_excerpt"] = (
+            (stdout + b"\n" + stderr).decode("utf-8", "replace")[-4000:]
+        )
     return [record]
 
 def main(argv: list[str] | None = None) -> int:
