@@ -53,6 +53,14 @@ class WebhookTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inbox.admit(dict(record, conclusion="success"))
 
+    def test_rara_completion_is_in_scope(self):
+        payload = fixture()
+        repo = "Footloose9/clawmas-repository-archaeologist"
+        payload["repository"]["full_name"] = repo
+        payload["workflow_run"]["head_repository"]["full_name"] = repo
+        record = completion(*signed(payload), "workflow_run", SECRET)
+        self.assertEqual(record["repository"], repo)
+
     def test_wsgi_durable_admission(self):
         with tempfile.TemporaryDirectory() as tmp:
             inbox = Inbox(Path(tmp)/"inbox.db")
