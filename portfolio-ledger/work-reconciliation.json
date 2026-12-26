@@ -19,13 +19,11 @@
       "issue": 62,
       "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
       "repository": "footloose9/agent-conformance-lab",
-      "result_digests": [
-        "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
-      ],
-      "source_head": "f8806a05bb2e0418c8c9d99e0069d4db8587b01c",
-      "state": "receipt_present",
+      "result_digests": [],
+      "source_head": "89c8baf53951837d1cb2ca7891a336c13d0919f4",
+      "state": "review_required",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "c2970dede8c11dfeaa433a93c9f0bac5518b21e6568e2fba751818f52c924407"
+      "work_key": "55e29708c64e5b09cfe3b577991ed72ea8c93ca88ec83540469c00bf7ecd79e0"
     },
     {
       "authority": "proposal",
