@@ -45,8 +45,8 @@ class ProjectionTests(unittest.TestCase):
                 "required_checks": []})
             result = project(source, root / "out", "Footloose9/ACPX")
             self.assertEqual(result["schema"], "public-integrity.evidence-projection.v1")
-            self.assertEqual(set(result["roots"]), {work})
-            self.assertEqual(set(result["records"]), {work, patch})
+            self.assertEqual(set(result["roots"]), {work, patch, receipt})
+            self.assertEqual(set(result["records"]), {work, patch, receipt})
 
     def test_missing_dependency_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
