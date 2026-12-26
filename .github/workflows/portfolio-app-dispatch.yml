@@ -80,6 +80,8 @@ jobs:
           expected=$(printf '%s:%s:%s:%s' "$repo" "$run" "$attempt" "$head" | sha256sum | cut -d' ' -f1)
           test "$identity" = "$expected"
           metadata=$(gh api "repos/$repo/actions/runs/$run")
+          metadata_file="$RUNNER_TEMP/run-metadata.json"
+          printf "%s" "$metadata" > "$metadata_file"
           jq -e --arg repo "$repo" --argjson run "$run" --argjson attempt "$attempt" --arg head "$head" '
             (.id == $run) and (.run_attempt == $attempt) and (.head_sha == $head) and
             (.head_branch == "main") and (.status == "completed") and
@@ -89,7 +91,7 @@ jobs:
           title=$(jq -r .display_title <<< "$metadata")
           dispatch=$(sed -nE 's/^Portfolio (publication|advisory) ([0-9a-f]{64})$/\2/p' <<< "$title")
           [[ "$dispatch" =~ ^[0-9a-f]{64}$ ]]
-          python3 - "$event" "$metadata" "$RUNNER_TEMP/event.json" "$dispatch" "$conclusion" <<'PY'
+          python3 - "$event" "$metadata_file" "$RUNNER_TEMP/event.json" "$dispatch" "$conclusion" <<'PY'
           import json
           import sys
           from pathlib import Path
