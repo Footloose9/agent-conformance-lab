@@ -67,7 +67,7 @@ def revision_index(source, git_root, revision, prefix, previous=None):
             git("merge-base", "--is-ancestor", old_revision, exact)
             old_tree = git("ls-tree", "-r", "-z", old_revision, "--", prefix + "/")
             old_inventory = {}
-            for entry in old_tree.split(b"\\0"):
+            for entry in old_tree.split(b"\0"):
                 if entry:
                     header, name = entry.split(b"\\t", 1)
                     mode, kind, blob = header.decode().split()
