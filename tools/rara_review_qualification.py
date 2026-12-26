@@ -1,6 +1,7 @@
 """Qualify retained restoration proposals against current public source."""
 import base64
 import hashlib
+import json
 import subprocess
 import tempfile
 import sys
@@ -8,14 +9,44 @@ from pathlib import Path
 from tools.integration_census import REPOS, get, pages, workflow_receipt
 from tools.reconciliation_store import load_retained, retain
 
+def qualification_key(work):
+    coordinates = {
+        "repository": work["repository"],
+        "target_revision": work["target_revision"],
+        "patch_digest": work["patch_digest"],
+        "receipt_digest": work["receipt_digest"],
+    }
+    return hashlib.sha256(json.dumps(coordinates, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def cacheable(record):
+    status = record.get("status")
+    if status == "candidate_published":
+        return record.get("native_ci_state") in {"completed_observed", "failure_observed"}
+    return status in {"rediscover", "patch_conflict"}
+
+
 def qualify(root):
+    root = Path(root)
+    prior = {}
+    for candidate in sorted(root.glob("*.json")):
+        try:
+            record = load_retained(root, candidate.stem)
+        except Exception:
+            continue
+        if (record.get("schema") == "portfolio-rara-qualification.v1"
+                and record.get("qualification_key") and cacheable(record)):
+            prior[record["qualification_key"]] = record
     root = Path(root)
     for path in sorted(root.glob("*.json")):
         work = load_retained(root, path.stem)
         if work.get("schema") != "portfolio-rara-review-work.v1":
             continue
+        key = qualification_key(work)
+        if key in prior:
+            continue
         result = {"schema": "portfolio-rara-qualification.v1", "work_digest": path.stem,
-                  "engineering_complete": False, "merge_authorized": False}
+                  "qualification_key": key, "engineering_complete": False, "merge_authorized": False}
         try:
             repo = work["repository"]
             if repo not in {"footloose9/" + r for r in REPOS}:
@@ -99,6 +130,8 @@ def qualify(root):
             result["status"] = "qualification_error"
             result["error_type"] = type(exc).__name__
         qualification_digest = retain(root, result)
+        if cacheable(result):
+            prior[key] = result
         if result["status"] == "candidate_materialized" and result.get("regression_dispatch"):
             retain(root, {"schema": "portfolio-rara-publication-work.v1",
                 "qualification_digest": qualification_digest,
