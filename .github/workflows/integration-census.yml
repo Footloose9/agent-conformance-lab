@@ -249,6 +249,7 @@ jobs:
       - name: Verify and persist evidence independently of inference
         env:
           TARGET_BRANCH: evidence/federated-census
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
