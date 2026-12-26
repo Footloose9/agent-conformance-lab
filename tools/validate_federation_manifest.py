@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Validate federation declarations and build an exact-head dogfood plan.
+
+This module is contract-only. It inventories exact producer/consumer identities
+and refuses malformed capability declarations. It does not execute declared
+commands or promote changes.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+SHA40 = re.compile(r"^[0-9a-f]{40}$")
+ALLOWED_SIDE_EFFECTS = {"none", "local-output-only", "isolated-install-only", "manual-opt-in"}
+SCHEMA = "public-integrity.federation-manifest.v1"
+CAP_SCHEMA = "public-integrity.federation-capabilities.v1"
+
+
+def fail(message: str) -> None:
+    raise ValueError(message)
+
+
+def load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        fail(f"missing JSON file: {path}")
+    except json.JSONDecodeError as exc:
+        fail(f"invalid JSON in {path}: {exc}")
+
+
+def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    if manifest.get("schema_version") != SCHEMA:
+        fail("unexpected federation manifest schema")
+    owner = manifest.get("owner")
+    if not isinstance(owner, str) or not owner:
+        fail("manifest owner is required")
+    rows = manifest.get("active_repositories")
+    if not isinstance(rows, list) or not rows:
+        fail("active_repositories must be a non-empty list")
+
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("repository records must be objects")
+        repo = row.get("repository")
+        if not isinstance(repo, str) or not repo.startswith(owner + "/"):
+            fail(f"repository is outside the declared owner: {repo!r}")
+        if repo in seen:
+            fail(f"duplicate repository: {repo}")
+        seen.add(repo)
+        if row.get("capability_manifest") != "federation-capabilities.json":
+            fail(f"{repo}: unexpected capability manifest path")
+        if row.get("profile") != "conformance-profile.json":
+            fail(f"{repo}: unexpected profile path")
+        if not SHA40.fullmatch(str(row.get("reviewed_head", ""))):
+            fail(f"{repo}: reviewed_head must be a 40-hex SHA")
+
+    policy = manifest.get("dogfood_policy")
+    if not isinstance(policy, dict) or policy.get("matrix") != "directed":
+        fail("dogfood_policy must declare a directed matrix")
+    if policy.get("initial_mode") != "contract-only":
+        fail("initial dogfood mode must remain contract-only")
+    if policy.get("promotion") != "never implicit; requires exact-head validation and explicit promotion authority":
+        fail("dogfood promotion policy is too permissive")
+    return rows
+
+
+def validate_resolved_heads(data: Any, rows: list[dict[str, Any]]) -> dict[str, str]:
+    if isinstance(data, list):
+        values = data
+    elif isinstance(data, dict) and isinstance(data.get("heads"), list):
+        values = data["heads"]
+    else:
+        values = data if isinstance(data, list) else []
+    heads: dict[str, str] = {}
+    for row in values:
+        if not isinstance(row, dict) or not isinstance(row.get("repository"), str):
+            fail("resolved heads must contain repository records")
+        repo, head = row["repository"], row.get("head")
+        if repo in heads or not SHA40.fullmatch(str(head)):
+            fail(f"{repo}: resolved head must be a unique 40-hex SHA")
+        heads[repo] = head
+    expected = {row["repository"] for row in rows}
+    if set(heads) != expected:
+        fail("resolved heads do not exactly cover the active repository set")
+    return heads
+
+
+def validate_capabilities(capabilities: dict[str, Any], expected_repo: str) -> list[dict[str, Any]]:
+    if capabilities.get("schema_version") != CAP_SCHEMA:
+        fail(f"{expected_repo}: unexpected capability schema")
+    if capabilities.get("repository") != expected_repo:
+        fail(f"{expected_repo}: capability repository identity mismatch")
+    if capabilities.get("default_branch") != "main":
+        fail(f"{expected_repo}: default branch must be main")
+    surfaces = capabilities.get("surfaces")
+    if not isinstance(surfaces, list) or not surfaces:
+        fail(f"{expected_repo}: surfaces must be non-empty")
+    for surface in surfaces:
+        if not isinstance(surface, dict) or not surface.get("kind") or not surface.get("path"):
+            fail(f"{expected_repo}: malformed capability surface")
+    rows = capabilities.get("capabilities")
+    if not isinstance(rows, list) or not rows:
+        fail(f"{expected_repo}: capabilities must be non-empty")
+    ids: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail(f"{expected_repo}: capability record must be an object")
+        identifier = row.get("id")
+        if not isinstance(identifier, str) or not identifier or identifier in ids:
+            fail(f"{expected_repo}: duplicate or missing capability id")
+        ids.add(identifier)
+        if not row.get("kind") or not row.get("path") or not row.get("runtime"):
+            fail(f"{expected_repo}/{identifier}: kind, path, and runtime are required")
+        if not row.get("command") and not row.get("command_template"):
+            fail(f"{expected_repo}/{identifier}: command or command_template is required")
+        if row.get("side_effects") not in ALLOWED_SIDE_EFFECTS:
+            fail(f"{expected_repo}/{identifier}: undeclared side-effect class")
+    dogfood = capabilities.get("dogfood")
+    if not isinstance(dogfood, dict) or dogfood.get("mode") != "contract-first":
+        fail(f"{expected_repo}: dogfood mode must be contract-first")
+    return rows
+
+
+def build_plan(
+    manifest: dict[str, Any],
+    capability_rows: dict[str, list[dict[str, Any]]],
+    resolved_heads: dict[str, str] | None = None,
+    capability_digests: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    repos = [row["repository"] for row in manifest["active_repositories"]]
+    resolved_heads = resolved_heads or {}
+    capability_digests = capability_digests or {}
+    pairs = []
+    for producer in repos:
+        for consumer in repos:
+            producer_caps = sorted(capability_rows.get(producer, []), key=lambda row: row["id"])
+            producer_head = resolved_heads.get(producer, "unresolved")
+            consumer_head = resolved_heads.get(consumer, "unresolved")
+            producer_digest = capability_digests.get(producer, "unresolved")
+            consumer_digest = capability_digests.get(consumer, "unresolved")
+            identity = hashlib.sha256(
+                ("public-integrity.dogfood-pair.v2\n" + producer + "\n" + producer_head + "\n" +
+                 consumer + "\n" + consumer_head + "\n" + producer_digest + "\n" +
+                 consumer_digest + "\n" + ",".join(row["id"] for row in producer_caps) + "\n").encode()
+            ).hexdigest()
+            pairs.append({
+                "identity": identity,
+                "producer": producer,
+                "producer_head": producer_head,
+                "consumer": consumer,
+                "consumer_head": consumer_head,
+                "producer_capability_manifest_sha256": producer_digest,
+                "consumer_capability_manifest_sha256": consumer_digest,
+                "producer_capabilities": [row["id"] for row in producer_caps],
+                "mode": "contract-only",
+                "status": "ready" if producer in capability_rows and consumer in resolved_heads else "missing-contract-input",
+                "execution_authority": "Public Integrity dispatch after contract qualification"
+            })
+    return {
+        "schema": "public-integrity.federation-dogfood-plan.v2",
+        "manifest_schema": manifest["schema_version"],
+        "repository_count": len(repos),
+        "pair_count": len(pairs),
+        "include_self_tests": bool(manifest["dogfood_policy"].get("include_self_tests")),
+        "execution_mode": "contract-only",
+        "promotion": "never implicit",
+        "pairs": pairs,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--capability-dir", type=Path)
+    parser.add_argument("--resolved-heads", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+
+    manifest = load_json(args.manifest)
+    rows = validate_manifest(manifest)
+    heads = validate_resolved_heads(load_json(args.resolved_heads), rows) if args.resolved_heads else {}
+    capability_rows: dict[str, list[dict[str, Any]]] = {}
+    capability_digests: dict[str, str] = {}
+    if args.capability_dir:
+        for row in rows:
+            repo = row["repository"]
+            slug = repo.split("/", 1)[1]
+            path = args.capability_dir / slug / row["capability_manifest"]
+            capability_rows[repo] = validate_capabilities(load_json(path), repo)
+            capability_digests[repo] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    plan = build_plan(manifest, capability_rows, heads, capability_digests)
+    rendered = json.dumps(plan, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        args.output.write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

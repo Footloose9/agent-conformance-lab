@@ -1,0 +1,80 @@
+{
+  "schema_version": "public-integrity.federation-manifest.v1",
+  "reviewed_on": "2026-12-26",
+  "owner": "Footloose9",
+  "active_repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "role": "central conformance, evidence, and federation control plane",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "321441ad96091da44f2499e250000c0cb1393f62"
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "role": "ACP client and agent-launch compatibility surface",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "4c976efe7dba55133f786ebb1f34c99fda0ed8b4"
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "role": "public research umbrella and interoperability dogfooding track",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "role": "jurisdiction-aware legal research domain track",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac"
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "role": "scientific evidence and knowledge-atlas track",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "b7b04c39ebac8de9055f05a342b49356f9a1b979"
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "role": "read-only repository archaeology benchmark and evidence producer",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "919397acdc73333dcb8a94ea628483a5bf068e45"
+    }
+  ],
+  "control_plane": {
+    "repository": "Footloose9/agent-conformance-lab",
+    "transport": "Public Integrity GitHub App",
+    "execution": "repository-native GitHub Actions",
+    "evidence_branch": "evidence/federated-census",
+    "revision_policy": "Resolve refs/heads/main at execution start; bind every obligation to the resolved 40-hex SHA; never execute from a floating ref."
+  },
+  "dogfood_policy": {
+    "matrix": "directed",
+    "include_self_tests": true,
+    "initial_mode": "contract-only",
+    "fixture_policy": "central synthetic fixtures and repository-declared fixtures",
+    "side_effects": "blocked-by-default",
+    "promotion": "never implicit; requires exact-head validation and explicit promotion authority"
+  },
+  "rara": {
+    "manager_role": "discovery, semantic reconciliation, restoration qualification, and advisory publication",
+    "transport_owner": "Public Integrity",
+    "pins": {
+      "census_reconciliation": "76741414d2cfa6023bc5b27d9ac3cb91e5557a37",
+      "inference_provider": "ecb93ff7f96c608f64c1dcc8a467637fb20b832b",
+      "advisory_publication": "570c16a66f2490b07b4a896440c990e2322fd417"
+    },
+    "pin_status": "version-skew-recorded; unify or explicitly qualify component-specific pins before promotion"
+  },
+  "credential_policy": {
+    "authentication": "one centrally stored Public Integrity App signing credential",
+    "repository_credentials": "none",
+    "personal_tokens": "not required for federation execution",
+    "zero_secret_requirement": "requires an external OIDC-backed signer or credential broker; ownership alone does not eliminate App authentication"
+  }
+}
