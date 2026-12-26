@@ -347,8 +347,10 @@ def execute_projection_adapter(
             str(output),
             consumer,
         ]
+        projection_env = git_environment()
+        projection_env["PYTHONPATH"] = str(central_root)
         returncode, stdout, stderr, timed_out = run_command(
-            command, central_root, git_environment(), timeout=300
+            command, central_root, projection_env, timeout=300
         )
         summary = None
         summary_valid = False
