@@ -23,6 +23,11 @@ def cacheable(record):
     status = record.get("status")
     if status == "candidate_published":
         return record.get("native_ci_state") in {"completed_observed", "failure_observed"}
+    if status == "qualification_error":
+        # Preserve unchanged failures as unresolved observations. Do not
+        # mistake a cached error for fulfillment, but do not repeatedly
+        # re-exercise the same unchanged failure either.
+        return bool(record.get("error_type"))
     return status in {"rediscover", "patch_conflict"}
 
 
@@ -77,7 +82,7 @@ def qualify(root):
             else:
                 with tempfile.TemporaryDirectory() as tmp:
                     clone = Path(tmp) / "repo"
-                    subprocess.run(["git", "clone", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True)
+                    subprocess.run(["git", "clone", "--filter=blob:none", "--depth=1", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True)
                     subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True)
                     check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True)
                     result["status"] = "patch_applicable" if check.returncode == 0 else "patch_conflict"
