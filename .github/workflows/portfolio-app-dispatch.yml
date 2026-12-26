@@ -30,7 +30,7 @@ on:
         required: true
         type: string
   repository_dispatch:
-    types: [portfolio-destination-completed]
+    types: [portfolio-destination-completed, portfolio-native-request]
 permissions:
   contents: read
 env:
@@ -156,7 +156,11 @@ jobs:
           name: public-integrity-installation-scope
           path: installation-scope.json
   dispatch:
-    if: github.event_name == 'workflow_dispatch' && inputs.release == '' && !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist'
+    if: >
+      (github.event_name == 'workflow_dispatch' && inputs.release == '' &&
+       !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist') ||
+      (github.event_name == 'repository_dispatch' &&
+       github.event.action == 'portfolio-native-request')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -178,11 +182,19 @@ jobs:
       - name: Publish destination closure
         id: closure
         env:
-          SOURCE: ${{ inputs.repository }}
+          SOURCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.repository || inputs.repository }}
           RECOVER: ${{ inputs.recover_intent }}
-          REVISION: ${{ inputs.revision }}
+          REVISION: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.revision || inputs.revision }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
+            jq -e --arg source "$SOURCE" --arg revision "$REVISION" '
+              .action == "portfolio-native-request" and
+              .client_payload.schema == "portfolio-native-request.v1" and
+              .client_payload.repository == $source and
+              .client_payload.revision == $revision
+            ' "$GITHUB_EVENT_PATH" >/dev/null
+          fi
           if [[ -n "$RECOVER" ]]; then
             [[ "$RECOVER" =~ ^[0-9a-f]{64}$ ]]
             git fetch origin "refs/heads/evidence/dispatch-intent/$RECOVER"
@@ -225,8 +237,8 @@ jobs:
           CENTRAL_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ steps.destination.outputs.token }}
           PACKAGE: ${{ steps.closure.outputs.package }}
-          SOURCE: ${{ inputs.repository }}
-          REVISION: ${{ inputs.revision }}
+          SOURCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.repository || inputs.repository }}
+          REVISION: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.revision || inputs.revision }}
         run: |
           set -euo pipefail
           case "$SOURCE" in
@@ -368,8 +380,8 @@ jobs:
         if: steps.delivery.outputs.owned == 'true'
         env:
           GH_TOKEN: ${{ steps.destination.outputs.token }}
-          SOURCE: ${{ inputs.repository }}
-          REVISION: ${{ inputs.revision }}
+          SOURCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.repository || inputs.repository }}
+          REVISION: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.revision || inputs.revision }}
         run: |
           set -euo pipefail
           dispatch=$(jq -r .dispatch_id native-dispatch.json)
@@ -701,6 +713,7 @@ jobs:
           owner: ${{ env.FEDERATION_OWNER }}
           repositories: agent-conformance-lab
           permission-actions: write
+          permission-contents: write
       - name: Activate exact promoted destination
         env:
           GH_TOKEN: ${{ steps.central.outputs.token }}
@@ -715,8 +728,11 @@ jobs:
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           receiver=$(GH_TOKEN="$DESTINATION_TOKEN" gh api "repos/Footloose9/$DESTINATION/contents/.github/workflows/portfolio-publication.yml?ref=$revision" --jq .content | base64 -d)
           if ! grep -q "package_revision:" <<< "$receiver"; then exit 0; fi
-          gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches -f ref=main -f "inputs[repository]=$DESTINATION" -f "inputs[revision]=$revision"
-          jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"dispatch_accepted"}' > promotion-activation.json
+          jq -nc --arg repository "$DESTINATION" --arg revision "$revision" '
+            {event_type:"portfolio-native-request",
+             client_payload:{schema:"portfolio-native-request.v1",repository:$repository,revision:$revision}}
+          ' | gh api --method POST repos/Footloose9/agent-conformance-lab/dispatches --input -
+          jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"admission_requested"}' > promotion-activation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
