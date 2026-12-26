@@ -246,7 +246,7 @@
       "kind": "cross-repository-isolated-install-check",
       "consumer_scope": "producer_only",
       "side_effects": "isolated-install-only",
-      "network": "disabled",
+      "network": "package-registry-only",
       "runtime": "python3",
       "status": "enabled",
       "output_schema": "public-integrity.federated-capability-execution.v1"
