@@ -147,6 +147,22 @@ def command_record(
     return record
 
 
+def directory_digest(root: Path) -> tuple[str, int]:
+    entries = []
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            fail(f"projection output contains an unsupported symlink: {path}")
+        if path.is_file():
+            data = path.read_bytes()
+            entries.append({
+                "path": path.relative_to(root).as_posix(),
+                "sha256": sha256_bytes(data),
+                "size": len(data),
+            })
+    rendered = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()
+    return sha256_bytes(rendered), len(entries)
+
+
 def execute_profile_adapter(
     adapter: dict[str, Any],
     *,
@@ -293,6 +309,97 @@ def execute_rara_adapter(
     return executions
 
 
+def execute_projection_adapter(
+    adapter: dict[str, Any],
+    *,
+    central_root: Path,
+    evidence_checkout: Path,
+    evidence_head: str,
+    checkouts: Path,
+    heads: dict[str, str],
+    repositories: list[str],
+    work_dir: Path,
+) -> list[dict[str, Any]]:
+    source = (evidence_checkout / "portfolio-ledger" / "census").resolve()
+    if not source.is_dir():
+        fail(f"projection evidence source is missing: {source}")
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    projection_root = work_dir / "projections"
+    projection_root.mkdir(parents=True, exist_ok=True)
+    executions: list[dict[str, Any]] = []
+
+    for consumer in repositories:
+        slug = consumer.split("/", 1)[1]
+        consumer_root = (checkouts / slug).resolve()
+        if not consumer_root.is_dir():
+            fail(f"{consumer}: checkout is missing: {consumer_root}")
+        consumer_head = exact_checkout_head(consumer_root)
+        if consumer_head != heads[consumer]:
+            fail(f"{consumer}: checkout head does not match resolved head")
+
+        output = projection_root / slug
+        output.mkdir(parents=True, exist_ok=True)
+        command = [
+            sys.executable,
+            str(central_root / "tools" / "destination_evidence_projection.py"),
+            str(source),
+            str(output),
+            consumer,
+        ]
+        returncode, stdout, stderr, timed_out = run_command(
+            command, central_root, git_environment(), timeout=300
+        )
+        summary = None
+        summary_valid = False
+        try:
+            lines = [line for line in stdout.decode("utf-8", "replace").splitlines() if line.strip()]
+            summary = json.loads(lines[-1]) if lines else None
+            summary_valid = (
+                isinstance(summary, dict)
+                and summary.get("schema") == "public-integrity.evidence-projection.v1"
+                and summary.get("repository") == consumer.casefold()
+                and isinstance(summary.get("roots"), list)
+                and isinstance(summary.get("records"), list)
+            )
+        except (json.JSONDecodeError, UnicodeDecodeError, IndexError):
+            summary_valid = False
+
+        tree_digest = None
+        file_count = 0
+        if output.is_dir():
+            tree_digest, file_count = directory_digest(output)
+        checks = {
+            "exact_consumer_head": consumer_head == heads[consumer],
+            "exact_evidence_head": evidence_head == exact_checkout_head(evidence_checkout),
+            "projection_completed": returncode == 0 and not timed_out,
+            "projection_summary_valid": summary_valid,
+            "projection_output_present": file_count == (len(summary["records"]) if summary_valid else -1),
+        }
+        record = command_record(
+            adapter=adapter,
+            producer=producer,
+            producer_head=producer_head,
+            consumer=consumer,
+            consumer_head=consumer_head,
+            command=command,
+            cwd=central_root,
+            returncode=returncode,
+            stdout=stdout,
+            stderr=stderr,
+            timed_out=timed_out,
+            checks=checks,
+        )
+        record["source_head"] = evidence_head
+        record["projection_tree_sha256"] = tree_digest
+        record["projection_file_count"] = file_count
+        if summary_valid:
+            record["projection_root_count"] = len(summary["roots"])
+            record["projection_record_count"] = len(summary["records"])
+        executions.append(record)
+    return executions
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -302,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rara-python", required=True, type=Path)
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--evidence-checkout", type=Path)
+    parser.add_argument("--evidence-head", type=Path)
     args = parser.parse_args(argv)
 
     manifest = load_json(args.manifest)
@@ -309,6 +418,25 @@ def main(argv: list[str] | None = None) -> int:
     repositories = [row["repository"] for row in rows]
     heads = validate_resolved_heads(load_json(args.resolved_heads), rows)
     adapters = validate_execution_adapters(manifest, set(repositories))
+    evidence_head = None
+    evidence_checkout = None
+    if any(adapter["id"] == "destination-evidence-projection.v1" for adapter in adapters):
+        if args.evidence_checkout is None or args.evidence_head is None:
+            fail("evidence projection requires --evidence-checkout and --evidence-head")
+        evidence_info = load_json(args.evidence_head)
+        if (
+            not isinstance(evidence_info, dict)
+            or evidence_info.get("repository") != "Footloose9/agent-conformance-lab"
+            or evidence_info.get("branch") != "evidence/federated-census"
+            or not SHA40.fullmatch(str(evidence_info.get("head", "")))
+        ):
+            fail("invalid evidence source identity")
+        evidence_head = evidence_info["head"]
+        evidence_checkout = args.evidence_checkout.resolve()
+        if not evidence_checkout.is_dir():
+            fail(f"evidence checkout is missing: {evidence_checkout}")
+        if exact_checkout_head(evidence_checkout) != evidence_head:
+            fail("evidence checkout head does not match resolved evidence head")
 
     capability_ids: dict[str, set[str]] = {}
     for row in rows:
@@ -356,6 +484,21 @@ def main(argv: list[str] | None = None) -> int:
                     work_dir=work_dir,
                 )
             )
+        elif adapter["id"] == "destination-evidence-projection.v1":
+            if evidence_checkout is None or evidence_head is None:
+                fail("evidence projection inputs were not initialized")
+            executions.extend(
+                execute_projection_adapter(
+                    adapter,
+                    central_root=central_root,
+                    evidence_checkout=evidence_checkout,
+                    evidence_head=evidence_head,
+                    checkouts=checkouts,
+                    heads=heads,
+                    repositories=repositories,
+                    work_dir=work_dir,
+                )
+            )
         else:
             fail(f'{adapter["id"]}: no implementation is registered in the runner')
 
@@ -382,6 +525,10 @@ def main(argv: list[str] | None = None) -> int:
         "failed": failed,
         "unadapted_capabilities": unadapted,
         "repository_heads": heads,
+        "source_heads": (
+            {"evidence/federated-census": evidence_head}
+            if evidence_head is not None else {}
+        ),
         "executions": executions,
     }
     args.output.write_text(
