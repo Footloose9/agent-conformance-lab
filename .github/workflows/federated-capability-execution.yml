@@ -1,0 +1,163 @@
+name: Federated capability execution
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Federated capability contract
+    types:
+      - completed
+
+permissions:
+  contents: write
+
+concurrency:
+  group: federated-capability-execution
+  cancel-in-progress: false
+
+env:
+  FEDERATION_OWNER: Footloose9
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+
+jobs:
+  execute:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate central execution declarations
+        run: python3 -m unittest discover -s tests -p 'test_federation_manifest.py' -v
+
+      - name: Resolve exact federation heads and capability manifests
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p federation-capabilities
+          : > resolved-heads.jsonl
+          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          for repository in "\${repositories[@]}"; do
+            head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
+            [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+            mkdir -p "federation-capabilities/$repository"
+            gh api "repos/$FEDERATION_OWNER/$repository/contents/federation-capabilities.json?ref=$head" --jq '.content' \
+              | tr -d '\n' \
+              | base64 --decode > "federation-capabilities/$repository/federation-capabilities.json"
+            jq -e --arg repository "$FEDERATION_OWNER/$repository" \
+              '.repository == $repository' \
+              "federation-capabilities/$repository/federation-capabilities.json" >/dev/null
+            jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" \
+              '{repository:$repository,head:$head}' >> resolved-heads.jsonl
+          done
+          jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
+
+      - name: Build exact-head federation plan
+        run: |
+          set -euo pipefail
+          python3 tools/validate_federation_manifest.py \
+            registry/federation-manifest-v1.json \
+            --capability-dir federation-capabilities \
+            --resolved-heads resolved-heads.json \
+            --output federation-dogfood-plan.json
+          test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
+          test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
+
+      - name: Materialize exact federation checkouts with local baselines
+        run: |
+          set -euo pipefail
+          mkdir -p checkouts
+          while IFS=$'\t' read -r repository head; do
+            slug="\${repository#*/}"
+            root="checkouts/$slug"
+            git init "$root"
+            git -C "$root" config advice.detachedHead false
+            git -C "$root" remote add origin "https://github.com/$repository.git"
+            git -C "$root" fetch --depth=1 origin "$head"
+            git -C "$root" checkout -B main "$head"
+            git -C "$root" checkout --detach "$head"
+          done < <(jq -r '.[] | [.repository,.head] | @tsv' resolved-heads.json)
+
+      - name: Execute enabled federation adapters
+        run: |
+          set -euo pipefail
+          rara_python="$(command -v python3)"
+          python3 -m tools.run_federation_adapters \
+            registry/federation-manifest-v1.json \
+            --capability-dir federation-capabilities \
+            --checkouts checkouts \
+            --resolved-heads resolved-heads.json \
+            --rara-python "$rara_python" \
+            --work-dir "$RUNNER_TEMP/federation-adapter-work" \
+            --output federated-capability-executions.json
+
+      - name: Assert complete enabled-adapter execution
+        run: |
+          set -euo pipefail
+          test "$(jq -r .adapter_count federated-capability-executions.json)" = 2
+          test "$(jq -r .execution_count federated-capability-executions.json)" = 12
+          test "$(jq -r .failed federated-capability-executions.json)" = 0
+          test "$(jq -r '.executions | map(select(.status != "passed")) | length' federated-capability-executions.json)" = 0
+
+      - name: Retain durable federation execution evidence
+        if: always()
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          state="$RUNNER_TEMP/federated-execution-ledger"
+          git init "$state"
+          git -C "$state" config user.name 'github-actions[bot]'
+          git -C "$state" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$state" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git -C "$state" fetch origin refs/heads/evidence/federated-execution; then
+            git -C "$state" checkout -B ledger FETCH_HEAD
+          else
+            git -C "$state" checkout --orphan ledger
+          fi
+          path="portfolio-ledger/execution/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$state/$path"
+          for file in resolved-heads.json federation-dogfood-plan.json federated-capability-executions.json; do
+            test -f "$file" && cp "$file" "$state/$path/$file"
+          done
+          if [ -d "$RUNNER_TEMP/federation-adapter-work/rara-reports" ]; then
+            cp -R "$RUNNER_TEMP/federation-adapter-work/rara-reports" "$state/$path/"
+          fi
+          git -C "$state" add -f -- "$path"
+          if git -C "$state" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$state" commit -m "Retain federated adapter execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          for attempt in 1 2 3; do
+            git -C "$state" push origin HEAD:refs/heads/evidence/federated-execution && exit 0
+            git -C "$state" fetch origin refs/heads/evidence/federated-execution
+            git -C "$state" rebase FETCH_HEAD
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: federated-capability-execution
+          path: |
+            resolved-heads.json
+            federation-dogfood-plan.json
+            federated-capability-executions.json
+            federation-capabilities/
+            \${{ runner.temp }}/federation-adapter-work/
+          if-no-files-found: warn
+          retention-days: 90
