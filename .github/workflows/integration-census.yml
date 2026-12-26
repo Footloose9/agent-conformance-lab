@@ -16,7 +16,7 @@ on:
       - 'tests/test_*lifecycle*.py'
       - '.github/workflows/integration-census.yml'
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
   issues:
     types: [opened, edited, labeled, reopened, closed]
   repository_dispatch:
@@ -45,9 +45,19 @@ jobs:
           assert integrity_action("observation_unavailable") == "recover_integrity_observation"
           assert integrity_action("queued_suite_only") == "observe_integrity_progress"
           PY
-      - run: python3 -m tools.integration_census integration-census.json
+      - name: Run read-only integration census
+        id: census
+        run: python3 -m tools.integration_census integration-census.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Report census observation failures
+        if: failure() && steps.census.outcome == 'failure'
+        run: |
+          if test -f integration-census.json; then
+            jq -S '{schema,complete,integrity_complete,repositories:[.repositories[] | select(.complete != true or .integrity_complete != true) | {repository,complete,integrity_complete,error_type,http_status,error_detail}]}' integration-census.json || true
+          else
+            echo "::error::integration-census.json was not produced"
+          fi
       - name: Recover prior census evidence
         if: always()
         env:
