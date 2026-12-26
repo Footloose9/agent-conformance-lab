@@ -35,9 +35,12 @@ class ProjectionTests(unittest.TestCase):
                 "repository": "footloose9/acpx", "content": "fixture",
                 "encoding": "utf-8", "sha256": "fixture",
                 "source_revision": "a" * 40, "target_revision": "b" * 40})
+            receipt = retain(source, {"schema": "portfolio-rara-review-receipt.v1",
+                "repository": "footloose9/acpx", "status": "observed",
+                "result": "fixture"})
             work = retain(source, {"schema": "portfolio-rara-review-work.v1",
                 "repository": "footloose9/acpx", "patch_digest": patch,
-                "receipt_digest": "c" * 64, "artifact": "fixture",
+                "receipt_digest": receipt, "artifact": "fixture",
                 "authority": "advisory", "engineering_complete": False,
                 "required_checks": []})
             result = project(source, root / "out", "Footloose9/ACPX")
