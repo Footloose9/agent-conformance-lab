@@ -144,12 +144,22 @@ jobs:
           merge-multiple: false
       - name: Recover retained reconciliation evidence
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p prior-census reconciliation-evidence
-          if git fetch origin refs/heads/evidence/federated-census; then
-            git archive FETCH_HEAD portfolio-ledger/census | tar -x -C prior-census
-            if test -d prior-census/portfolio-ledger/census; then
-              cp -r prior-census/portfolio-ledger/census/. reconciliation-evidence/
+          set -euo pipefail
+          mkdir -p reconciliation-evidence "$RUNNER_TEMP/evidence-extract"
+          evidence_ref="evidence/federated-census"
+          if git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$evidence_ref" >/dev/null; then
+            archive="$RUNNER_TEMP/federated-census.tar.gz"
+            curl --fail --location --retry 3 --retry-delay 2 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -o "$archive" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$evidence_ref"
+            tar -xzf "$archive" -C "$RUNNER_TEMP/evidence-extract" --strip-components=1 --wildcards '*/portfolio-ledger/census/*'
+            if test -d "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census"; then
+              cp -r "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census/." reconciliation-evidence/
             fi
           fi
           if test -d portfolio-ledger/census; then
