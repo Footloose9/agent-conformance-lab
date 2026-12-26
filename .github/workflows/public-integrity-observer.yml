@@ -74,37 +74,50 @@ jobs:
             git -C "$state" checkout --orphan observer
           fi
 
-          if test -s "$previous" && cmp -s "$current" "$previous"; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Federation heads unchanged; no central event emitted."
-            exit 0
+          # The central repository is the observer and event sink. Its own
+          # inference receipts must not recursively trigger another census.
+          watched_current="$RUNNER_TEMP/watched-current.json"
+          jq -S 'del(.heads["agent-conformance-lab"])' "$current" > "$watched_current"
+          external_changed=true
+          if test -s "$previous"; then
+            watched_previous="$RUNNER_TEMP/watched-previous.json"
+            jq -S 'del(.heads["agent-conformance-lab"])' "$previous" > "$watched_previous"
+            if cmp -s "$watched_current" "$watched_previous"; then
+              external_changed=false
+            fi
           fi
 
           digest=$(sha256sum "$current" | cut -d' ' -f1)
           central_revision=$(jq -r '.heads["agent-conformance-lab"]' "$current")
           observation=$(printf '%s\n%s\n%s' public-integrity-observer.v1 "$central_revision" "$digest" | sha256sum | cut -d' ' -f1)
-          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --slurpfile heads "$current"             '{
-              event_type: "portfolio-state-change",
-              client_payload: {
-                schema: "public-integrity.state-observation.v1",
-                observation_id: $observation,
-                repository: "Footloose9/agent-conformance-lab",
-                revision: $revision,
-                observed_heads: $heads[0]
-              }
-            }' > "$RUNNER_TEMP/state-event.json"
-
-          gh api --method POST "repos/$FEDERATION_OWNER/agent-conformance-lab/dispatches"             --input "$RUNNER_TEMP/state-event.json"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          dispatch_status="not-needed"
+          if [[ "$external_changed" == true ]]; then
+            jq -n                 --arg observation "$observation"                 --arg revision "$central_revision"                 --slurpfile heads "$current"                 '{
+                event_type: "portfolio-state-change",
+                client_payload: {
+                  schema: "public-integrity.state-observation.v1",
+                  observation_id: $observation,
+                  repository: "Footloose9/agent-conformance-lab",
+                  revision: $revision,
+                  observed_heads: $heads[0]
+                }
+              }' > "$RUNNER_TEMP/state-event.json"
+            gh api --method POST "repos/$FEDERATION_OWNER/agent-conformance-lab/dispatches"               --input "$RUNNER_TEMP/state-event.json"
+            dispatch_status="accepted"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Only the central head changed; no central event emitted."
+          fi
 
           cp "$current" "$state/heads.json"
-          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest"             '{
+          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest"             --arg dispatch "$dispatch_status"             '{
               schema: "public-integrity.state-observation-receipt.v1",
               observation_id: $observation,
               repository: "Footloose9/agent-conformance-lab",
               revision: $revision,
               heads_digest: $digest,
-              dispatch: "accepted"
+              dispatch: $dispatch
             }' > "$state/receipt.json"
           git -C "$state" add heads.json receipt.json
           git -C "$state" commit -m "Retain Public Integrity federation observation"
