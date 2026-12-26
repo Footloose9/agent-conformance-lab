@@ -29,6 +29,8 @@ on:
         description: Exact source revision
         required: true
         type: string
+  repository_dispatch:
+    types: [portfolio-destination-completed]
 permissions:
   contents: read
 env:
@@ -36,6 +38,98 @@ env:
   FEDERATION_OWNER: Footloose9
   FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
+  event-ingress:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'portfolio-destination-completed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: federation
+        with:
+          app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: \${{ env.FEDERATION_OWNER }}
+          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          permission-actions: read
+          permission-contents: read
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and retain completion ingress
+        env:
+          GH_TOKEN: \${{ steps.federation.outputs.token }}
+          COMPLETION_EVENT: \${{ toJSON(github.event.client_payload) }}
+        run: |
+          set -euo pipefail
+          event="$RUNNER_TEMP/completion-event.json"
+          printf '%s' "$COMPLETION_EVENT" > "$event"
+          repo=$(jq -r '.repository // empty' "$event")
+          run=$(jq -r '.run // empty' "$event")
+          attempt=$(jq -r '.attempt // empty' "$event")
+          head=$(jq -r '.head // empty' "$event")
+          identity=$(jq -r '.identity // empty' "$event")
+          conclusion=$(jq -r '.conclusion // empty' "$event")
+          case "$repo" in
+            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist) ;;
+            *) echo "::error::completion repository outside federation"; exit 1 ;;
+          esac
+          [[ "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]]
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$identity" =~ ^[0-9a-f]{64}$ ]]
+          expected=$(printf '%s:%s:%s:%s' "$repo" "$run" "$attempt" "$head" | sha256sum | cut -d' ' -f1)
+          test "$identity" = "$expected"
+          metadata=$(gh api "repos/$repo/actions/runs/$run")
+          jq -e --arg repo "$repo" --argjson run "$run" --argjson attempt "$attempt" --arg head "$head" '
+            (.id == $run) and (.run_attempt == $attempt) and (.head_sha == $head) and
+            (.head_branch == "main") and (.status == "completed") and
+            (.path == ".github/workflows/portfolio-publication.yml") and
+            ((.head_repository.full_name | ascii_downcase) == $repo)
+          ' <<< "$metadata" >/dev/null
+          title=$(jq -r .display_title <<< "$metadata")
+          dispatch=$(sed -nE 's/^Portfolio (publication|advisory) ([0-9a-f]{64})$/\2/p' <<< "$title")
+          [[ "$dispatch" =~ ^[0-9a-f]{64}$ ]]
+          python3 - "$event" "$metadata" "$RUNNER_TEMP/event.json" "$dispatch" "$conclusion" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          event_path, metadata_path, output, dispatch, conclusion = sys.argv[1:]
+          row = {
+              "schema": "portfolio-event-ingress.v1",
+              "source_event": json.loads(Path(event_path).read_text()),
+              "run_metadata": json.loads(Path(metadata_path).read_text()),
+              "dispatch_id": dispatch,
+              "conclusion": conclusion,
+              "authority": "authenticated-public-integrity-ingress",
+          }
+          Path(output).write_text(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+          PY
+          digest=$(sha256sum "$RUNNER_TEMP/event.json" | cut -d' ' -f1)
+          ref="refs/heads/evidence/event-ingress/$identity/$digest"
+          blob=$(git hash-object -w "$RUNNER_TEMP/event.json")
+          tree=$(printf '100644 blob %s\tevent.json\n' "$blob" | git mktree)
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch origin "$ref"
+            git show FETCH_HEAD:event.json > "$RUNNER_TEMP/existing-event.json"
+            cmp "$RUNNER_TEMP/event.json" "$RUNNER_TEMP/existing-event.json"
+          else
+            commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Retain Public Integrity event ingress $identity")
+            git push origin "$commit:$ref" || {
+              git fetch origin "$ref"
+              git show FETCH_HEAD:event.json > "$RUNNER_TEMP/existing-event.json"
+              cmp "$RUNNER_TEMP/event.json" "$RUNNER_TEMP/existing-event.json"
+            }
+          fi
+          mkdir -p "$RUNNER_TEMP/event-ingress"
+          cp "$RUNNER_TEMP/event.json" "$RUNNER_TEMP/event-ingress/event.json"
+          jq -n --arg ref "$ref" --arg identity "$identity" --arg digest "$digest" --arg repository "$repo" --arg run "$run" --arg attempt "$attempt" --arg head "$head" --arg dispatch "$dispatch" '
+            {schema:"portfolio-event-ingress-receipt.v1",ref:$ref,identity:$identity,digest:$digest,repository:$repository,run:($run|tonumber),attempt:($attempt|tonumber),head:$head,dispatch_id:$dispatch}
+          ' > "$RUNNER_TEMP/event-ingress/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: event-ingress
+          path: \${{ runner.temp }}/event-ingress
+
   installation-scope:
     runs-on: ubuntu-latest
     steps:
