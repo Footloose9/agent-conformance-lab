@@ -81,9 +81,10 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
         "cross-repository-read-only-archaeology",
         "cross-repository-evidence-projection",
         "cross-repository-native-check",
+        "cross-repository-isolated-install-check",
     }
     allowed_scopes = {"all_active_repositories", "producer_only"}
-    allowed_effects = {"local-output-only", "read-only", "none"}
+    allowed_effects = {"local-output-only", "read-only", "none", "isolated-install-only"}
     for adapter in adapters:
         if not isinstance(adapter, dict):
             fail("execution adapter records must be objects")
@@ -106,17 +107,23 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: network must be disabled")
         if adapter.get("status") != "enabled":
             fail(f"{identifier}: adapter is not enabled")
-        if adapter.get("kind") == "cross-repository-native-check":
+        if adapter.get("kind") in {
+            "cross-repository-native-check",
+            "cross-repository-isolated-install-check",
+        }:
             if adapter.get("consumer_scope") != "producer_only":
-                fail(f"{identifier}: native checks must be producer_only")
+                fail(f"{identifier}: producer-local checks must be producer_only")
             if not isinstance(adapter.get("runtime"), str) or not adapter["runtime"]:
-                fail(f"{identifier}: native checks require a runtime declaration")
+                fail(f"{identifier}: producer-local checks require a runtime declaration")
         elif adapter.get("kind") == "cross-repository-evidence-projection":
             if adapter.get("source_branch") != "evidence/federated-census":
                 fail(f"{identifier}: projection source must be evidence/federated-census")
         elif adapter.get("source_branch") is not None:
             fail(f"{identifier}: source_branch is only valid for evidence projection")
-        if adapter.get("kind") != "cross-repository-native-check" and adapter.get("consumer_scope") != "all_active_repositories":
+        if adapter.get("kind") not in {
+            "cross-repository-native-check",
+            "cross-repository-isolated-install-check",
+        } and adapter.get("consumer_scope") != "all_active_repositories":
             fail(f"{identifier}: cross-repository adapters must target all_active_repositories")
     return adapters
 
