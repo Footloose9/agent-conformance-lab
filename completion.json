@@ -1,0 +1,194 @@
+{
+  "schema": "portfolio-native-completion.v1",
+  "dispatch": {
+    "package_revision": "309a32586dfd4a7033fd274634bbb06e7a792014",
+    "dispatch_id": "1289d117a31035d345f42583bd746c8fb7fe5f706cff261ebece8b66c4e7e25a",
+    "schema": "portfolio-native-dispatch.v2",
+    "repository": "Footloose9/hyperfabric-evolution",
+    "observed_revision": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+    "origin_run": "51935748810",
+    "state": "accepted",
+    "execution_verified": false
+  },
+  "execution": {
+    "conclusion": "success",
+    "head_sha": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+    "id": 51818118901,
+    "run_attempt": 10,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "id": 160575062590,
+      "run_id": 51818118901,
+      "workflow_name": "Portfolio publication 1289d117a31035d345f42583bd746c8fb7fe5f706cff261ebece8b66c4e7e25a",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/actions/runs/51818118901",
+      "run_attempt": 10,
+      "node_id": "CR_kwDOV1TMRM8AAAAlYwUCPg",
+      "head_sha": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+      "url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/actions/jobs/160575062590",
+      "html_url": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51818118901/job/160575062590",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-26T10:38:41Z",
+      "started_at": "2026-12-26T10:38:46Z",
+      "completed_at": "2026-12-26T10:38:52Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-26T10:38:46Z",
+          "completed_at": "2026-12-26T10:38:46Z"
+        },
+        {
+          "name": "Fetch public ledger and pinned publisher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-26T10:38:46Z",
+          "completed_at": "2026-12-26T10:38:50Z"
+        },
+        {
+          "name": "Publish repository-local advisory receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-26T10:38:50Z",
+          "completed_at": "2026-12-26T10:38:50Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-26T10:38:50Z",
+          "completed_at": "2026-12-26T10:38:50Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/check-runs/160575062590",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000012133,
+      "runner_name": "GitHub Actions 1000012133",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 160575062886,
+      "run_id": 51818118901,
+      "workflow_name": "Portfolio publication 1289d117a31035d345f42583bd746c8fb7fe5f706cff261ebece8b66c4e7e25a",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/actions/runs/51818118901",
+      "run_attempt": 10,
+      "node_id": "CR_kwDOV1TMRM8AAAAlYwUDZg",
+      "head_sha": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+      "url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/actions/jobs/160575062886",
+      "html_url": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51818118901/job/160575062886",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-26T10:38:41Z",
+      "started_at": "2026-12-26T10:38:49Z",
+      "completed_at": "2026-12-26T10:39:02Z",
+      "name": "native-engineering",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-26T10:38:50Z",
+          "completed_at": "2026-12-26T10:38:50Z"
+        },
+        {
+          "name": "Bind native execution to dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-26T10:38:50Z",
+          "completed_at": "2026-12-26T10:38:50Z"
+        },
+        {
+          "name": "Resolve completed semantic replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-26T10:38:50Z",
+          "completed_at": "2026-12-26T10:38:55Z"
+        },
+        {
+          "name": "Retrieve pinned engineering engine and retained work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-26T10:38:55Z",
+          "completed_at": "2026-12-26T10:38:57Z"
+        },
+        {
+          "name": "Execute destination-scoped retained engineering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-26T10:38:57Z",
+          "completed_at": "2026-12-26T10:38:57Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-26T10:38:57Z",
+          "completed_at": "2026-12-26T10:38:59Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-26T10:38:59Z",
+          "completed_at": "2026-12-26T10:39:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-26T10:39:00Z",
+          "completed_at": "2026-12-26T10:39:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/check-runs/160575062886",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000012136,
+      "runner_name": "GitHub Actions 1000012136",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "effects": {
+    "integration_fulfilled": false,
+    "outcomes": [
+      {
+        "evidence": [],
+        "integration_state": "not_established",
+        "state": "unresolved",
+        "work": "8be27f4a36022a7fd1df0ededbd713e2d7995f817a68a989ffe6852335c61c3b"
+      },
+      {
+        "evidence": [],
+        "integration_state": "not_established",
+        "state": "unresolved",
+        "work": "f3717aa849b5a9d67c9ddf72989ffa2dc5a04dc344079b9f4e305a03dc549e84"
+      }
+    ],
+    "publication_fulfilled": false,
+    "repository": "footloose9/hyperfabric-evolution",
+    "schema": "portfolio-effect-qualification.v1"
+  }
+}
