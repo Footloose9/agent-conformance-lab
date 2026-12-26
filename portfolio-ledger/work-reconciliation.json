@@ -9,10 +9,10 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "4c976efe7dba55133f786ebb1f34c99fda0ed8b4",
+      "source_head": "6713aa62b72808694cb3368e1adec20f89f721ae",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "4e69ff800d63c3aab0cc1f7a3c7b1679bb58da0a52584860e356f1d45c329956"
+      "work_key": "9e3318a18967df7c793685f1c34748660e14066407b81e6308dc9fdde240d4f4"
     },
     {
       "authority": "proposal",
@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "63f9aea178e29986ddd8fe8612ed916f3ce35e25",
+      "source_head": "8660da3fce71eb8d5d3d0fa4fc09d74bdaa993ea",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "50bb974dbb562bab9e22f0b99f2d91c4fd59f3f31ffd4af09d1c40f8c2134df0"
+      "work_key": "d49e2115434442772d0a2139c9883abbc84b077a3d1adb5fa7d112b8a16eef6c"
     },
     {
       "authority": "proposal",
@@ -35,10 +35,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "919397acdc73333dcb8a94ea628483a5bf068e45",
+      "source_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "707a57cbfb6498ac3ae25b2c3c6b74c733e542db6aa856e7bc44d6f943dd6804"
+      "work_key": "428500dc5e60dc26be1fecd66290047d261d593653072941eae6b46423bfbb8c"
     },
     {
       "authority": "proposal",
@@ -48,10 +48,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+      "source_head": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "e2abbecae2dff6d635180ca178c376dea1af7298ab578870f7ed030ca01341a7"
+      "work_key": "2dc8eea814834027ce956fe37e7fe110b40d31d888b3feb9ff31bfb31f620435"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac",
+      "source_head": "61a97d761086845f30b224fb49c6d35960ddf18d",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "ec9364f208d2698529a1a18a127c4ea069b358b9d0091df98fd0f9af19465aec"
+      "work_key": "760a8bd54df706f37624bb780abeedcd2f1a84f29ad652ecee07c5c257e3c58b"
     },
     {
       "authority": "proposal",
@@ -74,10 +74,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "b7b04c39ebac8de9055f05a342b49356f9a1b979",
+      "source_head": "90e19c5a0897025a5f5534b89a67b0baacd57c36",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "60121f5c6d6a946efba21a92b0d5b09bdcbec3204178f0f46393802b55807597"
+      "work_key": "c021245b94da9c2bd8c5de262177e583ea2619788af00d48bc6295a5c8d6acfe"
     }
   ]
 }
