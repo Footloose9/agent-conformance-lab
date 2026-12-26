@@ -1,0 +1,110 @@
+name: Public Integrity central observer
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: public-integrity-central-observer
+  cancel-in-progress: false
+env:
+  PUBLIC_INTEGRITY_APP_ID: '5872933'
+  FEDERATION_OWNER: Footloose9
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: public-integrity
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: ${{ env.FEDERATION_REPOSITORIES }}
+          permission-contents: write
+          permission-actions: write
+
+      - name: Observe exact federation heads
+        id: observe
+        env:
+          GH_TOKEN: ${{ steps.public-integrity.outputs.token }}
+        run: |
+          set -euo pipefail
+          current="$RUNNER_TEMP/current-heads.json"
+          rows="$RUNNER_TEMP/current-heads.tsv"
+          : > "$rows"
+          for repository in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
+            revision=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq .object.sha)
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+            printf '%s\t%s\n' "$repository" "$revision" >> "$rows"
+          done
+          python3 - "$rows" "$current" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          rows = {}
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              repository, revision = line.split("\t", 1)
+              rows[repository] = revision
+          Path(sys.argv[2]).write_text(
+              json.dumps({"schema": "public-integrity.federation-heads.v1",
+                          "owner": "Footloose9",
+                          "heads": dict(sorted(rows.items()))},
+                         sort_keys=True, separators=(",", ":")) + "\n"
+          )
+          PY
+
+          state="$RUNNER_TEMP/observer-state"
+          git init "$state"
+          git -C "$state" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$state" config user.name 'github-actions[bot]'
+          git -C "$state" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+
+          previous="$RUNNER_TEMP/previous-heads.json"
+          if git -C "$state" fetch origin refs/heads/evidence/public-integrity-observer; then
+            git -C "$state" show FETCH_HEAD:heads.json > "$previous"
+          else
+            : > "$previous"
+          fi
+
+          if test -s "$previous" && cmp -s "$current" "$previous"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Federation heads unchanged; no central event emitted."
+            exit 0
+          fi
+
+          digest=$(sha256sum "$current" | cut -d' ' -f1)
+          central_revision=$(jq -r '.heads["agent-conformance-lab"]' "$current")
+          observation=$(printf '%s\n%s\n%s' public-integrity-observer.v1 "$central_revision" "$digest" | sha256sum | cut -d' ' -f1)
+          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --slurpfile heads "$current"             '{
+              event_type: "portfolio-state-change",
+              client_payload: {
+                schema: "public-integrity.state-observation.v1",
+                observation_id: $observation,
+                repository: "Footloose9/agent-conformance-lab",
+                revision: $revision,
+                observed_heads: $heads[0]
+              }
+            }' > "$RUNNER_TEMP/state-event.json"
+
+          gh api --method POST "repos/$FEDERATION_OWNER/agent-conformance-lab/dispatches"             --input "$RUNNER_TEMP/state-event.json"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+          git -C "$state" checkout --orphan observer
+          cp "$current" "$state/heads.json"
+          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest"             '{
+              schema: "public-integrity.state-observation-receipt.v1",
+              observation_id: $observation,
+              repository: "Footloose9/agent-conformance-lab",
+              revision: $revision,
+              heads_digest: $digest,
+              dispatch: "accepted"
+            }' > "$state/receipt.json"
+          git -C "$state" add heads.json receipt.json
+          git -C "$state" commit -m "Retain Public Integrity federation observation"
+          git -C "$state" push origin HEAD:refs/heads/evidence/public-integrity-observer
