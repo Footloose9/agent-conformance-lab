@@ -13,7 +13,9 @@ on:
       - tools/validate_federation_manifest.py
       - tools/federated_dogfood_contract.py
       - tools/run_federation_adapters.py
+      - tools/destination_evidence_projection.py
       - tests/test_federation_manifest.py
+      - tests/test_destination_evidence_projection.py
       - .github/workflows/federated-capability-contract.yml
       - .github/workflows/federated-capability-execution.yml
 
@@ -40,6 +42,8 @@ jobs:
           python-version: '3.12'
       - name: Validate central manifest
         run: python3 -m unittest discover -s tests -p 'test_federation_manifest.py' -v
+      - name: Validate evidence projection
+        run: python3 -m unittest discover -s tests -p 'test_destination_evidence_projection.py' -v
       - name: Resolve exact federation heads and capability manifests
         env:
           GH_TOKEN: ${{ github.token }}
