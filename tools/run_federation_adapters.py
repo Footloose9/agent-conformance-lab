@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+"""Run explicitly enabled, non-networked cross-repository federation adapters.
+
+This runner is intentionally adapter-only. A declared capability is not
+executed unless a matching adapter is explicitly present in the central
+manifest. Each invocation is bound to the exact resolved repository heads and
+writes a receipt even when one or more adapter executions fail.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from tools.validate_federation_manifest import (
+    SHA40,
+    fail,
+    load_json,
+    validate_capabilities,
+    validate_execution_adapters,
+    validate_manifest,
+    validate_resolved_heads,
+)
+
+EXECUTION_SCHEMA = "public-integrity.federated-capability-execution.v1"
+RECEIPT_SCHEMA = "public-integrity.federated-capability-executions.v1"
+
+
+def sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def git_environment() -> dict[str, str]:
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    env.update(
+        {
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+    )
+    return env
+
+
+def run_command(
+    command: list[str],
+    cwd: Path,
+    env: dict[str, str],
+    timeout: int,
+) -> tuple[int, bytes, bytes, bool]:
+    try:
+        result = subprocess.run(
+            command,
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            check=False,
+            timeout=timeout,
+        )
+        return result.returncode, result.stdout, result.stderr, False
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or b""
+        stderr = exc.stderr or b""
+        return 124, stdout, stderr + b"\nexecution timed out\n", True
+    except OSError as exc:
+        return 126, b"", f"{type(exc).__name__}: {exc}\n".encode(), False
+
+
+def exact_checkout_head(root: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        env=git_environment(),
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    if result.returncode != 0:
+        fail(f"{root}: cannot resolve checkout HEAD")
+    head = result.stdout.strip()
+    if not SHA40.fullmatch(head):
+        fail(f"{root}: checkout HEAD is not a full SHA")
+    return head
+
+
+def relative_path(path: Path, root: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(root.resolve()))
+    except ValueError:
+        return str(path.resolve())
+
+
+def command_record(
+    *,
+    adapter: dict[str, Any],
+    producer: str,
+    producer_head: str,
+    consumer: str,
+    consumer_head: str,
+    command: list[str],
+    cwd: Path,
+    returncode: int,
+    stdout: bytes,
+    stderr: bytes,
+    timed_out: bool,
+    checks: dict[str, bool],
+    report: Path | None = None,
+    report_root: Path | None = None,
+) -> dict[str, Any]:
+    passed = returncode == 0 and not timed_out and all(checks.values())
+    record: dict[str, Any] = {
+        "schema": EXECUTION_SCHEMA,
+        "adapter_id": adapter["id"],
+        "producer": producer,
+        "producer_head": producer_head,
+        "capability": adapter["capability"],
+        "consumer": consumer,
+        "consumer_head": consumer_head,
+        "execution": "adapter",
+        "authority": "Public Integrity",
+        "status": "passed" if passed else "failed",
+        "network": "disabled",
+        "side_effects": adapter["side_effects"],
+        "command": command,
+        "cwd": str(cwd),
+        "returncode": returncode,
+        "timed_out": timed_out,
+        "stdout_sha256": sha256_bytes(stdout),
+        "stderr_sha256": sha256_bytes(stderr),
+        "checks": checks,
+    }
+    if report is not None and report_root is not None and report.is_file():
+        record["report_relative_path"] = relative_path(report, report_root)
+        record["report_sha256"] = sha256_file(report)
+    return record
+
+
+def execute_profile_adapter(
+    adapter: dict[str, Any],
+    *,
+    central_root: Path,
+    checkouts: Path,
+    heads: dict[str, str],
+    repositories: list[str],
+) -> list[dict[str, Any]]:
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    schema = central_root / "schemas" / "conformance-profile-v1.schema.json"
+    if not schema.is_file():
+        fail(f"profile-validation adapter schema is missing: {schema}")
+
+    executions: list[dict[str, Any]] = []
+    for consumer in repositories:
+        slug = consumer.split("/", 1)[1]
+        consumer_root = (checkouts / slug).resolve()
+        if not consumer_root.is_dir():
+            fail(f"{consumer}: checkout is missing: {consumer_root}")
+        consumer_head = exact_checkout_head(consumer_root)
+        if consumer_head != heads[consumer]:
+            fail(f"{consumer}: checkout head does not match resolved head")
+
+        command = [
+            sys.executable,
+            str(central_root / "tools" / "validate_repository_profile.py"),
+            "--root",
+            str(consumer_root),
+            "--schema",
+            str(schema),
+            "--repository",
+            consumer,
+        ]
+        returncode, stdout, stderr, timed_out = run_command(
+            command, central_root, git_environment(), timeout=120
+        )
+        checks = {
+            "exact_consumer_head": consumer_head == heads[consumer],
+            "profile_validator_completed": returncode == 0 and not timed_out,
+        }
+        executions.append(
+            command_record(
+                adapter=adapter,
+                producer=producer,
+                producer_head=producer_head,
+                consumer=consumer,
+                consumer_head=consumer_head,
+                command=command,
+                cwd=central_root,
+                returncode=returncode,
+                stdout=stdout,
+                stderr=stderr,
+                timed_out=timed_out,
+                checks=checks,
+            )
+        )
+    return executions
+
+
+def execute_rara_adapter(
+    adapter: dict[str, Any],
+    *,
+    checkouts: Path,
+    heads: dict[str, str],
+    repositories: list[str],
+    rara_python: Path,
+    work_dir: Path,
+) -> list[dict[str, Any]]:
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    producer_root = (checkouts / producer.split("/", 1)[1]).resolve()
+    if not producer_root.is_dir():
+        fail(f"{producer}: producer checkout is missing: {producer_root}")
+
+    report_dir = work_dir / "rara-reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    executions: list[dict[str, Any]] = []
+    for consumer in repositories:
+        slug = consumer.split("/", 1)[1]
+        consumer_root = (checkouts / slug).resolve()
+        if not consumer_root.is_dir():
+            fail(f"{consumer}: checkout is missing: {consumer_root}")
+        consumer_head = exact_checkout_head(consumer_root)
+        if consumer_head != heads[consumer]:
+            fail(f"{consumer}: checkout head does not match resolved head")
+
+        report = report_dir / f"{slug}.json"
+        if report.exists():
+            report.unlink()
+        command = [
+            str(rara_python),
+            str(producer_root / "tools" / "archaeologist.py"),
+            "--repo",
+            str(consumer_root),
+            "--baseline",
+            "main",
+            "--out",
+            str(report),
+        ]
+        env = git_environment()
+        env["PYTHONPATH"] = str(producer_root / "tools")
+        returncode, stdout, stderr, timed_out = run_command(
+            command, producer_root, env, timeout=300
+        )
+        report_valid = False
+        report_digest = None
+        if report.is_file():
+            try:
+                parsed = json.loads(report.read_text(encoding="utf-8"))
+                report_valid = (
+                    isinstance(parsed, dict)
+                    and parsed.get("schema") == "clawmas.archaeologist.census.v1"
+                )
+                if report_valid:
+                    report_digest = sha256_file(report)
+            except (OSError, json.JSONDecodeError):
+                report_valid = False
+
+        checks = {
+            "exact_consumer_head": consumer_head == heads[consumer],
+            "rara_completed": returncode == 0 and not timed_out,
+            "report_schema_valid": report_valid,
+        }
+        record = command_record(
+            adapter=adapter,
+            producer=producer,
+            producer_head=producer_head,
+            consumer=consumer,
+            consumer_head=consumer_head,
+            command=command,
+            cwd=producer_root,
+            returncode=returncode,
+            stdout=stdout,
+            stderr=stderr,
+            timed_out=timed_out,
+            checks=checks,
+            report=report,
+            report_root=work_dir,
+        )
+        if report_digest is not None:
+            record["report_sha256"] = report_digest
+        executions.append(record)
+    return executions
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--capability-dir", required=True, type=Path)
+    parser.add_argument("--checkouts", required=True, type=Path)
+    parser.add_argument("--resolved-heads", required=True, type=Path)
+    parser.add_argument("--rara-python", required=True, type=Path)
+    parser.add_argument("--work-dir", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args(argv)
+
+    manifest = load_json(args.manifest)
+    rows = validate_manifest(manifest)
+    repositories = [row["repository"] for row in rows]
+    heads = validate_resolved_heads(load_json(args.resolved_heads), rows)
+    adapters = validate_execution_adapters(manifest, set(repositories))
+
+    capability_ids: dict[str, set[str]] = {}
+    for row in rows:
+        repository = row["repository"]
+        slug = repository.split("/", 1)[1]
+        path = args.capability_dir / slug / row["capability_manifest"]
+        capabilities = validate_capabilities(load_json(path), repository)
+        capability_ids[repository] = {capability["id"] for capability in capabilities}
+
+    for adapter in adapters:
+        if adapter["capability"] not in capability_ids[adapter["producer"]]:
+            fail(
+                f'{adapter["id"]}: producer {adapter["producer"]} does not declare '
+                f'{adapter["capability"]}'
+            )
+
+    checkouts = args.checkouts.resolve()
+    central_root = (checkouts / "agent-conformance-lab").resolve()
+    if not central_root.is_dir():
+        fail(f"central checkout is missing: {central_root}")
+    work_dir = args.work_dir.resolve()
+    work_dir.mkdir(parents=True, exist_ok=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+
+    executions: list[dict[str, Any]] = []
+    for adapter in adapters:
+        if adapter["id"] == "profile-validation.v1":
+            executions.extend(
+                execute_profile_adapter(
+                    adapter,
+                    central_root=central_root,
+                    checkouts=checkouts,
+                    heads=heads,
+                    repositories=repositories,
+                )
+            )
+        elif adapter["id"] == "rara-readonly-census.v1":
+            executions.extend(
+                execute_rara_adapter(
+                    adapter,
+                    checkouts=checkouts,
+                    heads=heads,
+                    repositories=repositories,
+                    rara_python=args.rara_python.resolve(),
+                    work_dir=work_dir,
+                )
+            )
+        else:
+            fail(f'{adapter["id"]}: no implementation is registered in the runner')
+
+    unadapted: dict[str, list[str]] = {}
+    enabled = {(adapter["producer"], adapter["capability"]) for adapter in adapters}
+    for repository, capabilities in capability_ids.items():
+        unadapted[repository] = sorted(
+            capability
+            for capability in capabilities
+            if (repository, capability) not in enabled
+        )
+
+    passed = sum(execution["status"] == "passed" for execution in executions)
+    failed = len(executions) - passed
+    receipt = {
+        "schema": RECEIPT_SCHEMA,
+        "mode": "adapter-execution",
+        "execution_authority": "Public Integrity",
+        "network": "disabled",
+        "adapter_count": len(adapters),
+        "repository_count": len(repositories),
+        "execution_count": len(executions),
+        "passed": passed,
+        "failed": failed,
+        "unadapted_capabilities": unadapted,
+        "repository_heads": heads,
+        "executions": executions,
+    }
+    args.output.write_text(
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "execution_count": len(executions),
+                "passed": passed,
+                "failed": failed,
+                "output": str(args.output),
+            },
+            sort_keys=True,
+        )
+    )
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
