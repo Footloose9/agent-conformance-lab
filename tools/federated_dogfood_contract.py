@@ -42,6 +42,9 @@ def main() -> int:
     capabilities: dict[str, list[dict[str, Any]]] = {}
     digests: dict[str, str] = {}
     roots: dict[str, Path] = {}
+    repository_ok: dict[str, bool] = {}
+    profile_ok: dict[str, bool] = {}
+    capability_paths_ok: dict[str, bool] = {}
     failures: list[str] = []
 
     for row in rows:
@@ -49,13 +52,18 @@ def main() -> int:
         slug = repository.split("/", 1)[1]
         root = args.checkouts / slug
         roots[repository] = root
+        current_ok = True
         try:
             actual = git(root, "rev-parse", "HEAD")
         except (OSError, subprocess.CalledProcessError) as exc:
             failures.append(f"{repository}: checkout unavailable: {exc}")
-            continue
+            current_ok = False
+            actual = ""
         if actual != heads[repository]:
             failures.append(f"{repository}: checkout head {actual} != resolved head {heads[repository]}")
+            current_ok = False
+        repository_ok[repository] = current_ok
+
         cap_path = args.capability_dir / slug / row["capability_manifest"]
         try:
             capabilities[repository] = validate_capabilities(load_json(cap_path), repository)
@@ -63,26 +71,35 @@ def main() -> int:
         except ValueError as exc:
             failures.append(str(exc))
             capabilities[repository] = []
+            current_ok = False
+
         profile = root / row["profile"]
-        if not profile.is_file():
+        profile_ok[repository] = profile.is_file()
+        if not profile_ok[repository]:
             failures.append(f"{repository}: missing profile at exact head: {row['profile']}")
+            current_ok = False
+
+        paths_ok = True
         for capability in capabilities[repository]:
             path = root / capability["path"]
             if not path.exists():
                 failures.append(f"{repository}/{capability['id']}: missing declared path {capability['path']}")
+                paths_ok = False
+                current_ok = False
+        capability_paths_ok[repository] = paths_ok
+        repository_ok[repository] = current_ok
 
     plan = build_plan(manifest, capabilities, heads, digests)
     receipts = []
     for pair in plan["pairs"]:
         producer = pair["producer"]
         consumer = pair["consumer"]
-        producer_ok = producer not in failures and producer in roots and roots[producer].is_dir()
-        consumer_ok = consumer not in failures and consumer in roots and roots[consumer].is_dir()
         checks = {
-            "producer_head_bound": producer_ok and git(roots[producer], "rev-parse", "HEAD") == heads[producer],
-            "consumer_head_bound": consumer_ok and git(roots[consumer], "rev-parse", "HEAD") == heads[consumer],
+            "producer_head_bound": repository_ok.get(producer, False),
+            "consumer_head_bound": repository_ok.get(consumer, False),
             "producer_capabilities_declared": producer in capabilities and bool(capabilities[producer]),
-            "consumer_profile_present": consumer_ok and (roots[consumer] / "conformance-profile.json").is_file(),
+            "producer_capability_paths_present": capability_paths_ok.get(producer, False),
+            "consumer_profile_present": profile_ok.get(consumer, False),
             "promotion_blocked": True,
         }
         receipts.append({
