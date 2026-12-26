@@ -11,11 +11,16 @@ on:
     paths:
       - registry/federation-manifest-v1.json
       - tools/validate_federation_manifest.py
+      - tools/federated_dogfood_contract.py
       - tests/test_federation_manifest.py
       - .github/workflows/federated-capability-contract.yml
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: federated-capability-contract
+  cancel-in-progress: false
 
 env:
   FEDERATION_OWNER: Footloose9
@@ -46,16 +51,65 @@ jobs:
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
             mkdir -p "federation-capabilities/$repository"
             gh api "repos/$FEDERATION_OWNER/$repository/contents/federation-capabilities.json?ref=$head" --jq '.content' | tr -d '\n' | base64 --decode > "federation-capabilities/$repository/federation-capabilities.json"
-            jq -e --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" '.repository == $repository' "federation-capabilities/$repository/federation-capabilities.json" >/dev/null
+            jq -e --arg repository "$FEDERATION_OWNER/$repository" '.repository == $repository' "federation-capabilities/$repository/federation-capabilities.json" >/dev/null
             jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" '{repository:$repository,head:$head}' >> resolved-heads.jsonl
           done
           jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
-      - name: Build deterministic six-by-six dogfood plan
+      - name: Build exact-head dogfood plan
         run: |
           set -euo pipefail
-          python3 tools/validate_federation_manifest.py registry/federation-manifest-v1.json --capability-dir federation-capabilities --output federation-dogfood-plan.json
+          python3 tools/validate_federation_manifest.py registry/federation-manifest-v1.json --capability-dir federation-capabilities --resolved-heads resolved-heads.json --output federation-dogfood-plan.json
           test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
           test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
+      - name: Materialize exact federation checkouts
+        run: |
+          set -euo pipefail
+          mkdir -p checkouts
+          while IFS=$'\t' read -r repository head; do
+            slug="${repository#*/}"
+            root="checkouts/$slug"
+            git init "$root"
+            git -C "$root" remote add origin "https://github.com/$repository.git"
+            git -C "$root" fetch --depth=1 origin "$head"
+            git -C "$root" checkout --detach "$head"
+          done < <(jq -r '.[] | [.repository,.head] | @tsv' resolved-heads.json)
+      - name: Exercise all exact-head federation contracts
+        run: |
+          set -euo pipefail
+          python3 tools/federated_dogfood_contract.py registry/federation-manifest-v1.json             --capability-dir federation-capabilities             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federated-dogfood-receipts.json
+          test "$(jq -r .pair_count federated-dogfood-receipts.json)" = 36
+          test "$(jq -r .failed federated-dogfood-receipts.json)" = 0
+      - name: Retain durable dogfood evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          state="$RUNNER_TEMP/federated-dogfood-ledger"
+          git init "$state"
+          git -C "$state" config user.name 'github-actions[bot]'
+          git -C "$state" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$state" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git -C "$state" fetch origin refs/heads/evidence/federated-dogfood; then
+            git -C "$state" checkout -B ledger FETCH_HEAD
+          else
+            git -C "$state" checkout --orphan ledger
+          fi
+          path="portfolio-ledger/dogfood/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$state/$path"
+          for file in resolved-heads.json federation-dogfood-plan.json federated-dogfood-receipts.json; do
+            test -f "$file" && cp "$file" "$state/$path/$file"
+          done
+          git -C "$state" add -f -- "$path"
+          if git -C "$state" diff --cached --quiet; then exit 0; fi
+          git -C "$state" commit -m "Retain federated dogfood contract $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          for attempt in 1 2 3; do
+            git -C "$state" push origin HEAD:refs/heads/evidence/federated-dogfood && exit 0
+            git -C "$state" fetch origin refs/heads/evidence/federated-dogfood
+            git -C "$state" rebase FETCH_HEAD
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +117,7 @@ jobs:
           path: |
             resolved-heads.json
             federation-dogfood-plan.json
+            federated-dogfood-receipts.json
             federation-capabilities/
           if-no-files-found: error
           retention-days: 90
