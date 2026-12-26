@@ -25,10 +25,12 @@ class FederationManifestTests(unittest.TestCase):
     def test_execution_adapters_are_explicit_and_non_networked(self):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
-        self.assertEqual(len(adapters), 2)
+        self.assertEqual(len(adapters), 3)
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
         self.assertEqual({adapter["network"] for adapter in adapters}, {"disabled"})
         self.assertEqual({adapter["consumer_scope"] for adapter in adapters}, {"all_active_repositories"})
+        projection = next(adapter for adapter in adapters if adapter["id"] == "destination-evidence-projection.v1")
+        self.assertEqual(projection["source_branch"], "evidence/federated-census")
 
     def test_resolved_heads_must_cover_the_exact_set(self):
         rows = validate_manifest(self.manifest)
