@@ -1,0 +1,15 @@
+{
+  "effects": [
+    "native-publication",
+    "verified-effect-receipts"
+  ],
+  "handler": "native-engineering",
+  "identity": "91518994fd64b68bbb5616247ab32e1e54f048150ff5b16ac31714f96aa47525",
+  "inputs": {
+    "closure": "771f0857c2a059a4c46b50ac675d6586f5d4c4400239566800d52d299836582e",
+    "destination_revision": "5073da9e8b12ad601faed3ce69b7a2567ed7ebfc",
+    "engine_revision": "8660da3fce71eb8d5d3d0fa4fc09d74bdaa993ea"
+  },
+  "repository": "footloose9/acpx",
+  "schema": "portfolio-obligation.v1"
+}
