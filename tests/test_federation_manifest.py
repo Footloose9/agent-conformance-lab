@@ -25,20 +25,31 @@ class FederationManifestTests(unittest.TestCase):
     def test_execution_adapters_are_explicit_and_non_networked(self):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
-        self.assertEqual(len(adapters), 13)
+        self.assertEqual(len(adapters), 14)
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
         self.assertEqual({adapter["network"] for adapter in adapters}, {"disabled"})
 
         cross_repository = [
             adapter for adapter in adapters
-            if adapter["kind"] != "cross-repository-native-check"
+            if adapter["kind"] not in {
+                "cross-repository-native-check",
+                "cross-repository-isolated-install-check",
+            }
         ]
         native = [
             adapter for adapter in adapters
             if adapter["kind"] == "cross-repository-native-check"
         ]
+        isolated = [
+            adapter for adapter in adapters
+            if adapter["kind"] == "cross-repository-isolated-install-check"
+        ]
         self.assertEqual(len(cross_repository), 3)
         self.assertEqual(len(native), 10)
+        self.assertEqual(len(isolated), 1)
+        self.assertEqual(isolated[0]["capability"], "rara-cli-contract")
+        self.assertEqual(isolated[0]["consumer_scope"], "producer_only")
+        self.assertEqual(isolated[0]["side_effects"], "isolated-install-only")
         self.assertEqual(
             {adapter["consumer_scope"] for adapter in cross_repository},
             {"all_active_repositories"},
