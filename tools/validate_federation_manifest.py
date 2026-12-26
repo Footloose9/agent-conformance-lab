@@ -80,8 +80,10 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
         "cross-repository-profile-validator",
         "cross-repository-read-only-archaeology",
         "cross-repository-evidence-projection",
+        "cross-repository-native-check",
     }
-    allowed_effects = {"local-output-only", "read-only"}
+    allowed_scopes = {"all_active_repositories", "producer_only"}
+    allowed_effects = {"local-output-only", "read-only", "none"}
     for adapter in adapters:
         if not isinstance(adapter, dict):
             fail("execution adapter records must be objects")
@@ -96,19 +98,26 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: capability is required")
         if adapter.get("kind") not in allowed_kinds:
             fail(f"{identifier}: unsupported adapter kind")
-        if adapter.get("consumer_scope") != "all_active_repositories":
-            fail(f"{identifier}: only all_active_repositories is supported in v1")
+        if adapter.get("consumer_scope") not in allowed_scopes:
+            fail(f"{identifier}: unsupported consumer scope")
         if adapter.get("side_effects") not in allowed_effects:
             fail(f"{identifier}: unsupported side-effect class")
         if adapter.get("network") != "disabled":
             fail(f"{identifier}: network must be disabled")
         if adapter.get("status") != "enabled":
             fail(f"{identifier}: adapter is not enabled")
-        if adapter.get("kind") == "cross-repository-evidence-projection":
+        if adapter.get("kind") == "cross-repository-native-check":
+            if adapter.get("consumer_scope") != "producer_only":
+                fail(f"{identifier}: native checks must be producer_only")
+            if not isinstance(adapter.get("runtime"), str) or not adapter["runtime"]:
+                fail(f"{identifier}: native checks require a runtime declaration")
+        elif adapter.get("kind") == "cross-repository-evidence-projection":
             if adapter.get("source_branch") != "evidence/federated-census":
                 fail(f"{identifier}: projection source must be evidence/federated-census")
         elif adapter.get("source_branch") is not None:
             fail(f"{identifier}: source_branch is only valid for evidence projection")
+        if adapter.get("kind") != "cross-repository-native-check" and adapter.get("consumer_scope") != "all_active_repositories":
+            fail(f"{identifier}: cross-repository adapters must target all_active_repositories")
     return adapters
 
 
