@@ -10,7 +10,7 @@ import re
 import urllib.request
 
 DESTINATIONS = {"footloose9/acpx", "footloose9/hyperfabric-evolution",
-                "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis"}
+                "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis", "footloose9/clawmas-repository-archaeologist"}
 CENTRAL = "Footloose9/agent-conformance-lab"
 
 def completion(body, signature, event, secret):
