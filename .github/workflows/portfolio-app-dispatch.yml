@@ -7,6 +7,8 @@ on:
     workflows: [Integration census]
     types: [completed]
     branches: [main]
+  repository_dispatch:
+    types: [portfolio-destination-completed]
   workflow_dispatch:
     inputs:
       recover_intent:
@@ -36,6 +38,76 @@ env:
   FEDERATION_OWNER: Footloose9
   FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
+  event-ingress:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'portfolio-destination-completed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: destination
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          permission-actions: read
+          permission-contents: read
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Validate and retain authenticated completion event
+        env:
+          GH_TOKEN: ${{ steps.destination.outputs.token }}
+        run: |
+          set -euo pipefail
+          jq -e '.client_payload' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/event-payload.json"
+          repo=$(jq -r .repository "$RUNNER_TEMP/event-payload.json")
+          run=$(jq -r .run "$RUNNER_TEMP/event-payload.json")
+          attempt=$(jq -r .attempt "$RUNNER_TEMP/event-payload.json")
+          head=$(jq -r .head "$RUNNER_TEMP/event-payload.json")
+          identity=$(jq -r .identity "$RUNNER_TEMP/event-payload.json")
+          [[ "$repo" =~ ^footloose9/(acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|clawmas-repository-archaeologist)$ ]]
+          [[ "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]]
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$identity" =~ ^[0-9a-f]{64}$ ]]
+          expected=$(printf '%s:%s:%s:%s' "$repo" "$run" "$attempt" "$head" | sha256sum | cut -d' ' -f1)
+          test "$identity" = "$expected"
+          observed=$(gh api "repos/$repo/actions/runs/$run")
+          jq -e --arg repo "$repo" --arg head "$head" --argjson attempt "$attempt" '.head_sha == $head and .run_attempt == $attempt and .status == "completed" and .head_branch == "main" and .path == ".github/workflows/portfolio-publication.yml" and (.head_repository.full_name | ascii_downcase) == $repo' <<< "$observed"
+          title=$(jq -r .display_title <<< "$observed")
+          case "$title" in
+            "Portfolio publication "*) dispatch="${title#Portfolio publication }" ;;
+            "Portfolio advisory "*) dispatch="${title#Portfolio advisory }" ;;
+            *) echo "::error::Unrecognized portfolio workflow title"; exit 1 ;;
+          esac
+          [[ "$dispatch" =~ ^[0-9a-f]{64}$ ]]
+          conclusion=$(jq -r .conclusion <<< "$observed")
+          jq -n --arg schema "portfolio-event-ingress.v1" --arg identity "$identity" --arg repository "$repo" --arg head "$head" --arg dispatch "$dispatch" --arg conclusion "$conclusion" --arg ingress "$GITHUB_RUN_ID" --argjson run "$run" --argjson attempt "$attempt" '{schema:$schema,identity:$identity,repository:$repository,dispatch_id:$dispatch,execution:{id:$run,run_attempt:$attempt,head_sha:$head,status:"completed",conclusion:$conclusion},ingress_run:$ingress}' > event.json
+          blob=$(git hash-object -w event.json)
+          tree=$(printf '100644 blob %s	event.json
+' "$blob" | git mktree)
+          digest=$(sha256sum event.json | cut -d' ' -f1)
+          ref="refs/heads/evidence/event-ingress/$identity/$digest"
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch origin "$ref"
+            git show FETCH_HEAD:event.json > "$RUNNER_TEMP/prior-event.json"
+            cmp event.json "$RUNNER_TEMP/prior-event.json"
+          else
+            commit=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -m "Retain authenticated completion event $identity")
+            git push origin "$commit:$ref" || git ls-remote --exit-code origin "$ref" >/dev/null
+            git fetch origin "$ref"
+            git show FETCH_HEAD:event.json > "$RUNNER_TEMP/prior-event.json"
+            cmp event.json "$RUNNER_TEMP/prior-event.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: event-ingress
+          path: event.json
+
   installation-scope:
     runs-on: ubuntu-latest
     steps:
