@@ -338,7 +338,7 @@ jobs:
 
   publish:
     needs: [census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed')) && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch') && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
     permissions:
       contents: write
       pull-requests: write
