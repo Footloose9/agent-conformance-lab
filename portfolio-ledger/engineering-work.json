@@ -86,6 +86,59 @@
       "advisory_receipts": [
         {
           "authority": "advisory",
+          "packet_sha256": "77fe0efd976aefc52ac7385b271acca133ba66e245ad9e228f17cd62415416a3",
+          "result_sha256": "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6",
+          "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300"
+        }
+      ],
+      "engineering_complete": false,
+      "engineering_key": "0ffc11448c8c7e236f1174b215f985d68b1bc6a8e46b40610287100ef1262899",
+      "execution_binding": "f441317f9f0b115f6c6e72a8a328d4179a1bdb737320f9755c2a6c5739767fab",
+      "federation_context": [],
+      "historical_restoration_context": [
+        {
+          "action": "verify_current_retention_not_replay",
+          "authority": "historical_observation",
+          "candidate": "docs/agent-conformance-mission",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "integrated",
+          "merge_sha": "9948259c756f49ecb8b088739ec159ac4a462440",
+          "merge_verified": true,
+          "pr": 3,
+          "repository": "agent-conformance-lab"
+        },
+        {
+          "action": "verify_current_retention_not_replay",
+          "authority": "historical_observation",
+          "candidate": "feat/public-research-website-r001",
+          "current_equivalence": "unverified",
+          "engineering_complete": false,
+          "historical_disposition": "integrated",
+          "merge_sha": "4b30677f6e1d8f5480cbc830cfcc93382162f84b",
+          "merge_verified": true,
+          "pr": 4,
+          "repository": "agent-conformance-lab"
+        }
+      ],
+      "issue": 62,
+      "issue_body_sha256": "a676bc21203c41146ccf74df20ff5e8edeb75e28a5696d07d76f7b405b1eece0",
+      "obligation_key": "82c46b7493f0a9a6e32930da66b9914186f35b41630c259560923e8d014bb1f3",
+      "repository": "footloose9/agent-conformance-lab",
+      "required_verification": [
+        "exact_destination_revision",
+        "independent_review",
+        "destination_native_ci"
+      ],
+      "schema": "portfolio-engineering-work.v1",
+      "source_head": "d1e6d2d175283591357db34e308b957105847692",
+      "state": "source_discovery_required",
+      "work_key": "8e2c028d7d80a24b500a11925a07ea56e540b7b918a0c1034368be287d96869a"
+    },
+    {
+      "advisory_receipts": [
+        {
+          "authority": "advisory",
           "packet_sha256": "2e637d4cd39a171c22098be8d37600d36c3e4d55b89691a7c3475ad6bd632e6c",
           "result_sha256": "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62",
           "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
