@@ -31,7 +31,10 @@ class FederationManifestTests(unittest.TestCase):
 
         cross_repository = [
             adapter for adapter in adapters
-            if adapter["kind"] != "cross-repository-native-check"
+            if adapter["kind"] not in {
+                "cross-repository-native-check",
+                "cross-repository-isolated-install-check",
+            }
         ]
         native = [
             adapter for adapter in adapters
