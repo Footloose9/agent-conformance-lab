@@ -80,7 +80,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p checkouts
-          while IFS=
+          while read -r repository head; do
+            slug="${repository#*/}"
+            root="checkouts/$slug"
+            git init "$root"
+            git -C "$root" config advice.detachedHead false
+            git -C "$root" remote add origin "https://github.com/$repository.git"
+            git -C "$root" fetch --no-tags --depth=1 origin "$head" '+refs/heads/*:refs/remotes/origin/*'
+            git -C "$root" checkout -B main "$head"
+            while read -r branch_name; do
+              case "$branch_name" in
+                ""|HEAD|main) continue ;;
+              esac
+              git -C "$root" branch "$branch_name" "refs/remotes/origin/$branch_name"
+            done < <(git -C "$root" for-each-ref --format='%(refname:strip=3)' refs/remotes/origin)
+            git -C "$root" checkout --detach "$head"
+          done < <(jq -r '.[] | "(.repository) (.head)"' resolved-heads.json)
 
       - name: Execute enabled federation adapters
         run: |
