@@ -1,0 +1,27 @@
+{
+  "ancestry_complete": false,
+  "ancestry_scope": "locally_available_history",
+  "baseline_branch": "main",
+  "baseline_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+  "branch_count_excluding_baseline": 0,
+  "branches": [],
+  "constraints": {
+    "deletes_files": false,
+    "merges_branches": false,
+    "mutates_repository": false
+  },
+  "graph_boundary": {
+    "replacement_refs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "shallow_boundary_sha256": "e7850021dd78ed141268c20d66371fa06a13cb57b161ffd38065066362cd1518"
+  },
+  "repository": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+  "repository_layout": {
+    "git_common_dir": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/.git",
+    "git_control_file_sha256": null,
+    "git_metadata": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/.git",
+    "kind": "standalone"
+  },
+  "schema": "clawmas.archaeologist.census.v1",
+  "snapshot_content_equivalence": [],
+  "working_tree_content_censused": false
+}

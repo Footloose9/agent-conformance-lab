@@ -1,0 +1,466 @@
+{
+  "adapter_count": 2,
+  "execution_authority": "Public Integrity",
+  "execution_count": 12,
+  "executions": [
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/agent-conformance-lab"
+      ],
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/acpx",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/acpx"
+      ],
+      "consumer": "Footloose9/acpx",
+      "consumer_head": "6713aa62b72808694cb3368e1adec20f89f721ae",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hyperfabric-evolution",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/hyperfabric-evolution"
+      ],
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_head": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/pro-se-legal-assistant",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/pro-se-legal-assistant"
+      ],
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_head": "61a97d761086845f30b224fb49c6d35960ddf18d",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/scientia-universalis",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/scientia-universalis"
+      ],
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_head": "90e19c5a0897025a5f5534b89a67b0baacd57c36",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "profile-validation.v1",
+      "authority": "Public Integrity",
+      "capability": "profile-validation",
+      "checks": {
+        "exact_consumer_head": true,
+        "profile_validator_completed": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/tools/validate_repository_profile.py",
+        "--root",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+        "--schema",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab/schemas/conformance-profile-v1.schema.json",
+        "--repository",
+        "Footloose9/clawmas-repository-archaeologist"
+      ],
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "local-output-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "431665e47870e402732148f422e177e6503d55cbf453cf8829098168adf24a28",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/agent-conformance-lab",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/agent-conformance-lab.json"
+      ],
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_head": "fc7813232014e03628889c7fcec3b1a0a263603e",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/agent-conformance-lab.json",
+      "report_sha256": "52d1eabb25b1a6160cad923ace8069aa5bc7a3b04494169947b7880f2a95808d",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/acpx",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/acpx.json"
+      ],
+      "consumer": "Footloose9/acpx",
+      "consumer_head": "6713aa62b72808694cb3368e1adec20f89f721ae",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/acpx.json",
+      "report_sha256": "f6aa0a19d7b6634552b5d8bb289ec78bebf881e20b10727ab5f5d79ce7e59317",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hyperfabric-evolution",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/hyperfabric-evolution.json"
+      ],
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_head": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/hyperfabric-evolution.json",
+      "report_sha256": "3be2f0b7c53eecfbcb60841db723cbb95a5187473e2c73a649dfa18c4d16c96a",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/pro-se-legal-assistant",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/pro-se-legal-assistant.json"
+      ],
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_head": "61a97d761086845f30b224fb49c6d35960ddf18d",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/pro-se-legal-assistant.json",
+      "report_sha256": "a14f2b83c992fc77b0a65cace4b3a35c982114f832cb8d563246ae1f943a4bbf",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/scientia-universalis",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/scientia-universalis.json"
+      ],
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_head": "90e19c5a0897025a5f5534b89a67b0baacd57c36",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/scientia-universalis.json",
+      "report_sha256": "a435731446188f1af2db1aa088c1e35272385aa8ae6902bfb4e5ba3d1f096cbe",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "adapter_id": "rara-readonly-census.v1",
+      "authority": "Public Integrity",
+      "capability": "rara-synthetic-census",
+      "checks": {
+        "exact_consumer_head": true,
+        "rara_completed": true,
+        "report_schema_valid": true
+      },
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist/tools/archaeologist.py",
+        "--repo",
+        "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+        "--baseline",
+        "main",
+        "--out",
+        "/home/runner/work/_temp/federation-adapter-work/rara-reports/clawmas-repository-archaeologist.json"
+      ],
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "cwd": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/clawmas-repository-archaeologist",
+      "execution": "adapter",
+      "network": "disabled",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "report_relative_path": "rara-reports/clawmas-repository-archaeologist.json",
+      "report_sha256": "1224951b439c11179341516c79f7fd95986b46d43b57dc1f817f8f187965b8dd",
+      "returncode": 0,
+      "schema": "public-integrity.federated-capability-execution.v1",
+      "side_effects": "read-only",
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    }
+  ],
+  "failed": 0,
+  "mode": "adapter-execution",
+  "network": "disabled",
+  "passed": 12,
+  "repository_count": 6,
+  "repository_heads": {
+    "Footloose9/acpx": "6713aa62b72808694cb3368e1adec20f89f721ae",
+    "Footloose9/agent-conformance-lab": "fc7813232014e03628889c7fcec3b1a0a263603e",
+    "Footloose9/clawmas-repository-archaeologist": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+    "Footloose9/hyperfabric-evolution": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
+    "Footloose9/pro-se-legal-assistant": "61a97d761086845f30b224fb49c6d35960ddf18d",
+    "Footloose9/scientia-universalis": "90e19c5a0897025a5f5534b89a67b0baacd57c36"
+  },
+  "schema": "public-integrity.federated-capability-executions.v1",
+  "unadapted_capabilities": {
+    "Footloose9/acpx": [
+      "acpx-check",
+      "acpx-conformance-run",
+      "acpx-docs-check"
+    ],
+    "Footloose9/agent-conformance-lab": [
+      "destination-evidence-projection",
+      "integration-census",
+      "public-integrity-observer-contract",
+      "rara-reconciliation"
+    ],
+    "Footloose9/clawmas-repository-archaeologist": [
+      "rara-cli-contract",
+      "rara-unit-tests"
+    ],
+    "Footloose9/hyperfabric-evolution": [
+      "hyperfabric-javascript-tests",
+      "hyperfabric-python-tests",
+      "hyperfabric-site-syntax"
+    ],
+    "Footloose9/pro-se-legal-assistant": [
+      "pro-se-diff-hygiene",
+      "pro-se-site-tests",
+      "pro-se-workflow-syntax"
+    ],
+    "Footloose9/scientia-universalis": [
+      "scientia-atlas-syntax",
+      "scientia-tests"
+    ]
+  }
+}

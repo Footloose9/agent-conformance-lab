@@ -1,0 +1,27 @@
+{
+  "ancestry_complete": false,
+  "ancestry_scope": "locally_available_history",
+  "baseline_branch": "main",
+  "baseline_head": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
+  "branch_count_excluding_baseline": 0,
+  "branches": [],
+  "constraints": {
+    "deletes_files": false,
+    "merges_branches": false,
+    "mutates_repository": false
+  },
+  "graph_boundary": {
+    "replacement_refs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "shallow_boundary_sha256": "69ffb098af1cfd2af08878a3fe1b2e812c951fbddb6de10ef54676e7dc94b2e4"
+  },
+  "repository": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hyperfabric-evolution",
+  "repository_layout": {
+    "git_common_dir": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hyperfabric-evolution/.git",
+    "git_control_file_sha256": null,
+    "git_metadata": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hyperfabric-evolution/.git",
+    "kind": "standalone"
+  },
+  "schema": "clawmas.archaeologist.census.v1",
+  "snapshot_content_equivalence": [],
+  "working_tree_content_censused": false
+}
