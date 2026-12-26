@@ -1,0 +1,14 @@
+{
+  "ledger_revision": "06322b7cdce461e30c515020bd1bfc7a617f2f97",
+  "receipts": [
+    {
+      "comment_id": 8053617143,
+      "issue": 12,
+      "result_sha256": "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62",
+      "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd",
+      "url": "https://github.com/Footloose9/clawmas-repository-archaeologist/issues/12#issuecomment-8053617143"
+    }
+  ],
+  "repository": "footloose9/clawmas-repository-archaeologist",
+  "schema": "portfolio-advisory-effects.v1"
+}
