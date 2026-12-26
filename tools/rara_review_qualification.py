@@ -6,6 +6,12 @@ import subprocess
 import tempfile
 import sys
 from pathlib import Path
+
+# Each candidate is an independent qualification unit. A bounded subprocess
+# prevents one unreachable repository or stalled Git transport from holding
+# the federation fan-in indefinitely; the resulting timeout is retained as an
+# unresolved observation and is eligible for incremental recovery later.
+QUALIFICATION_SUBPROCESS_TIMEOUT = 120
 from tools.integration_census import REPOS, get, pages, workflow_receipt
 from tools.reconciliation_store import load_retained, retain
 
@@ -82,18 +88,18 @@ def qualify(root):
             else:
                 with tempfile.TemporaryDirectory() as tmp:
                     clone = Path(tmp) / "repo"
-                    subprocess.run(["git", "clone", "--filter=blob:none", "--depth=1", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True)
-                    subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True)
-                    check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True)
+                    subprocess.run(["git", "clone", "--filter=blob:none", "--depth=1", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
+                    subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
+                    check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
                     result["status"] = "patch_applicable" if check.returncode == 0 else "patch_conflict"
                     result["patch_check_exit"] = check.returncode
                     result["diagnostic_sha256"] = hashlib.sha256(check.stderr).hexdigest()
                     result["regression_verified"] = False
                     if check.returncode == 0:
-                        applied = subprocess.run(["git", "-C", str(clone), "apply", "--index", "-"], input=raw, capture_output=True)
+                        applied = subprocess.run(["git", "-C", str(clone), "apply", "--index", "-"], input=raw, capture_output=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
                         result["apply_exit"] = applied.returncode
                         if applied.returncode == 0:
-                            tree = subprocess.check_output(["git", "-C", str(clone), "write-tree"], text=True).strip()
+                            tree = subprocess.check_output(["git", "-C", str(clone), "write-tree"], text=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT).strip()
                             result["candidate_tree"] = tree
                             result["status"] = "candidate_materialized"
                             result["regression_dispatch"] = {
