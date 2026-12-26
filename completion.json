@@ -1,0 +1,181 @@
+{
+  "schema": "portfolio-native-completion.v1",
+  "dispatch": {
+    "package_revision": "e8d71b0f185ac845ac935172a79c830f3ac93961",
+    "dispatch_id": "a9231738ee62bbeee4fa112ba945c96ee96611c4413da88a13d1a3530afda766",
+    "schema": "portfolio-native-dispatch.v2",
+    "repository": "Footloose9/pro-se-legal-assistant",
+    "observed_revision": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac",
+    "origin_run": "51935849466",
+    "state": "accepted",
+    "execution_verified": false
+  },
+  "execution": {
+    "conclusion": "success",
+    "head_sha": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac",
+    "id": 51923065274,
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "id": 160534706765,
+      "run_id": 51923065274,
+      "workflow_name": "Portfolio publication a9231738ee62bbeee4fa112ba945c96ee96611c4413da88a13d1a3530afda766",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/actions/runs/51923065274",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWLragc8AAAAlYJ06TQ",
+      "head_sha": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac",
+      "url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/actions/jobs/160534706765",
+      "html_url": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/51923065274/job/160534706765",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-26T08:39:59Z",
+      "started_at": "2026-12-26T08:40:08Z",
+      "completed_at": "2026-12-26T08:40:12Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-26T08:40:09Z",
+          "completed_at": "2026-12-26T08:40:09Z"
+        },
+        {
+          "name": "Fetch public ledger and pinned publisher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-26T08:40:09Z",
+          "completed_at": "2026-12-26T08:40:10Z"
+        },
+        {
+          "name": "Publish repository-local advisory receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-26T08:40:10Z",
+          "completed_at": "2026-12-26T08:40:11Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-26T08:40:11Z",
+          "completed_at": "2026-12-26T08:40:11Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/check-runs/160534706765",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000011572,
+      "runner_name": "GitHub Actions 1000011572",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 160534707135,
+      "run_id": 51923065274,
+      "workflow_name": "Portfolio publication a9231738ee62bbeee4fa112ba945c96ee96611c4413da88a13d1a3530afda766",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/actions/runs/51923065274",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWLragc8AAAAlYJ07vw",
+      "head_sha": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac",
+      "url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/actions/jobs/160534707135",
+      "html_url": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/51923065274/job/160534707135",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-26T08:39:59Z",
+      "started_at": "2026-12-26T08:40:09Z",
+      "completed_at": "2026-12-26T08:40:22Z",
+      "name": "native-engineering",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-26T08:40:10Z",
+          "completed_at": "2026-12-26T08:40:12Z"
+        },
+        {
+          "name": "Bind native execution to dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-26T08:40:12Z",
+          "completed_at": "2026-12-26T08:40:12Z"
+        },
+        {
+          "name": "Resolve completed semantic replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-26T08:40:12Z",
+          "completed_at": "2026-12-26T08:40:13Z"
+        },
+        {
+          "name": "Retrieve pinned engineering engine and retained work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-26T08:40:13Z",
+          "completed_at": "2026-12-26T08:40:14Z"
+        },
+        {
+          "name": "Execute destination-scoped retained engineering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-26T08:40:14Z",
+          "completed_at": "2026-12-26T08:40:16Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-26T08:40:16Z",
+          "completed_at": "2026-12-26T08:40:18Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-26T08:40:18Z",
+          "completed_at": "2026-12-26T08:40:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-26T08:40:20Z",
+          "completed_at": "2026-12-26T08:40:20Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/check-runs/160534707135",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000011573,
+      "runner_name": "GitHub Actions 1000011573",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "effects": {
+    "integration_fulfilled": false,
+    "outcomes": [],
+    "publication_fulfilled": true,
+    "repository": "footloose9/pro-se-legal-assistant",
+    "schema": "portfolio-effect-qualification.v1"
+  }
+}
