@@ -150,21 +150,56 @@ jobs:
           set -euo pipefail
           mkdir -p reconciliation-evidence "$RUNNER_TEMP/evidence-extract"
           evidence_ref="evidence/federated-census"
-          if git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$evidence_ref" >/dev/null; then
+          evidence_revision="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$evidence_ref" 2>/dev/null | awk 'NR==1 {print $1}' || true)"
+          recovery_status="unavailable"
+          record_count=0
+          if test -n "$evidence_revision"; then
             archive="$RUNNER_TEMP/federated-census.tar.gz"
-            curl --fail --location --retry 3 --retry-delay 2 \
+            if curl --fail --location --connect-timeout 10 --max-time 45 --retry 2 --retry-delay 2 \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
               -o "$archive" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$evidence_ref"
-            tar -xzf "$archive" -C "$RUNNER_TEMP/evidence-extract" --strip-components=1 --wildcards '*/portfolio-ledger/census/*'
-            if test -d "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census"; then
-              cp -r "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census/." reconciliation-evidence/
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$evidence_ref"; then
+              if tar -xzf "$archive" -C "$RUNNER_TEMP/evidence-extract" --strip-components=1 --wildcards '*/portfolio-ledger/census/*'; then
+                if test -d "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census"; then
+                  cp -r "$RUNNER_TEMP/evidence-extract/portfolio-ledger/census/." reconciliation-evidence/
+                  record_count=$(find reconciliation-evidence -maxdepth 1 -type f -name '*.json' | wc -l | tr -d ' ')
+                  recovery_status="complete"
+                fi
+              fi
             fi
           fi
           if test -d portfolio-ledger/census; then
             cp -r portfolio-ledger/census/. reconciliation-evidence/
+            record_count=$(find reconciliation-evidence -maxdepth 1 -type f -name '*.json' | wc -l | tr -d ' ')
+            recovery_status="complete"
           fi
+          jq -n --arg status "$recovery_status" --arg revision "$evidence_revision" --argjson records "$record_count" \
+            '{schema:"portfolio-evidence-recovery-observation.v1",status:$status,revision:$revision,records:$records}' \
+            > evidence-recovery-observation.json
+      - name: Prepare aggregate inputs
+        if: always()
+        run: |
+          mkdir -p reconciliation-evidence discovery-import
+          if test -f base/integration-census.json; then
+            cp base/integration-census.json integration-census.json
+          else
+            echo '{"schema":"integration-census-v1","complete":false,"integrity_complete":false,"repositories":[],"errors":[{"error_type":"base_artifact_unavailable"}]}' > integration-census.json
+          fi
+          if test -f base/integration-work.json; then
+            cp base/integration-work.json integration-work.json
+          else
+            echo '{"census_complete":false,"work":[]}' > integration-work.json
+          fi
+      - name: Retain evidence recovery observation
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from tools.reconciliation_store import retain
+          observation = json.load(open("evidence-recovery-observation.json"))
+          retain("reconciliation-evidence", observation)
+          PY
       - name: Prepare aggregate inputs
         if: always()
         run: |
