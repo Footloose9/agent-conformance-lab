@@ -69,6 +69,13 @@ def workflow_receipt(repo, run, fetch):
     return receipt
 
 
+def error_detail(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP {exc.code}: {exc.reason}"
+    detail = str(exc).strip()
+    return detail[:512] if detail else type(exc).__name__
+
+
 def census(fetch=get, integrity_fetch=None):
     result=[]
     for repo in REPOS:
@@ -89,6 +96,7 @@ def census(fetch=get, integrity_fetch=None):
             entry["integrity_complete"]=all(p["public_integrity"]["outcome"]!="observation_unavailable" for p in entry["pull_requests"])
         except Exception as exc:
             entry["error_type"]=type(exc).__name__
+            entry["error_detail"] = error_detail(exc)
             if isinstance(exc, urllib.error.HTTPError):
                 entry["http_status"] = exc.code
         result.append(entry)
