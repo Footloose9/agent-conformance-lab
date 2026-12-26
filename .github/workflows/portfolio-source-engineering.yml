@@ -1,22 +1,8 @@
 name: Portfolio source engineering
 on:
-  push:
-    branches: [main]
-    paths:
-      - tools/rara_publication.py
-      - tools/upstream_publication.py
-      - tools/reconciliation_store.py
-      - tools/portfolio_source_inference.py
-      - tools/portfolio_source_materialization.py
-      - tools/portfolio_source_adversary.py
-      - docs/federated-engineering-operating-policy.md
-      - .github/workflows/portfolio-source-engineering.yml
-  pull_request:
-    branches: [main]
-    paths:
-      - 'tools/**'
-      - 'src/**'
-      - 'tests/**'
+  # Source inference and legacy destination receipt collection are explicit
+  # recovery tools. Public Integrity repository_dispatch and Integration census
+  # are authoritative for current federation execution.
   workflow_dispatch:
     inputs:
       deterministic_candidate:
@@ -26,11 +12,9 @@ on:
       recover_run:
         description: Prior native engineering run to recover
         required: false
+        type: string
   repository_dispatch:
-    types: [portfolio-engineering-recovery, portfolio-destination-completed]
-  workflow_run:
-    workflows: [Portfolio inference R001, Portfolio app dispatch]
-    types: [completed]
+    types: [portfolio-engineering-recovery]
 concurrency:
   group: portfolio-source-engineering-${{ github.run_id }}
   cancel-in-progress: false

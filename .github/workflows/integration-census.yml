@@ -413,7 +413,10 @@ jobs:
           # temporary ledger's local HEAD before adding activation receipts.
           git -C "$ledger" update-ref refs/heads/retained-census "$commit"
           git -C "$ledger" symbolic-ref HEAD refs/heads/retained-census
-          git -C "$ledger" reset --mixed "$commit"
+          # Materialize the complete append parent before activation receipts.
+          # reset --mixed updates only the index; read-tree -u also restores the
+          # worktree, preventing historical evidence from being staged as deletions.
+          git -C "$ledger" read-tree -u "$commit"
       - name: Activate repository-scoped RaRa publication
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
