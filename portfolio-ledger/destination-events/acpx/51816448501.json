@@ -1,0 +1,9 @@
+{
+  "event_type": "portfolio-state-change",
+  "client_payload": {
+    "repository": "Footloose9/acpx",
+    "revision": "47592fb7ede5bc231c673a87a2e2f0522a25e995",
+    "event": "push",
+    "run_id": "51816448501"
+  }
+}

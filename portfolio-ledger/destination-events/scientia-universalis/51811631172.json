@@ -1,0 +1,9 @@
+{
+  "event_type": "portfolio-state-change",
+  "client_payload": {
+    "repository": "Footloose9/scientia-universalis",
+    "revision": "faed36e57b4bc82f292e17b91bf47c2f58c8204d",
+    "event": "push",
+    "run_id": "51811631172"
+  }
+}
