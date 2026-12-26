@@ -67,7 +67,40 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         fail("initial dogfood mode must remain contract-only")
     if policy.get("promotion") != "never implicit; requires exact-head validation and explicit promotion authority":
         fail("dogfood promotion policy is too permissive")
+    validate_execution_adapters(manifest, {row["repository"] for row in rows})
     return rows
+
+
+def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]) -> list[dict[str, Any]]:
+    adapters = manifest.get("execution_adapters")
+    if not isinstance(adapters, list) or not adapters:
+        fail("execution_adapters must be a non-empty list")
+    seen: set[str] = set()
+    allowed_kinds = {"cross-repository-profile-validator", "cross-repository-read-only-archaeology"}
+    allowed_effects = {"local-output-only", "read-only"}
+    for adapter in adapters:
+        if not isinstance(adapter, dict):
+            fail("execution adapter records must be objects")
+        identifier = adapter.get("id")
+        if not isinstance(identifier, str) or not identifier or identifier in seen:
+            fail("execution adapters must have unique non-empty ids")
+        seen.add(identifier)
+        producer = adapter.get("producer")
+        if producer not in repositories:
+            fail(f"{identifier}: producer is outside the active repository set")
+        if not isinstance(adapter.get("capability"), str) or not adapter["capability"]:
+            fail(f"{identifier}: capability is required")
+        if adapter.get("kind") not in allowed_kinds:
+            fail(f"{identifier}: unsupported adapter kind")
+        if adapter.get("consumer_scope") != "all_active_repositories":
+            fail(f"{identifier}: only all_active_repositories is supported in v1")
+        if adapter.get("side_effects") not in allowed_effects:
+            fail(f"{identifier}: unsupported side-effect class")
+        if adapter.get("network") != "disabled":
+            fail(f"{identifier}: network must be disabled")
+        if adapter.get("status") != "enabled":
+            fail(f"{identifier}: adapter is not enabled")
+    return adapters
 
 
 def validate_resolved_heads(data: Any, rows: list[dict[str, Any]]) -> dict[str, str]:

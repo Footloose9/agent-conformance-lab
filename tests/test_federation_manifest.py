@@ -22,6 +22,14 @@ class FederationManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["dogfood_policy"]["initial_mode"], "contract-only")
         self.assertIn("never implicit", self.manifest["dogfood_policy"]["promotion"])
 
+    def test_execution_adapters_are_explicit_and_non_networked(self):
+        validate_manifest(self.manifest)
+        adapters = self.manifest["execution_adapters"]
+        self.assertEqual(len(adapters), 2)
+        self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
+        self.assertEqual({adapter["network"] for adapter in adapters}, {"disabled"})
+        self.assertEqual({adapter["consumer_scope"] for adapter in adapters}, {"all_active_repositories"})
+
     def test_resolved_heads_must_cover_the_exact_set(self):
         rows = validate_manifest(self.manifest)
         heads = [{"repository": row["repository"], "head": "a" * 40} for row in rows]
