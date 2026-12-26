@@ -1,0 +1,77 @@
+{
+  "schema_version": "public-integrity.federation-capabilities.v1",
+  "repository": "Footloose9/agent-conformance-lab",
+  "default_branch": "main",
+  "role": "central conformance, evidence, and federation control plane",
+  "side_effect_policy": "offline-by-default",
+  "surfaces": [
+    {
+      "kind": "tools",
+      "path": "tools",
+      "visibility": "public"
+    },
+    {
+      "kind": "registry",
+      "path": "registry",
+      "visibility": "public"
+    },
+    {
+      "kind": "schemas",
+      "path": "schemas",
+      "visibility": "public"
+    },
+    {
+      "kind": "workflows",
+      "path": ".github/workflows",
+      "visibility": "public"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "profile-validation",
+      "kind": "validator",
+      "path": "tools/validate_repository_profile.py",
+      "command": "python3 tools/validate_repository_profile.py --repository Footloose9/agent-conformance-lab",
+      "runtime": "python3",
+      "side_effects": "none"
+    },
+    {
+      "id": "integration-census",
+      "kind": "census",
+      "path": "tools/integration_census.py",
+      "command_template": "python3 -m tools.integration_census {output}",
+      "runtime": "python3",
+      "side_effects": "local-output-only"
+    },
+    {
+      "id": "rara-reconciliation",
+      "kind": "reconciliation",
+      "path": "tools/rara_federated_cycle.py",
+      "command_template": "python3 -m tools.rara_federated_cycle {rara_root} {candidates} {evidence_dir}",
+      "runtime": "python3",
+      "side_effects": "local-output-only"
+    },
+    {
+      "id": "destination-evidence-projection",
+      "kind": "projection",
+      "path": "tools/destination_evidence_projection.py",
+      "command_template": "python3 -m tools.destination_evidence_projection {ledger} {output} {repository}",
+      "runtime": "python3",
+      "side_effects": "local-output-only"
+    },
+    {
+      "id": "public-integrity-observer-contract",
+      "kind": "contract-test",
+      "path": "tests/test_public_integrity_observer.py",
+      "command": "python3 -m unittest discover -s tests -p test_public_integrity_observer.py",
+      "runtime": "python3",
+      "side_effects": "none"
+    }
+  ],
+  "dogfood": {
+    "mode": "contract-first",
+    "fixture_policy": "central-synthetic-fixtures",
+    "consumer_selection": "central-federation-manifest",
+    "promotion": "never-implicit"
+  }
+}
