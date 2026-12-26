@@ -163,6 +163,12 @@ jobs:
           else
             echo '{"census_complete":false,"work":[]}' > integration-work.json
           fi
+          if test -f base/restoration-candidates.json; then
+            cp base/restoration-candidates.json restoration-candidates.json
+          fi
+          if test -d base/rara-restoration-artifacts; then
+            cp -a base/rara-restoration-artifacts rara-restoration-artifacts
+          fi
       - name: Retain evidence recovery observation
         if: always()
         run: |
@@ -210,7 +216,7 @@ jobs:
 
   rara-qualification:
     needs: rara-reconcile
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled'
     permissions:
       contents: read
       actions: read
@@ -332,7 +338,7 @@ jobs:
 
   publish:
     needs: [census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed')) && needs.rara-reconcile.result != 'cancelled'
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed')) && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
     permissions:
       contents: write
       pull-requests: write
