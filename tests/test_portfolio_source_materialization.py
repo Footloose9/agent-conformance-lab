@@ -30,6 +30,9 @@ class MaterializationTests(unittest.TestCase):
 
     def test_valid_tree(self):
         result = materialize(self.proposal("tools/a.txt"),self.root)
+        self.assertEqual(result["base"], self.base)
+        self.assertEqual(result["paths"], ["tools/a.txt"])
+        self.assertEqual(result["status"], "materialized")
         self.assertEqual(result["tree"],self.git("write-tree").strip())
         self.assertEqual((self.root/"tools/a.txt").read_text(),"new\n")
         self.assertFalse(result["regression_verified"])
