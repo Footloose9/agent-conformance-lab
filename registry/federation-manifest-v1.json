@@ -54,7 +54,7 @@
     "revision_policy": "Resolve refs/heads/main at execution start; bind every obligation to the resolved 40-hex SHA; never execute from a floating ref."
   },
   "dogfood_policy": {
-    "matrix": "directed producer-consumer",
+    "matrix": "directed",
     "include_self_tests": true,
     "initial_mode": "contract-only",
     "fixture_policy": "central synthetic fixtures and repository-declared fixtures",
