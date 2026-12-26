@@ -25,10 +25,43 @@ class FederationManifestTests(unittest.TestCase):
     def test_execution_adapters_are_explicit_and_non_networked(self):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
-        self.assertEqual(len(adapters), 3)
+        self.assertEqual(len(adapters), 13)
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
         self.assertEqual({adapter["network"] for adapter in adapters}, {"disabled"})
-        self.assertEqual({adapter["consumer_scope"] for adapter in adapters}, {"all_active_repositories"})
+
+        cross_repository = [
+            adapter for adapter in adapters
+            if adapter["kind"] != "cross-repository-native-check"
+        ]
+        native = [
+            adapter for adapter in adapters
+            if adapter["kind"] == "cross-repository-native-check"
+        ]
+        self.assertEqual(len(cross_repository), 3)
+        self.assertEqual(len(native), 10)
+        self.assertEqual(
+            {adapter["consumer_scope"] for adapter in cross_repository},
+            {"all_active_repositories"},
+        )
+        self.assertEqual(
+            {adapter["consumer_scope"] for adapter in native},
+            {"producer_only"},
+        )
+        self.assertEqual(
+            {adapter["capability"] for adapter in native},
+            {
+                "public-integrity-observer-contract",
+                "hyperfabric-python-tests",
+                "hyperfabric-javascript-tests",
+                "hyperfabric-site-syntax",
+                "pro-se-site-tests",
+                "pro-se-workflow-syntax",
+                "pro-se-diff-hygiene",
+                "scientia-tests",
+                "scientia-atlas-syntax",
+                "rara-unit-tests",
+            },
+        )
         projection = next(adapter for adapter in adapters if adapter["id"] == "destination-evidence-projection.v1")
         self.assertEqual(projection["source_branch"], "evidence/federated-census")
 
