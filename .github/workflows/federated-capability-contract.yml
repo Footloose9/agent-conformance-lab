@@ -76,7 +76,7 @@ jobs:
       - name: Exercise all exact-head federation contracts
         run: |
           set -euo pipefail
-          python3 tools/federated_dogfood_contract.py registry/federation-manifest-v1.json             --capability-dir federation-capabilities             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federated-dogfood-receipts.json
+          python3 -m tools.federated_dogfood_contract registry/federation-manifest-v1.json             --capability-dir federation-capabilities             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federated-dogfood-receipts.json
           test "$(jq -r .pair_count federated-dogfood-receipts.json)" = 36
           test "$(jq -r .failed federated-dogfood-receipts.json)" = 0
       - name: Retain durable dogfood evidence
