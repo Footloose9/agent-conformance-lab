@@ -1,0 +1,68 @@
+name: Federated capability contract
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types:
+      - portfolio-state-change
+  push:
+    branches:
+      - main
+    paths:
+      - registry/federation-manifest-v1.json
+      - tools/validate_federation_manifest.py
+      - tests/test_federation_manifest.py
+      - .github/workflows/federated-capability-contract.yml
+
+permissions:
+  contents: read
+
+env:
+  FEDERATION_OWNER: Footloose9
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate central manifest
+        run: python3 -m unittest discover -s tests -p 'test_federation_manifest.py' -v
+      - name: Resolve exact federation heads and capability manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p federation-capabilities
+          : > resolved-heads.jsonl
+          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          for repository in "${repositories[@]}"; do
+            head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
+            [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+            mkdir -p "federation-capabilities/$repository"
+            gh api "repos/$FEDERATION_OWNER/$repository/contents/federation-capabilities.json?ref=$head" --jq '.content' | tr -d '\n' | base64 --decode > "federation-capabilities/$repository/federation-capabilities.json"
+            jq -e --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" '.repository == $repository' "federation-capabilities/$repository/federation-capabilities.json" >/dev/null
+            jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" '{repository:$repository,head:$head}' >> resolved-heads.jsonl
+          done
+          jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
+      - name: Build deterministic six-by-six dogfood plan
+        run: |
+          set -euo pipefail
+          python3 tools/validate_federation_manifest.py registry/federation-manifest-v1.json --capability-dir federation-capabilities --output federation-dogfood-plan.json
+          test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
+          test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: federated-capability-contract
+          path: |
+            resolved-heads.json
+            federation-dogfood-plan.json
+            federation-capabilities/
+          if-no-files-found: error
+          retention-days: 90
