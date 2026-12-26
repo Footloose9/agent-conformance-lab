@@ -44,13 +44,13 @@ jobs:
 
       - name: Resolve exact federation heads and capability manifests
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p federation-capabilities
           : > resolved-heads.jsonl
           IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
-          for repository in "\${repositories[@]}"; do
+          for repository in "${repositories[@]}"; do
             head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
             mkdir -p "federation-capabilities/$repository"
@@ -81,7 +81,7 @@ jobs:
           set -euo pipefail
           mkdir -p checkouts
           while IFS=$'\t' read -r repository head; do
-            slug="\${repository#*/}"
+            slug="${repository#*/}"
             root="checkouts/$slug"
             git init "$root"
             git -C "$root" config advice.detachedHead false
@@ -115,7 +115,7 @@ jobs:
       - name: Retain durable federation execution evidence
         if: always()
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh auth setup-git
@@ -158,6 +158,6 @@ jobs:
             federation-dogfood-plan.json
             federated-capability-executions.json
             federation-capabilities/
-            \${{ runner.temp }}/federation-adapter-work/
+            ${{ runner.temp }}/federation-adapter-work/
           if-no-files-found: warn
           retention-days: 90
