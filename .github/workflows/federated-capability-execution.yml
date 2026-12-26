@@ -39,6 +39,18 @@ jobs:
         with:
           python-version: '3.12'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate native runtime availability
+        run: |
+          set -euo pipefail
+          python3 --version
+          node --version
+          ruby --version
+          git --version
+
       - name: Validate central execution declarations
         run: python3 -m unittest discover -s tests -p 'test_federation_manifest.py' -v
 
@@ -127,8 +139,8 @@ jobs:
       - name: Assert complete enabled-adapter execution
         run: |
           set -euo pipefail
-          test "$(jq -r .adapter_count federated-capability-executions.json)" = 3
-          test "$(jq -r .execution_count federated-capability-executions.json)" = 18
+          test "$(jq -r .adapter_count federated-capability-executions.json)" = 13
+          test "$(jq -r .execution_count federated-capability-executions.json)" = 28
           test "$(jq -r .failed federated-capability-executions.json)" = 0
           test "$(jq -r '.executions | map(select(.status != "passed")) | length' federated-capability-executions.json)" = 0
 
