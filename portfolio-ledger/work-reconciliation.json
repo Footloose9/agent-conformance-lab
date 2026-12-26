@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "15eb95001ccc856b5bb1fa6b3cac01caaacf5cd7",
+      "source_head": "637a73b207165604b5db9bd3e0658ab9e8b2275f",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "810cf46171167a570c7cfd0c3443918650f5c24008cbf532a054710b0b94cf34"
+      "work_key": "76f3cea9d51d59b38557c63ebf64b6478f9496a28a79765c5eda0f47753ad499"
     },
     {
       "authority": "proposal",
