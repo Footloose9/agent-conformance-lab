@@ -12,8 +12,10 @@ on:
       - registry/federation-manifest-v1.json
       - tools/validate_federation_manifest.py
       - tools/federated_dogfood_contract.py
+      - tools/run_federation_adapters.py
       - tests/test_federation_manifest.py
       - .github/workflows/federated-capability-contract.yml
+      - .github/workflows/federated-capability-execution.yml
 
 permissions:
   contents: write
