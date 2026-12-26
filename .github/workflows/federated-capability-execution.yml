@@ -95,7 +95,7 @@ jobs:
               git -C "$root" branch "$branch_name" "refs/remotes/origin/$branch_name"
             done < <(git -C "$root" for-each-ref --format='%(refname:strip=3)' refs/remotes/origin)
             git -C "$root" checkout --detach "$head"
-          done < <(jq -r '.[] | "(.repository) (.head)"' resolved-heads.json)
+          done < <(jq -r '.[] | "\(.repository) \(.head)"' resolved-heads.json)
 
       - name: Execute enabled federation adapters
         run: |
