@@ -409,6 +409,11 @@ jobs:
             echo "::error::Evidence branch advanced concurrently; no force push was attempted"
             exit 1
           fi
+          # The append commit was created with commit-tree, so advance the
+          # temporary ledger's local HEAD before adding activation receipts.
+          git -C "$ledger" update-ref refs/heads/retained-census "$commit"
+          git -C "$ledger" symbolic-ref HEAD refs/heads/retained-census
+          git -C "$ledger" reset --mixed "$commit"
       - name: Activate repository-scoped RaRa publication
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
