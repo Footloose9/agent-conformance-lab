@@ -1,7 +1,7 @@
 name: Portfolio source promotion
 on:
   workflow_run:
-    workflows: [Portfolio source engineering, Typed temporal dogfood, Integration census, Validate repository profile]
+    workflows: [Portfolio source engineering]
     types: [completed]
   pull_request_review:
     types: [submitted]
