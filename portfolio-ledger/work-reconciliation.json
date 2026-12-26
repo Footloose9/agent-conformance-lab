@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "637a73b207165604b5db9bd3e0658ab9e8b2275f",
+      "source_head": "6f3350d61ae7b2b679ab7434934e7f637fcd775b",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "76f3cea9d51d59b38557c63ebf64b6478f9496a28a79765c5eda0f47753ad499"
+      "work_key": "d08486466be4b0e05c5a4b1d61decec8356625668110e5e7a57ceed5204e7a3b"
     },
     {
       "authority": "proposal",
@@ -35,10 +35,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "8d9de421cf0d130fe543cf45d823dfdcdda677b8",
+      "source_head": "919397acdc73333dcb8a94ea628483a5bf068e45",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "af97fb56c92fde4322a93f15f71594c425469c71252b4d5fce694a33ee46ef22"
+      "work_key": "707a57cbfb6498ac3ae25b2c3c6b74c733e542db6aa856e7bc44d6f943dd6804"
     },
     {
       "authority": "proposal",
