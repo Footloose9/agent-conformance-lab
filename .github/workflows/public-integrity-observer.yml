@@ -68,8 +68,10 @@ jobs:
           previous="$RUNNER_TEMP/previous-heads.json"
           if git -C "$state" fetch origin refs/heads/evidence/public-integrity-observer; then
             git -C "$state" show FETCH_HEAD:heads.json > "$previous"
+            git -C "$state" checkout -B observer FETCH_HEAD
           else
             : > "$previous"
+            git -C "$state" checkout --orphan observer
           fi
 
           if test -s "$previous" && cmp -s "$current" "$previous"; then
@@ -95,7 +97,6 @@ jobs:
           gh api --method POST "repos/$FEDERATION_OWNER/agent-conformance-lab/dispatches"             --input "$RUNNER_TEMP/state-event.json"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-          git -C "$state" checkout --orphan observer
           cp "$current" "$state/heads.json"
           jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest"             '{
               schema: "public-integrity.state-observation-receipt.v1",
