@@ -92,8 +92,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "4e9f93f9dcee99c23ce1d8ad75cfd963b101bc3c7a6b405c6b40ab4220552a2c",
-      "execution_binding": "56aedfdae76b848354d3f247a494ef0591376960831cb05943477b4eb108ef1b",
+      "engineering_key": "de36056e2b4400a91c5ea5e85f0869ae3c00fdbb95dd5e3dbd0b6b095622788a",
+      "execution_binding": "9f1381b7fdb6d9a9819cac023bb971fb84c62858ee763b2676bff9e1323df6ff",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -131,9 +131,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "ef4535ef4d9c1cdb7416dc07ba26c1114d9f67ae",
+      "source_head": "5052b455b23768d0e577796fc76b0fd61e00a0ec",
       "state": "source_discovery_required",
-      "work_key": "1c23b774cf29cfe4ba9c1f29f73bdfc0ae5615a1b7f7233af2aeb5c8787ba42b"
+      "work_key": "66ee575676b57cd780d3578a23f24a8bbfb288318f87cb240125bb9c09d51845"
     },
     {
       "advisory_receipts": [
@@ -173,8 +173,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "97d4c46e78bf0957787e4ab79d871354e8fcd11575b15a7d3b259a4676947b76",
-      "execution_binding": "bf04d2ed6c3a853132dd41c87bb18105a0b7706cc351b38acbe993f3855323d2",
+      "engineering_key": "07e53ca89c4b604b9f3b858f8a0e3fc5ccd274bee3f56b9aad8ac1a2d4d671c2",
+      "execution_binding": "1a5547248574cda0e4a4d2d3261c5c31ecb16c12f6ca7a65a842d48c15db06b0",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 144,
@@ -187,9 +187,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "4a28d77c4d108de0dc359b38178f2b20ad43afb3",
+      "source_head": "33e9805c29918cd19b69782100bb329d91a81059",
       "state": "source_discovery_required",
-      "work_key": "2dc8eea814834027ce956fe37e7fe110b40d31d888b3feb9ff31bfb31f620435"
+      "work_key": "62adf201daa3d13ff42ca617a354d031126c904f421380e07282dfdb8d564566"
     },
     {
       "advisory_receipts": [
