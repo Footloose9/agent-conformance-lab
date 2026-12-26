@@ -71,23 +71,6 @@ jobs:
           Path("integration-work.json").write_text(json.dumps(reconcile(census, []), indent=2, sort_keys=True))
           PY
 
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          from tools.reconciliation_store import load_retained, historical_census, retain
-          from tools.census_lifecycle import reconcile
-          history = []
-          for root in (Path("reconciliation-evidence"), Path("prior-census/reconciliation-evidence"), Path("prior-artifact/reconciliation-evidence")):
-              for path in sorted(root.glob("*.json")):
-                  record = load_retained(root, path.stem)
-                  retain("reconciliation-evidence", record)
-                  if record.get("schema") == "retained-reconciliation-v1":
-                      history.append(historical_census(root, path.stem))
-          census = json.loads(Path("integration-census.json").read_text())
-          Path("integration-work.json").write_text(json.dumps(reconcile(census, history), indent=2, sort_keys=True))
-          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
