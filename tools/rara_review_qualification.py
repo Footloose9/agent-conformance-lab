@@ -29,21 +29,27 @@ def cacheable(record):
 def qualify(root):
     root = Path(root)
     prior = {}
+    prior_by_work_digest = {}
     for candidate in sorted(root.glob("*.json")):
         try:
             record = load_retained(root, candidate.stem)
         except Exception:
             continue
-        if (record.get("schema") == "portfolio-rara-qualification.v1"
-                and record.get("qualification_key") and cacheable(record)):
-            prior[record["qualification_key"]] = record
+        if record.get("schema") == "portfolio-rara-qualification.v1" and cacheable(record):
+            if record.get("qualification_key"):
+                prior[record["qualification_key"]] = record
+            # Older retained qualifications predate qualification_key. Their
+            # work_digest is still an immutable content-addressed identity, so
+            # terminal records can be reused without re-cloning the destination.
+            if record.get("work_digest"):
+                prior_by_work_digest[record["work_digest"]] = record
     root = Path(root)
     for path in sorted(root.glob("*.json")):
         work = load_retained(root, path.stem)
         if work.get("schema") != "portfolio-rara-review-work.v1":
             continue
         key = qualification_key(work)
-        if key in prior:
+        if key in prior or path.stem in prior_by_work_digest:
             continue
         result = {"schema": "portfolio-rara-qualification.v1", "work_digest": path.stem,
                   "qualification_key": key, "engineering_complete": False, "merge_authorized": False}
