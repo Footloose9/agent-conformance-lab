@@ -5,6 +5,9 @@ from pathlib import Path
 from tools.reconciliation_store import load_retained, retain
 
 SCHEMAS = {
+    "portfolio-rara-patch.v1",
+    "portfolio-rara-review-work.v1",
+    "portfolio-rara-native-restoration.v1",
     "portfolio-rara-publication-work.v1",
     "portfolio-rara-publication-receipt.v1",
     "portfolio-rara-review-receipt.v1",
@@ -166,7 +169,12 @@ def project(source, destination, repository, index=None):
             raise ValueError("projection identity mismatch")
         copied.add(key)
         pending.extend(k for k in references(row) if k not in copied)
-    return {"repository": repository, "roots": sorted(selected), "records": sorted(copied)}
+    return {
+        "schema": "public-integrity.evidence-projection.v1",
+        "repository": repository,
+        "roots": sorted(selected),
+        "records": sorted(copied),
+    }
 
 if __name__ == "__main__":
     import sys
