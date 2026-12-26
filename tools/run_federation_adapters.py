@@ -463,6 +463,87 @@ def execute_native_adapter(
     record["declared_capability_side_effects"] = capability["side_effects"]
     return [record]
 
+
+def execute_isolated_install_adapter(
+    adapter: dict[str, Any],
+    *,
+    capability: dict[str, Any],
+    checkouts: Path,
+    heads: dict[str, str],
+    work_dir: Path,
+) -> list[dict[str, Any]]:
+    """Run a declared package-install contract in a disposable offline venv."""
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    producer_root = (checkouts / producer.split("/", 1)[1]).resolve()
+    if not producer_root.is_dir():
+        fail(f"{producer}: producer checkout is missing: {producer_root}")
+
+    producer_checkout_head = exact_checkout_head(producer_root)
+    if producer_checkout_head != producer_head:
+        fail(f"{producer}: checkout head does not match resolved head")
+
+    command_text = capability.get("command")
+    if not isinstance(command_text, str) or not command_text.strip():
+        fail(f"{producer}/{adapter['capability']}: isolated adapter requires a concrete command")
+
+    install_root = (work_dir / "isolated-installs" / producer.split("/", 1)[1]).resolve()
+    if install_root.exists():
+        fail(f"{producer}: isolated install path already exists: {install_root}")
+    install_root.parent.mkdir(parents=True, exist_ok=True)
+
+    command_script = f"""set -euo pipefail
+python3 -m venv --system-site-packages "{install_root}"
+"{install_root}/bin/python" -m pip install --no-index --no-deps --no-build-isolation .
+"{install_root}/bin/ra" --version
+"{install_root}/bin/ra" skill-path
+"""
+    command = [
+        "bash",
+        "-o",
+        "errexit",
+        "-o",
+        "nounset",
+        "-o",
+        "pipefail",
+        "-c",
+        command_script,
+    ]
+    env = git_environment()
+    env.update(
+        {
+            "CI": "true",
+            "PIP_NO_INDEX": "1",
+            "PIP_NO_BUILD_ISOLATION": "1",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+        }
+    )
+    returncode, stdout, stderr, timed_out = run_command(
+        command, producer_root, env, timeout=600
+    )
+    checks = {
+        "exact_producer_head": producer_checkout_head == producer_head,
+        "isolated_install_completed": returncode == 0 and not timed_out,
+    }
+    record = command_record(
+        adapter=adapter,
+        producer=producer,
+        producer_head=producer_head,
+        consumer=producer,
+        consumer_head=producer_checkout_head,
+        command=command,
+        cwd=producer_root,
+        returncode=returncode,
+        stdout=stdout,
+        stderr=stderr,
+        timed_out=timed_out,
+        checks=checks,
+    )
+    record["declared_runtime"] = adapter["runtime"]
+    record["declared_capability_side_effects"] = capability["side_effects"]
+    record["isolated_install_root"] = str(install_root)
+    return [record]
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -573,6 +654,16 @@ def main(argv: list[str] | None = None) -> int:
                     capability=capability_records[adapter["producer"]][adapter["capability"]],
                     checkouts=checkouts,
                     heads=heads,
+                )
+            )
+        elif adapter["kind"] == "cross-repository-isolated-install-check":
+            executions.extend(
+                execute_isolated_install_adapter(
+                    adapter,
+                    capability=capability_records[adapter["producer"]][adapter["capability"]],
+                    checkouts=checkouts,
+                    heads=heads,
+                    work_dir=work_dir,
                 )
             )
         else:
