@@ -5,7 +5,7 @@ from pathlib import Path
 from tools.integration_census import REPOS, get, pages
 
 def discover(fetch=get):
-    packet = {"candidates": [], "observations": [], "current_heads": {}, "errors": []}
+    packet = {"candidates": [], "observations": [], "branch_observations": [], "current_heads": {}, "errors": []}
     for repo in REPOS:
         name = "footloose9/" + repo
         try:
@@ -27,12 +27,18 @@ def discover(fetch=get):
                     if not any(pr["state"] == "open" for pr in exact):
                         comparison = fetch(repo + "/compare/" + head + "..." + candidate)
                         disposition = "already_integrated" if comparison["ahead_by"] == 0 else "recovery_required"
-                        packet["observations"].append({"repository":name,"branch":branch_name,"candidate":candidate,"observed_head":head,"disposition":disposition,"reviews":[pr["number"] for pr in exact]})
+                        packet["branch_observations"].append({
+                            "repository": name, "branch": branch_name, "candidate": candidate,
+                            "baseline": comparison["merge_base_commit"]["sha"],
+                            "observed_head": head, "disposition": disposition,
+                            "reviews": [pr["number"] for pr in exact],
+                            "evidence": "https://api.github.com/repos/" + name + "/compare/" + head + "..." + candidate
+                        })
                         if disposition == "recovery_required":
                             packet["candidates"].append({"repository":name,"baseline":comparison["merge_base_commit"]["sha"],"candidate":candidate,"branch":branch_name,"recovery_required":True})
                         continue
                 if role:
-                    packet["observations"].append({"repository": name, "branch": branch_name, "candidate": candidate, "observed_head": head, "disposition": role})
+                    packet["branch_observations"].append({"repository": name, "branch": branch_name, "candidate": candidate, "observed_head": head, "disposition": role})
                     continue
                 if candidate == head or candidate in seen:
                     continue
