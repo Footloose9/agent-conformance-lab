@@ -25,7 +25,7 @@ class FederationManifestTests(unittest.TestCase):
     def test_execution_adapters_are_explicit_and_network_scoped(self):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
-        self.assertEqual(len(adapters), 15)
+        self.assertEqual(len(adapters), 16)
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
 
         cross_repository = [
@@ -50,12 +50,24 @@ class FederationManifestTests(unittest.TestCase):
         ]
         self.assertEqual(len(cross_repository), 3)
         self.assertEqual(len(native), 10)
-        self.assertEqual(len(package_checks), 1)
+        self.assertEqual(len(package_checks), 2)
         self.assertEqual(len(isolated), 1)
-        self.assertEqual(package_checks[0]["capability"], "acpx-check")
-        self.assertEqual(package_checks[0]["consumer_scope"], "producer_only")
-        self.assertEqual(package_checks[0]["side_effects"], "local-output-only")
-        self.assertEqual(package_checks[0]["network"], "package-registry-only")
+        self.assertEqual(
+            {adapter["capability"] for adapter in package_checks},
+            {"acpx-check", "acpx-docs-check"},
+        )
+        self.assertEqual(
+            {adapter["consumer_scope"] for adapter in package_checks},
+            {"producer_only"},
+        )
+        self.assertEqual(
+            {adapter["side_effects"] for adapter in package_checks},
+            {"local-output-only"},
+        )
+        self.assertEqual(
+            {adapter["network"] for adapter in package_checks},
+            {"package-registry-only"},
+        )
         self.assertEqual(isolated[0]["capability"], "rara-cli-contract")
         self.assertEqual(isolated[0]["consumer_scope"], "producer_only")
         self.assertEqual(isolated[0]["side_effects"], "isolated-install-only")
