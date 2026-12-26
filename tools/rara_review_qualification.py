@@ -1,21 +1,71 @@
 """Qualify retained restoration proposals against current public source."""
 import base64
 import hashlib
+import json
 import subprocess
 import tempfile
 import sys
 from pathlib import Path
+
+# Each candidate is an independent qualification unit. A bounded subprocess
+# prevents one unreachable repository or stalled Git transport from holding
+# the federation fan-in indefinitely; the resulting timeout is retained as an
+# unresolved observation and is eligible for incremental recovery later.
+QUALIFICATION_SUBPROCESS_TIMEOUT = 120
 from tools.integration_census import REPOS, get, pages, workflow_receipt
 from tools.reconciliation_store import load_retained, retain
 
-def qualify(root):
+def qualification_key(work):
+    coordinates = {
+        "repository": work["repository"],
+        "target_revision": work["target_revision"],
+        "patch_digest": work["patch_digest"],
+        "receipt_digest": work["receipt_digest"],
+    }
+    return hashlib.sha256(json.dumps(coordinates, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def cacheable(record):
+    status = record.get("status")
+    if status == "candidate_published":
+        return record.get("native_ci_state") in {"completed_observed", "failure_observed"}
+    if status == "qualification_error":
+        # Preserve unchanged failures as unresolved observations. Do not
+        # mistake a cached error for fulfillment, but do not repeatedly
+        # re-exercise the same unchanged failure either.
+        return bool(record.get("error_type"))
+    return status in {"rediscover", "patch_conflict"}
+
+
+def qualify(root, repository=None):
+    root = Path(root)
+    prior = {}
+    prior_by_work_digest = {}
+    for candidate in sorted(root.glob("*.json")):
+        try:
+            record = load_retained(root, candidate.stem)
+        except Exception:
+            continue
+        if record.get("schema") == "portfolio-rara-qualification.v1" and cacheable(record):
+            if record.get("qualification_key"):
+                prior[record["qualification_key"]] = record
+            # Older retained qualifications predate qualification_key. Their
+            # work_digest is still an immutable content-addressed identity, so
+            # terminal records can be reused without re-cloning the destination.
+            if record.get("work_digest"):
+                prior_by_work_digest[record["work_digest"]] = record
     root = Path(root)
     for path in sorted(root.glob("*.json")):
         work = load_retained(root, path.stem)
         if work.get("schema") != "portfolio-rara-review-work.v1":
             continue
+        if repository is not None and work.get("repository") != repository:
+            continue
+        key = qualification_key(work)
+        if key in prior or path.stem in prior_by_work_digest:
+            continue
         result = {"schema": "portfolio-rara-qualification.v1", "work_digest": path.stem,
-                  "engineering_complete": False, "merge_authorized": False}
+                  "qualification_key": key, "engineering_complete": False, "merge_authorized": False}
         try:
             repo = work["repository"]
             if repo not in {"footloose9/" + r for r in REPOS}:
@@ -40,18 +90,18 @@ def qualify(root):
             else:
                 with tempfile.TemporaryDirectory() as tmp:
                     clone = Path(tmp) / "repo"
-                    subprocess.run(["git", "clone", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True)
-                    subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True)
-                    check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True)
+                    subprocess.run(["git", "clone", "--filter=blob:none", "--depth=1", "--no-tags", "--no-checkout", "https://github.com/" + repo + ".git", str(clone)], check=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
+                    subprocess.run(["git", "-C", str(clone), "checkout", "--detach", head], check=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
+                    check = subprocess.run(["git", "-C", str(clone), "apply", "--check", "--index", "-"], input=raw, capture_output=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
                     result["status"] = "patch_applicable" if check.returncode == 0 else "patch_conflict"
                     result["patch_check_exit"] = check.returncode
                     result["diagnostic_sha256"] = hashlib.sha256(check.stderr).hexdigest()
                     result["regression_verified"] = False
                     if check.returncode == 0:
-                        applied = subprocess.run(["git", "-C", str(clone), "apply", "--index", "-"], input=raw, capture_output=True)
+                        applied = subprocess.run(["git", "-C", str(clone), "apply", "--index", "-"], input=raw, capture_output=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT)
                         result["apply_exit"] = applied.returncode
                         if applied.returncode == 0:
-                            tree = subprocess.check_output(["git", "-C", str(clone), "write-tree"], text=True).strip()
+                            tree = subprocess.check_output(["git", "-C", str(clone), "write-tree"], text=True, timeout=QUALIFICATION_SUBPROCESS_TIMEOUT).strip()
                             result["candidate_tree"] = tree
                             result["status"] = "candidate_materialized"
                             result["regression_dispatch"] = {
@@ -99,6 +149,8 @@ def qualify(root):
             result["status"] = "qualification_error"
             result["error_type"] = type(exc).__name__
         qualification_digest = retain(root, result)
+        if cacheable(result):
+            prior[key] = result
         if result["status"] == "candidate_materialized" and result.get("regression_dispatch"):
             retain(root, {"schema": "portfolio-rara-publication-work.v1",
                 "qualification_digest": qualification_digest,
@@ -109,4 +161,4 @@ def qualify(root):
                 "merge_authorized": False})
 
 if __name__ == "__main__":
-    qualify(sys.argv[1])
+    qualify(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

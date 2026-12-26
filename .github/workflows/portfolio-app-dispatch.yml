@@ -252,11 +252,25 @@ jobs:
             exit 1
           fi
           dispatch=$(printf '%s\n' "portfolio-native-dispatch.v2" "$SOURCE" "$REVISION" "$PACKAGE" | sha256sum | cut -d' ' -f1)
-          workflow=$(gh api "repos/Footloose9/$SOURCE/contents/.github/workflows/portfolio-publication.yml?ref=$REVISION" --jq .content | base64 -d)
-          if ! grep -q 'package_revision:' <<< "$workflow"; then
-            echo "::error::Destination causal receiver not yet deployed"
-            exit 1
-          fi
+          workflow_file="$RUNNER_TEMP/portfolio-publication.yml"
+          gh api "repos/Footloose9/$SOURCE/contents/.github/workflows/portfolio-publication.yml?ref=$REVISION" --jq .content | base64 -d > "$workflow_file"
+          python3 - "$workflow_file" "$SOURCE" <<'PY'
+          from pathlib import Path
+          import sys
+          workflow = Path(sys.argv[1]).read_text(encoding="utf-8")
+          repository = sys.argv[2]
+          required = (
+              "workflow_dispatch:",
+              "dispatch_id:",
+              "expected_revision:",
+              "package_revision:",
+              "name: Bind native execution to dispatch",
+              "native-binding.json",
+          )
+          missing = [marker for marker in required if marker not in workflow]
+          if missing:
+              raise SystemExit(f"Destination receiver contract incomplete for {repository}: {', '.join(missing)}")
+          PY
           # Persist immutable intent before the external effect.
           intent="refs/heads/evidence/dispatch-intent/$dispatch"
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg package "$PACKAGE" --arg dispatch "$dispatch" '{repository:$repository,revision:$revision,package_revision:$package,dispatch_id:$dispatch}' > "$RUNNER_TEMP/intent.json"
