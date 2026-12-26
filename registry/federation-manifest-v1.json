@@ -118,6 +118,126 @@
       "source_branch": "evidence/federated-census",
       "output_schema": "public-integrity.federated-capability-execution.v1",
       "status": "enabled"
+    },
+    {
+      "id": "public-integrity-observer-contract.v1",
+      "producer": "Footloose9/agent-conformance-lab",
+      "capability": "public-integrity-observer-contract",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "python3",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "hyperfabric-python-tests.v1",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "capability": "hyperfabric-python-tests",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "runtime": "python3",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "hyperfabric-javascript-tests.v1",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "capability": "hyperfabric-javascript-tests",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "runtime": "node",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "hyperfabric-site-syntax.v1",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "capability": "hyperfabric-site-syntax",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "node",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "pro-se-site-tests.v1",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "capability": "pro-se-site-tests",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "runtime": "node22",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "pro-se-workflow-syntax.v1",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "capability": "pro-se-workflow-syntax",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "ruby",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "pro-se-diff-hygiene.v1",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "capability": "pro-se-diff-hygiene",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "git",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "scientia-tests.v1",
+      "producer": "Footloose9/scientia-universalis",
+      "capability": "scientia-tests",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "runtime": "python3",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "scientia-atlas-syntax.v1",
+      "producer": "Footloose9/scientia-universalis",
+      "capability": "scientia-atlas-syntax",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "node",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "rara-unit-tests.v1",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "capability": "rara-unit-tests",
+      "kind": "cross-repository-native-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "none",
+      "network": "disabled",
+      "runtime": "python3",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
     }
   ]
 }
