@@ -327,8 +327,10 @@ jobs:
             prior_attempt=$(jq -r .attempt "$RUNNER_TEMP/previous-owner.json")
             [[ "$prior_run" =~ ^[0-9]+$ && "$prior_attempt" =~ ^[0-9]+$ ]]
             if [[ "$prior_run/$prior_attempt" != "$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" ]]; then
-              status=$(GH_TOKEN="$CENTRAL_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prior_run/attempts/$prior_attempt" --jq .status)
-              if [[ "$status" != completed ]]; then
+              completion_refs=$(git ls-remote origin "refs/heads/evidence/dispatch-completion/$dispatch/*")
+              observation_refs=$(git ls-remote origin "refs/heads/evidence/dispatch-observation/$dispatch/*")
+              if [[ -z "$completion_refs" && -z "$observation_refs" ]]; then
+                echo "::notice::Prior owner has no durable completion evidence; obligation remains pending"
                 echo "owned=false" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
