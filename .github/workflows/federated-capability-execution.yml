@@ -139,8 +139,8 @@ jobs:
       - name: Assert complete enabled-adapter execution
         run: |
           set -euo pipefail
-          test "$(jq -r .adapter_count federated-capability-executions.json)" = 15
-          test "$(jq -r .execution_count federated-capability-executions.json)" = 30
+          test "$(jq -r .adapter_count federated-capability-executions.json)" = 16
+          test "$(jq -r .execution_count federated-capability-executions.json)" = 31
           test "$(jq -r .failed federated-capability-executions.json)" = 0
           test "$(jq -r '.executions | map(select(.status != "passed")) | length' federated-capability-executions.json)" = 0
 
