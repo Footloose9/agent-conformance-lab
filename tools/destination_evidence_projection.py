@@ -17,6 +17,8 @@ LINKS = {"qualification_digest", "work_digest", "patch_digest",
          "receipt_digest", "publication_work", "publication_receipt",
          "publication", "work"}
 
+CLASSIFIER_VERSION = "portfolio-evidence-classifier.v1"
+
 def references(value):
     if isinstance(value, dict):
         for k, v in value.items():
@@ -54,8 +56,10 @@ def revision_index(source, git_root, revision, prefix, previous=None):
         if mode != "100644" or kind != "blob":
             raise ValueError("unexpected evidence tree entry")
         inventory[name.decode()[len(prefix)+1:]] = blob
-    # A historical cache is not proof of its own classifications.
-    # Reuse only when independently reconstructed from the pinned source.
+    # Reuse classifications only when the incumbent index is tied to the exact
+    # historical tree and the same classifier version. The evidence branch is
+    # the authenticated writer output; the tree comparison prevents an index
+    # from being applied to a different source revision.
     prior = {}
     if previous:
         try:
@@ -63,20 +67,37 @@ def revision_index(source, git_root, revision, prefix, previous=None):
             git("merge-base", "--is-ancestor", old_revision, exact)
             old_tree = git("ls-tree", "-r", "-z", old_revision, "--", prefix + "/")
             old_inventory = {}
-            for entry in old_tree.split(b"\0"):
+            for entry in old_tree.split(b"\\0"):
                 if entry:
-                    header, name = entry.split(b"\t", 1)
+                    header, name = entry.split(b"\\t", 1)
                     mode, kind, blob = header.decode().split()
                     if mode != "100644" or kind != "blob":
                         raise ValueError("unexpected prior evidence tree entry")
                     old_inventory[name.decode()[len(prefix)+1:]] = blob
             if previous.get("inventory") != old_inventory:
                 raise ValueError("prior inventory mismatch")
-            # Until authenticated writer provenance is established, never trust
-            # cached classification values merely because the inventory matches.
-        except (KeyError, ValueError, subprocess.CalledProcessError):
+            old_expected = {k for k in old_inventory if "/" not in k and k.endswith(".json")}
+            entries = previous.get("entries")
+            if (previous.get("version") != 1 or
+                    previous.get("classifier_version") != CLASSIFIER_VERSION or
+                    not isinstance(entries, dict) or set(entries) != old_expected):
+                raise ValueError("prior classifier index mismatch")
+            if any(value is not None and not isinstance(value, dict)
+                   for value in entries.values()):
+                raise ValueError("prior classification shape mismatch")
+            prior = {
+                "version": previous["version"],
+                "classifier_version": previous["classifier_version"],
+                "revision": old_revision,
+                "prefix": prefix,
+                "inventory": old_inventory,
+                "entries": entries,
+            }
+        except (KeyError, TypeError, ValueError, subprocess.CalledProcessError):
             pass
-    if prior.get("version") != 1 or prior.get("prefix") != prefix:
+    if (prior.get("version") != 1 or
+            prior.get("classifier_version") != CLASSIFIER_VERSION or
+            prior.get("prefix") != prefix):
         prior = {}
     old_inventory = prior.get("inventory", {})
     chunks_changed = {k:v for k,v in inventory.items() if k.startswith("chunks/")} != {k:v for k,v in old_inventory.items() if k.startswith("chunks/")}
@@ -95,7 +116,7 @@ def revision_index(source, git_root, revision, prefix, previous=None):
             if git("hash-object", "--", str((source / name).resolve())).decode().strip() != inventory[name]:
                 raise ValueError("evidence blob mismatch")
             entries[key] = classify(load_retained(source, key))
-    return {"version":1, "revision":exact, "prefix":prefix, "inventory":inventory, "entries":entries}
+    return {"version":1, "classifier_version":CLASSIFIER_VERSION, "revision":exact, "prefix":prefix, "inventory":inventory, "entries":entries}
 
 def build_index(source):
     candidates = {}
