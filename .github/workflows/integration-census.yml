@@ -264,30 +264,39 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git fetch origin refs/heads/evidence/federated-census || true
-          if git ls-remote --exit-code origin refs/heads/evidence/federated-census >/dev/null; then
-            git worktree add --detach --no-checkout ../census-ledger FETCH_HEAD
+          gh auth setup-git
+          ledger="$RUNNER_TEMP/census-ledger"
+          rm -rf "$ledger"
+          git init "$ledger"
+          git -C "$ledger" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          parent="$(git rev-parse HEAD)"
+          if git -C "$ledger" fetch --filter=blob:none --no-tags --depth=1 origin "refs/heads/$TARGET_BRANCH"; then
+            parent="$(git -C "$ledger" rev-parse FETCH_HEAD)"
           else
-            git worktree add --detach --no-checkout ../census-ledger HEAD
+            git -C "$ledger" fetch --filter=blob:none --no-tags --depth=1 origin "$parent"
           fi
-          git -C ../census-ledger sparse-checkout init --cone
-          git -C ../census-ledger sparse-checkout set portfolio-ledger/census
-          git -C ../census-ledger reset --hard HEAD
-          python3 - <<'PY'
-          from pathlib import Path
-          from tools.reconciliation_store import import_retained
-          result = import_retained("census-import/reconciliation-evidence", "../census-ledger/portfolio-ledger/census")
-          print("Imported:", len(result["imported"]), "Reused:", len(result["reused"]))
-          PY
-          cd ../census-ledger
-          git add -f -- portfolio-ledger/census
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain native census evidence'
-            if ! git push origin "HEAD:refs/heads/$TARGET_BRANCH"; then
-              git fetch origin "refs/heads/$TARGET_BRANCH"
-              git rebase FETCH_HEAD
-              git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          git -C "$ledger" read-tree "$parent"
+          mkdir -p "$ledger/portfolio-ledger/census"
+          shopt -s nullglob
+          records=(census-import/reconciliation-evidence/*.json)
+          ((${#records[@]} > 0))
+          for record in "${records[@]}"; do
+            name="$(basename "$record")"
+            target="portfolio-ledger/census/$name"
+            blob="$(git -C "$ledger" hash-object -w "$record")"
+            existing="$(git -C "$ledger" ls-files -s -- "$target" | awk '{print $2}')"
+            if test -n "$existing" && test "$existing" != "$blob"; then
+              echo "::error::Evidence path already exists with a different Git blob: $target"
+              exit 1
             fi
+            git -C "$ledger" update-index --add --cacheinfo "100644,$blob,$target"
+            cp "$record" "$ledger/$target"
+          done
+          tree="$(git -C "$ledger" write-tree)"
+          commit="$(git -C "$ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -p "$parent" -m 'Retain native census evidence')"
+          if ! git -C "$ledger" push origin "$commit:refs/heads/$TARGET_BRANCH"; then
+            echo "::error::Evidence branch advanced concurrently; no force push was attempted"
+            exit 1
           fi
       - name: Activate repository-scoped RaRa publication
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -295,10 +304,11 @@ jobs:
           RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          ledger="$RUNNER_TEMP/census-ledger"
           gh auth setup-git
-          python3 -m tools.rara_publication ../census-ledger/portfolio-ledger/census
-          python3 -m tools.upstream_publication ../census-ledger/portfolio-ledger/census
-          cd ../census-ledger
+          python3 -m tools.rara_publication "$ledger/portfolio-ledger/census"
+          python3 -m tools.upstream_publication "$ledger/portfolio-ledger/census"
+          cd "$ledger"
           git add -f -- portfolio-ledger/census
           if ! git diff --cached --quiet; then
             git commit -m 'Retain RaRa publication receipts'
