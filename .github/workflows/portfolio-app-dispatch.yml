@@ -48,9 +48,9 @@ jobs:
       - uses: actions/create-github-app-token@v2
         id: federation
         with:
-          app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
-          private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: \${{ env.FEDERATION_OWNER }}
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
           permission-actions: read
           permission-contents: read
@@ -59,8 +59,8 @@ jobs:
           ref: main
       - name: Validate and retain completion ingress
         env:
-          GH_TOKEN: \${{ steps.federation.outputs.token }}
-          COMPLETION_EVENT: \${{ toJSON(github.event.client_payload) }}
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          COMPLETION_EVENT: ${{ toJSON(github.event.client_payload) }}
         run: |
           set -euo pipefail
           event="$RUNNER_TEMP/completion-event.json"
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: event-ingress
-          path: \${{ runner.temp }}/event-ingress
+          path: ${{ runner.temp }}/event-ingress
 
   installation-scope:
     runs-on: ubuntu-latest
