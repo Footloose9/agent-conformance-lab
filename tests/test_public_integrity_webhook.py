@@ -59,7 +59,7 @@ class WebhookTests(unittest.TestCase):
         payload["repository"]["full_name"] = repo
         payload["workflow_run"]["head_repository"]["full_name"] = repo
         record = completion(*signed(payload), "workflow_run", SECRET)
-        self.assertEqual(record["repository"], repo)
+        self.assertEqual(record["repository"], repo.casefold())
 
     def test_wsgi_durable_admission(self):
         with tempfile.TemporaryDirectory() as tmp:
