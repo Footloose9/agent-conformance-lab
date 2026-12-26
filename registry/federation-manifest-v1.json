@@ -238,6 +238,18 @@
       "runtime": "python3",
       "status": "enabled",
       "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
+      "id": "rara-cli-contract.v1",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "capability": "rara-cli-contract",
+      "kind": "cross-repository-isolated-install-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "isolated-install-only",
+      "network": "disabled",
+      "runtime": "python3",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
     }
   ]
 }
