@@ -240,6 +240,18 @@
       "output_schema": "public-integrity.federated-capability-execution.v1"
     },
     {
+      "id": "acpx-check.v1",
+      "producer": "Footloose9/acpx",
+      "capability": "acpx-check",
+      "kind": "cross-repository-package-check",
+      "consumer_scope": "producer_only",
+      "side_effects": "local-output-only",
+      "network": "package-registry-only",
+      "runtime": "node22+pnpm11",
+      "status": "enabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1"
+    },
+    {
       "id": "rara-cli-contract.v1",
       "producer": "Footloose9/clawmas-repository-archaeologist",
       "capability": "rara-cli-contract",

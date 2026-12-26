@@ -81,6 +81,7 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
         "cross-repository-read-only-archaeology",
         "cross-repository-evidence-projection",
         "cross-repository-native-check",
+        "cross-repository-package-check",
         "cross-repository-isolated-install-check",
     }
     allowed_scopes = {"all_active_repositories", "producer_only"}
@@ -106,12 +107,16 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
         network = adapter.get("network")
         if network not in {"disabled", "package-registry-only"}:
             fail(f"{identifier}: unsupported network scope")
-        if network == "package-registry-only" and adapter.get("kind") != "cross-repository-isolated-install-check":
-            fail(f"{identifier}: package-registry-only is restricted to isolated installs")
+        if network == "package-registry-only" and adapter.get("kind") not in {
+            "cross-repository-package-check",
+            "cross-repository-isolated-install-check",
+        }:
+            fail(f"{identifier}: package-registry-only is restricted to package checks and isolated installs")
         if adapter.get("status") != "enabled":
             fail(f"{identifier}: adapter is not enabled")
         if adapter.get("kind") in {
             "cross-repository-native-check",
+            "cross-repository-package-check",
             "cross-repository-isolated-install-check",
         }:
             if adapter.get("consumer_scope") != "producer_only":
@@ -125,6 +130,7 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: source_branch is only valid for evidence projection")
         if adapter.get("kind") not in {
             "cross-repository-native-check",
+            "cross-repository-package-check",
             "cross-repository-isolated-install-check",
         } and adapter.get("consumer_scope") != "all_active_repositories":
             fail(f"{identifier}: cross-repository adapters must target all_active_repositories")

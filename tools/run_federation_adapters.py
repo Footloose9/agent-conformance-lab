@@ -464,6 +464,89 @@ def execute_native_adapter(
     return [record]
 
 
+
+def execute_package_check_adapter(
+    adapter: dict[str, Any],
+    *,
+    capability: dict[str, Any],
+    checkouts: Path,
+    heads: dict[str, str],
+    work_dir: Path,
+) -> list[dict[str, Any]]:
+    """Run a producer-local package check with an explicit registry-only bootstrap."""
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    producer_root = (checkouts / producer.split("/", 1)[1]).resolve()
+    if not producer_root.is_dir():
+        fail(f"{producer}: producer checkout is missing: {producer_root}")
+
+    producer_checkout_head = exact_checkout_head(producer_root)
+    if producer_checkout_head != producer_head:
+        fail(f"{producer}: checkout head does not match resolved head")
+
+    command_text = capability.get("command")
+    if not isinstance(command_text, str) or not command_text.strip():
+        fail(f"{producer}/{adapter['capability']}: package adapter requires a concrete command")
+
+    command_script = f"""set -euo pipefail
+corepack enable
+corepack pnpm --version
+corepack pnpm install --frozen-lockfile --ignore-scripts
+{command_text}
+"""
+    command = [
+        "bash",
+        "-o",
+        "errexit",
+        "-o",
+        "nounset",
+        "-o",
+        "pipefail",
+        "-c",
+        command_script,
+    ]
+    env = git_environment()
+    env.update(
+        {
+            "CI": "true",
+            "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+            "COREPACK_DEFAULT_TO_LATEST": "0",
+            "NPM_CONFIG_REGISTRY": "https://registry.npmjs.org/",
+            "npm_config_registry": "https://registry.npmjs.org/",
+        }
+    )
+    returncode, stdout, stderr, timed_out = run_command(
+        command, producer_root, env, timeout=1200
+    )
+    checks = {
+        "exact_producer_head": producer_checkout_head == producer_head,
+        "package_check_completed": returncode == 0 and not timed_out,
+    }
+    record = command_record(
+        adapter=adapter,
+        producer=producer,
+        producer_head=producer_head,
+        consumer=producer,
+        consumer_head=producer_checkout_head,
+        command=command,
+        cwd=producer_root,
+        returncode=returncode,
+        stdout=stdout,
+        stderr=stderr,
+        timed_out=timed_out,
+        checks=checks,
+    )
+    record["declared_runtime"] = adapter["runtime"]
+    record["declared_capability_side_effects"] = capability["side_effects"]
+    record["declared_command"] = command_text
+    record["registry_scope"] = "https://registry.npmjs.org/"
+    if returncode != 0 or timed_out:
+        record["diagnostic_excerpt"] = (
+            (stdout + b"\n" + stderr).decode("utf-8", "replace")[-4000:]
+        )
+    return [record]
+
+
 def execute_isolated_install_adapter(
     adapter: dict[str, Any],
     *,
@@ -658,6 +741,16 @@ def main(argv: list[str] | None = None) -> int:
                     capability=capability_records[adapter["producer"]][adapter["capability"]],
                     checkouts=checkouts,
                     heads=heads,
+                )
+            )
+        elif adapter["kind"] == "cross-repository-package-check":
+            executions.extend(
+                execute_package_check_adapter(
+                    adapter,
+                    capability=capability_records[adapter["producer"]][adapter["capability"]],
+                    checkouts=checkouts,
+                    heads=heads,
+                    work_dir=work_dir,
                 )
             )
         elif adapter["kind"] == "cross-repository-isolated-install-check":
