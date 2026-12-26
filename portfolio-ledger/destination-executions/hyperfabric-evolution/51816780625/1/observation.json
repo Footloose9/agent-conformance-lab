@@ -1,0 +1,62 @@
+{
+  "attempt": "1",
+  "authority": "observation",
+  "causal_binding": "dispatch_receipt_not_yet_verified",
+  "engineering_complete": false,
+  "head": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+  "native_binding": {
+    "attempt": "1",
+    "dispatch_id": "",
+    "package_revision": "",
+    "revision": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67",
+    "run": "51816780625"
+  },
+  "record_origin": "retained_snapshot_not_causal_execution",
+  "records": [
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "451a95617e99b53d4646dfef8930c9ecdeb8161d",
+          "patch_digest": "ddd6709f94c8f1cf242beda5545cb98aa9a9188b6b80aa42d391f28b667b7e87",
+          "repository": "footloose9/hyperfabric-evolution",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-f93680286dcc368321ddc129b6006bb7fff2efbc1057d9c7d9ff2ac70481c570",
+          "tree": "0a8f44834be5c73b650b77a82f2e50aedeeec5d3",
+          "work_digest": "f93680286dcc368321ddc129b6006bb7fff2efbc1057d9c7d9ff2ac70481c570"
+        },
+        "merge_authorized": false,
+        "observed_head": "d2095f618d7bfc2e404b5f81edf166c156a114df",
+        "publication_work": "8be27f4a36022a7fd1df0ededbd713e2d7995f817a68a989ffe6852335c61c3b",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "3f121575e0b8e929e57614acad4b3739c481dceb5299832e9fca1a4d2b5caee1"
+    },
+    {
+      "record": {
+        "dispatch": {
+          "authority": "review-only",
+          "base": "451a95617e99b53d4646dfef8930c9ecdeb8161d",
+          "patch_digest": "ddd6709f94c8f1cf242beda5545cb98aa9a9188b6b80aa42d391f28b667b7e87",
+          "repository": "footloose9/hyperfabric-evolution",
+          "required": "destination_native_ci",
+          "review_branch": "rara/review-48b32f9787dc7e55778b4af2ed774cae00789c17637c95bf0269b86b1cbf1d49",
+          "tree": "0a8f44834be5c73b650b77a82f2e50aedeeec5d3",
+          "work_digest": "48b32f9787dc7e55778b4af2ed774cae00789c17637c95bf0269b86b1cbf1d49"
+        },
+        "merge_authorized": false,
+        "observed_head": "d2095f618d7bfc2e404b5f81edf166c156a114df",
+        "publication_work": "f3717aa849b5a9d67c9ddf72989ffa2dc5a04dc344079b9f4e305a03dc549e84",
+        "reason": "stale_baseline",
+        "schema": "portfolio-rara-publication-receipt.v1",
+        "status": "rediscovery_required"
+      },
+      "sha256": "f79e22f2d214874a6ea2a151ae4db47a0cda65bc4e8de8ddce6edd8ef8e002a1"
+    }
+  ],
+  "repository": "Footloose9/hyperfabric-evolution",
+  "run": "51816780625",
+  "schema": "portfolio-native-execution-observation.v1"
+}
