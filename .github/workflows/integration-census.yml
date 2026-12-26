@@ -172,20 +172,6 @@ jobs:
           observation = json.load(open("evidence-recovery-observation.json"))
           retain("reconciliation-evidence", observation)
           PY
-      - name: Prepare aggregate inputs
-        if: always()
-        run: |
-          mkdir -p reconciliation-evidence discovery-import
-          if test -f base/integration-census.json; then
-            cp base/integration-census.json integration-census.json
-          else
-            echo '{"schema":"integration-census-v1","complete":false,"integrity_complete":false,"repositories":[],"errors":[{"error_type":"base_artifact_unavailable"}]}' > integration-census.json
-          fi
-          if test -f base/integration-work.json; then
-            cp base/integration-work.json integration-work.json
-          else
-            echo '{"census_complete":false,"work":[]}' > integration-work.json
-          fi
       - name: Aggregate repository-scoped RaRa discovery
         if: always()
         run: python3 -m tools.rara_candidate_discovery --aggregate-from discovery-import restoration-candidates.json
@@ -205,12 +191,129 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.upstream_cycle reconciliation-evidence
-      - name: Qualify retained RaRa engineering work
+      - name: Retain reconciliation evidence before qualification
+        if: always()
+        run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: reconciliation-base
+          path: |
+            integration-census.json
+            integration-work.json
+            restoration-candidates.json
+            rara-restoration-artifacts/
+            reconciliation-evidence/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-qualification:
+    needs: rara-reconcile
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - agent-conformance-lab
+          - acpx
+          - hyperfabric-evolution
+          - pro-se-legal-assistant
+          - scientia-universalis
+          - clawmas-repository-archaeologist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover pre-qualification evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Prepare repository-scoped evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p reconciliation-evidence
+          if test -d base/reconciliation-evidence; then
+            cp -a base/reconciliation-evidence/. reconciliation-evidence/
+          fi
+      - name: Qualify one repository slice
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -m tools.rara_review_qualification reconciliation-evidence
-      - name: Retain reconciliation evidence
+        run: python3 -m tools.rara_review_qualification reconciliation-evidence --repository "${{ matrix.repository }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rara-qualification-${{ matrix.repository }}
+          path: reconciliation-evidence/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-finalize:
+    needs: [rara-reconcile, rara-qualification]
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled' && needs.rara-qualification.result != 'cancelled'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover pre-qualification evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Recover repository-scoped qualification artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-qualification-*
+          path: qualification-import
+          merge-multiple: false
+      - name: Prepare final evidence set
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p reconciliation-evidence
+          if test -d base/reconciliation-evidence; then
+            cp -a base/reconciliation-evidence/. reconciliation-evidence/
+          fi
+          while IFS= read -r -d '' source; do
+            name="$(basename "$source")"
+            target="reconciliation-evidence/$name"
+            if test -f "$target" && ! cmp -s "$source" "$target"; then
+              echo "::error::Qualification artifacts disagree for content-addressed record $name"
+              exit 1
+            fi
+            if ! test -f "$target"; then
+              cp "$source" "$target"
+            fi
+          done < <(find qualification-import -type f -path '*/reconciliation-evidence/*.json' -print0 2>/dev/null)
+          if test -f base/integration-census.json; then
+            cp base/integration-census.json integration-census.json
+          else
+            echo '{"schema":"integration-census-v1","complete":false,"integrity_complete":false,"repositories":[],"errors":[{"error_type":"base_artifact_unavailable"}]}' > integration-census.json
+          fi
+          if test -f base/integration-work.json; then
+            cp base/integration-work.json integration-work.json
+          else
+            echo '{"census_complete":false,"work":[]}' > integration-work.json
+          fi
+      - name: Retain final reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -228,7 +331,7 @@ jobs:
           retention-days: 90
 
   publish:
-    needs: [census, rara-discovery, rara-reconcile]
+    needs: [census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
     if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed')) && needs.rara-reconcile.result != 'cancelled'
     permissions:
       contents: write
