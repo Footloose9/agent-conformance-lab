@@ -402,6 +402,67 @@ def execute_projection_adapter(
     return executions
 
 
+
+def execute_native_adapter(
+    adapter: dict[str, Any],
+    *,
+    capability: dict[str, Any],
+    checkouts: Path,
+    heads: dict[str, str],
+) -> list[dict[str, Any]]:
+    """Run one declared native check at its producer's exact resolved head."""
+    producer = adapter["producer"]
+    producer_head = heads[producer]
+    producer_root = (checkouts / producer.split("/", 1)[1]).resolve()
+    if not producer_root.is_dir():
+        fail(f"{producer}: producer checkout is missing: {producer_root}")
+
+    producer_checkout_head = exact_checkout_head(producer_root)
+    if producer_checkout_head != producer_head:
+        fail(f"{producer}: checkout head does not match resolved head")
+
+    command_text = capability.get("command")
+    if not isinstance(command_text, str) or not command_text.strip():
+        fail(f"{producer}/{adapter['capability']}: native adapter requires a concrete command")
+
+    command = [
+        "bash",
+        "-o",
+        "errexit",
+        "-o",
+        "nounset",
+        "-o",
+        "pipefail",
+        "-c",
+        command_text,
+    ]
+    env = git_environment()
+    env["CI"] = "true"
+    returncode, stdout, stderr, timed_out = run_command(
+        command, producer_root, env, timeout=600
+    )
+    checks = {
+        "exact_producer_head": producer_checkout_head == producer_head,
+        "native_command_completed": returncode == 0 and not timed_out,
+    }
+    record = command_record(
+        adapter=adapter,
+        producer=producer,
+        producer_head=producer_head,
+        consumer=producer,
+        consumer_head=producer_checkout_head,
+        command=command,
+        cwd=producer_root,
+        returncode=returncode,
+        stdout=stdout,
+        stderr=stderr,
+        timed_out=timed_out,
+        checks=checks,
+    )
+    record["declared_runtime"] = adapter["runtime"]
+    record["declared_capability_side_effects"] = capability["side_effects"]
+    return [record]
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -441,15 +502,19 @@ def main(argv: list[str] | None = None) -> int:
             fail("evidence checkout head does not match resolved evidence head")
 
     capability_ids: dict[str, set[str]] = {}
+    capability_records: dict[str, dict[str, dict[str, Any]]] = {}
     for row in rows:
         repository = row["repository"]
         slug = repository.split("/", 1)[1]
         path = args.capability_dir / slug / row["capability_manifest"]
         capabilities = validate_capabilities(load_json(path), repository)
         capability_ids[repository] = {capability["id"] for capability in capabilities}
+        capability_records[repository] = {
+            capability["id"]: capability for capability in capabilities
+        }
 
     for adapter in adapters:
-        if adapter["capability"] not in capability_ids[adapter["producer"]]:
+        if adapter["capability"] not in capability_records[adapter["producer"]]:
             fail(
                 f'{adapter["id"]}: producer {adapter["producer"]} does not declare '
                 f'{adapter["capability"]}'
@@ -499,6 +564,15 @@ def main(argv: list[str] | None = None) -> int:
                     heads=heads,
                     repositories=repositories,
                     work_dir=work_dir,
+                )
+            )
+        elif adapter["kind"] == "cross-repository-native-check":
+            executions.extend(
+                execute_native_adapter(
+                    adapter,
+                    capability=capability_records[adapter["producer"]][adapter["capability"]],
+                    checkouts=checkouts,
+                    heads=heads,
                 )
             )
         else:
