@@ -106,7 +106,6 @@ jobs:
           path: |
             integration-census.json
             integration-work.json
-            reconciliation-evidence/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
@@ -171,6 +170,19 @@ jobs:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
+      - name: Recover retained reconciliation evidence
+        if: always()
+        run: |
+          mkdir -p prior-census reconciliation-evidence
+          if git fetch origin refs/heads/evidence/federated-census; then
+            git archive FETCH_HEAD portfolio-ledger/census | tar -x -C prior-census
+            if test -d prior-census/portfolio-ledger/census; then
+              cp -r prior-census/portfolio-ledger/census/. reconciliation-evidence/
+            fi
+          fi
+          if test -d portfolio-ledger/census; then
+            cp -r portfolio-ledger/census/. reconciliation-evidence/
+          fi
       - name: Prepare aggregate inputs
         if: always()
         run: |
@@ -184,9 +196,6 @@ jobs:
             cp base/integration-work.json integration-work.json
           else
             echo '{"census_complete":false,"work":[]}' > integration-work.json
-          fi
-          if test -d base/reconciliation-evidence; then
-            cp -r base/reconciliation-evidence/. reconciliation-evidence/
           fi
       - name: Aggregate repository-scoped RaRa discovery
         if: always()
