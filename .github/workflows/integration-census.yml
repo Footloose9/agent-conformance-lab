@@ -284,7 +284,8 @@ jobs:
           for record in "${records[@]}"; do
             name="$(basename "$record")"
             target="portfolio-ledger/census/$name"
-            blob="$(git -C "$ledger" hash-object -w "$record")"
+            record_abs="$(realpath "$record")"
+            blob="$(git -C "$ledger" hash-object -w "$record_abs")"
             existing="$(git -C "$ledger" ls-files -s -- "$target" | awk '{print $2}')"
             if test -n "$existing" && test "$existing" != "$blob"; then
               echo "::error::Evidence path already exists with a different Git blob: $target"
