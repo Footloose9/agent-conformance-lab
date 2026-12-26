@@ -167,7 +167,19 @@ jobs:
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           if [ -d "$RUNNER_TEMP/federation-adapter-work/rara-reports" ]; then
-            cp -R "$RUNNER_TEMP/federation-adapter-work/rara-reports" "$state/$path/"
+            mkdir -p "$state/$path/rara-reports"
+            retention="$state/$path/rara-report-retention.jsonl"
+            : > "$retention"
+            while IFS= read -r -d '' report; do
+              name="$(basename "$report")"
+              size="$(stat -c '%s' "$report")"
+              digest="$(sha256sum "$report" | cut -d' ' -f1)"
+              if [ "$size" -ge 90000000 ]; then
+                jq -cn --arg name "$name" --arg digest "$digest" --argjson size "$size"                   '{schema:"public-integrity.rara-report-retention.v1",name:$name,sha256:$digest,size_bytes:$size,retention:"workflow-artifact",ledger_materialization:"omitted_single_file_limit"}' >> "$retention"
+              else
+                cp "$report" "$state/$path/rara-reports/$name"
+              fi
+            done < <(find "$RUNNER_TEMP/federation-adapter-work/rara-reports" -maxdepth 1 -type f -print0 | sort -z)
           fi
           if [ -d "$RUNNER_TEMP/federation-adapter-work/projections" ]; then
             cp -R "$RUNNER_TEMP/federation-adapter-work/projections" "$state/$path/"
