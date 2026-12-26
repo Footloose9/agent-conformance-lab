@@ -22,12 +22,11 @@ class FederationManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["dogfood_policy"]["initial_mode"], "contract-only")
         self.assertIn("never implicit", self.manifest["dogfood_policy"]["promotion"])
 
-    def test_execution_adapters_are_explicit_and_non_networked(self):
+    def test_execution_adapters_are_explicit_and_network_scoped(self):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
         self.assertEqual(len(adapters), 14)
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
-        self.assertEqual({adapter["network"] for adapter in adapters}, {"disabled"})
 
         cross_repository = [
             adapter for adapter in adapters
@@ -50,6 +49,11 @@ class FederationManifestTests(unittest.TestCase):
         self.assertEqual(isolated[0]["capability"], "rara-cli-contract")
         self.assertEqual(isolated[0]["consumer_scope"], "producer_only")
         self.assertEqual(isolated[0]["side_effects"], "isolated-install-only")
+        self.assertEqual(isolated[0]["network"], "package-registry-only")
+        self.assertEqual(
+            {adapter["network"] for adapter in cross_repository + native},
+            {"disabled"},
+        )
         self.assertEqual(
             {adapter["consumer_scope"] for adapter in cross_repository},
             {"all_active_repositories"},
