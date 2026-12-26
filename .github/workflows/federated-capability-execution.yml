@@ -64,6 +64,9 @@ jobs:
               '{repository:$repository,head:$head}' >> resolved-heads.jsonl
           done
           jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
+          evidence_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/evidence/federated-census" --jq '.object.sha')
+          [[ "$evidence_head" =~ ^[0-9a-f]{40}$ ]]
+          jq -cn --arg repository "$GITHUB_REPOSITORY" --arg branch "evidence/federated-census" --arg head "$evidence_head"             '{repository:$repository,branch:$branch,head:$head}' > evidence-head.json
 
       - name: Build exact-head federation plan
         run: |
@@ -97,6 +100,15 @@ jobs:
             git -C "$root" checkout --detach "$head"
           done < <(jq -r '.[] | "\(.repository) \(.head)"' resolved-heads.json)
 
+      - name: Materialize exact evidence source checkout
+        run: |
+          set -euo pipefail
+          git init evidence-source
+          git -C evidence-source remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          evidence_head="$(jq -r .head evidence-head.json)"
+          git -C evidence-source fetch --depth=1 origin "$evidence_head"
+          git -C evidence-source checkout --detach "$evidence_head"
+
       - name: Execute enabled federation adapters
         run: |
           set -euo pipefail
@@ -106,6 +118,8 @@ jobs:
             --capability-dir federation-capabilities \
             --checkouts checkouts \
             --resolved-heads resolved-heads.json \
+            --evidence-checkout evidence-source \
+            --evidence-head evidence-head.json \
             --rara-python "$rara_python" \
             --work-dir "$RUNNER_TEMP/federation-adapter-work" \
             --output federated-capability-executions.json
@@ -113,8 +127,8 @@ jobs:
       - name: Assert complete enabled-adapter execution
         run: |
           set -euo pipefail
-          test "$(jq -r .adapter_count federated-capability-executions.json)" = 2
-          test "$(jq -r .execution_count federated-capability-executions.json)" = 12
+          test "$(jq -r .adapter_count federated-capability-executions.json)" = 3
+          test "$(jq -r .execution_count federated-capability-executions.json)" = 18
           test "$(jq -r .failed federated-capability-executions.json)" = 0
           test "$(jq -r '.executions | map(select(.status != "passed")) | length' federated-capability-executions.json)" = 0
 
@@ -137,11 +151,14 @@ jobs:
           fi
           path="portfolio-ledger/execution/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$state/$path"
-          for file in resolved-heads.json federation-dogfood-plan.json federated-capability-executions.json; do
+          for file in resolved-heads.json evidence-head.json federation-dogfood-plan.json federated-capability-executions.json; do
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           if [ -d "$RUNNER_TEMP/federation-adapter-work/rara-reports" ]; then
             cp -R "$RUNNER_TEMP/federation-adapter-work/rara-reports" "$state/$path/"
+          fi
+          if [ -d "$RUNNER_TEMP/federation-adapter-work/projections" ]; then
+            cp -R "$RUNNER_TEMP/federation-adapter-work/projections" "$state/$path/"
           fi
           git -C "$state" add -f -- "$path"
           if git -C "$state" diff --cached --quiet; then
@@ -161,6 +178,7 @@ jobs:
           name: federated-capability-execution
           path: |
             resolved-heads.json
+            evidence-head.json
             federation-dogfood-plan.json
             federated-capability-executions.json
             federation-capabilities/

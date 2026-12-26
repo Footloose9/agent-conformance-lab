@@ -14,6 +14,9 @@ on:
       - 'tests/test_*census*.py'
       - 'tests/test_*observer*.py'
       - 'tests/test_*lifecycle*.py'
+      - 'tools/destination_evidence_projection.py'
+      - 'registry/federation-manifest-v1.json'
+      - '.github/workflows/federated-capability-execution.yml'
       - '.github/workflows/integration-census.yml'
   pull_request:
     types: [opened, synchronize, reopened]

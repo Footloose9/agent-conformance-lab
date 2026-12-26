@@ -106,6 +106,18 @@
       "network": "disabled",
       "output_schema": "public-integrity.federated-capability-execution.v1",
       "status": "enabled"
+    },
+    {
+      "id": "destination-evidence-projection.v1",
+      "producer": "Footloose9/agent-conformance-lab",
+      "capability": "destination-evidence-projection",
+      "kind": "cross-repository-evidence-projection",
+      "consumer_scope": "all_active_repositories",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "source_branch": "evidence/federated-census",
+      "output_schema": "public-integrity.federated-capability-execution.v1",
+      "status": "enabled"
     }
   ]
 }

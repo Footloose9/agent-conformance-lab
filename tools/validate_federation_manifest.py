@@ -76,7 +76,11 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
     if not isinstance(adapters, list) or not adapters:
         fail("execution_adapters must be a non-empty list")
     seen: set[str] = set()
-    allowed_kinds = {"cross-repository-profile-validator", "cross-repository-read-only-archaeology"}
+    allowed_kinds = {
+        "cross-repository-profile-validator",
+        "cross-repository-read-only-archaeology",
+        "cross-repository-evidence-projection",
+    }
     allowed_effects = {"local-output-only", "read-only"}
     for adapter in adapters:
         if not isinstance(adapter, dict):
@@ -100,6 +104,11 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: network must be disabled")
         if adapter.get("status") != "enabled":
             fail(f"{identifier}: adapter is not enabled")
+        if adapter.get("kind") == "cross-repository-evidence-projection":
+            if adapter.get("source_branch") != "evidence/federated-census":
+                fail(f"{identifier}: projection source must be evidence/federated-census")
+        elif adapter.get("source_branch") is not None:
+            fail(f"{identifier}: source_branch is only valid for evidence projection")
     return adapters
 
 
