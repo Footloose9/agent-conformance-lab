@@ -42,7 +42,9 @@ def materialize(proposal, checkout):
         git("apply","--cached","--recount","-",index=index,quarantine=quarantine,input=patch)
         tree = git("write-tree",index=index,quarantine=quarantine).decode().strip()
         paths = [p for p in git("diff-tree","-r","--no-renames","--name-only","-z",base,tree,quarantine=quarantine).decode().split("\0") if p]
-        if not paths or any(not p.startswith(("tools/","tests/","src/","docs/")) for p in paths):
+        allowed_prefixes = ("tools/","tests/","src/","docs/")
+        allowed_exact = {".github/workflows/portfolio-app-dispatch.yml"}
+        if not paths or any(not (p.startswith(allowed_prefixes) or p in allowed_exact) for p in paths):
             raise ValueError("proposal outside source scope")
         raw = git("diff-tree","-r","--no-renames","--raw","-z",base,tree,quarantine=quarantine).split(b"\0")
         for header in raw[0:-1:2]:
