@@ -27,6 +27,24 @@ class ProjectionTests(unittest.TestCase):
                 self.assertEqual(load_retained(source,key), load_retained(root/"first",key))
             self.assertEqual(before, {p.name:p.read_bytes() for p in source.glob("*.json")})
 
+    def test_emitted_rara_review_and_patch_schemas_are_projectable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            patch = retain(source, {"schema": "portfolio-rara-patch.v1",
+                "repository": "footloose9/acpx", "content": "fixture",
+                "encoding": "utf-8", "sha256": "fixture",
+                "source_revision": "a" * 40, "target_revision": "b" * 40})
+            work = retain(source, {"schema": "portfolio-rara-review-work.v1",
+                "repository": "footloose9/acpx", "patch_digest": patch,
+                "receipt_digest": "c" * 64, "artifact": "fixture",
+                "authority": "advisory", "engineering_complete": False,
+                "required_checks": []})
+            result = project(source, root / "out", "Footloose9/ACPX")
+            self.assertEqual(result["schema"], "public-integrity.evidence-projection.v1")
+            self.assertEqual(set(result["roots"]), {work})
+            self.assertEqual(set(result["records"]), {work, patch})
+
     def test_missing_dependency_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
