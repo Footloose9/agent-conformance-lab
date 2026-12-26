@@ -417,6 +417,8 @@ jobs:
         run: |
           ledger="$RUNNER_TEMP/census-ledger"
           gh auth setup-git
+          git -C "$ledger" config user.name 'github-actions[bot]'
+          git -C "$ledger" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 -m tools.rara_publication "$ledger/portfolio-ledger/census"
           python3 -m tools.upstream_publication "$ledger/portfolio-ledger/census"
           cd "$ledger"
