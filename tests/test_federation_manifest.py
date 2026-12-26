@@ -61,7 +61,7 @@ class FederationManifestTests(unittest.TestCase):
         self.assertEqual(isolated[0]["side_effects"], "isolated-install-only")
         self.assertEqual(isolated[0]["network"], "package-registry-only")
         self.assertEqual(
-            {adapter["network"] for adapter in cross_repository + native + isolated},
+            {adapter["network"] for adapter in cross_repository + native},
             {"disabled"},
         )
         self.assertEqual(
