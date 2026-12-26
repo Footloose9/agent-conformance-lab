@@ -103,8 +103,11 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: unsupported consumer scope")
         if adapter.get("side_effects") not in allowed_effects:
             fail(f"{identifier}: unsupported side-effect class")
-        if adapter.get("network") != "disabled":
-            fail(f"{identifier}: network must be disabled")
+        network = adapter.get("network")
+        if network not in {"disabled", "package-registry-only"}:
+            fail(f"{identifier}: unsupported network scope")
+        if network == "package-registry-only" and adapter.get("kind") != "cross-repository-isolated-install-check":
+            fail(f"{identifier}: package-registry-only is restricted to isolated installs")
         if adapter.get("status") != "enabled":
             fail(f"{identifier}: adapter is not enabled")
         if adapter.get("kind") in {

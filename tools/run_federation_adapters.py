@@ -131,7 +131,7 @@ def command_record(
         "execution": "adapter",
         "authority": "Public Integrity",
         "status": "passed" if passed else "failed",
-        "network": "disabled",
+        "network": adapter["network"],
         "side_effects": adapter["side_effects"],
         "command": command,
         "cwd": str(cwd),
@@ -494,7 +494,7 @@ def execute_isolated_install_adapter(
 
     command_script = f"""set -euo pipefail
 python3 -m venv --system-site-packages "{install_root}"
-"{install_root}/bin/python" -m pip install --no-index --no-deps --no-build-isolation .
+"{install_root}/bin/python" -m pip install --no-deps --no-input --index-url https://pypi.org/simple .
 "{install_root}/bin/ra" --version
 "{install_root}/bin/ra" skill-path
 """
@@ -513,8 +513,7 @@ python3 -m venv --system-site-packages "{install_root}"
     env.update(
         {
             "CI": "true",
-            "PIP_NO_INDEX": "1",
-            "PIP_NO_BUILD_ISOLATION": "1",
+            "PIP_NO_INPUT": "1",
             "PIP_DISABLE_PIP_VERSION_CHECK": "1",
         }
     )
