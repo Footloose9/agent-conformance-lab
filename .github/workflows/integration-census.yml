@@ -99,11 +99,98 @@ jobs:
           census = json.loads(Path("integration-census.json").read_text())
           Path("integration-work.json").write_text(json.dumps(reconcile(census, history), indent=2, sort_keys=True))
           PY
-      - name: Discover native RaRa candidates
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: census-base
+          path: |
+            integration-census.json
+            integration-work.json
+            reconciliation-evidence/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-discovery:
+    needs: census
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.census.result != 'cancelled'
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - agent-conformance-lab
+          - acpx
+          - hyperfabric-evolution
+          - pro-se-legal-assistant
+          - scientia-universalis
+          - clawmas-repository-archaeologist
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Discover one repository's RaRa candidates
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -m tools.rara_candidate_discovery restoration-candidates.json
+        run: python3 -m tools.rara_candidate_discovery --repository "${{ matrix.repository }}" "discovery-${{ matrix.repository }}.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rara-discovery-${{ matrix.repository }}
+          path: discovery-${{ matrix.repository }}.json
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-reconcile:
+    needs: [census, rara-discovery]
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.census.result != 'cancelled' && needs.rara-discovery.result != 'cancelled'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover base census artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: census-base
+          path: base
+      - name: Recover repository-scoped discovery artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-discovery-*
+          path: discovery-import
+          merge-multiple: false
+      - name: Prepare aggregate inputs
+        if: always()
+        run: |
+          mkdir -p reconciliation-evidence discovery-import
+          if test -f base/integration-census.json; then
+            cp base/integration-census.json integration-census.json
+          else
+            echo '{"schema":"integration-census-v1","complete":false,"integrity_complete":false,"repositories":[],"errors":[{"error_type":"base_artifact_unavailable"}]}' > integration-census.json
+          fi
+          if test -f base/integration-work.json; then
+            cp base/integration-work.json integration-work.json
+          else
+            echo '{"census_complete":false,"work":[]}' > integration-work.json
+          fi
+          if test -d base/reconciliation-evidence; then
+            cp -r base/reconciliation-evidence/. reconciliation-evidence/
+          fi
+      - name: Aggregate repository-scoped RaRa discovery
+        if: always()
+        run: python3 -m tools.rara_candidate_discovery --aggregate-from discovery-import restoration-candidates.json
       - name: Invoke pinned RaRa reconciliation
         if: always()
         run: |
@@ -139,10 +226,12 @@ jobs:
             rara-restoration-artifacts/
             reconciliation-evidence/
           include-hidden-files: true
+          if-no-files-found: warn
           retention-days: 90
+
   publish:
-    needs: census
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'))
+    needs: [census, rara-discovery, rara-reconcile]
+    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed')) && needs.rara-reconcile.result != 'cancelled'
     permissions:
       contents: write
       pull-requests: write
