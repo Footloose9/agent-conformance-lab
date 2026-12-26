@@ -37,7 +37,7 @@ def cacheable(record):
     return status in {"rediscover", "patch_conflict"}
 
 
-def qualify(root):
+def qualify(root, repository=None):
     root = Path(root)
     prior = {}
     prior_by_work_digest = {}
@@ -58,6 +58,8 @@ def qualify(root):
     for path in sorted(root.glob("*.json")):
         work = load_retained(root, path.stem)
         if work.get("schema") != "portfolio-rara-review-work.v1":
+            continue
+        if repository is not None and work.get("repository") != repository:
             continue
         key = qualification_key(work)
         if key in prior or path.stem in prior_by_work_digest:
@@ -159,4 +161,4 @@ def qualify(root):
                 "merge_authorized": False})
 
 if __name__ == "__main__":
-    qualify(sys.argv[1])
+    qualify(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
