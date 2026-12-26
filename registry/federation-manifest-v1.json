@@ -76,5 +76,36 @@
     "repository_credentials": "none",
     "personal_tokens": "not required for federation execution",
     "zero_secret_requirement": "requires an external OIDC-backed signer or credential broker; ownership alone does not eliminate App authentication"
-  }
+  },
+  "execution_policy": {
+    "mode": "adapter-only",
+    "enabled_adapters": "explicitly enumerated in execution_adapters",
+    "unadapted_capabilities": "not-adapted; never silently treated as executed",
+    "network": "disabled unless an adapter explicitly declares otherwise",
+    "promotion": "never implicit"
+  },
+  "execution_adapters": [
+    {
+      "id": "profile-validation.v1",
+      "producer": "Footloose9/agent-conformance-lab",
+      "capability": "profile-validation",
+      "kind": "cross-repository-profile-validator",
+      "consumer_scope": "all_active_repositories",
+      "side_effects": "local-output-only",
+      "network": "disabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1",
+      "status": "enabled"
+    },
+    {
+      "id": "rara-readonly-census.v1",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "capability": "rara-synthetic-census",
+      "kind": "cross-repository-read-only-archaeology",
+      "consumer_scope": "all_active_repositories",
+      "side_effects": "read-only",
+      "network": "disabled",
+      "output_schema": "public-integrity.federated-capability-execution.v1",
+      "status": "enabled"
+    }
+  ]
 }
