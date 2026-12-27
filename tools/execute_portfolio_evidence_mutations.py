@@ -103,6 +103,10 @@ def main() -> int:
     reference = load_module(Path(args.reference), "reference_verifier")
     independent = load_module(Path(args.independent), "independent_verifier")
     live_head = load_module(Path("tools/verify_live_branch_heads.py"), "live_head_verifier")
+    runtime_effect = load_module(
+        Path("tools/m005_runtime_effect_observer.py"),
+        "m005_runtime_effect_observer",
+    )
 
     results: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -135,6 +139,22 @@ def main() -> int:
                 failures.append(mutation_id)
             continue
 
+        if support == "requires_runtime_effect_observer":
+            observation = runtime_effect.observe()
+            passed = observation.get("verdict") == "CONTRADICTED"
+            results.append({
+                "mutation_id": mutation_id,
+                "status": (
+                    "REJECTED_BY_RUNTIME_EFFECT_OBSERVER"
+                    if passed
+                    else "NOT_REJECTED_BY_RUNTIME_EFFECT_OBSERVER"
+                ),
+                "observer": observation,
+            })
+            if not passed:
+                failures.append(mutation_id)
+            continue
+
         if support != "reference_and_independent":
             results.append({
                 "mutation_id": mutation_id,
@@ -159,20 +179,26 @@ def main() -> int:
 
     report = {
         "harness_id": "portfolio-evidence-mutation-harness",
-        "harness_revision": "1.0",
+        "harness_revision": "1.1",
         "valid": not failures,
         "executed": sum(
             1
             for item in results
             if item["status"]
-            in {"REJECTED_BY_BOTH", "REJECTED_BY_LIVE_BRANCH_VERIFIER"}
+            in {
+                "REJECTED_BY_BOTH",
+                "REJECTED_BY_LIVE_BRANCH_VERIFIER",
+                "REJECTED_BY_RUNTIME_EFFECT_OBSERVER",
+            }
         ),
         "not_executed": sum(1 for item in results if item["status"] == "NOT_EXECUTED"),
         "failures": failures,
         "results": results,
         "limits": [
             "NOT_EXECUTED is an explicit capability boundary, not a pass.",
-            "Runtime effect and external runner mutations require stronger verifiers.",
+            "M005 observes the real drain and Inbox replay path with a synthetic effect sink.",
+            "M005 detection is evidence of a replay-safety failure, not proof of downstream idempotency.",
+            "M006 still requires a runner registry and is not executed.",
         ],
     }
     print(json.dumps(report, indent=2, sort_keys=True))
