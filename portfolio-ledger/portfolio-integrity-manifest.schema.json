@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Portfolio integrity manifest",
+  "description": "A machine-readable, evidence-bound snapshot of the six-repository portfolio. This is an observation record, not an aggregate trust score.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest_type", "observed_at", "observer", "status_vocabulary", "repositories"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "manifest_type": { "type": "string", "const": "portfolio_integrity_snapshot" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "observer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "account"],
+      "properties": {
+        "method": { "type": "string" },
+        "account": { "type": "string" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "status_vocabulary": {
+      "type": "array",
+      "items": { "enum": ["PASS", "FAIL", "HOLD", "UNKNOWN"] },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "portfolio_limits": { "type": "array", "items": { "type": "string" } },
+    "repositories": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/repository" },
+      "minItems": 1
+    }
+  },
+  "definitions": {
+    "status_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence", "limits"],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "HOLD", "UNKNOWN"] },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "limits": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "default_branch", "head_sha", "open_pull_requests", "automation", "observed_checks", "assurance"],
+      "properties": {
+        "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
+        "default_branch": { "type": "string" },
+        "head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "open_pull_requests": { "type": "integer", "minimum": 0 },
+        "automation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allow_auto_merge", "tier", "workflow_path", "workflow_sha", "policy_disposition"],
+          "properties": {
+            "allow_auto_merge": { "type": ["boolean", "null"] },
+            "tier": { "enum": ["HUMAN_GATED", "OWNER_LOW_RISK_DOCUMENTATION", "UNRESOLVED_POLICY_DRIFT", "UNKNOWN"] },
+            "workflow_path": { "type": ["string", "null"] },
+            "workflow_sha": { "type": ["string", "null"] },
+            "policy_disposition": { "$ref": "#/definitions/status_record" }
+          }
+        },
+        "observed_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "event", "head_sha", "status", "conclusion", "evidence"],
+            "properties": {
+              "name": { "type": "string" },
+              "event": { "type": "string" },
+              "head_sha": { "type": "string" },
+              "status": { "type": "string" },
+              "conclusion": { "type": ["string", "null"] },
+              "run_id": { "type": ["integer", "null"] },
+              "evidence": { "type": "string" }
+            }
+          }
+        },
+        "branch_protection": { "$ref": "#/definitions/status_record" },
+        "assurance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["function", "rights", "integration", "review", "deployment", "provenance"],
+          "properties": {
+            "function": { "$ref": "#/definitions/status_record" },
+            "rights": { "$ref": "#/definitions/status_record" },
+            "integration": { "$ref": "#/definitions/status_record" },
+            "review": { "$ref": "#/definitions/status_record" },
+            "deployment": { "$ref": "#/definitions/status_record" },
+            "provenance": { "$ref": "#/definitions/status_record" }
+          }
+        }
+      }
+    }
+  }
+}
