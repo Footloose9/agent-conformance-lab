@@ -19,7 +19,9 @@ on:
       - '.github/workflows/federated-capability-execution.yml'
       - '.github/workflows/integration-census.yml'
       - 'tools/build_orchestration_receipt.py'
+      - 'tools/validate_orchestration_receipt.py'
       - 'tests/test_orchestration_receipt.py'
+      - 'tests/test_orchestration_receipt_verifier.py'
       - 'tests/test_acpx_conformance_mock_contract.py'
       - 'registry/acpx-conformance-mock-contract-v1.json'
   pull_request:
@@ -367,6 +369,15 @@ jobs:
             --reconciliation-root rara-restoration-artifacts \
             --qualification-root qualification-import
 
+      - name: Verify durable orchestration receipt
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 tools/validate_orchestration_receipt.py \
+            --receipt orchestration-receipt.json \
+            --digests orchestration-digests.json \
+            --manifest registry/federation-manifest-v1.json
+
       - name: Publish durable orchestration receipt
         if: always() && github.event_name != 'pull_request'
         env:
@@ -390,6 +401,10 @@ jobs:
           mkdir -p "$state/$path"
           cp orchestration-receipt.json "$state/$path/"
           cp orchestration-digests.json "$state/$path/"
+          python3 "$GITHUB_WORKSPACE/tools/validate_orchestration_receipt.py" \
+            --receipt "$state/$path/orchestration-receipt.json" \
+            --digests "$state/$path/orchestration-digests.json" \
+            --manifest "$GITHUB_WORKSPACE/registry/federation-manifest-v1.json"
           git -C "$state" add -f -- "$path"
           if git -C "$state" diff --cached --quiet; then
             exit 0
