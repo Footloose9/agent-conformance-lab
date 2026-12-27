@@ -64,5 +64,13 @@
     }
   ],
   "draft": true,
-  "auto_merge": false
+  "auto_merge": false,
+  "submission": {
+    "repository": "openclaw/openclaw",
+    "pull_request": 233938,
+    "status": "draft",
+    "base_branch": "main",
+    "base_revision": "f324a9d037af9181fb162e2532e66ed636ff2b3a",
+    "note": "Upstream main advanced after qualification; the PR targets the current base while the candidate remains qualified against upstream_base_revision."
+  }
 }
