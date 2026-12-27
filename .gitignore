@@ -118,3 +118,4 @@
 !tools/public_integrity_observer.py
 !tests/test_public_integrity_observer.py
 !.github/workflows/integrity-core.yml
+!docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R006.md
