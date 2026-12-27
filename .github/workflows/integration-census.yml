@@ -26,20 +26,99 @@ on:
       - 'registry/acpx-conformance-mock-contract-v1.json'
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/integration_census.py'
+      - 'tools/census_*.py'
+      - 'tools/*observer*.py'
+      - 'tools/*lifecycle*.py'
+      - 'tools/*discovery*.py'
+      - 'tools/rara_*.py'
+      - 'tools/upstream_*.py'
+      - 'tools/reconciliation_store.py'
+      - 'tests/test_*census*.py'
+      - 'tests/test_*observer*.py'
+      - 'tests/test_*lifecycle*.py'
+      - 'tools/destination_evidence_projection.py'
+      - 'registry/federation-manifest-v1.json'
+      - '.github/workflows/federated-capability-execution.yml'
+      - '.github/workflows/integration-census.yml'
+      - 'tools/build_orchestration_receipt.py'
+      - 'tools/validate_orchestration_receipt.py'
+      - 'tests/test_orchestration_receipt.py'
+      - 'tests/test_orchestration_receipt_verifier.py'
+      - 'tests/test_acpx_conformance_mock_contract.py'
+      - 'registry/acpx-conformance-mock-contract-v1.json'
   issues:
     types: [opened, edited, labeled, reopened, closed]
   repository_dispatch:
     types: [portfolio-state-change]
   workflow_dispatch:
+    inputs:
+      resume_from:
+        description: 'Resume from a durable checkpoint instead of starting a new census'
+        required: false
+        default: new
+        type: choice
+        options:
+          - new
+          - reconcile
+          - qualification
+          - finalize
+      source_run_id:
+        description: 'Completed Integration census run whose artifacts should be resumed'
+        required: false
+        type: string
+      source_ref:
+        description: 'Branch or ref used by the source run; dispatch this workflow from the same ref'
+        required: false
+        type: string
+      publish:
+        description: 'Allow evidence publication during a manual run or resume'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: integration-census-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  resume_guard:
+    if: github.event_name == 'workflow_dispatch' && inputs.resume_from != 'new'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate resume source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_RUN_ID"
+          test -n "$SOURCE_REF"
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          test "$(jq -r '.name' <<<"$run_json")" = 'Integration census'
+          test "$(jq -r '.status' <<<"$run_json")" = 'completed'
+          test "$(jq -r '.repository.full_name' <<<"$run_json")" = "$GITHUB_REPOSITORY"
+          test "$(jq -r '.head_branch' <<<"$run_json")" = "$SOURCE_REF"
+          test "$GITHUB_REF_NAME" = "$SOURCE_REF"
   census:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      ${{
+        (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new') &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        id: checkout
         with:
           persist-credentials: false
       - name: Qualify integrated observer and routing
@@ -80,6 +159,10 @@ jobs:
           Path("integration-work.json").write_text(json.dumps(reconcile(census, []), indent=2, sort_keys=True))
           PY
 
+      - name: Package reusable orchestration tools
+        if: always() && steps.checkout.outcome == 'success'
+        run: tar -czf integration-tooling.tar.gz tools
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -91,9 +174,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integration-tooling
+          path: integration-tooling.tar.gz
+          if-no-files-found: warn
+          retention-days: 90
+
   rara-discovery:
     needs: census
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.census.result != 'cancelled'
+    if: needs.census.result == 'success' && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new')
     strategy:
       fail-fast: false
       matrix:
@@ -109,9 +200,13 @@ jobs:
       actions: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Recover reusable orchestration tools
+        uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
+          name: integration-tooling
+          path: tooling
+      - name: Extract reusable orchestration tools
+        run: tar -xzf tooling/integration-tooling.tar.gz
       - name: Discover one repository's RaRa candidates
         if: always()
         env:
@@ -126,8 +221,17 @@ jobs:
           retention-days: 90
 
   rara-reconcile:
-    needs: [census, rara-discovery]
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.census.result != 'cancelled' && needs.rara-discovery.result != 'cancelled'
+    needs: [census, rara-discovery, resume_guard]
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+        (
+          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new') && needs.census.result == 'success' && needs.rara-discovery.result == 'success' ||
+          (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' && needs.resume_guard.result == 'success')
+        )
+      }}
     permissions:
       contents: read
       actions: read
@@ -136,21 +240,38 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Recover base census artifact
-        if: always()
-        continue-on-error: true
+      - name: Recover base census artifact from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
         uses: actions/download-artifact@v4
         with:
           name: census-base
           path: base
-      - name: Recover repository-scoped discovery artifacts
-        if: always()
-        continue-on-error: true
+      - name: Recover repository-scoped discovery artifacts from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
         uses: actions/download-artifact@v4
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
+      - name: Recover base census artifact from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: census-base
+          path: base
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+      - name: Recover repository-scoped discovery artifacts from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-discovery-*
+          path: discovery-import
+          merge-multiple: false
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
       - name: Record deferred historical evidence recovery
         if: always()
         run: |
@@ -224,8 +345,17 @@ jobs:
           retention-days: 90
 
   rara-qualification:
-    needs: rara-reconcile
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled'
+    needs: [rara-reconcile, resume_guard]
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+        (
+          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' ||
+          (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' && needs.resume_guard.result == 'success')
+        )
+      }}
     permissions:
       contents: read
       actions: read
@@ -241,16 +371,38 @@ jobs:
           - clawmas-repository-archaeologist
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Recover reusable orchestration tools from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
+        uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - name: Recover pre-qualification evidence
-        if: always()
-        continue-on-error: true
+          name: integration-tooling
+          path: tooling
+      - name: Recover reusable orchestration tools from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: integration-tooling
+          path: tooling
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+      - name: Extract reusable orchestration tools
+        run: tar -xzf tooling/integration-tooling.tar.gz
+      - name: Recover pre-qualification evidence from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
         uses: actions/download-artifact@v4
         with:
           name: reconciliation-base
           path: base
+      - name: Recover pre-qualification evidence from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
       - name: Prepare repository-scoped evidence
         if: always()
         run: |
@@ -274,8 +426,17 @@ jobs:
           retention-days: 90
 
   rara-finalize:
-    needs: [rara-reconcile, rara-qualification]
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled' && needs.rara-qualification.result != 'cancelled'
+    needs: [rara-reconcile, rara-qualification, resume_guard]
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+        (
+          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification') && needs.rara-reconcile.result == 'success' && needs.rara-qualification.result == 'success' ||
+          (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' && needs.resume_guard.result == 'success')
+        )
+      }}
     permissions:
       contents: write
       actions: read
@@ -284,30 +445,56 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Recover pre-qualification evidence
-        if: always()
-        continue-on-error: true
+      - name: Recover pre-qualification evidence from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
         uses: actions/download-artifact@v4
         with:
           name: reconciliation-base
           path: base
-      - name: Recover repository-scoped qualification artifacts
-        if: always()
-        continue-on-error: true
+      - name: Recover pre-qualification evidence from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+      - name: Recover repository-scoped qualification artifacts from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
         uses: actions/download-artifact@v4
         with:
           pattern: rara-qualification-*
           path: qualification-import
           merge-multiple: false
+      - name: Recover repository-scoped qualification artifacts from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-qualification-*
+          path: qualification-import
+          merge-multiple: false
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
 
-      - name: Recover repository-scoped discovery artifacts
-        if: always()
-        continue-on-error: true
+      - name: Recover repository-scoped discovery artifacts from current run
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
         uses: actions/download-artifact@v4
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
+      - name: Recover repository-scoped discovery artifacts from source run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-discovery-*
+          path: discovery-import
+          merge-multiple: false
+          run-id: ${{ inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
       - name: Prepare final evidence set
         if: always()
         run: |
@@ -434,7 +621,14 @@ jobs:
 
   publish:
     needs: [census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
-    if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch') && needs.rara-reconcile.result != 'cancelled' && needs.rara-finalize.result != 'cancelled'
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch') &&
+        needs.rara-finalize.result == 'success' &&
+        (github.event_name != 'workflow_dispatch' || inputs.publish == 'true')
+      }}
     permissions:
       contents: write
       pull-requests: write
@@ -531,3 +725,4 @@ jobs:
             git commit -m 'Retain RaRa publication receipts'
             git push origin HEAD:refs/heads/evidence/federated-census
           fi
+
