@@ -8,7 +8,7 @@
       "role": "central conformance, evidence, and federation control plane",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "1c1a14a38b904c049fe6e1884ab3cff6c65fbac1"
+      "reviewed_head": "5b0538544bbd2871103b5c1f583359e5b267a4e0"
     },
     {
       "repository": "Footloose9/acpx",
@@ -29,7 +29,7 @@
       "role": "jurisdiction-aware legal research domain track",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "b0ea65ee377ac6c2105787a512a0be3719b93b88"
+      "reviewed_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503"
     },
     {
       "repository": "Footloose9/scientia-universalis",
