@@ -120,5 +120,9 @@ jobs:
               dispatch: $dispatch
             }' > "$state/receipt.json"
           git -C "$state" add heads.json receipt.json
+          if git -C "$state" diff --cached --quiet; then
+            echo "Observer state unchanged; no durable commit required."
+            exit 0
+          fi
           git -C "$state" commit -m "Retain Public Integrity federation observation"
           git -C "$state" push origin HEAD:refs/heads/evidence/public-integrity-observer
