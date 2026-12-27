@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Observe duplicate effects after a lost delivery reply and retry."""
+"""Observe that ambiguous delivery is held without replaying its effect."""
 
 from __future__ import annotations
 
@@ -57,32 +57,43 @@ def observe() -> dict[str, Any]:
             interruption_observed = True
 
         pending_after_lost_reply = inbox.pending()
+        unknown_after_lost_reply = inbox.unknown()
         drain(inbox, lambda: "synthetic-token", deliver)
         pending_after_retry = inbox.pending()
+        unknown_after_retry = inbox.unknown()
 
     counts = Counter(effect["effect_identity"] for effect in effects)
     duplicate_effect_count = sum(max(count - 1, 0) for count in counts.values())
-    detected = (
+    guarded = (
         interruption_observed
-        and len(pending_after_lost_reply) == 1
+        and len(pending_after_lost_reply) == 0
+        and len(unknown_after_lost_reply) == 1
         and len(pending_after_retry) == 0
-        and duplicate_effect_count == 1
+        and len(unknown_after_retry) == 1
+        and duplicate_effect_count == 0
     )
     return {
         "observer_id": "portfolio-m005-runtime-effect-observer",
-        "observer_revision": "1.0",
-        "valid": detected,
-        "verdict": "CONTRADICTED" if detected else "NOT_DETECTED",
-        "scenario": "effect commits, reply is lost, retry repeats the effect",
+        "observer_revision": "2.0",
+        "valid": guarded,
+        "verdict": "AGREES" if guarded else "NOT_DETECTED",
+        "scenario": (
+            "effect commits, reply is lost, the identity enters a durable "
+            "unknown hold, and retry does not re-execute the effect"
+        ),
         "effect_count": len(effects),
         "effects_by_identity": dict(counts),
         "duplicate_effect_count": duplicate_effect_count,
         "interruption_observed": interruption_observed,
         "pending_after_lost_reply": len(pending_after_lost_reply),
+        "unknown_after_lost_reply": len(unknown_after_lost_reply),
         "pending_after_retry": len(pending_after_retry),
+        "unknown_after_retry": len(unknown_after_retry),
         "limits": [
             "The observer exercises the real drain and Inbox code with a synthetic effect sink.",
-            "The observer detects replay safety failure; it does not claim downstream GitHub idempotency.",
+            "The guard proves at-most-once behavior under an ambiguous reply, not completion of the held delivery.",
+            "An unknown hold requires explicit reconciliation before the obligation can be marked accepted.",
+            "The observer does not claim downstream GitHub idempotency or cryptographic provenance.",
         ],
     }
 

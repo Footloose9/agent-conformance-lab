@@ -77,32 +77,117 @@ def make_app(secret, token_provider, deliver=dispatch):
     return app
 
 class Inbox:
-    """Persistent semantic admission; dispatch acceptance is not execution."""
+    """Persistent admission with a fail-closed ambiguous-delivery hold."""
+
     def __init__(self, path):
         self.path = path
         with sqlite3.connect(path) as db:
-            db.execute("CREATE TABLE IF NOT EXISTS events (identity TEXT PRIMARY KEY, payload TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending')")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS events ("
+                "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
+                "state TEXT NOT NULL DEFAULT 'pending', last_error TEXT)"
+            )
+            try:
+                db.execute("ALTER TABLE events ADD COLUMN last_error TEXT")
+            except sqlite3.OperationalError as error:
+                if "duplicate column name" not in str(error).lower():
+                    raise
+            # A process interruption after claim but before the acknowledgement
+            # is also ambiguous. Hold it rather than silently replaying it.
+            db.execute(
+                "UPDATE events SET state='delivery_unknown', "
+                "last_error=COALESCE(last_error, ?) "
+                "WHERE state='dispatch_started'",
+                ("consumer interruption during delivery",),
+            )
+
     def admit(self, record):
         payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
         with sqlite3.connect(self.path) as db:
-            db.execute("INSERT OR IGNORE INTO events(identity,payload) VALUES (?,?)", (record["identity"], payload))
-            existing = db.execute("SELECT payload FROM events WHERE identity=?", (record["identity"],)).fetchone()
+            db.execute(
+                "INSERT OR IGNORE INTO events(identity,payload) VALUES (?,?)",
+                (record["identity"], payload),
+            )
+            existing = db.execute(
+                "SELECT payload FROM events WHERE identity=?",
+                (record["identity"],),
+            ).fetchone()
             if existing[0] != payload:
                 raise ValueError("conflicting semantic event")
+
     def pending(self):
         with sqlite3.connect(self.path) as db:
-            return [json.loads(row[0]) for row in db.execute("SELECT payload FROM events WHERE state='pending' ORDER BY identity")]
+            return [
+                json.loads(row[0])
+                for row in db.execute(
+                    "SELECT payload FROM events WHERE state='pending' ORDER BY identity"
+                )
+            ]
+
+    def claim_pending(self):
+        """Atomically move one pending event into the non-replayable delivery hold."""
+        with sqlite3.connect(self.path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT identity, payload FROM events "
+                "WHERE state='pending' ORDER BY identity LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            db.execute(
+                "UPDATE events SET state='dispatch_started', last_error=NULL "
+                "WHERE identity=? AND state='pending'",
+                (row[0],),
+            )
+            return json.loads(row[1])
+
     def accepted(self, identity):
         with sqlite3.connect(self.path) as db:
-            db.execute("UPDATE events SET state='dispatch_accepted' WHERE identity=?", (identity,))
+            db.execute(
+                "UPDATE events SET state='dispatch_accepted', last_error=NULL "
+                "WHERE identity=? AND state='dispatch_started'",
+                (identity,),
+            )
+
+    def uncertain(self, identity, error):
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                "UPDATE events SET state='delivery_unknown', last_error=? "
+                "WHERE identity=? AND state='dispatch_started'",
+                (error[:1000], identity),
+            )
+
+    def unknown(self):
+        with sqlite3.connect(self.path) as db:
+            return [
+                {
+                    "identity": row[0],
+                    "payload": json.loads(row[1]),
+                    "state": row[2],
+                    "last_error": row[3],
+                }
+                for row in db.execute(
+                    "SELECT identity, payload, state, last_error "
+                    "FROM events WHERE state='delivery_unknown' ORDER BY identity"
+                )
+            ]
 
 def durable_app(secret, inbox):
     return make_app(secret, lambda: None, lambda record, _: inbox.admit(record))
 
 def drain(inbox, token_provider, deliver=dispatch):
-    """Single consumer; ambiguous delivery remains pending for idempotent replay."""
-    for record in inbox.pending():
-        deliver(record, token_provider())
+    """Deliver each admission once; ambiguous results enter a durable hold."""
+    while True:
+        record = inbox.claim_pending()
+        if record is None:
+            return
+        try:
+            deliver(record, token_provider())
+        except Exception as error:
+            # The external effect may have committed even when the reply was
+            # lost. Never retry this identity without explicit reconciliation.
+            inbox.uncertain(record["identity"], f"{type(error).__name__}: {error}")
+            raise
         inbox.accepted(record["identity"])
 
 def installation_token():
@@ -142,9 +227,9 @@ def serve():
             try:
                 drain(inbox, installation_token)
             except Exception:
-                # Retain the obligation. Retry transport failure, not engineering.
-                wake.wait(30)
-                wake.set()
+                # The Inbox has durably held the ambiguous identity. Do not
+                # wake a blind retry loop.
+                continue
     threading.Thread(target=consumer, daemon=True).start()
     wake.set()
     with make_server("0.0.0.0", int(os.environ.get("PORT", "8080")),

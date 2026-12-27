@@ -53,13 +53,16 @@ snapshot is a failed verification, not an implicit pass.
 M005 is implemented by `tools/m005_runtime_effect_observer.py` and exercised
 through `tools/execute_portfolio_evidence_mutations.py`. The observer executes
 the repository's real `Inbox` and `drain` path with a synthetic effect sink:
-the first delivery commits an effect and raises a simulated lost-reply error;
-the pending obligation is then retried. Two committed effects for the same
-semantic identity are an explicit `CONTRADICTED` result.
+the first delivery commits an effect and raises a simulated lost-reply error.
+The remediated path moves the identity into a durable `delivery_unknown` hold,
+and a retry does not invoke the effect a second time.
 
-This is a detector for the current replay-safety failure path. It does not
-establish that a downstream GitHub receiver is idempotent, and it does not
-convert a detected duplicate into a successful execution claim.
+The qualified result is `REPLAY_SAFETY_GUARD_CONFIRMED`: at-most-once behavior
+under an ambiguous reply is established for this path, while completion of the
+held obligation still requires explicit reconciliation. This does not establish
+downstream GitHub idempotency or cryptographic provenance. The prior M005
+observation on the pre-remediation commit remains a durable record of the
+replay-safety defect that motivated the guard.
 
 
 ## M006 runner-registry verifier
