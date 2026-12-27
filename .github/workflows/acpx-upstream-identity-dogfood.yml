@@ -57,11 +57,12 @@ jobs:
           set -euo pipefail
           pnpm -C candidate exec oxfmt --check src/acp/client.ts test/client.test.ts
       - name: Build test graph and run client regression suite
+        working-directory: candidate
         run: |
           set -euo pipefail
-          pnpm -C candidate run build
-          pnpm -C candidate run build:test
-          node --test --test-concurrency=4 candidate/dist-test/test/client.test.js 2>&1 | tee acpx-upstream-identity-dogfood.log
+          pnpm run build
+          pnpm run build:test
+          node --test --test-concurrency=4 dist-test/test/client.test.js 2>&1 | tee ../acpx-upstream-identity-dogfood.log
       - name: Preserve dogfood evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
