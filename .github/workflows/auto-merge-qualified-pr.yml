@@ -22,7 +22,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Verify the PR and all latest checks
+      - name: Verify the PR, exact head, latest checks, and low-risk paths
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -38,10 +38,22 @@ jobs:
           test "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$REPOSITORY"
           test "$(jq -r '.user.login' <<<"$pr")" = "$owner"
 
+          # Automatic merging is deliberately limited to low-risk documentation
+          # changes. Workflow, source, test, dependency, publication, rights,
+          # and evidence changes remain human-gated.
+          changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
+          test -n "$changed"
+          while IFS= read -r path; do
+            case "$path" in
+              README.md|CHANGELOG.md|docs/*) ;;
+              *) echo "automatic merge denied for high-risk path: $path"; exit 1 ;;
+            esac
+          done <<<"$changed"
+
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&event=pull_request&per_page=100")"
           latest="$(jq -c '[.workflow_runs | sort_by([.workflow_id, .created_at]) | group_by(.workflow_id)[] | .[-1] | select(.name != "Auto-merge qualified PR")]' <<<"$runs")"
           test "$(jq 'length' <<<"$latest")" -gt 0
-          bad="$(jq '[.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped"))] | length' <<<"$latest")"
+          bad="$(jq '[.[] | select(.status != "completed" or .conclusion != "success")] | length' <<<"$latest")"
           test "$bad" -eq 0
 
       - name: Enable automatic squash merge
