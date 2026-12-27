@@ -6,7 +6,7 @@ on:
       revision:
         description: Exact Footloose9/openclaw revision to dogfood
         required: true
-        default: 07530c0f77740375b2d2da58b096e572318d2f9e
+        default: 16c4f5857f34d02d6476198790d6be75094ebb5b
         type: string
 
 permissions:
