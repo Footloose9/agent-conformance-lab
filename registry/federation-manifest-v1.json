@@ -8,42 +8,42 @@
       "role": "central conformance, evidence, and federation control plane",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "321441ad96091da44f2499e250000c0cb1393f62"
+      "reviewed_head": "1c1a14a38b904c049fe6e1884ab3cff6c65fbac1"
     },
     {
       "repository": "Footloose9/acpx",
       "role": "ACP client and agent-launch compatibility surface",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "4c976efe7dba55133f786ebb1f34c99fda0ed8b4"
+      "reviewed_head": "fc28377d34ad10c7e194625036d7e1ea2d7a1781"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
       "role": "public research umbrella and interoperability dogfooding track",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67"
+      "reviewed_head": "33e9805c29918cd19b69782100bb329d91a81059"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
       "role": "jurisdiction-aware legal research domain track",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac"
+      "reviewed_head": "b0ea65ee377ac6c2105787a512a0be3719b93b88"
     },
     {
       "repository": "Footloose9/scientia-universalis",
       "role": "scientific evidence and knowledge-atlas track",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "b7b04c39ebac8de9055f05a342b49356f9a1b979"
+      "reviewed_head": "ad765387ba5348bbe797580d1a67d1880fe9f2e7"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
       "role": "read-only repository archaeology benchmark and evidence producer",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "919397acdc73333dcb8a94ea628483a5bf068e45"
+      "reviewed_head": "ede95ab430b9b5413375a46637cd3782dd22a4f9"
     }
   ],
   "control_plane": {
