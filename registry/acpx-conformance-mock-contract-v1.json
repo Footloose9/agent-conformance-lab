@@ -1,0 +1,19 @@
+{
+  "schema": "public-integrity.acpx-conformance-contract.v1",
+  "capability": "acpx-conformance-run",
+  "mode": "mock-only",
+  "qualification": "contract-only",
+  "network": "disabled",
+  "credentials": "none",
+  "side_effects": "mock-harness-only",
+  "manual_opt_in_required": true,
+  "real_adapter_execution": false,
+  "agent_command": null,
+  "filesystem_writes": "temporary-test-fixtures-only",
+  "assertions": [
+    "initialize handshake is modeled without a real adapter",
+    "prompt/update/cancel lifecycle is modeled without a real adapter",
+    "no external process is spawned",
+    "no network is used"
+  ]
+}

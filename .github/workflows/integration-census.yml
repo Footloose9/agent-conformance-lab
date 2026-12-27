@@ -18,6 +18,10 @@ on:
       - 'registry/federation-manifest-v1.json'
       - '.github/workflows/federated-capability-execution.yml'
       - '.github/workflows/integration-census.yml'
+      - 'tools/build_orchestration_receipt.py'
+      - 'tests/test_orchestration_receipt.py'
+      - 'tests/test_acpx_conformance_mock_contract.py'
+      - 'registry/acpx-conformance-mock-contract-v1.json'
   pull_request:
     types: [opened, synchronize, reopened]
   issues:
@@ -271,7 +275,7 @@ jobs:
     needs: [rara-reconcile, rara-qualification]
     if: always() && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.rara-reconcile.result != 'cancelled' && needs.rara-qualification.result != 'cancelled'
     permissions:
-      contents: read
+      contents: write
       actions: read
     runs-on: ubuntu-latest
     steps:
@@ -292,6 +296,15 @@ jobs:
         with:
           pattern: rara-qualification-*
           path: qualification-import
+          merge-multiple: false
+
+      - name: Recover repository-scoped discovery artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-discovery-*
+          path: discovery-import
           merge-multiple: false
       - name: Prepare final evidence set
         if: always()
@@ -322,9 +335,72 @@ jobs:
           else
             echo '{"census_complete":false,"work":[]}' > integration-work.json
           fi
+          if test -d base/rara-restoration-artifacts; then
+            cp -a base/rara-restoration-artifacts .
+          fi
+          if test -f base/restoration-candidates.json; then
+            cp base/restoration-candidates.json restoration-candidates.json
+          fi
       - name: Retain final reconciliation evidence
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
+      - name: Build durable orchestration receipt
+        if: always()
+        env:
+          ORCHESTRATION_NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          python3 tools/build_orchestration_receipt.py \
+            --output orchestration-receipt.json \
+            --digests-output orchestration-digests.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --workflow integration-census \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --head-sha "$GITHUB_SHA" \
+            --event "$GITHUB_EVENT_NAME" \
+            --needs-json "$ORCHESTRATION_NEEDS" \
+            --census-file integration-census.json \
+            --census-file integration-work.json \
+            --discovery-root discovery-import \
+            --reconciliation-root reconciliation-evidence \
+            --reconciliation-root rara-restoration-artifacts \
+            --qualification-root qualification-import
+
+      - name: Publish durable orchestration receipt
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s orchestration-receipt.json
+          test -s orchestration-digests.json
+          gh auth setup-git
+          state="$RUNNER_TEMP/orchestration-ledger"
+          git init "$state"
+          git -C "$state" config user.name 'github-actions[bot]'
+          git -C "$state" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$state" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git -C "$state" fetch origin refs/heads/evidence/federated-execution; then
+            git -C "$state" checkout -B ledger FETCH_HEAD
+          else
+            git -C "$state" checkout --orphan ledger
+          fi
+          path="portfolio-ledger/orchestration/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$state/$path"
+          cp orchestration-receipt.json "$state/$path/"
+          cp orchestration-digests.json "$state/$path/"
+          git -C "$state" add -f -- "$path"
+          if git -C "$state" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$state" commit -m "Retain orchestration receipt $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          for attempt in 1 2 3; do
+            git -C "$state" push origin HEAD:refs/heads/evidence/federated-execution && exit 0
+            git -C "$state" fetch origin refs/heads/evidence/federated-execution
+            git -C "$state" rebase FETCH_HEAD
+          done
+          exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -335,6 +411,8 @@ jobs:
             restoration-candidates.json
             rara-restoration-artifacts/
             reconciliation-evidence/
+            orchestration-receipt.json
+            orchestration-digests.json
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
