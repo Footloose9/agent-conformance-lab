@@ -1,0 +1,33 @@
+# Portfolio Evidence Matrix Verifier Contract
+
+The reference validator at
+tools/validate_portfolio_evidence_matrix.py checks cross-field invariants
+that are difficult to express safely in a structural schema alone.
+
+It currently rejects:
+
+- unsupported verdicts, runner modes, or producer relationships;
+- malformed or duplicate cell identities;
+- malformed exact-head SHAs;
+- AGREES cells with no evidence references;
+- CONTRADICTED cells without a textual basis;
+- claims of independent production from a repository-owned runner;
+- missing replay commands or limits.
+
+The mutation fixtures in
+portfolio-ledger/portfolio-evidence-matrix-mutation-fixtures-20261227.json are
+the minimum falsification catalog for the next verifier revision. They include
+wrong-head, missing-evidence, false-independence, unqualified-rights,
+lost-reply/duplicate-effect, and unrecorded-runner-revision mutations.
+
+A future independent implementation must:
+
+1. run against the same fixtures;
+2. identify its own implementation and revision;
+3. publish a machine-readable result;
+4. preserve the original matrix and mutation inputs;
+5. demonstrate that the expected verdict changes when a mutation invalidates a
+claim.
+
+The reference validator is not an independent verifier. It is the first
+executable contract for building and testing one.
