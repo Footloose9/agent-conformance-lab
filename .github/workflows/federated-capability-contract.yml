@@ -77,7 +77,7 @@ jobs:
             git -C "$root" remote add origin "https://github.com/$FEDERATION_OWNER/$repository.git"
             git -C "$root" fetch --no-tags --depth=1 origin "$head"
             git -C "$root" checkout --detach "$head"
-            jq -cn --arg repository "$repository" --arg head "$head"               '{repository:$repository,head:$head}' >> resolved-heads.jsonl
+            jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head"               '{repository:$repository,head:$head}' >> resolved-heads.jsonl
           done
           jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
       - name: Validate exact dependency contract
