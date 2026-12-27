@@ -1,0 +1,68 @@
+{
+  "schema": "public-integrity.upstream-contribution-candidate.v1",
+  "source_repository": "Footloose9/acpx",
+  "upstream_repository": "openclaw/acpx",
+  "source_branch": "federation/upstream/acpx",
+  "upstream_base_branch": "main",
+  "source_revision": "f9719bad4126682bfb170221fa9701df988ad3ab",
+  "upstream_base_revision": "8abf89b66e757bc1f7a89cfbbaed7e31c57d0a1b",
+  "upstream_issue": 883,
+  "title": "fix: preserve Claude setting isolation for opaque adapters",
+  "summary": "Use the negotiated initialize.agentInfo.name identity when deciding whether to send existing Claude setting-source isolation metadata. This preserves the current launcher-based behavior, extends it to opaque launchers that identify as claude-agent-acp, and leaves unrelated adapter identities unchanged.",
+  "patch": {
+    "sha256": "1c2d0205aacb325ebc5005f4ae0a951457ca657a72fd50a561d2b3381ab178aa",
+    "files": [
+      "src/acp/client.ts",
+      "test/client.test.ts"
+    ]
+  },
+  "dependencies": [
+    {
+      "kind": "repository",
+      "name": "Public Integrity ACPX upstream identity dogfood workflow",
+      "source": "Footloose9/agent-conformance-lab",
+      "revision": "f7188c7f88ca1f140f25da74a6ddddb6f805a351",
+      "required": true
+    },
+    {
+      "kind": "package",
+      "name": "ACPX locked dependency graph",
+      "source": "Footloose9/acpx:pnpm-lock.yaml",
+      "revision": "f9719bad4126682bfb170221fa9701df988ad3ab",
+      "required": true
+    }
+  ],
+  "rights": {
+    "status": "verified",
+    "basis": "openclaw/acpx LICENSE at the exact upstream base is MIT; the issue and repository provide a public contribution path.",
+    "receipt": "openclaw/acpx@8abf89b66e757bc1f7a89cfbbaed7e31c57d0a1b:LICENSE"
+  },
+  "security": {
+    "status": "reviewed",
+    "findings": [],
+    "basis": "The change is limited to existing session metadata classification plus regression tests; it adds no credentials, network access, process permissions, dependencies, or auto-publish behavior."
+  },
+  "review": {
+    "status": "passed",
+    "independent": true,
+    "method": "deterministic second-pass source/diff review against issue #883, including positive coverage for session/new, session/load, and session/resume and a negative unrelated-identity case",
+    "receipt": "Footloose9/agent-conformance-lab:acpx-upstream-identity-dogfood-run-52066737167"
+  },
+  "dogfood_receipts": [
+    {
+      "repository": "Footloose9/acpx",
+      "revision": "f9719bad4126682bfb170221fa9701df988ad3ab",
+      "status": "success",
+      "checks": [
+        "source_native_ci",
+        "upstream_compatible_tests"
+      ],
+      "workflow": "Footloose9/agent-conformance-lab/.github/workflows/acpx-upstream-identity-dogfood.yml",
+      "run_id": 52066737167,
+      "artifact_id": 17959130648,
+      "artifact_sha256": "d3054c5614901e1bbb82777ad314d3fc4b1daa636676abbf87df7833539b0df8"
+    }
+  ],
+  "draft": true,
+  "auto_merge": false
+}
