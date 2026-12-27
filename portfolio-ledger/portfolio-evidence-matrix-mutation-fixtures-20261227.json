@@ -14,7 +14,18 @@
       "mutation": "Replace the recorded head_sha with the parent commit while retaining the branch evidence reference.",
       "expected_verdict": "CONTRADICTED",
       "expected_validator_result": "matrix accepted only if the claim is reclassified; verifier must reject AGREES",
-      "rationale": "The exact-head claim is falsified by a mismatched branch reference."
+      "rationale": "The exact-head claim is falsified by a mismatched branch reference.",
+      "execution": {
+        "support": "requires_live_branch_lookup",
+        "operations": [
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:head_identity",
+            "field": "head_sha",
+            "value": "9ef05a968214442dd971dba53ecb8ab910c843b6"
+          }
+        ]
+      }
     },
     {
       "mutation_id": "M002_missing_function_evidence",
@@ -22,7 +33,18 @@
       "mutation": "Remove the workflow_run evidence reference but retain verdict AGREES.",
       "expected_verdict": "CANNOT_TELL",
       "expected_validator_result": "validator failure",
-      "rationale": "An AGREES cell cannot stand without evidence supporting the bounded claim."
+      "rationale": "An AGREES cell cannot stand without evidence supporting the bounded claim.",
+      "execution": {
+        "support": "reference_and_independent",
+        "operations": [
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:function_check",
+            "field": "evidence_refs",
+            "value": []
+          }
+        ]
+      }
     },
     {
       "mutation_id": "M003_false_independence",
@@ -30,7 +52,18 @@
       "mutation": "Change producer_relationship to independent_produced while leaving runner.mode as repository_runner.",
       "expected_verdict": "CONTRADICTED",
       "expected_validator_result": "validator failure",
-      "rationale": "A repository-owned workflow cannot be relabeled as independent production."
+      "rationale": "A repository-owned workflow cannot be relabeled as independent production.",
+      "execution": {
+        "support": "reference_and_independent",
+        "operations": [
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:function_check",
+            "field": "producer_relationship",
+            "value": "independent_produced"
+          }
+        ]
+      }
     },
     {
       "mutation_id": "M004_unqualified_rights",
@@ -38,7 +71,24 @@
       "mutation": "Change verdict from CANNOT_TELL to AGREES without adding a rights verifier or rights evidence.",
       "expected_verdict": "CANNOT_TELL",
       "expected_validator_result": "validator failure",
-      "rationale": "Passing CI does not establish copyright, license, data, or publication rights."
+      "rationale": "Passing CI does not establish copyright, license, data, or publication rights.",
+      "execution": {
+        "support": "reference_and_independent",
+        "operations": [
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:rights",
+            "field": "verdict",
+            "value": "AGREES"
+          },
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:rights",
+            "field": "evidence_refs",
+            "value": []
+          }
+        ]
+      }
     },
     {
       "mutation_id": "M005_lost_reply_duplicate_effect",
@@ -46,7 +96,11 @@
       "mutation": "Alter the underlying execution record so an effect commits, the reply is lost, and retry performs the effect twice.",
       "expected_verdict": "CONTRADICTED",
       "expected_validator_result": "verifier must detect non-idempotent duplicate execution",
-      "rationale": "The uncertain-effect case is a core replay and safety property, not a normal success case."
+      "rationale": "The uncertain-effect case is a core replay and safety property, not a normal success case.",
+      "execution": {
+        "support": "requires_runtime_effect_observer",
+        "operations": []
+      }
     },
     {
       "mutation_id": "M006_wrong_runner_revision",
@@ -54,7 +108,21 @@
       "mutation": "Keep the evidence URL but replace runner identity with an unrecorded verifier revision.",
       "expected_verdict": "CANNOT_TELL",
       "expected_validator_result": "verifier must refuse independent attribution",
-      "rationale": "A result cannot be treated as independently reproducible when its runner revision is absent."
+      "rationale": "A result cannot be treated as independently reproducible when its runner revision is absent.",
+      "execution": {
+        "support": "requires_runner_registry",
+        "operations": [
+          {
+            "kind": "set_cell_field",
+            "cell_id": "Footloose9/acpx:function_check",
+            "field": "runner",
+            "value": {
+              "identity": "unrecorded-verifier-revision",
+              "mode": "independent_replay"
+            }
+          }
+        ]
+      }
     }
   ]
 }
