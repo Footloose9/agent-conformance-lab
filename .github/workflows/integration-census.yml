@@ -217,8 +217,6 @@ jobs:
             restoration-candidates.json
             rara-restoration-artifacts/
             reconciliation-evidence/
-            orchestration-receipt.json
-            orchestration-digests.json
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
