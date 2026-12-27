@@ -9,6 +9,7 @@ from tools.public_integrity_webhook import Inbox, completion, drain, durable_app
 
 SECRET = b"synthetic-test-secret"
 
+
 def fixture():
     repo = "Footloose9/acpx"
     return {"action": "completed", "repository": {"full_name": repo},
@@ -17,9 +18,31 @@ def fixture():
             "path": ".github/workflows/portfolio-publication.yml",
             "status": "completed", "conclusion": "failure"}}
 
+
 def signed(payload):
     body = json.dumps(payload).encode()
     return body, "sha256=" + hmac.new(SECRET, body, hashlib.sha256).hexdigest()
+
+
+def ingress_evidence(record):
+    return {
+        "schema": "portfolio-event-ingress.v1",
+        "source_event": dict(record),
+        "run_metadata": {
+            "id": record["run"],
+            "run_attempt": record["attempt"],
+            "head_sha": record["head"],
+            "head_branch": "main",
+            "status": "completed",
+            "path": ".github/workflows/portfolio-publication.yml",
+            "head_repository": {"full_name": "Footloose9/acpx"},
+            "conclusion": record["conclusion"],
+        },
+        "dispatch_id": "c" * 64,
+        "conclusion": record["conclusion"],
+        "authority": "authenticated-public-integrity-ingress",
+    }
+
 
 class WebhookTests(unittest.TestCase):
     def test_authentication_and_scope(self):
@@ -31,7 +54,7 @@ class WebhookTests(unittest.TestCase):
         p["repository"]["full_name"] = "other/acpx"
         self.assertIsNone(completion(*signed(p), "workflow_run", SECRET))
 
-    def test_replay_and_interruption(self):
+    def test_replay_and_interruption_is_held(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"inbox.db"
             body, sig = signed(fixture())
@@ -40,18 +63,60 @@ class WebhookTests(unittest.TestCase):
             inbox.admit(record)
             inbox.admit(record)
             self.assertEqual(Inbox(path).pending(), [record])
+
             def fail(*args):
                 raise OSError("simulated interruption")
+
             with self.assertRaises(OSError):
                 drain(inbox, lambda: "synthetic", fail)
-            self.assertEqual(Inbox(path).pending(), [record])
+
+            self.assertEqual(inbox.pending(), [])
+            self.assertEqual([row["identity"] for row in inbox.unknown()],
+                             [record["identity"]])
             seen = []
-            drain(Inbox(path), lambda: "synthetic", lambda r,t: seen.append(r))
+            drain(Inbox(path), lambda: "synthetic", lambda r, t: seen.append(r))
+            self.assertEqual(seen, [])
+            self.assertEqual(len(inbox.unknown()), 1)
             inbox.admit(record)
-            self.assertEqual(seen, [record])
-            self.assertEqual(Inbox(path).pending(), [])
+            self.assertEqual(len(inbox.unknown()), 1)
             with self.assertRaises(ValueError):
                 inbox.admit(dict(record, conclusion="success"))
+
+    def test_verified_ingress_resolves_unknown_without_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Inbox(Path(tmp)/"inbox.db")
+            record = completion(*signed(fixture()), "workflow_run", SECRET)
+            inbox.admit(record)
+            claimed = inbox.claim_pending()
+            self.assertEqual(claimed, record)
+            inbox.uncertain(record["identity"], "reply lost")
+            evidence = ingress_evidence(record)
+            evidence_ref = (
+                f"refs/heads/evidence/event-ingress/{record['identity']}/"
+                + "b" * 64
+            )
+            inbox.accept_reconciled(record["identity"], evidence, evidence_ref)
+            self.assertEqual(inbox.pending(), [])
+            self.assertEqual(inbox.unknown(), [])
+            seen = []
+            drain(inbox, lambda: "synthetic", lambda r, t: seen.append(r))
+            self.assertEqual(seen, [])
+
+    def test_unrelated_ingress_cannot_resolve_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Inbox(Path(tmp)/"inbox.db")
+            record = completion(*signed(fixture()), "workflow_run", SECRET)
+            inbox.admit(record)
+            inbox.claim_pending()
+            inbox.uncertain(record["identity"], "reply lost")
+            evidence = ingress_evidence(dict(record, run=999))
+            evidence_ref = (
+                f"refs/heads/evidence/event-ingress/{record['identity']}/"
+                + "b" * 64
+            )
+            with self.assertRaises(ValueError):
+                inbox.accept_reconciled(record["identity"], evidence, evidence_ref)
+            self.assertEqual(len(inbox.unknown()), 1)
 
     def test_rara_completion_is_in_scope(self):
         payload = fixture()
@@ -73,3 +138,7 @@ class WebhookTests(unittest.TestCase):
                 lambda s,h: status.append(s))
             self.assertEqual(status, ["204 No Content"])
             self.assertEqual(len(inbox.pending()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
