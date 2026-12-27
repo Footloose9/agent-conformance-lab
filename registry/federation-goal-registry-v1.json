@@ -44,7 +44,7 @@
       "repository": "Footloose9/clawmas-repository-archaeologist",
       "priority": 50,
       "objective": "Recover, preserve, and qualify repository archaeology and restoration work.",
-      "activation_route": "durable-selection-only"
+      "activation_route": "rara-advisory"
     }
   ]
 }
