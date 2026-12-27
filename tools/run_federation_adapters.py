@@ -24,6 +24,7 @@ from tools.validate_federation_manifest import (
     validate_capabilities,
     validate_execution_adapters,
     validate_manifest,
+    validate_orchestrated_capabilities,
     validate_resolved_heads,
 )
 
@@ -649,6 +650,7 @@ def main(argv: list[str] | None = None) -> int:
     repositories = [row["repository"] for row in rows]
     heads = validate_resolved_heads(load_json(args.resolved_heads), rows)
     adapters = validate_execution_adapters(manifest, set(repositories))
+    orchestrated = validate_orchestrated_capabilities(manifest, set(repositories))
     evidence_head = None
     evidence_checkout = None
     if any(adapter["id"] == "destination-evidence-projection.v1" for adapter in adapters):
@@ -766,6 +768,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             fail(f'{adapter["id"]}: no implementation is registered in the runner')
 
+    orchestrated_keys = set()
+    for orchestration in orchestrated:
+        key = (orchestration["repository"], orchestration["capability"])
+        if key[1] not in capability_records[key[0]]:
+            fail(
+                f'{key[0]}/{key[1]}: orchestrated capability is not declared by its repository'
+            )
+        orchestrated_keys.add(key)
+
     unadapted: dict[str, list[str]] = {}
     enabled = {(adapter["producer"], adapter["capability"]) for adapter in adapters}
     for repository, capabilities in capability_ids.items():
@@ -773,6 +784,7 @@ def main(argv: list[str] | None = None) -> int:
             capability
             for capability in capabilities
             if (repository, capability) not in enabled
+            and (repository, capability) not in orchestrated_keys
         )
 
     passed = sum(execution["status"] == "passed" for execution in executions)
@@ -788,6 +800,7 @@ def main(argv: list[str] | None = None) -> int:
         "passed": passed,
         "failed": failed,
         "unadapted_capabilities": unadapted,
+        "orchestrated_capabilities": orchestrated,
         "repository_heads": heads,
         "source_heads": (
             {"evidence/federated-census": evidence_head}
