@@ -1,0 +1,50 @@
+{
+  "schema": "portfolio-goal-registry.v1",
+  "version": 1,
+  "selection_policy": "deterministic-priority-with-explicit-dependency-closure",
+  "dependency_policy": "only-declared-dependencies-block-selection",
+  "goals": [
+    {
+      "goal_id": "agent-conformance-lab/federation-coordination",
+      "repository": "Footloose9/agent-conformance-lab",
+      "priority": 100,
+      "objective": "Maintain the public federation contract, durable evidence, and deterministic coordination.",
+      "activation_route": "durable-selection-only"
+    },
+    {
+      "goal_id": "acpx/upstream-compatibility",
+      "repository": "Footloose9/acpx",
+      "priority": 90,
+      "objective": "Improve upstream compatibility, execution reliability, and regression discovery.",
+      "activation_route": "portfolio-app-dispatch"
+    },
+    {
+      "goal_id": "hyperfabric-evolution/deterministic-ledger",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "priority": 80,
+      "objective": "Advance deterministic ledger mechanics, evidence graphs, provenance, and interoperability.",
+      "activation_route": "portfolio-app-dispatch"
+    },
+    {
+      "goal_id": "pro-se-legal-assistant/legal-evidence",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "priority": 70,
+      "objective": "Advance legal evidence graphs, temporal source integrity, and jurisdiction-aware reasoning.",
+      "activation_route": "portfolio-app-dispatch"
+    },
+    {
+      "goal_id": "scientia-universalis/structural-discovery",
+      "repository": "Footloose9/scientia-universalis",
+      "priority": 60,
+      "objective": "Advance latent-topology reconstruction, falsification, and structural discovery.",
+      "activation_route": "portfolio-app-dispatch"
+    },
+    {
+      "goal_id": "clawmas-repository-archaeologist/restoration",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "priority": 50,
+      "objective": "Recover, preserve, and qualify repository archaeology and restoration work.",
+      "activation_route": "durable-selection-only"
+    }
+  ]
+}
