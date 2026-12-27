@@ -30,6 +30,10 @@ jobs:
           python3 -m json.tool portfolio-ledger/portfolio-evidence-matrix-20261227.json >/dev/null
           python3 -m json.tool portfolio-ledger/portfolio-evidence-matrix-mutation-fixtures-20261227.json >/dev/null
           python3 -m json.tool portfolio-ledger/portfolio-live-branch-heads-20261227.json >/dev/null
+          python3 -m json.tool portfolio-ledger/portfolio-runner-registry-20261227.json >/dev/null
+
+      - name: Run runner registry verifier
+        run: python3 tools/verify_portfolio_runner_registry.py
 
       - name: Run reference validator
         run: python3 tools/validate_portfolio_evidence_matrix.py
