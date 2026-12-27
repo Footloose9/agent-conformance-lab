@@ -43,7 +43,7 @@
       "role": "read-only repository archaeology benchmark and evidence producer",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "ede95ab430b9b5413375a46637cd3782dd22a4f9"
+      "reviewed_head": "da2ac37e4d41011016a6cec675d63e02befe8788"
     }
   ],
   "control_plane": {
