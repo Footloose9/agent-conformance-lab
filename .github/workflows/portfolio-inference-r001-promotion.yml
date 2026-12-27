@@ -18,7 +18,6 @@ permissions:
 
 jobs:
   create-promotion-pr:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/evidence/portfolio-inference-r001/')
     name: create-promotion-pr
     runs-on: ubuntu-24.04
     steps:
@@ -28,15 +27,22 @@ jobs:
           INPUT_EVIDENCE_REF: ${{ inputs.evidence_ref }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" == "main" ]]; then
+            echo "action=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice::Main push is a validation no-op; no promotion ref supplied."
+            exit 0
+          fi
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             evidence_ref="$GITHUB_REF_NAME"
           else
             evidence_ref="$INPUT_EVIDENCE_REF"
           fi
           [[ "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
+          echo "action=promote" >> "$GITHUB_OUTPUT"
           echo "evidence_ref=$evidence_ref" >> "$GITHUB_OUTPUT"
 
       - name: Fetch and validate evidence ref
+        if: steps.ref.outputs.action == 'promote'
         env:
           EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +69,7 @@ jobs:
             esac
           done
       - name: Create or reuse promotion PR
+        if: steps.ref.outputs.action == 'promote'
         env:
           EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
           GH_TOKEN: ${{ github.token }}
