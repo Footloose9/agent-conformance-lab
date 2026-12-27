@@ -6,7 +6,7 @@
   "observed_on": "2026-12-27",
   "limits": [
     "Pinned snapshots must be refreshed when a listed default branch legitimately advances.",
-    "The portfolio-ledger repository uses live_only because a file cannot pin the SHA of the commit that contains the file itself.",
+    "Control repositories use live_only because a file cannot pin the SHA of the commit that contains the file itself.",
     "The verifier checks public Git references; it does not prove commit authorization or content correctness."
   ],
   "repositories": [
@@ -48,8 +48,8 @@
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
       "branch": "main",
-      "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "0bc232ec039036d77d0833eaaf146f03327ddeac",
+      "verification_mode": "live_only",
+      "expected_head_sha": null,
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ]
