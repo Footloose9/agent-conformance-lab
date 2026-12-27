@@ -60,3 +60,19 @@ semantic identity are an explicit `CONTRADICTED` result.
 This is a detector for the current replay-safety failure path. It does not
 establish that a downstream GitHub receiver is idempotent, and it does not
 convert a detected duplicate into a successful execution claim.
+
+
+## M006 runner-registry verifier
+
+M006 is implemented by `tools/verify_portfolio_runner_registry.py` and
+exercised by the mutation harness. The dated registry at
+`portfolio-ledger/portfolio-runner-registry-20261227.json` records exact
+runner identity/mode pairs, a human-readable runner revision, the cells to which
+each entry applies, and the supporting evidence references.
+
+The verifier requires exact registry membership and a registry entry that points
+back to the matrix cell. It therefore refuses an unrecorded runner identity or
+mode instead of attributing the cell to an unqualified independent replay. The
+registry is an attribution record, not cryptographic attestation; a recorded
+repository runner is not an independent review, and the snapshot must be
+refreshed when runner identities change.
