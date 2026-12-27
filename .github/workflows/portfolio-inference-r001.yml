@@ -219,10 +219,14 @@ jobs:
       - name: Prepare advisory delivery envelopes
         if: always()
         run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
-      - name: Persist completed public review evidence
+      - name: Persist completed public review evidence to immutable evidence ref
         if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001')
+        env:
+          EVIDENCE_RUN: ${{ github.run_id }}
+          EVIDENCE_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          evidence_ref="evidence/portfolio-inference-r001/$EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p portfolio-ledger/results
@@ -235,18 +239,18 @@ jobs:
             test -f "$f" || continue
             cp "$f" portfolio-ledger/
           done
+          jq -n             --arg ref "$evidence_ref"             --arg run "$GITHUB_RUN_ID"             --arg attempt "$GITHUB_RUN_ATTEMPT"             --arg head "$GITHUB_SHA"             '{schema:"portfolio-inference-evidence-ref.v1",evidence_ref:$ref,run_id:($run|tonumber),run_attempt:($attempt|tonumber),workflow_head:$head,authority:"workflow-observation"}'             > portfolio-ledger/portfolio-inference-evidence-receipt.json
           for f in portfolio-review-queue/*.json portfolio-ledger/results/*.json portfolio-ledger/*.json; do
             test -f "$f" || continue
             git add -f -- "$f"
           done
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record completed public portfolio inference'
-            if ! git push origin "HEAD:${GITHUB_REF}"; then
-              git fetch origin "$GITHUB_REF"
-              git rebase FETCH_HEAD
-              git push origin "HEAD:${GITHUB_REF}"
-            fi
+          if git diff --cached --quiet; then
+            echo "::notice::No public inference evidence changed; no evidence ref created."
+            exit 0
           fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com'             commit -m "Retain public portfolio inference evidence $EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
+          git push origin "HEAD:refs/heads/$evidence_ref"
+          echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
