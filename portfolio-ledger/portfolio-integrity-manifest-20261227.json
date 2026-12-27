@@ -1,0 +1,476 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "portfolio_integrity_snapshot",
+  "observed_at": "2026-12-27T05:47:09-05:00",
+  "observer": {
+    "method": "Read-only GitHub connector review with one verified repository-settings UI change",
+    "account": "Footloose9",
+    "limitations": [
+      "Branch-protection detail endpoints returned 403 Resource not accessible by integration for all six repositories.",
+      "No repository rulesets were returned by the connected rulesets endpoint.",
+      "A successful workflow run is evidence only for the bounded function that it exercised.",
+      "Same-account AI activity is not independent human review."
+    ]
+  },
+  "status_vocabulary": ["PASS", "FAIL", "HOLD", "UNKNOWN"],
+  "portfolio_limits": [
+    "This snapshot does not certify operational functionality, legal accuracy, deployment, security, or independent review.",
+    "The snapshot becomes stale when any repository head, workflow, setting, pull-request state, or relevant external dependency changes."
+  ],
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "default_branch": "main",
+      "head_sha": "6a6aca76d7f9e485375272ca9860ea8369f9034e",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": true,
+        "tier": "OWNER_LOW_RISK_DOCUMENTATION",
+        "workflow_path": ".github/workflows/auto-merge-qualified-pr.yml",
+        "workflow_sha": "3c2316bd861fd5fd971347a0dfbfc49936a00257",
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Policy hardening PR #204 merged at 2643e4c0f642503d6bb342249158539f577bb35e.",
+            "The workflow now allows only README.md, CHANGELOG.md, and docs/* paths.",
+            "The workflow requires latest pull-request runs to complete successfully."
+          ],
+          "limits": [
+            "Branch-protection enforcement was not independently readable through the connector.",
+            "The current head exposed a successful Typed temporal dogfood run; an Integration census run was not observed for this exact post-schema head."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Typed temporal dogfood",
+          "event": "push",
+          "head_sha": "6a6aca76d7f9e485375272ca9860ea8369f9034e",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52096987078,
+          "evidence": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52096987078"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews, required checks, bypass actors, and administrator enforcement remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["The bounded Typed temporal dogfood workflow completed successfully on the observed head."],
+          "limits": ["This does not establish all benchmark, integration, or operational behavior."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": ["No comprehensive rights audit was performed in this snapshot."],
+          "limits": ["Do not infer rights from CI success."]
+        },
+        "integration": {
+          "status": "UNKNOWN",
+          "evidence": ["The portfolio provider repository is present and a bounded workflow passed."],
+          "limits": ["Exact portfolio-wide integration for this head was not fully observed."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["The portfolio policy explicitly rejects same-account AI activity as independent human review."],
+          "limits": ["No independent human review record is represented here."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No deployment or Pages postcondition was assessed in this snapshot."]
+        },
+        "provenance": {
+          "status": "UNKNOWN",
+          "evidence": ["Exact repository and workflow SHAs are recorded."],
+          "limits": ["This is not a file-by-file provenance or licensing determination."]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "default_branch": "main",
+      "head_sha": "9ef05a968214442dd971dba53ecb8ab910c843b6",
+      "open_pull_requests": 1,
+      "automation": {
+        "allow_auto_merge": true,
+        "tier": "UNRESOLVED_POLICY_DRIFT",
+        "workflow_path": ".github/workflows/auto-merge-qualified-pr.yml",
+        "workflow_sha": "58d7681945f9c0614d30603eaba1fd1abcf86fa4",
+        "policy_disposition": {
+          "status": "HOLD",
+          "evidence": [
+            "Policy hardening PR #31 is open.",
+            "The current main workflow still permits skipped CodeQL results as non-failing."
+          ],
+          "limits": ["The narrowed policy is not yet on main."]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "CI",
+          "event": "push",
+          "head_sha": "9ef05a968214442dd971dba53ecb8ab910c843b6",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52091739717,
+          "evidence": "https://github.com/Footloose9/acpx/actions/runs/52091739717"
+        },
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "9ef05a968214442dd971dba53ecb8ab910c843b6",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52091739721,
+          "evidence": "https://github.com/Footloose9/acpx/actions/runs/52091739721"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews, required checks, bypass actors, and administrator enforcement remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["Native CI and the portfolio state event completed successfully on the observed head."],
+          "limits": ["This does not establish every runtime or upstream compatibility property."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No comprehensive rights audit was performed in this snapshot."]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": ["Portfolio state event run 52091739721 completed successfully on the exact head."],
+          "limits": ["This is evidence of the bounded event, not the entire federation."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["Same-account AI activity is not independent human review."],
+          "limits": ["No independent human review record is represented here."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No deployment postcondition was assessed."]
+        },
+        "provenance": {
+          "status": "UNKNOWN",
+          "evidence": ["Exact repository and workflow SHAs are recorded."],
+          "limits": ["This is not a full source-rights determination."]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "default_branch": "main",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": ["Repository auto-merge was disabled in the live settings page.", "The assurance protocol prohibits automatic merging."],
+          "limits": ["Branch-protection details remain unverified through the connector."]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Offline Python and JavaScript tests",
+          "event": "push",
+          "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51947276207,
+          "evidence": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276207"
+        },
+        {
+          "name": "Portfolio publication",
+          "event": "push",
+          "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51947276158,
+          "evidence": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276158"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews and bypass settings remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["Offline tests completed successfully."],
+          "limits": ["The repository explicitly describes itself as an early research preview, not an operational multichain platform."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": ["The assurance protocol requires rights classification."],
+          "limits": ["No complete file-by-file rights audit is recorded here."]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": ["Portfolio publication completed successfully for the observed head."],
+          "limits": ["A successful publication workflow is not independent authority."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["The assurance protocol requires an independent challenge and discloses same-account review."],
+          "limits": ["No independent human review is represented in this snapshot."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No Pages or live-provider postcondition was assessed."]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": ["The repository requires explicit public provenance classifications."],
+          "limits": ["Unresolved provenance remains a hold rather than a pass."]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "default_branch": "main",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": ["Repository auto-merge is disabled.", "Candidate verification and publication workflows are separate from merge authority."],
+          "limits": ["Branch-protection details remain unverified."]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Portfolio candidate verification",
+          "event": "push",
+          "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52052535127,
+          "evidence": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535127"
+        },
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52052535099,
+          "evidence": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535099"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews and bypass settings remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["Candidate verification completed successfully."],
+          "limits": ["The repository does not claim legal accuracy or live legal-service operation from this run."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": ["The repository's citation qualification artifact records rights and access limits for several sources."],
+          "limits": ["This snapshot does not reperform the legal-source rights review."]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": ["Portfolio state event completed successfully."],
+          "limits": ["This is bounded event evidence, not a full legal-retrieval integration claim."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["No independent human review record is represented here."],
+          "limits": ["Same-account AI activity is not independent review."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No deployed legal service was assessed."]
+        },
+        "provenance": {
+          "status": "UNKNOWN",
+          "evidence": ["Public-only citation qualification artifacts are present."],
+          "limits": ["No complete current file-by-file provenance audit was performed."]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "default_branch": "main",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": ["Repository auto-merge is disabled.", "Validation and publication workflows are separate from merge authority."],
+          "limits": ["Branch-protection details remain unverified."]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Validate atlas",
+          "event": "push",
+          "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52053557366,
+          "evidence": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557366"
+        },
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52053557372,
+          "evidence": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557372"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews and bypass settings remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["Atlas validation completed successfully."],
+          "limits": ["This does not establish the truth of the research hypotheses."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No comprehensive rights audit was performed in this snapshot."]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": ["Portfolio state event completed successfully."],
+          "limits": ["This is bounded event evidence, not full portfolio correctness."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["No independent human review record is represented here."],
+          "limits": ["Same-account AI activity is not independent review."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No deployment postcondition was assessed."]
+        },
+        "provenance": {
+          "status": "UNKNOWN",
+          "evidence": ["The repository is public and its current head is recorded."],
+          "limits": ["No complete file-by-file provenance audit was performed."]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "default_branch": "main",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": ["Repository auto-merge is disabled.", "Archaeology and semantic-review workflows are separate from merge authority."],
+          "limits": ["Branch-protection details remain unverified."]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Archaeology reproducibility",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030279,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030279"
+        },
+        {
+          "name": "RaRa semantic review qualification",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030358,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030358"
+        },
+        {
+          "name": "Structural restoration trial",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030310,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030310"
+        }
+      ],
+      "branch_protection": {
+        "status": "UNKNOWN",
+        "evidence": ["The connected integration returned 403 for the main branch protection endpoint."],
+        "limits": ["Required reviews and bypass settings remain unverified."]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": ["Archaeology reproducibility, semantic review qualification, and structural restoration trial completed successfully."],
+          "limits": ["Passing restoration fixtures do not prove historical truth or universal recovery."]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No comprehensive rights audit was performed in this snapshot."]
+        },
+        "integration": {
+          "status": "UNKNOWN",
+          "evidence": ["Repository-local qualification workflows passed."],
+          "limits": ["No full portfolio integration claim is made."]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": ["No independent human review record is represented here."],
+          "limits": ["Same-account AI activity is not independent review."]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": ["No deployment postcondition was assessed."]
+        },
+        "provenance": {
+          "status": "UNKNOWN",
+          "evidence": ["Exact repository head is recorded."],
+          "limits": ["No complete source-history or rights audit was performed."]
+        }
+      }
+    }
+  ]
+}
