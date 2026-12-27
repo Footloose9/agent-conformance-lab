@@ -31,3 +31,16 @@ claim.
 
 The reference validator is not an independent verifier. It is the first
 executable contract for building and testing one.
+
+## Live branch-head verifier
+
+M001 is implemented by `tools/verify_live_branch_heads.py`. It resolves each
+public branch with `git ls-remote` and compares the live SHA to the pinned
+snapshot in `portfolio-ledger/portfolio-live-branch-heads-20261227.json`.
+The mutation harness first requires the unmutated snapshot to match live state,
+then replaces the ACPX expected head with its previous commit and requires the
+live verifier to reject the mutation.
+
+The snapshot is intentionally freshness-sensitive. A legitimate advancement of
+a listed default branch requires a new observation and manifest update; a stale
+snapshot is a failed verification, not an implicit pass.
