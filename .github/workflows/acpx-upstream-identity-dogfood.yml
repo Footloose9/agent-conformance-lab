@@ -1,0 +1,70 @@
+name: ACPX upstream identity dogfood
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact Footloose9/acpx revision to dogfood
+        required: true
+        default: 68a804082ccfa4b3823734ced810ae3c3c349ddc
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acpx-upstream-identity-dogfood
+  cancel-in-progress: false
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+          check-latest: false
+      - name: Fetch exact fork candidate
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "${#REVISION}" -eq 40
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init -q candidate
+          git -C candidate fetch --quiet --no-tags --depth=1 \
+            https://github.com/Footloose9/acpx.git "$REVISION"
+          git -C candidate checkout --quiet --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          test -z "$(git -C candidate status --porcelain=v1)"
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@11.29.1
+          test "$(pnpm --version)" = "11.29.1"
+          pnpm -C candidate install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C candidate diff --exit-code -- pnpm-lock.yaml
+      - name: Format changed source and regression test
+        run: |
+          set -euo pipefail
+          pnpm -C candidate exec oxfmt --check src/acp/client.ts test/client.test.ts
+      - name: Build test graph and run client regression suite
+        run: |
+          set -euo pipefail
+          pnpm -C candidate run build:test
+          node --test --test-concurrency=4 candidate/dist-test/test/client.test.js 2>&1 | tee acpx-upstream-identity-dogfood.log
+      - name: Preserve dogfood evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: acpx-upstream-identity-dogfood
+          path: acpx-upstream-identity-dogfood.log
+          if-no-files-found: warn
