@@ -1,0 +1,184 @@
+{
+  "schema_version": "portfolio-runner-registry.v1",
+  "registry_id": "portfolio-runner-registry-20261227",
+  "observed_at": "2026-12-27T00:00:00Z",
+  "purpose": "Record runner identities and revisions that may be attributed to portfolio evidence.",
+  "qualification_policy": {
+    "exact_identity_and_mode_required": true,
+    "unknown_identity_is_not_attributable": true,
+    "registry_entry_is_not_cryptographic_attestation": true,
+    "repository_runner_is_not_independent_review": true
+  },
+  "entries": [
+    {
+      "identity": "GitHub Actions run 51947276207",
+      "mode": "repository_runner",
+      "revision": "51947276207",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/hyperfabric-evolution:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276207"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run 52051030279",
+      "mode": "repository_runner",
+      "revision": "52051030279",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/clawmas-repository-archaeologist:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030279"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run 52052535149",
+      "mode": "repository_runner",
+      "revision": "52052535149",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/pro-se-legal-assistant:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535149"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run 52053557366",
+      "mode": "repository_runner",
+      "revision": "52053557366",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/scientia-universalis:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557366"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run 52098131593",
+      "mode": "repository_runner",
+      "revision": "52098131593",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/acpx:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/acpx/actions/runs/52098131593"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run 52098789713",
+      "mode": "repository_runner",
+      "revision": "52098789713",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/agent-conformance-lab:function_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52098789713"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run(s) 51947276158",
+      "mode": "repository_runner",
+      "revision": "51947276158",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/hyperfabric-evolution:integration_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276158"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run(s) 52052535099, 52052535127",
+      "mode": "repository_runner",
+      "revision": "52052535099, 52052535127",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/pro-se-legal-assistant:integration_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535099",
+        "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535127"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run(s) 52053557372",
+      "mode": "repository_runner",
+      "revision": "52053557372",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/scientia-universalis:integration_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557372"
+      ]
+    },
+    {
+      "identity": "GitHub Actions run(s) 52098131612",
+      "mode": "repository_runner",
+      "revision": "52098131612",
+      "qualification": "recorded_attribution",
+      "cell_ids": [
+        "Footloose9/acpx:integration_check"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/acpx/actions/runs/52098131612"
+      ]
+    },
+    {
+      "identity": "GitHub connector / Footloose9",
+      "mode": "manual_observation",
+      "revision": "20261227-github-connector-observation",
+      "qualification": "recorded_observation",
+      "cell_ids": [
+        "Footloose9/agent-conformance-lab:head_identity",
+        "Footloose9/agent-conformance-lab:integration_check",
+        "Footloose9/agent-conformance-lab:rights",
+        "Footloose9/agent-conformance-lab:deployment",
+        "Footloose9/agent-conformance-lab:provenance",
+        "Footloose9/agent-conformance-lab:independent_review",
+        "Footloose9/acpx:head_identity",
+        "Footloose9/acpx:rights",
+        "Footloose9/acpx:deployment",
+        "Footloose9/acpx:provenance",
+        "Footloose9/acpx:independent_review",
+        "Footloose9/hyperfabric-evolution:head_identity",
+        "Footloose9/hyperfabric-evolution:rights",
+        "Footloose9/hyperfabric-evolution:deployment",
+        "Footloose9/hyperfabric-evolution:provenance",
+        "Footloose9/hyperfabric-evolution:independent_review",
+        "Footloose9/pro-se-legal-assistant:head_identity",
+        "Footloose9/pro-se-legal-assistant:rights",
+        "Footloose9/pro-se-legal-assistant:deployment",
+        "Footloose9/pro-se-legal-assistant:provenance",
+        "Footloose9/pro-se-legal-assistant:independent_review",
+        "Footloose9/scientia-universalis:head_identity",
+        "Footloose9/scientia-universalis:rights",
+        "Footloose9/scientia-universalis:deployment",
+        "Footloose9/scientia-universalis:provenance",
+        "Footloose9/scientia-universalis:independent_review",
+        "Footloose9/clawmas-repository-archaeologist:head_identity",
+        "Footloose9/clawmas-repository-archaeologist:integration_check",
+        "Footloose9/clawmas-repository-archaeologist:rights",
+        "Footloose9/clawmas-repository-archaeologist:deployment",
+        "Footloose9/clawmas-repository-archaeologist:provenance",
+        "Footloose9/clawmas-repository-archaeologist:independent_review"
+      ],
+      "evidence_refs": [
+        "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+        "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+        "https://github.com/Footloose9/acpx/tree/main",
+        "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+        "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+        "https://github.com/Footloose9/scientia-universalis/tree/main",
+        "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main"
+      ]
+    }
+  ]
+}
