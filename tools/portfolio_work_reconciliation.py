@@ -5,6 +5,18 @@ import json
 import re
 from pathlib import Path
 
+
+def _execution_binding(work):
+    """Verify both legacy plans and dependency-aware plans."""
+    identity = [work["work_key"], work["packet_sha256"]]
+    if "dependencies" in work:
+        dependencies = work["dependencies"]
+        if not isinstance(dependencies, list) or any(not isinstance(value, str) or not value for value in dependencies):
+            raise ValueError("invalid dependency declaration")
+        identity.append(sorted(set(dependencies)))
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
+
+
 def reconcile(discovery, receipts):
     if discovery.get("schema") != "portfolio-discovery.v1":
         raise ValueError("unknown discovery schema")
@@ -27,6 +39,7 @@ def reconcile(discovery, receipts):
         rows.append({**work, "state": state, "result_digests": sorted(matches), "authority": "proposal"})
     return {"schema": "portfolio-work-reconciliation.v1", "work": rows}
 
+
 def advisory_receipts(plan):
     """Correlate advisory observations without claiming revision execution."""
     if plan.get("schema") != "portfolio-dispatch-plan.v1":
@@ -36,7 +49,7 @@ def advisory_receipts(plan):
         if "execution_binding" not in work:
             continue
         key, packet = work["work_key"], work["packet_sha256"]
-        expected = hashlib.sha256(json.dumps([key, packet], separators=(",", ":")).encode()).hexdigest()
+        expected = _execution_binding(work)
         if work["execution_binding"] != expected:
             raise ValueError("execution binding mismatch")
         for receipt in work.get("advisory_receipts", []):
@@ -50,11 +63,14 @@ def advisory_receipts(plan):
                          "engineering_complete": False})
     return {"schema": "portfolio-work-receipts.v1", "receipts": rows}
 
+
 def federation_observations(dispatches, observations, completions):
     """Join exact historical dispatch identities; profile success is not engineering completion."""
     fields = ("repository", "expected_revision", "workflow_id", "previous_run_id", "origin_run_id")
+
     def identity(row):
         return tuple(row[k] for k in fields)
+
     indexed = {}
     for row in observations:
         if row.get("schema") != "portfolio-destination-observation.v1":
@@ -94,6 +110,7 @@ def federation_observations(dispatches, observations, completions):
     if set(indexed) - seen:
         raise ValueError("unmatched destination observations")
     return {"schema": "portfolio-federation-reconciliation.v1", "work": rows}
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
