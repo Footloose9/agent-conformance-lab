@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "1a997f9dbb26f4a110749208a99907eeb575bfbf",
+      "source_head": "6442c881ddfd5d6d441974e2be1f847ab6094f35",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "7ea78eed1ba6773b3131babef939db0665b364cd0907f88ac14bbd7019aee7dd"
+      "work_key": "365aa4b4611be97a59c056ae6140e454ee8ac422de7a4cecf80f9493881b4974"
     },
     {
       "authority": "proposal",
@@ -74,10 +74,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "source_head": "d2efa82b644f9831d6391fd98fceaf42e4599e49",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
+      "work_key": "57e73de45f87103f1399e46996e12107961e3adcb1278a103c7920160842d510"
     }
   ]
 }
