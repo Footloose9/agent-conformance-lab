@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "a9053b2b7c52718f9eed3f893830710087a34150",
+      "source_head": "da3496356df66c89f189ef8076efef0fddf9a776",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "9ad15f62decc54a5edc215f5ca5c092f4f3e1c434838d77ff1d6cd2565525a73"
+      "work_key": "97bf2dbf410dc3a72eb0ab6a01ed7df51b8f8e6bba72cdcecf6fa7c6fc5b8869"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "b0ea65ee377ac6c2105787a512a0be3719b93b88",
+      "source_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "4e4fe6eef69b48824309cb53900aea9733c1d76e75c2b565ac330b61808aad8b"
+      "work_key": "c35da6de73b41bd02b25c04ebb58d3b0639b1db057fb1877a839cd6262f4e666"
     },
     {
       "authority": "proposal",
