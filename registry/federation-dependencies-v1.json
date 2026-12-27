@@ -1,1 +1,207 @@
-sed: can't read federation-dependency-contract/registry/federation-dependencies-v1.json: No such file or directory
+{
+  "schema_version": "public-integrity.federation-dependencies.v1",
+  "reviewed_on": "2026-12-26",
+  "owner": "Footloose9",
+  "policy": {
+    "native_boundary": "Record only dependencies visible in the public repositories and their public CI declarations.",
+    "network_default": "disabled",
+    "package_install_scope": "package-registry-only",
+    "unlisted_dependency": "invalid"
+  },
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "last_reviewed_head": "0db5216a9b1fdbe2b761c3d9b4493f4d647fdde4",
+      "dependency_surfaces": [
+        {
+          "id": "python-public-core",
+          "kind": "stdlib",
+          "runtime": "python>=3.10",
+          "scope": "public Python tools and tests",
+          "network": "disabled",
+          "dependencies": "none"
+        },
+        {
+          "id": "node-synthetic-harness",
+          "kind": "npm",
+          "runtime": "node>=18",
+          "scope": "harness synthetic JavaScript tests",
+          "manifest": "harness/package.json",
+          "lockfile": "harness/package-lock.json",
+          "package_manager": "npm",
+          "install_command": "npm ci",
+          "network": "package-registry-only",
+          "dependencies": "manifest-and-lockfile"
+        }
+      ],
+      "cross_repository_dependencies": []
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "last_reviewed_head": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+      "dependency_surfaces": [
+        {
+          "id": "acpx-node-package",
+          "kind": "pnpm",
+          "runtime": "node>=22.13.0",
+          "scope": "CLI, runtime, viewer, scripts, and tests",
+          "manifest": "package.json",
+          "lockfile": "pnpm-lock.yaml",
+          "package_manager": "pnpm@11.29.1",
+          "install_command": "pnpm install --frozen-lockfile",
+          "network": "package-registry-only",
+          "dependencies": "manifest-and-lockfile"
+        }
+      ],
+      "cross_repository_dependencies": [
+        {
+          "kind": "reusable-workflow",
+          "repository": "Footloose9/agent-conformance-lab",
+          "path": ".github/workflows/validate-profile-reusable.yml",
+          "consumer_path": ".github/workflows/profile-validation.yml",
+          "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+          "ref_type": "commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "last_reviewed_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "dependency_surfaces": [
+        {
+          "id": "hyperfabric-python",
+          "kind": "stdlib",
+          "runtime": "python>=3.10",
+          "scope": "public Python examples and tests",
+          "network": "disabled",
+          "dependencies": "none"
+        },
+        {
+          "id": "hyperfabric-site-javascript",
+          "kind": "runtime",
+          "runtime": "node",
+          "scope": "public site syntax and JavaScript tests",
+          "network": "disabled",
+          "dependencies": "none"
+        }
+      ],
+      "cross_repository_dependencies": [
+        {
+          "kind": "reusable-workflow",
+          "repository": "Footloose9/agent-conformance-lab",
+          "path": ".github/workflows/validate-profile-reusable.yml",
+          "consumer_path": ".github/workflows/profile-validation.yml",
+          "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+          "ref_type": "commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "last_reviewed_head": "b0ea65ee377ac6c2105787a512a0be3719b93b88",
+      "dependency_surfaces": [
+        {
+          "id": "pro-se-site-javascript",
+          "kind": "runtime",
+          "runtime": "node",
+          "scope": "fictional public site fixtures and tests",
+          "network": "disabled",
+          "dependencies": "none"
+        },
+        {
+          "id": "pro-se-workflow-yaml",
+          "kind": "runtime",
+          "runtime": "ruby",
+          "scope": "workflow syntax validation",
+          "network": "disabled",
+          "dependencies": "none"
+        }
+      ],
+      "cross_repository_dependencies": [
+        {
+          "kind": "reusable-workflow",
+          "repository": "Footloose9/agent-conformance-lab",
+          "path": ".github/workflows/validate-profile-reusable.yml",
+          "consumer_path": ".github/workflows/profile-validation.yml",
+          "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+          "ref_type": "commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "last_reviewed_head": "ad765387ba5348bbe797580d1a67d1880fe9f2e7",
+      "dependency_surfaces": [
+        {
+          "id": "scientia-python",
+          "kind": "stdlib",
+          "runtime": "python>=3.10",
+          "scope": "scientific examples, tools, and tests",
+          "network": "disabled",
+          "dependencies": "none"
+        },
+        {
+          "id": "scientia-atlas-javascript",
+          "kind": "runtime",
+          "runtime": "node",
+          "scope": "static atlas syntax validation",
+          "network": "disabled",
+          "dependencies": "none"
+        }
+      ],
+      "cross_repository_dependencies": [
+        {
+          "kind": "reusable-workflow",
+          "repository": "Footloose9/agent-conformance-lab",
+          "path": ".github/workflows/validate-profile-reusable.yml",
+          "consumer_path": ".github/workflows/profile-validation.yml",
+          "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+          "ref_type": "commit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "last_reviewed_head": "a89e6e4b8d425b63bc83c9e0fd8fa6ea4f2d554d",
+      "dependency_surfaces": [
+        {
+          "id": "rara-python-runtime",
+          "kind": "stdlib",
+          "runtime": "python>=3.10",
+          "scope": "CLI, archaeology engine, and tests",
+          "network": "disabled",
+          "dependencies": "none"
+        },
+        {
+          "id": "rara-python-build",
+          "kind": "python-build",
+          "runtime": "python>=3.10",
+          "scope": "wheel and editable/package installation",
+          "manifest": "pyproject.toml",
+          "build_dependencies": [
+            "setuptools>=61"
+          ],
+          "package_manager": "pip",
+          "install_command": "python -m pip install .",
+          "network": "package-registry-only",
+          "dependencies": "pyproject-build-system"
+        }
+      ],
+      "cross_repository_dependencies": [
+        {
+          "kind": "reusable-workflow",
+          "repository": "Footloose9/agent-conformance-lab",
+          "path": ".github/workflows/validate-profile-reusable.yml",
+          "consumer_path": ".github/workflows/profile-validation.yml",
+          "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+          "ref_type": "commit",
+          "required": true
+        }
+      ]
+    }
+  ]
+}
