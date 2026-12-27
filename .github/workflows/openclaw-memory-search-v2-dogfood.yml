@@ -1,0 +1,76 @@
+name: OpenClaw memory search v2 dogfood
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact Footloose9/openclaw revision to dogfood
+        required: true
+        default: c4e5f563f70dff30c18584cd6850b9ac7d9fd9cd
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openclaw-memory-search-v2-dogfood
+  cancel-in-progress: false
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+          check-latest: false
+      - name: Fetch exact fork candidate
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "${#REVISION}" -eq 40
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init -q candidate
+          git -C candidate fetch --quiet --no-tags --depth=1 \
+            https://github.com/Footloose9/openclaw.git "$REVISION"
+          git -C candidate checkout --quiet --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          test -z "$(git -C candidate status --porcelain=v1)"
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@12.15.0
+          test "$(pnpm --version)" = "12.15.0"
+          pnpm -C candidate install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C candidate diff --exit-code -- pnpm-lock.yaml
+      - name: Format changed source and regression tests
+        run: |
+          set -euo pipefail
+          pnpm -C candidate exec oxfmt --check \
+            extensions/memory-core/browser/memories.tsx \
+            extensions/memory-core/browser/memories.test.tsx \
+            ui/src/e2e/memory-search-plugin.e2e.test.ts
+      - name: Build and run memory search regression suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > openclaw-memory-search-v2-dogfood.log
+          pnpm -C candidate build 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
+          pnpm -C candidate test:extension memory-core 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
+          pnpm -C candidate test:ui:e2e -- ui/src/e2e/memory-search-plugin.e2e.test.ts 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
+      - name: Preserve dogfood evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openclaw-memory-search-v2-dogfood
+          path: openclaw-memory-search-v2-dogfood.log
+          if-no-files-found: warn
