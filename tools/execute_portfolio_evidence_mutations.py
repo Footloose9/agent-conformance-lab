@@ -3,7 +3,7 @@
 
 The harness is deliberately honest about capability. It executes mutations
 that the structural validators can falsify and records mutations that require
-live GitHub, runtime-effect, or external-runner evidence.
+live GitHub, runtime-effect, runner-registry, or external-runner evidence.
 """
 
 from __future__ import annotations
@@ -90,6 +90,10 @@ def main() -> int:
         "--live-head-manifest",
         default="portfolio-ledger/portfolio-live-branch-heads-20261227.json",
     )
+    parser.add_argument(
+        "--runner-registry",
+        default="portfolio-ledger/portfolio-runner-registry-20261227.json",
+    )
     args = parser.parse_args()
 
     matrix_path = Path(args.matrix)
@@ -99,6 +103,9 @@ def main() -> int:
     live_head_manifest = json.loads(
         Path(args.live_head_manifest).read_text(encoding="utf-8")
     )
+    runner_registry_manifest = json.loads(
+        Path(args.runner_registry).read_text(encoding="utf-8")
+    )
 
     reference = load_module(Path(args.reference), "reference_verifier")
     independent = load_module(Path(args.independent), "independent_verifier")
@@ -106,6 +113,10 @@ def main() -> int:
     runtime_effect = load_module(
         Path("tools/m005_runtime_effect_observer.py"),
         "m005_runtime_effect_observer",
+    )
+    runner_registry_module = load_module(
+        Path("tools/verify_portfolio_runner_registry.py"),
+        "runner_registry_verifier",
     )
 
     results: list[dict[str, Any]] = []
@@ -155,6 +166,32 @@ def main() -> int:
                 failures.append(mutation_id)
             continue
 
+        if support == "requires_runner_registry":
+            baseline_errors, baseline_observations = runner_registry_module.validate(
+                matrix, runner_registry_manifest
+            )
+            mutated = apply_operations(matrix, execution.get("operations", []))
+            mutation_errors, mutation_observations = runner_registry_module.validate(
+                mutated, runner_registry_manifest
+            )
+            passed = not baseline_errors and bool(mutation_errors)
+            results.append({
+                "mutation_id": mutation_id,
+                "status": (
+                    "REJECTED_BY_RUNNER_REGISTRY"
+                    if passed
+                    else "NOT_REJECTED_BY_RUNNER_REGISTRY"
+                ),
+                "baseline_error_count": len(baseline_errors),
+                "mutation_error_count": len(mutation_errors),
+                "baseline_observation_count": len(baseline_observations),
+                "mutation_observation_count": len(mutation_observations),
+                "mutation_errors": mutation_errors,
+            })
+            if not passed:
+                failures.append(mutation_id)
+            continue
+
         if support != "reference_and_independent":
             results.append({
                 "mutation_id": mutation_id,
@@ -189,6 +226,7 @@ def main() -> int:
                 "REJECTED_BY_BOTH",
                 "REJECTED_BY_LIVE_BRANCH_VERIFIER",
                 "REJECTED_BY_RUNTIME_EFFECT_OBSERVER",
+                "REJECTED_BY_RUNNER_REGISTRY",
             }
         ),
         "not_executed": sum(1 for item in results if item["status"] == "NOT_EXECUTED"),
@@ -198,7 +236,8 @@ def main() -> int:
             "NOT_EXECUTED is an explicit capability boundary, not a pass.",
             "M005 observes the real drain and Inbox replay path with a synthetic effect sink.",
             "M005 detection is evidence of a replay-safety failure, not proof of downstream idempotency.",
-            "M006 still requires a runner registry and is not executed.",
+            "M006 requires exact runner identity/mode membership in the dated registry.",
+            "M006 registry rejection does not establish cryptographic attestation.",
         ],
     }
     print(json.dumps(report, indent=2, sort_keys=True))
