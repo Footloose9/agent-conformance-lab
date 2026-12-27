@@ -13,16 +13,17 @@
       "target_cell": "Footloose9/acpx:head_identity",
       "mutation": "Replace the recorded head_sha with the parent commit while retaining the branch evidence reference.",
       "expected_verdict": "CONTRADICTED",
-      "expected_validator_result": "matrix accepted only if the claim is reclassified; verifier must reject AGREES",
+      "expected_validator_result": "live branch verifier must reject the recorded head when it differs from the live public branch reference",
       "rationale": "The exact-head claim is falsified by a mismatched branch reference.",
       "execution": {
-        "support": "requires_live_branch_lookup",
+        "support": "live_branch_lookup",
         "operations": [
           {
-            "kind": "set_cell_field",
-            "cell_id": "Footloose9/acpx:head_identity",
-            "field": "head_sha",
-            "value": "9ef05a968214442dd971dba53ecb8ab910c843b6"
+            "kind": "set_repository_field",
+            "repository": "Footloose9/acpx",
+            "branch": "main",
+            "field": "expected_head_sha",
+            "value": "04a7dbad9cbed1da894461ecc4e5878ba835499c"
           }
         ]
       }
