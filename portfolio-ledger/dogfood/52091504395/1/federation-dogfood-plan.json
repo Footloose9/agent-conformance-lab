@@ -1,0 +1,629 @@
+{
+  "execution_mode": "contract-only",
+  "include_self_tests": true,
+  "manifest_schema": "public-integrity.federation-manifest.v1",
+  "pair_count": 36,
+  "pairs": [
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "1d3f7c4bc2e82f56ce76c8feeef090315efdb0603d18934f7403f80e38a62c06",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "96b9fc797e9a910e596da536918e33d052080bbb35ff56bad61c7b9404e65e27",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "0ba7f396137491174f8e9136d6b848c688a0f6363d7d0def893ff25f22778f54",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8927d8b9f6d6d940f237bdb8ad55821c7ff6978ba50ea44d277588f1ddbfae2c",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "cd0ebbcbf37231a81ecd495d89c1ce22fb04c3477ce6935269ddac07e89c8427",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "45b6c99964af4a3ba0659fa17cf19f24400adf4cbfc9793dd47a0822049610ce",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7d326f0fcb5fe0eb2f0096f6dc391a4ad50ad965bf69339a279a49ac2d5e6e75",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "5a55b80fdb3097f7a80b246e758044ba3cd5d31e9fd055ffeba51afd89a129ec",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f9a982cbe37309782a57a61f14a836d69da9589a3af4c3cc2179a56bf514a298",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "47af9f1b6a15f32f87e1deb446870d0d73f210334a9f28786471c4f6bb631406",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8a4895163766c62a608d0a6437299d35524c62b6b7da6badb5f9348c00e1cdc3",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "0d93904458d5c32cd891a83bc04e3f397243938106f94b619bd5bfbfbae00c51",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "65d231fe887baeb0f3ecb1362afe731a1ee66a54964da8cbfc97845ed256bdbb",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "cfbfc9874f0296946d361d1fc0e51ecc9f020ed4f77cad90bf05a20e7da6f0d9",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "d1ebbbb94a5dcdd77dc0cad1dfe943fe999f390d1fb6d76c4c820a8fa2d4bba4",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c036f2474e9b89c651982532755b1fb2ea8bce650ad0daaac68b605e7b457213",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "fad40390734dfb42b41d6e80a0a4cf5f3162aabf03983eda0e1f65b8102cd761",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "5324f6752546ccb61c469b846cc243ee7bab02c71fce675b068afa61fe4c98a3",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c978b9fb3c7c1b244223ea9e397c75e8380aab748c3e636b8b6ddf96bc165dd3",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "3ff7f43f1cc1ca631d293b2a67145a62e2abdb308800ca7295366fa392851e4c",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "80c61a986a75cb4a48ee9fb3374e40cf846b9fef4d123d937ed473d3a7c87e84",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "dd9c7203db29754e9f7189c231a108aa76f430dc129a104da9b017411ba7ef0f",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f201a337528b465e8e82044129541fb91061c82e7518b8a92c05a76ee7c18172",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "0685e6d97581d7c255b7bb6819bfb4e27f12c1b4e8144830bbd2e81fbf66cecb",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "488782f195db97cacd8203e76b4ade36b37b02dfb023aaeacc54fe2420753993",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c18a24d56de8552974265603a63cccc3b0eedd280e728991d4ac5437060a44d3",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "b5d66642be52eeebbf03501cf91821a2b4dbe066232ace617e62c6af8843779f",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7cc3efdafc06541e38ab8064f4dca6adccfdf9cc38a024cdb38827367c4c58bf",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c2b5711059c0ae4c1020169fe153094f273e2ad6715bd67e6ff0e16c3247216d",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "cb6a52fc9a7c49a178e66092dfbef75a21af6872c742cb7cb68a2daf7f8ec5d4",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "168434882f051b3f2e67778dd763207677cbff1a8ecf572946f011fad4495fc6",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "36333299156957998d6065fdee218a204908fa8f",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7033e5586b0e7a2353070f844f55c99f2f35129c23074892f266bc069640eaba",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "03ebf941fcf8e1c360af0c6d8e35578939063dff9e79325d132e907776bab4ed",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "72a7d1b872e75d68ed7abeb56d8ca1a9b55982cda456f3751f25926c51d41334",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "67abd2a5921bddcc563b9310d10a6689dddd41cbc3aefb5666a380bc7026f77c",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "513ff1b35e660c5d62ae0657ff4588bc59ace722a5ecefe12cb134ee09678a27",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "status": "ready"
+    }
+  ],
+  "promotion": "never implicit",
+  "repository_count": 6,
+  "schema": "public-integrity.federation-dogfood-plan.v2"
+}
