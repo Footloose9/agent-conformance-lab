@@ -44,6 +44,12 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_federation_manifest.py' -v
       - name: Validate evidence projection
         run: python3 -m unittest discover -s tests -p 'test_destination_evidence_projection.py' -v
+
+      - name: Validate orchestration receipt
+        run: python3 -m unittest discover -s tests -p 'test_orchestration_receipt.py' -v
+
+      - name: Validate mock-only ACPX conformance contract
+        run: python3 -m unittest discover -s tests -p 'test_acpx_conformance_mock_contract.py' -v
       - name: Resolve exact federation heads and capability manifests
         env:
           GH_TOKEN: ${{ github.token }}
