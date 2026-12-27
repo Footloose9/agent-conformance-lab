@@ -10,6 +10,9 @@ on:
       - main
     paths:
       - registry/federation-manifest-v1.json
+      - registry/federation-dependencies-v1.json
+      - tools/validate_federation_dependencies.py
+      - tests/test_federation_dependencies.py
       - tools/validate_federation_manifest.py
       - tools/federated_dogfood_contract.py
       - tools/run_federation_adapters.py
@@ -93,6 +96,17 @@ jobs:
             git -C "$root" fetch --depth=1 origin "$head"
             git -C "$root" checkout --detach "$head"
           done < <(jq -r '.[] | [.repository,.head] | @tsv' resolved-heads.json)
+      - name: Validate exact federation dependency contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_federation_dependencies.py \
+            registry/federation-dependencies-v1.json \
+            --federation-manifest registry/federation-manifest-v1.json \
+            --checkouts checkouts \
+            --resolved-heads resolved-heads.json \
+            --output federation-dependency-audit.json
+          test "$(jq -r .status federation-dependency-audit.json)" = "verified"
+          test "$(jq -r .repository_count federation-dependency-audit.json)" = 6
       - name: Exercise all exact-head federation contracts
         run: |
           set -euo pipefail
