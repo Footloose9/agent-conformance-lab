@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "portfolio_live_branch_head_manifest",
+  "purpose": "Record the expected public default-branch heads used by the live branch-head verifier.",
+  "observation_mode": "pinned_snapshot",
+  "observed_on": "2026-12-27",
+  "limits": [
+    "The snapshot must be refreshed when a listed default branch legitimately advances.",
+    "The verifier checks public Git references; it does not prove commit authorization or content correctness."
+  ],
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "branch": "main",
+      "expected_head_sha": "e0fd56840cc983064c506a56125779e88753849b",
+      "source": "https://api.github.com/repos/Footloose9/agent-conformance-lab/branches/main"
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "branch": "main",
+      "expected_head_sha": "11634c3651ad7e9e88c6a830c07fc755fcdcf5b3",
+      "source": "https://api.github.com/repos/Footloose9/acpx/branches/main"
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "branch": "main",
+      "expected_head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "branch": "main",
+      "expected_head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "branch": "main",
+      "expected_head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "branch": "main",
+      "expected_head_sha": "be240f78ca4ca64d28ad7eb6bb71f07d25650fbe",
+      "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
+    }
+  ]
+}
