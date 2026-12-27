@@ -132,7 +132,7 @@ jobs:
           fi
           path="portfolio-ledger/dogfood/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$state/$path"
-          for file in resolved-heads.json federation-dogfood-plan.json federated-dogfood-receipts.json; do
+          for file in resolved-heads.json federation-dogfood-plan.json federated-dogfood-receipts.json federation-dependency-audit.json; do
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           git -C "$state" add -f -- "$path"
@@ -152,6 +152,7 @@ jobs:
             resolved-heads.json
             federation-dogfood-plan.json
             federated-dogfood-receipts.json
+            federation-dependency-audit.json
             federation-capabilities/
           if-no-files-found: error
           retention-days: 90
