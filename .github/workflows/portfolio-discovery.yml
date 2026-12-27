@@ -62,7 +62,7 @@ jobs:
             discovery.json
             dispatch-plan.json
             goal-selection.json
-      - name: Activate eligible native goal routes
+      - name: Activate eligible goal routes
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,42 +76,57 @@ jobs:
 
           selection = json.loads(Path("goal-selection.json").read_text(encoding="utf-8"))
           sent = set()
+          activated = []
           for row in selection["selected"]:
-              if row["activation_route"] != "portfolio-app-dispatch":
+              route = row["activation_route"]
+              if route not in ("portfolio-app-dispatch", "rara-advisory"):
                   continue
               repository = row["repository"].split("/", 1)[1]
-              pair = (repository, row["source_head"])
+              pair = (route, repository, row["source_head"])
               if pair in sent:
                   continue
               sent.add(pair)
-              event = {
-                  "event_type": "portfolio-native-request",
-                  "client_payload": {
-                      "schema": "portfolio-native-request.v1",
-                      "repository": repository,
-                      "revision": row["source_head"],
-                      "goal_id": row["goal_id"],
-                      "work_key": row["work_key"],
-                      "obligation": row["obligation"]["identity"],
-                  },
-              }
-              result = subprocess.run(
-                  [
-                      "gh",
-                      "api",
-                      "--method",
-                      "POST",
+              if route == "portfolio-app-dispatch":
+                  event = {
+                      "event_type": "portfolio-native-request",
+                      "client_payload": {
+                          "schema": "portfolio-native-request.v1",
+                          "repository": repository,
+                          "revision": row["source_head"],
+                          "goal_id": row["goal_id"],
+                          "work_key": row["work_key"],
+                          "obligation": row["obligation"]["identity"],
+                      },
+                  }
+                  command = [
+                      "gh", "api", "--method", "POST",
                       f"repos/{os.environ['GITHUB_REPOSITORY']}/dispatches",
-                      "--input",
-                      "-",
-                  ],
-                  input=json.dumps(event),
+                      "--input", "-",
+                  ]
+                  input_data = json.dumps(event)
+              else:
+                  command = [
+                      "gh", "workflow", "run", "portfolio-app-dispatch.yml",
+                      "--repo", os.environ["GITHUB_REPOSITORY"],
+                      "--ref", "main",
+                      "-f", f"repository={repository}",
+                      "-f", f"revision={row['source_head']}",
+                  ]
+                  input_data = None
+              result = subprocess.run(
+                  command,
+                  input=input_data,
                   text=True,
                   capture_output=True,
               )
               if result.returncode:
                   raise SystemExit(
-                      f"native activation failed for {repository}: {result.stderr.strip()}"
+                      f"{route} activation failed for {repository}: {result.stderr.strip()}"
                   )
-          print(json.dumps({"activated": sorted(sent)}, sort_keys=True))
+              activated.append({
+                  "route": route,
+                  "repository": repository,
+                  "revision": row["source_head"],
+              })
+          print(json.dumps({"activated": activated}, sort_keys=True))
           PY
