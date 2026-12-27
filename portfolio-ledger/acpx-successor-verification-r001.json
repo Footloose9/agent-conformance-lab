@@ -1,0 +1,109 @@
+{
+  "schema": "portfolio-ledger.acpx-successor-verification.v1",
+  "recorded_on": "2026-12-26 America/New_York",
+  "authority": "additive public evidence observation",
+  "source": {
+    "repository": "Footloose9/clawmas-repository-archaeologist",
+    "commit": "da2ac37e4d41011016a6cec675d63e02befe8788",
+    "research_path": "research/acpx-successor-verification-r001.json",
+    "research_blob": "e09f46c42ce506a198911a572f41bdc4e3daea6e",
+    "document_path": "docs/ACPX_SUCCESSOR_VERIFICATION_R001.md",
+    "document_blob": "02309841956ffcdd6d3e45d826b89a1fb9d09172",
+    "post_merge_workflow_runs": [
+      {
+        "id": 52051030310,
+        "name": "Structural restoration trial",
+        "conclusion": "success"
+      },
+      {
+        "id": 52051030358,
+        "name": "RaRa semantic review qualification",
+        "conclusion": "success"
+      },
+      {
+        "id": 52051030279,
+        "name": "Archaeology reproducibility",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "subject": {
+    "fork_repository": "Footloose9/acpx",
+    "fork_head": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+    "upstream_repository": "openclaw/acpx",
+    "upstream_head": "8abf89b66e757bc1f7a89cfbbaed7e31c57d0a1b",
+    "successor_prs": [
+      {
+        "number": 1045,
+        "merge_commit": "3b4282d2b8776f1f24474482c6fb65d34b61a768"
+      },
+      {
+        "number": 1124,
+        "merge_commit": "a8f638a10014787c058e63376a65829e53e6d12e"
+      }
+    ],
+    "comparison": {
+      "union_changed_file_count": 19,
+      "exact_behavioral_and_regression_blob_matches": 18,
+      "non_behavioral_mismatch": "CHANGELOG.md",
+      "current_fork_ci_run": 52042793495,
+      "current_fork_ci_conclusion": "success",
+      "verification_level": "source-blob-identity-plus-native-CI",
+      "live_agent_execution_performed": false
+    },
+    "dependency_surface": {
+      "manifest_files": [
+        {
+          "path": "package.json",
+          "blob": "435bb01fddf5d79b155321f6a8a47c7ab0044e8b"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "blob": "f1a9b7a3b66762629678adb69a36616b0a89be9b"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "blob": "6fd85f339962bbd5c610d12972669020c06127cc"
+        }
+      ],
+      "runtime": "Node >=22.13.0; pnpm 11.29.1",
+      "candidate_changed_dependency_manifests": false,
+      "lockfile_status": "present-and-used-by-hosted-CI"
+    }
+  },
+  "candidate_assessments": [
+    {
+      "candidate": "fix/acpx-1005-preserve-config-values",
+      "candidate_head": "613e95c641a623d51710b8ee7b3ad954b3ae66b4",
+      "disposition": "successor_behavior_present_in_current_fork",
+      "current_equivalence": "verified_at_source_level",
+      "action": "no_replay_required",
+      "limitation": "No live ACP-agent execution was performed."
+    },
+    {
+      "candidate": "SDK 2.7.0",
+      "disposition": "historical_identity_unresolved",
+      "current_equivalence": "unverified",
+      "action": "retain_in_quarantine"
+    },
+    {
+      "candidate": "development-f97df933f4",
+      "disposition": "historical_identity_unresolved",
+      "current_equivalence": "unverified",
+      "action": "retain_in_quarantine"
+    },
+    {
+      "candidate": "production-a22bb93b48",
+      "disposition": "historical_identity_unresolved",
+      "current_equivalence": "unverified",
+      "action": "retain_in_quarantine"
+    }
+  ],
+  "conclusion": {
+    "status": "partial_acpx_restoration_reconciliation",
+    "historical_replay": "not_required_for_resolved_candidate",
+    "dependency_import": "not_required; existing public dependency surface is present and unchanged",
+    "unresolved_labels_must_not_be_collapsed": true,
+    "next_action": "continue public identity reconciliation for the three unresolved ACPX labels"
+  }
+}
