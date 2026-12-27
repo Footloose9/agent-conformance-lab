@@ -1,14 +1,38 @@
 name: Portfolio discovery
 on:
   workflow_dispatch:
+  issues:
+    types: [opened, edited, labeled, unlabeled, reopened, closed]
   push:
     branches: ["feat/portfolio-discovery-r001", "main"]
-    paths: ["tools/portfolio_dispatch_plan.py", "tests/test_portfolio_dispatch_plan.py", "tools/portfolio_discovery.py", "tools/portfolio_work_reconciliation.py", "tests/test_portfolio_discovery.py", "tests/test_portfolio_work_reconciliation.py", ".github/workflows/portfolio-discovery.yml"]
+    paths:
+      - "tools/portfolio_dispatch_plan.py"
+      - "tests/test_portfolio_dispatch_plan.py"
+      - "tools/portfolio_discovery.py"
+      - "tools/portfolio_work_reconciliation.py"
+      - "tests/test_portfolio_discovery.py"
+      - "tests/test_portfolio_work_reconciliation.py"
+      - "tools/portfolio_goal_selector.py"
+      - "tests/test_portfolio_goal_selector.py"
+      - "registry/federation-goal-registry-v1.json"
+      - "portfolio-ledger/goal-state.json"
+      - ".github/workflows/portfolio-discovery.yml"
   pull_request:
     branches: [main]
-    paths: ["tools/portfolio_dispatch_plan.py", "tests/test_portfolio_dispatch_plan.py", "tools/portfolio_discovery.py", "tools/portfolio_work_reconciliation.py", "tests/test_portfolio_discovery.py", "tests/test_portfolio_work_reconciliation.py", ".github/workflows/portfolio-discovery.yml"]
+    paths:
+      - "tools/portfolio_dispatch_plan.py"
+      - "tests/test_portfolio_dispatch_plan.py"
+      - "tools/portfolio_discovery.py"
+      - "tools/portfolio_work_reconciliation.py"
+      - "tests/test_portfolio_discovery.py"
+      - "tests/test_portfolio_work_reconciliation.py"
+      - "tools/portfolio_goal_selector.py"
+      - "tests/test_portfolio_goal_selector.py"
+      - "registry/federation-goal-registry-v1.json"
+      - "portfolio-ledger/goal-state.json"
+      - ".github/workflows/portfolio-discovery.yml"
 permissions:
-  contents: read
+  contents: write
   issues: read
 jobs:
   discovery:
@@ -22,14 +46,72 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_portfolio_discovery.py
       - run: python3 -m unittest discover -s tests -p test_portfolio_work_reconciliation.py
       - run: python3 -m unittest discover -s tests -p test_portfolio_dispatch_plan.py
+      - run: python3 -m unittest discover -s tests -p test_portfolio_goal_selector.py
       - run: python3 tools/portfolio_discovery.py > discovery.json
         if: github.event_name != 'pull_request'
       - run: python3 tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-ledger/results > dispatch-plan.json
         if: github.event_name != 'pull_request'
-      - uses: actions/upload-artifact@v4
+      - run: python3 tools/portfolio_goal_selector.py dispatch-plan.json registry/federation-goal-registry-v1.json portfolio-ledger/goal-state.json > goal-selection.json
         if: github.event_name != 'pull_request'
+      - name: Retain deterministic goal selection
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
         with:
-          name: portfolio-discovery
+          name: portfolio-goal-selection
           path: |
             discovery.json
             dispatch-plan.json
+            goal-selection.json
+      - name: Activate eligible native goal routes
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          selection = json.loads(Path("goal-selection.json").read_text(encoding="utf-8"))
+          sent = set()
+          for row in selection["selected"]:
+              if row["activation_route"] != "portfolio-app-dispatch":
+                  continue
+              repository = row["repository"].split("/", 1)[1]
+              pair = (repository, row["source_head"])
+              if pair in sent:
+                  continue
+              sent.add(pair)
+              event = {
+                  "event_type": "portfolio-native-request",
+                  "client_payload": {
+                      "schema": "portfolio-native-request.v1",
+                      "repository": repository,
+                      "revision": row["source_head"],
+                      "goal_id": row["goal_id"],
+                      "work_key": row["work_key"],
+                      "obligation": row["obligation"]["identity"],
+                  },
+              }
+              result = subprocess.run(
+                  [
+                      "gh",
+                      "api",
+                      "--method",
+                      "POST",
+                      f"repos/{os.environ['GITHUB_REPOSITORY']}/dispatches",
+                      "--input",
+                      "-",
+                  ],
+                  input=json.dumps(event),
+                  text=True,
+                  capture_output=True,
+              )
+              if result.returncode:
+                  raise SystemExit(
+                      f"native activation failed for {repository}: {result.stderr.strip()}"
+                  )
+          print(json.dumps({"activated": sorted(sent)}, sort_keys=True))
+          PY
