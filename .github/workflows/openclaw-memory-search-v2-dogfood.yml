@@ -1,4 +1,4 @@
-name: OpenClaw memory search v2 dogfood
+name: OpenClaw memory search v2 staged dogfood
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       revision:
         description: Exact Footloose9/openclaw revision to dogfood
         required: true
-        default: c4e5f563f70dff30c18584cd6850b9ac7d9fd9cd
+        default: 0cb220a16104ab5357c7fa4ce3beb3a74e572b41
         type: string
 
 permissions:
@@ -17,12 +17,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  dogfood:
+  build:
+    name: Build exact candidate
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     env:
       CI: "true"
       GIT_TERMINAL_PROMPT: "0"
+      REVISION: ${{ inputs.revision }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -33,8 +35,6 @@ jobs:
           check-latest: false
       - name: Fetch exact fork candidate
         shell: bash
-        env:
-          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           test "${#REVISION}" -eq 40
@@ -59,18 +59,148 @@ jobs:
             extensions/memory-core/browser/memories.tsx \
             extensions/memory-core/browser/memories.test.tsx \
             ui/src/e2e/memory-search-plugin.e2e.test.ts
-      - name: Build and run memory search regression suites
+      - name: Build candidate
         shell: bash
         run: |
           set -euo pipefail
-          : > openclaw-memory-search-v2-dogfood.log
-          pnpm -C candidate build 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
-          pnpm -C candidate test:extension memory-core 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
-          pnpm -C candidate test:ui:e2e -- ui/src/e2e/memory-search-plugin.e2e.test.ts 2>&1 | tee -a openclaw-memory-search-v2-dogfood.log
-      - name: Preserve dogfood evidence
-        if: always()
+          : > openclaw-memory-search-v2-build.log
+          echo "revision=$REVISION" | tee -a openclaw-memory-search-v2-build.log
+          pnpm -C candidate build 2>&1 | tee -a openclaw-memory-search-v2-build.log
+      - name: Preserve build evidence
+        if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: openclaw-memory-search-v2-dogfood
-          path: openclaw-memory-search-v2-dogfood.log
+          name: openclaw-memory-search-v2-${{ github.run_id }}-build
+          path: openclaw-memory-search-v2-build.log
           if-no-files-found: warn
+
+  extension:
+    name: Extension regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+      REVISION: ${{ inputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+          check-latest: false
+      - name: Fetch exact fork candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${#REVISION}" -eq 40
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init -q candidate
+          git -C candidate fetch --quiet --no-tags --depth=1 \
+            https://github.com/Footloose9/openclaw.git "$REVISION"
+          git -C candidate checkout --quiet --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          test -z "$(git -C candidate status --porcelain=v1)"
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@12.15.0
+          test "$(pnpm --version)" = "12.15.0"
+          pnpm -C candidate install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C candidate diff --exit-code -- pnpm-lock.yaml
+      - name: Run memory extension regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > openclaw-memory-search-v2-extension.log
+          echo "revision=$REVISION" | tee -a openclaw-memory-search-v2-extension.log
+          pnpm -C candidate test:extension memory-core 2>&1 | tee -a openclaw-memory-search-v2-extension.log
+      - name: Preserve extension evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openclaw-memory-search-v2-${{ github.run_id }}-extension
+          path: openclaw-memory-search-v2-extension.log
+          if-no-files-found: warn
+
+  ui:
+    name: Control UI targeted E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+      REVISION: ${{ inputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+          check-latest: false
+      - name: Fetch exact fork candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${#REVISION}" -eq 40
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init -q candidate
+          git -C candidate fetch --quiet --no-tags --depth=1 \
+            https://github.com/Footloose9/openclaw.git "$REVISION"
+          git -C candidate checkout --quiet --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          test -z "$(git -C candidate status --porcelain=v1)"
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@12.15.0
+          test "$(pnpm --version)" = "12.15.0"
+          pnpm -C candidate install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C candidate diff --exit-code -- pnpm-lock.yaml
+      - name: Format changed source and regression tests
+        run: |
+          set -euo pipefail
+          pnpm -C candidate exec oxfmt --check \
+            extensions/memory-core/browser/memories.tsx \
+            extensions/memory-core/browser/memories.test.tsx \
+            ui/src/e2e/memory-search-plugin.e2e.test.ts
+      - name: Run only the memory search Control UI E2E file
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > openclaw-memory-search-v2-ui.log
+          echo "revision=$REVISION" | tee -a openclaw-memory-search-v2-ui.log
+          pnpm -C candidate exec node scripts/run-vitest.mjs run \
+            --config test/vitest/vitest.ui-e2e.config.ts \
+            --configLoader runner \
+            ./ui/src/e2e/memory-search-plugin.e2e.test.ts \
+            2>&1 | tee -a openclaw-memory-search-v2-ui.log
+      - name: Preserve UI evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openclaw-memory-search-v2-${{ github.run_id }}-ui
+          path: openclaw-memory-search-v2-ui.log
+          if-no-files-found: warn
+
+  qualify:
+    name: Aggregate staged gates
+    if: ${{ always() }}
+    needs: [build, extension, ui]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all staged gates to pass
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          EXTENSION_RESULT: ${{ needs.extension.result }}
+          UI_RESULT: ${{ needs.ui.result }}
+        run: |
+          set -euo pipefail
+          printf 'build=%s\nextension=%s\nui=%s\n' "$BUILD_RESULT" "$EXTENSION_RESULT" "$UI_RESULT"
+          test "$BUILD_RESULT" = success
+          test "$EXTENSION_RESULT" = success
+          test "$UI_RESULT" = success
+          echo "All staged OpenClaw memory search v2 dogfood gates passed."
