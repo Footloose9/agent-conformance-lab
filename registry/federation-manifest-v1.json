@@ -82,7 +82,23 @@
     "enabled_adapters": "explicitly enumerated in execution_adapters",
     "unadapted_capabilities": "not-adapted; never silently treated as executed",
     "network": "disabled unless an adapter explicitly declares otherwise",
-    "promotion": "never implicit"
+    "promotion": "never implicit",
+    "orchestrated_capabilities": [
+      {
+        "repository": "Footloose9/agent-conformance-lab",
+        "capability": "integration-census",
+        "workflow": ".github/workflows/integration-census.yml",
+        "receipt_schema": "public-integrity.orchestration-receipt.v1",
+        "status": "enabled"
+      },
+      {
+        "repository": "Footloose9/agent-conformance-lab",
+        "capability": "rara-reconciliation",
+        "workflow": ".github/workflows/integration-census.yml",
+        "receipt_schema": "public-integrity.orchestration-receipt.v1",
+        "status": "enabled"
+      }
+    ]
   },
   "execution_adapters": [
     {
