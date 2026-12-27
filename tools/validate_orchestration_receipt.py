@@ -61,7 +61,7 @@ def _validate_file_records(
         path = record.get("path")
         if not isinstance(path, str) or not path:
             _fail(f"{stage}: digest record {index} has no path")
-        if Path(path).is_absolute() or "\\.." in f"\\{path}":
+        if Path(path).is_absolute() or ".." in Path(path).parts:
             _fail(f"{stage}: digest path must be relative: {path!r}")
         _validate_sha256(record.get("sha256"), f"{stage}/{path}")
         size = record.get("size_bytes")
