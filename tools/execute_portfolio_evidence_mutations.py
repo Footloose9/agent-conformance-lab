@@ -47,6 +47,27 @@ def apply_operations(matrix: dict[str, Any], operations: list[dict[str, Any]]) -
     return mutated
 
 
+def apply_live_head_operations(
+    manifest: dict[str, Any], operations: list[dict[str, Any]]
+) -> dict[str, Any]:
+    mutated = copy.deepcopy(manifest)
+    for operation in operations:
+        if operation.get("kind") != "set_repository_field":
+            raise ValueError(f"unsupported live-head operation: {operation}")
+        repository = operation["repository"]
+        branch = operation.get("branch", "main")
+        for observation in mutated.get("repositories", []):
+            if (
+                observation.get("repository") == repository
+                and observation.get("branch") == branch
+            ):
+                observation[operation["field"]] = operation["value"]
+                break
+        else:
+            raise KeyError(f"branch observation not found: {repository}:{branch}")
+    return mutated
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -65,15 +86,23 @@ def main() -> int:
         "--independent",
         default="tools/independent_verify_portfolio_evidence_matrix.py",
     )
+    parser.add_argument(
+        "--live-head-manifest",
+        default="portfolio-ledger/portfolio-live-branch-heads-20261227.json",
+    )
     args = parser.parse_args()
 
     matrix_path = Path(args.matrix)
     fixtures_path = Path(args.fixtures)
     matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
     fixtures = json.loads(fixtures_path.read_text(encoding="utf-8"))
+    live_head_manifest = json.loads(
+        Path(args.live_head_manifest).read_text(encoding="utf-8")
+    )
 
     reference = load_module(Path(args.reference), "reference_verifier")
     independent = load_module(Path(args.independent), "independent_verifier")
+    live_head = load_module(Path("tools/verify_live_branch_heads.py"), "live_head_verifier")
 
     results: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -81,6 +110,30 @@ def main() -> int:
         execution = fixture.get("execution", {})
         support = execution.get("support", "unknown")
         mutation_id = fixture["mutation_id"]
+
+        if support == "live_branch_lookup":
+            baseline_errors, baseline_observations = live_head.validate(
+                live_head_manifest
+            )
+            mutated_live_manifest = apply_live_head_operations(
+                live_head_manifest,
+                execution.get("operations", []),
+            )
+            mutation_errors, mutation_observations = live_head.validate(
+                mutated_live_manifest
+            )
+            passed = not baseline_errors and bool(mutation_errors)
+            results.append({
+                "mutation_id": mutation_id,
+                "status": "REJECTED_BY_LIVE_BRANCH_VERIFIER",
+                "baseline_error_count": len(baseline_errors),
+                "mutation_error_count": len(mutation_errors),
+                "baseline_observation_count": len(baseline_observations),
+                "mutation_observation_count": len(mutation_observations),
+            })
+            if not passed:
+                failures.append(mutation_id)
+            continue
 
         if support != "reference_and_independent":
             results.append({
@@ -108,13 +161,18 @@ def main() -> int:
         "harness_id": "portfolio-evidence-mutation-harness",
         "harness_revision": "1.0",
         "valid": not failures,
-        "executed": sum(1 for item in results if item["status"] == "REJECTED_BY_BOTH"),
+        "executed": sum(
+            1
+            for item in results
+            if item["status"]
+            in {"REJECTED_BY_BOTH", "REJECTED_BY_LIVE_BRANCH_VERIFIER"}
+        ),
         "not_executed": sum(1 for item in results if item["status"] == "NOT_EXECUTED"),
         "failures": failures,
         "results": results,
         "limits": [
             "NOT_EXECUTED is an explicit capability boundary, not a pass.",
-            "Runtime effect, live branch, and external runner mutations require stronger verifiers.",
+            "Runtime effect and external runner mutations require stronger verifiers.",
         ],
     }
     print(json.dumps(report, indent=2, sort_keys=True))
