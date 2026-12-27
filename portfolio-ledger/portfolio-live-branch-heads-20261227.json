@@ -28,7 +28,7 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "expected_head_sha": "d668bfe43e949c9f644aafc6a39b0fcb525e7f06",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "expected_head_sha": "d2efa82b644f9831d6391fd98fceaf42e4599e49",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
