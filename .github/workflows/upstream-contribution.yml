@@ -1,0 +1,43 @@
+name: Upstream contribution qualification
+
+on:
+  pull_request:
+    paths:
+      - "tools/upstream_contribution.py"
+      - "tests/test_upstream_contribution.py"
+      - "registry/upstream-contribution-allowlist-v1.json"
+      - "portfolio-ledger/upstream-candidates/**"
+      - "docs/upstream-contribution-lane.md"
+      - ".github/workflows/upstream-contribution.yml"
+  workflow_dispatch:
+    inputs:
+      candidate_path:
+        description: Candidate JSON file or directory
+        required: false
+        default: portfolio-ledger/upstream-candidates
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test deterministic planner
+        run: python3 -m unittest discover -s tests -p test_upstream_contribution.py
+      - name: Build draft-only plans
+        env:
+          CANDIDATE_PATH: ${{ inputs.candidate_path || 'portfolio-ledger/upstream-candidates' }}
+        run: |
+          python3 -m tools.upstream_contribution \
+            --allowlist registry/upstream-contribution-allowlist-v1.json \
+            --candidate-path "$CANDIDATE_PATH" \
+            --output upstream-contribution-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-contribution-qualification
+          path: upstream-contribution-report.json

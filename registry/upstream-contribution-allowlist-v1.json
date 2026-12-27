@@ -1,0 +1,33 @@
+{
+  "schema_version": "public-integrity.upstream-contribution-allowlist.v1",
+  "reviewed_on": "2026-12-27",
+  "owner": "Footloose9",
+  "policy": {
+    "mode": "draft-only",
+    "auto_merge": false,
+    "external_write": "allowlisted-targets-only",
+    "dependencies": "must-be-declared-and-revision-bound"
+  },
+  "targets": [
+    {
+      "id": "acpx-parent-upstream",
+      "source_repository": "Footloose9/acpx",
+      "upstream_repository": "openclaw/acpx",
+      "relationship": "fork-parent",
+      "source_branch": "federation/upstream/acpx",
+      "upstream_base_branch": "main",
+      "allowed_output": "draft-pr",
+      "required_gates": [
+        "exact_source_revision",
+        "exact_upstream_base_revision",
+        "declared_dependencies",
+        "rights_verified",
+        "security_reviewed",
+        "independent_review",
+        "source_native_ci",
+        "upstream_compatible_tests",
+        "maintainer_review"
+      ]
+    }
+  ]
+}
