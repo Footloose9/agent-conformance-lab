@@ -252,8 +252,11 @@ def validate_receipt(
     if sorted(digest_records, key=sort_key) != sorted(expected_records, key=sort_key):
         _fail("receipt digests do not match the stage artifact records")
 
-    if digests.get("stages") != stages:
-        _fail("digest manifest stages do not match receipt stages")
+    expected_digest_stages = {
+        stage: stages[stage]["artifacts"] for stage in REQUIRED_STAGES
+    }
+    if digests.get("stages") != expected_digest_stages:
+        _fail("digest manifest stages do not match receipt artifacts")
 
     _validate_sha256(digests.get("receipt_sha256"), "digest manifest receipt_sha256")
     canonical = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8")
