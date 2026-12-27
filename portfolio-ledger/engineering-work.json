@@ -92,8 +92,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "c9045be58586f0e0cf365fb8a7b2c151b3f50b0251bdc43a7252cb405254ccd0",
-      "execution_binding": "19aa570a933ddf1c0953356ea4b1b5ce6b9200cc4c2f8b81be090eb86de49fa1",
+      "engineering_key": "610b1aa12d3d4c53b89a24a11c6c0c458bf97ea8144e9ac955e7d4d74c5e3fc3",
+      "execution_binding": "3a46c37cd7011c1fe51e899e07400ecd1196d447d5731e433d8b2068b88c3db0",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -131,9 +131,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "da3496356df66c89f189ef8076efef0fddf9a776",
+      "source_head": "2f44e65ffa38a585987b00f219411bed7243d3a0",
       "state": "source_discovery_required",
-      "work_key": "97bf2dbf410dc3a72eb0ab6a01ed7df51b8f8e6bba72cdcecf6fa7c6fc5b8869"
+      "work_key": "bfbb1f849a946296bff21e0e67ba0fe4ecfd56d1a6b7dd8e3a4c89dfe083e486"
     },
     {
       "advisory_receipts": [
@@ -242,8 +242,8 @@
         }
       ],
       "engineering_complete": false,
-      "engineering_key": "14aceda22a05ecc1ede81b747e236e77a24f8612d499c1145702c09b9057b236",
-      "execution_binding": "78639adee7caf932b1c645a9d44fe979a6ceca42bb5e0f6b1b6fba84f158594d",
+      "engineering_key": "ba3538fbe26a8f5d6d00e7765c551ee8585074d71e9033be4be6af7b6882ffd1",
+      "execution_binding": "79827121053d39feae71be0c3a11905f0611bcf9d6aa1b16585c2f002b6b8105",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
@@ -256,9 +256,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "ad765387ba5348bbe797580d1a67d1880fe9f2e7",
+      "source_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
       "state": "source_discovery_required",
-      "work_key": "2276461c3820c88339992d1af52c79448dbe7edd32e8a3c217acf658c9f5d5c8"
+      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
     }
   ]
 }
