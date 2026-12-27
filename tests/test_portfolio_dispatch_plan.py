@@ -27,6 +27,38 @@ class DispatchTests(unittest.TestCase):
             self.assertNotEqual(rows[0]["obligation_key"], d.obligation_key("footloose9/acpx", 1, "0"*64))
             self.assertFalse(rows[1]["engineering_complete"])
 
+
+    def test_declared_dependencies_are_propagated(self):
+        body = "Regression investigation\n\nfederation-depends-on: foundation, acpx/upstream-compatibility, foundation\n"
+        digest = hashlib.sha256(body.encode()).hexdigest()
+        work = {
+            "repository": "Footloose9/acpx",
+            "issue": 17,
+            "source_head": "a" * 40,
+            "issue_body_sha256": digest,
+        }
+        work["work_key"] = hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            q = Path(tmp) / "queue"
+            r = Path(tmp) / "results"
+            q.mkdir()
+            r.mkdir()
+            responses = [
+                {"default_branch": "main"},
+                {"sha": work["source_head"]},
+                {"state": "open", "body": body},
+            ]
+            with patch.object(d, "get", side_effect=responses):
+                result = d.plan({"work": [work]}, q, r)
+        self.assertEqual(
+            result["work"][0]["dependencies"],
+            ["acpx/upstream-compatibility", "foundation"],
+        )
+        self.assertEqual(
+            result["engineering_work"][0]["dependencies"],
+            ["acpx/upstream-compatibility", "foundation"],
+        )
+
     def test_reuse_and_changed_evidence(self):
         repo = "footloose9/acpx"
         body = "Regression investigation"
