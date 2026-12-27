@@ -74,7 +74,7 @@ jobs:
             root="checkouts/$slug"
             git init "$root"
             git -C "$root" config advice.detachedHead false
-            git -C "$root" remote add origin "https://github.com/$FEDERATION_OWNER/$repository.git"
+            git -C "$root" remote add origin "https://github.com/$repository.git"
             git -C "$root" fetch --no-tags --depth=1 origin "$head"
             git -C "$root" checkout --detach "$head"
             jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head"               '{repository:$repository,head:$head}' >> resolved-heads.jsonl
