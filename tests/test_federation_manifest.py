@@ -26,6 +26,18 @@ class FederationManifestTests(unittest.TestCase):
         validate_manifest(self.manifest)
         adapters = self.manifest["execution_adapters"]
         self.assertEqual(len(adapters), 16)
+        orchestrated = self.manifest["execution_policy"]["orchestrated_capabilities"]
+        self.assertEqual(
+            {(row["repository"], row["capability"]) for row in orchestrated},
+            {
+                ("Footloose9/agent-conformance-lab", "integration-census"),
+                ("Footloose9/agent-conformance-lab", "rara-reconciliation"),
+            },
+        )
+        self.assertEqual(
+            {row["receipt_schema"] for row in orchestrated},
+            {"public-integrity.orchestration-receipt.v1"},
+        )
         self.assertEqual({adapter["status"] for adapter in adapters}, {"enabled"})
 
         cross_repository = [
