@@ -36,7 +36,7 @@
       "role": "scientific evidence and knowledge-atlas track",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "ad765387ba5348bbe797580d1a67d1880fe9f2e7"
+      "reviewed_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
