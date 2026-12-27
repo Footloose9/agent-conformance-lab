@@ -1,0 +1,1285 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "portfolio_evidence_matrix",
+  "observed_at": "2026-12-27T06:15:00-05:00",
+  "observer": {
+    "method": "GitHub connector reads of exact default-branch heads, native workflow runs, and the portfolio integrity snapshot",
+    "account": "Footloose9",
+    "limitations": [
+      "All current observations are author-account observations unless a cell explicitly identifies another verifier.",
+      "This matrix is not a trust score, certification, or substitute for rights or deployment review."
+    ]
+  },
+  "verdict_vocabulary": [
+    "AGREES",
+    "CONTRADICTED",
+    "CANNOT_TELL",
+    "UNSUPPORTED",
+    "NOT_RUN"
+  ],
+  "matrix_limits": [
+    "AGREES means the cited evidence supports only the stated bounded claim.",
+    "CANNOT_TELL means the evidence is insufficient, not that the claim is false.",
+    "NOT_RUN means no verifier was run for the claim.",
+    "No aggregate verdict is computed across repositories or dimensions."
+  ],
+  "cells": [
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:head_identity",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/agent-conformance-lab/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:function_check",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 52098789713",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52098789713",
+          "description": "Typed temporal dogfood"
+        }
+      ],
+      "replay_command": "gh run view 52098789713 --repo Footloose9/agent-conformance-lab --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:integration_check",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/agent-conformance-lab --commit 182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "basis": [
+        "No qualifying portfolio integration or publication run was included for this exact head in the observation."
+      ],
+      "limits": [
+        "Earlier or different-head integration evidence is not inherited."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:rights",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:deployment",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:provenance",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/agent-conformance-lab:independent_review",
+      "repository": "Footloose9/agent-conformance-lab",
+      "head_sha": "182ffbfd4ae8ad70519c0c77cd5d814b4369a7db",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/agent-conformance-lab --state merged --search \"182ffbfd4ae8ad70519c0c77cd5d814b4369a7db\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:head_identity",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/acpx/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/acpx/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:function_check",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 52098131593",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/acpx/actions/runs/52098131593",
+          "description": "CI"
+        }
+      ],
+      "replay_command": "gh run view 52098131593 --repo Footloose9/acpx --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:integration_check",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run(s) 52098131612",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/acpx/actions/runs/52098131612",
+          "description": "Portfolio state event"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/acpx --workflow \"Portfolio state event\" --commit 04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "basis": [
+        "The cited portfolio event or publication run reports completed success for the exact head."
+      ],
+      "limits": [
+        "The run establishes execution of the named workflow, not semantic correctness of every cross-repository relationship."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:rights",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/acpx/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:deployment",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/acpx/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:provenance",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/acpx/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/acpx:independent_review",
+      "repository": "Footloose9/acpx",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/acpx/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/acpx --state merged --search \"04a7dbad9cbed1da894461ecc4e5878ba835499c\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:head_identity",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/hyperfabric-evolution/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:function_check",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 51947276207",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276207",
+          "description": "Offline Python and JavaScript tests"
+        }
+      ],
+      "replay_command": "gh run view 51947276207 --repo Footloose9/hyperfabric-evolution --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:integration_check",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run(s) 51947276158",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276158",
+          "description": "Portfolio publication"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/hyperfabric-evolution --workflow \"Portfolio state event\" --commit 33e9805c29918cd19b69782100bb329d91a81059",
+      "basis": [
+        "The cited portfolio event or publication run reports completed success for the exact head."
+      ],
+      "limits": [
+        "The run establishes execution of the named workflow, not semantic correctness of every cross-repository relationship."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:rights",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:deployment",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:provenance",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/hyperfabric-evolution:independent_review",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/hyperfabric-evolution/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/hyperfabric-evolution --state merged --search \"33e9805c29918cd19b69782100bb329d91a81059\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:head_identity",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/pro-se-legal-assistant/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:function_check",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 52052535149",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535149",
+          "description": "Validate fictional site fixtures"
+        }
+      ],
+      "replay_command": "gh run view 52052535149 --repo Footloose9/pro-se-legal-assistant --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:integration_check",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run(s) 52052535099, 52052535127",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535099",
+          "description": "Portfolio state event"
+        },
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535127",
+          "description": "Portfolio candidate verification"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/pro-se-legal-assistant --workflow \"Portfolio state event\" --commit 8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "basis": [
+        "The cited portfolio event or publication run reports completed success for the exact head."
+      ],
+      "limits": [
+        "The run establishes execution of the named workflow, not semantic correctness of every cross-repository relationship."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:rights",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:deployment",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:provenance",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/pro-se-legal-assistant:independent_review",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/pro-se-legal-assistant/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/pro-se-legal-assistant --state merged --search \"8970a57db1d52cd3d5704a12c5cdaf98192d5503\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:head_identity",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/scientia-universalis/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/scientia-universalis/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:function_check",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 52053557366",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557366",
+          "description": "Validate atlas"
+        }
+      ],
+      "replay_command": "gh run view 52053557366 --repo Footloose9/scientia-universalis --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:integration_check",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run(s) 52053557372",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557372",
+          "description": "Portfolio state event"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/scientia-universalis --workflow \"Portfolio state event\" --commit 42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "basis": [
+        "The cited portfolio event or publication run reports completed success for the exact head."
+      ],
+      "limits": [
+        "The run establishes execution of the named workflow, not semantic correctness of every cross-repository relationship."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:rights",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/scientia-universalis/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:deployment",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/scientia-universalis/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:provenance",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/scientia-universalis/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/scientia-universalis:independent_review",
+      "repository": "Footloose9/scientia-universalis",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/scientia-universalis/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/scientia-universalis --state merged --search \"42cc63183fc795356deecfb749c9b2e02d7c55c2\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:head_identity",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "The recorded default-branch head equals the GitHub branch head observed for this repository.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh api repos/Footloose9/clawmas-repository-archaeologist/branches/main --jq .commit.sha",
+      "basis": [
+        "The exact head SHA was read from the repository default branch and recorded in the portfolio snapshot."
+      ],
+      "limits": [
+        "This verifies the branch reference at observation time; it does not prove the contents are correct or authorized."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:function_check",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "A repository-native functional validation completed successfully at the exact recorded head.",
+      "verdict": "AGREES",
+      "runner": {
+        "identity": "GitHub Actions run 52051030279",
+        "mode": "repository_runner"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "workflow_run",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030279",
+          "description": "Archaeology reproducibility"
+        }
+      ],
+      "replay_command": "gh run view 52051030279 --repo Footloose9/clawmas-repository-archaeologist --json conclusion",
+      "basis": [
+        "The cited native workflow run reports completed success for the exact head."
+      ],
+      "limits": [
+        "A successful repository-native check does not establish legal correctness, rights, deployment, provenance, or independent review."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:integration_check",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "A portfolio integration or publication validation completed successfully at the exact recorded head.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh run list --repo Footloose9/clawmas-repository-archaeologist --commit da2ac37e4d41011016a6cec675d63e02befe8788",
+      "basis": [
+        "No qualifying portfolio integration or publication run was included for this exact head in the observation."
+      ],
+      "limits": [
+        "Earlier or different-head integration evidence is not inherited."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:rights",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "The repository's substantive code, data, and publication inputs have been rights-qualified for this exact head.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:deployment",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "The deployed or published runtime corresponds to this exact head and has been independently verified.",
+      "verdict": "NOT_RUN",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "No deployment verifier was run for this snapshot."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:provenance",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "The complete provenance chain from source change through execution and publication is independently verified.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "No portfolio verifier currently exists for this claim.",
+      "basis": [
+        "The current evidence does not establish this claim."
+      ],
+      "limits": [
+        "Passing CI and a branch-head read are insufficient to establish this dimension."
+      ]
+    },
+    {
+      "cell_id": "Footloose9/clawmas-repository-archaeologist:independent_review",
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "claim": "The exact-head change has received independent human review.",
+      "verdict": "CANNOT_TELL",
+      "runner": {
+        "identity": "GitHub connector / Footloose9",
+        "mode": "manual_observation"
+      },
+      "producer_relationship": "author_produced",
+      "evidence_refs": [
+        {
+          "kind": "branch",
+          "uri": "https://github.com/Footloose9/clawmas-repository-archaeologist/tree/main",
+          "description": "Exact default-branch observation"
+        },
+        {
+          "kind": "document",
+          "uri": "https://github.com/Footloose9/agent-conformance-lab/blob/main/portfolio-ledger/portfolio-integrity-manifest-20261227-post-hardening.json",
+          "description": "Portfolio snapshot schema and recorded state"
+        }
+      ],
+      "replay_command": "gh pr list --repo Footloose9/clawmas-repository-archaeologist --state merged --search \"da2ac37e4d41011016a6cec675d63e02befe8788\"",
+      "basis": [
+        "No independent-review evidence is established by the current machine observations."
+      ],
+      "limits": [
+        "Same-account automation, same-account merging, and zero open PRs do not prove independent human review."
+      ]
+    }
+  ]
+}
