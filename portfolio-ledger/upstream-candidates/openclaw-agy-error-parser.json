@@ -1,0 +1,68 @@
+{
+  "schema": "public-integrity.upstream-contribution-candidate.v1",
+  "source_repository": "Footloose9/openclaw",
+  "upstream_repository": "openclaw/openclaw",
+  "source_branch": "federation/upstream/openclaw-agy-error-parser",
+  "upstream_base_branch": "main",
+  "source_revision": "76e71dc82253d817ce8fc12bca090e820a356c25",
+  "upstream_base_revision": "92151f974b1c6ac584d67d16aa8e9e8a4edd0e20",
+  "upstream_issue": 233689,
+  "title": "fix(acpx): classify wrapped Antigravity executor errors",
+  "summary": "Capture multiline Antigravity agent-executor notices, unwrap nested coded backend errors, and classify uncoded generation retry exhaustion as a structured provider failure without leaking provider warnings or retrying in place.",
+  "patch": {
+    "sha256": "9026ee8bb983ce927531aee2a62796a6be4edcfd788f890e91e94f2fa2f95a78",
+    "files": [
+      "extensions/acpx/src/harness-attempt.ts",
+      "extensions/acpx/src/harness-attempt.agent-end.test.ts"
+    ]
+  },
+  "dependencies": [
+    {
+      "kind": "repository",
+      "name": "Public Integrity OpenClaw Antigravity error dogfood workflow",
+      "source": "Footloose9/agent-conformance-lab",
+      "revision": "a7471d98a9e3a0fde01b535562a1d08cd5aaebcd",
+      "required": true
+    },
+    {
+      "kind": "package",
+      "name": "OpenClaw locked dependency graph",
+      "source": "Footloose9/openclaw:pnpm-lock.yaml",
+      "revision": "76e71dc82253d817ce8fc12bca090e820a356c25",
+      "required": true
+    }
+  ],
+  "rights": {
+    "status": "verified",
+    "basis": "openclaw/openclaw LICENSE at the exact upstream base is MIT; issue #233689 is a public queueable contribution path.",
+    "receipt": "openclaw/openclaw@92151f974b1c6ac584d67d16aa8e9e8a4edd0e20:LICENSE"
+  },
+  "security": {
+    "status": "reviewed",
+    "findings": [],
+    "basis": "The change only parses and classifies existing Antigravity output and adds regression tests; it adds no credentials, network access, process permissions, dependencies, or auto-publish behavior."
+  },
+  "review": {
+    "status": "passed",
+    "independent": true,
+    "method": "deterministic second-pass source/diff review against issue #233689, including multiline generation exhaustion, nested coded backend errors, warning suppression, retry behavior, formatter, full hosted build, and regression verification",
+    "receipt": "Footloose9/agent-conformance-lab:openclaw-agy-error-dogfood-run-52071689620"
+  },
+  "dogfood_receipts": [
+    {
+      "repository": "Footloose9/openclaw",
+      "revision": "76e71dc82253d817ce8fc12bca090e820a356c25",
+      "status": "success",
+      "checks": [
+        "source_native_ci",
+        "upstream_compatible_tests"
+      ],
+      "workflow": "Footloose9/agent-conformance-lab/.github/workflows/openclaw-agy-error-dogfood.yml",
+      "run_id": 52071689620,
+      "artifact_id": 17960912979,
+      "artifact_sha256": "94b85f1c94823d1b80d0be6a0b62c7a049c47f033493c60a327c2be5c86d6cec"
+    }
+  ],
+  "draft": true,
+  "auto_merge": false
+}

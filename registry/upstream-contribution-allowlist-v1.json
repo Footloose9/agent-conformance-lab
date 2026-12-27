@@ -28,6 +28,26 @@
         "upstream_compatible_tests",
         "maintainer_review"
       ]
+    },
+    {
+      "id": "openclaw-parent-upstream",
+      "source_repository": "Footloose9/openclaw",
+      "upstream_repository": "openclaw/openclaw",
+      "relationship": "fork-parent",
+      "source_branch": "federation/upstream/openclaw-agy-error-parser",
+      "upstream_base_branch": "main",
+      "allowed_output": "draft-pr",
+      "required_gates": [
+        "exact_source_revision",
+        "exact_upstream_base_revision",
+        "declared_dependencies",
+        "rights_verified",
+        "security_reviewed",
+        "independent_review",
+        "source_native_ci",
+        "upstream_compatible_tests",
+        "maintainer_review"
+      ]
     }
   ]
 }
