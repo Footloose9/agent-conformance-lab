@@ -8,7 +8,7 @@
       "role": "central conformance, evidence, and federation control plane",
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "b5d4c1a2a838c4465cef23f6144a4adca4f1c332"
+      "reviewed_head": "1c1a14a38b904c049fe6e1884ab3cff6c65fbac1"
     },
     {
       "repository": "Footloose9/acpx",
