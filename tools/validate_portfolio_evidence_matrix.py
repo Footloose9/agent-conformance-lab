@@ -44,7 +44,7 @@ def validate(matrix: Any) -> tuple[list[str], Counter[str]]:
         add_error(errors, "manifest_type must equal portfolio_evidence_matrix")
 
     vocabulary = matrix.get("verdict_vocabulary")
-    if vocabulary != sorted(VERDICTS):
+    if not isinstance(vocabulary, list) or set(vocabulary) != VERDICTS or len(vocabulary) != len(VERDICTS):
         add_error(errors, "verdict_vocabulary must contain exactly the five supported verdicts")
 
     cells = matrix.get("cells")
