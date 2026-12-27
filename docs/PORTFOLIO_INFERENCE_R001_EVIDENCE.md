@@ -14,6 +14,8 @@ receipt records the workflow run, attempt, source head, and exact evidence ref.
 
 This is an observation/preservation channel. It does not automatically promote
 generated material into the product branch. Promotion must occur through a
-reviewable PR and the normal protected-branch governance checks. A rerun gets a
+reviewable PR and the normal protected-branch governance checks. The
+`.github/workflows/portfolio-inference-r001-promotion.yml` workflow validates
+the ref and creates that PR; it does not merge it. A rerun gets a
 new attempt-specific ref, so concurrent or repeated runs cannot overwrite one
 another.
