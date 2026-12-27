@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "evidence/portfolio-inference-r001/**"
+      - "main"
   workflow_dispatch:
     inputs:
       evidence_ref:
@@ -17,6 +18,7 @@ permissions:
 
 jobs:
   create-promotion-pr:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/evidence/portfolio-inference-r001/')
     name: create-promotion-pr
     runs-on: ubuntu-24.04
     steps:
