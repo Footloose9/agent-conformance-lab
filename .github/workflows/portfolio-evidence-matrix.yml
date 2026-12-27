@@ -42,3 +42,9 @@ jobs:
 
       - name: Run reference validator
         run: python3 tools/validate_portfolio_evidence_matrix.py
+
+      - name: Run separate verifier
+        run: python3 tools/independent_verify_portfolio_evidence_matrix.py
+
+      - name: Execute supported mutation fixtures
+        run: python3 tools/execute_portfolio_evidence_mutations.py
