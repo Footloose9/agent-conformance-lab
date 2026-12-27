@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Execute the currently supported evidence-matrix mutations.
+
+The harness is deliberately honest about capability. It executes mutations
+that the structural validators can falsify and records mutations that require
+live GitHub, runtime-effect, or external-runner evidence.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import importlib.util
+import json
+from pathlib import Path
+from typing import Any
+
+
+def load_module(path: Path, name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load verifier: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def set_cell_field(matrix: dict[str, Any], cell_id: str, field: str, value: Any) -> None:
+    for cell in matrix.get("cells", []):
+        if cell.get("cell_id") == cell_id:
+            cell[field] = value
+            return
+    raise KeyError(f"cell not found: {cell_id}")
+
+
+def apply_operations(matrix: dict[str, Any], operations: list[dict[str, Any]]) -> dict[str, Any]:
+    mutated = copy.deepcopy(matrix)
+    for operation in operations:
+        if operation.get("kind") != "set_cell_field":
+            raise ValueError(f"unsupported operation: {operation}")
+        set_cell_field(
+            mutated,
+            operation["cell_id"],
+            operation["field"],
+            operation["value"],
+        )
+    return mutated
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--matrix",
+        default="portfolio-ledger/portfolio-evidence-matrix-20261227.json",
+    )
+    parser.add_argument(
+        "--fixtures",
+        default="portfolio-ledger/portfolio-evidence-matrix-mutation-fixtures-20261227.json",
+    )
+    parser.add_argument(
+        "--reference",
+        default="tools/validate_portfolio_evidence_matrix.py",
+    )
+    parser.add_argument(
+        "--independent",
+        default="tools/independent_verify_portfolio_evidence_matrix.py",
+    )
+    args = parser.parse_args()
+
+    matrix_path = Path(args.matrix)
+    fixtures_path = Path(args.fixtures)
+    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    fixtures = json.loads(fixtures_path.read_text(encoding="utf-8"))
+
+    reference = load_module(Path(args.reference), "reference_verifier")
+    independent = load_module(Path(args.independent), "independent_verifier")
+
+    results: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for fixture in fixtures.get("mutations", []):
+        execution = fixture.get("execution", {})
+        support = execution.get("support", "unknown")
+        mutation_id = fixture["mutation_id"]
+
+        if support != "reference_and_independent":
+            results.append({
+                "mutation_id": mutation_id,
+                "status": "NOT_EXECUTED",
+                "required_capability": support,
+                "reason": "Current structural verifiers do not claim this capability.",
+            })
+            continue
+
+        mutated = apply_operations(matrix, execution.get("operations", []))
+        reference_errors, _ = reference.validate(mutated)
+        independent_errors, _ = independent.validate(mutated)
+        passed = bool(reference_errors) and bool(independent_errors)
+        results.append({
+            "mutation_id": mutation_id,
+            "status": "REJECTED_BY_BOTH",
+            "reference_error_count": len(reference_errors),
+            "independent_error_count": len(independent_errors),
+        })
+        if not passed:
+            failures.append(mutation_id)
+
+    report = {
+        "harness_id": "portfolio-evidence-mutation-harness",
+        "harness_revision": "1.0",
+        "valid": not failures,
+        "executed": sum(1 for item in results if item["status"] == "REJECTED_BY_BOTH"),
+        "not_executed": sum(1 for item in results if item["status"] == "NOT_EXECUTED"),
+        "failures": failures,
+        "results": results,
+        "limits": [
+            "NOT_EXECUTED is an explicit capability boundary, not a pass.",
+            "Runtime effect, live branch, and external runner mutations require stronger verifiers.",
+        ],
+    }
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
