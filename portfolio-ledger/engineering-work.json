@@ -94,8 +94,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "11ad9de90ed872acc2076ebcc98d21a218e397a04aaa0d748529795d39087bdd",
-      "execution_binding": "feaa2f88b62b642e874d6c9d1880f129aa407f54af0ea9b3a1fb265b541df1ee",
+      "engineering_key": "70969ea62706cc72cf96d86322a49f6260359f4fdf530b91d67c8ddf56ebb57c",
+      "execution_binding": "18f3668afcdc8a29012959bd3eec34e24c1afb8e7242415ba7287b4838b3541e",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -133,9 +133,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "1a997f9dbb26f4a110749208a99907eeb575bfbf",
+      "source_head": "6442c881ddfd5d6d441974e2be1f847ab6094f35",
       "state": "source_discovery_required",
-      "work_key": "7ea78eed1ba6773b3131babef939db0665b364cd0907f88ac14bbd7019aee7dd"
+      "work_key": "365aa4b4611be97a59c056ae6140e454ee8ac422de7a4cecf80f9493881b4974"
     },
     {
       "advisory_receipts": [
@@ -248,8 +248,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "81989377b1f73179116456d125bbccb14883c267b0b354db8246d9ee8a8601eb",
-      "execution_binding": "97413251dae9484e9cd6bae194f559a84b921d2a76820f569ed2405fa80a8d6c",
+      "engineering_key": "21a71f59af123ab60934120b2ac909b02d81ed113a330cfffed2effb5e8e3203",
+      "execution_binding": "1b8cd8cea8501137b4ec403a51813d66c35e11f8388949e6a52243b77f806852",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
@@ -262,9 +262,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "source_head": "d2efa82b644f9831d6391fd98fceaf42e4599e49",
       "state": "source_discovery_required",
-      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
+      "work_key": "57e73de45f87103f1399e46996e12107961e3adcb1278a103c7920160842d510"
     }
   ]
 }
