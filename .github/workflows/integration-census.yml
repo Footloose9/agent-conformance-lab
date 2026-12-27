@@ -170,6 +170,12 @@ jobs:
           else
             echo '{"census_complete":false,"work":[]}' > integration-work.json
           fi
+          if test -d base/rara-restoration-artifacts; then
+            cp -a base/rara-restoration-artifacts .
+          fi
+          if test -f base/restoration-candidates.json; then
+            cp base/restoration-candidates.json restoration-candidates.json
+          fi
           if test -f base/restoration-candidates.json; then
             cp base/restoration-candidates.json restoration-candidates.json
           fi
@@ -407,6 +413,8 @@ jobs:
             restoration-candidates.json
             rara-restoration-artifacts/
             reconciliation-evidence/
+            orchestration-receipt.json
+            orchestration-digests.json
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
