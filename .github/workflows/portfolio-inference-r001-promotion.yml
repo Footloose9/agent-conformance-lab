@@ -1,0 +1,82 @@
+name: Promote Portfolio inference R001 evidence
+
+on:
+  push:
+    branches:
+      - "evidence/portfolio-inference-r001/**"
+  workflow_dispatch:
+    inputs:
+      evidence_ref:
+        description: Evidence ref to promote through a reviewable PR
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-promotion-pr:
+    name: create-promotion-pr
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resolve evidence ref
+        id: ref
+        env:
+          INPUT_EVIDENCE_REF: ${{ inputs.evidence_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            evidence_ref="$GITHUB_REF_NAME"
+          else
+            evidence_ref="$INPUT_EVIDENCE_REF"
+          fi
+          [[ "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
+          echo "evidence_ref=$evidence_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch and validate evidence ref
+        env:
+          EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init evidence-check
+          git -C evidence-check remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
+          receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
+          jq -e --arg ref "$EVIDENCE_REF" '
+            .schema == "portfolio-inference-evidence-ref.v1" and
+            .evidence_ref == $ref and
+            (.run_id | numbers) and (.run_attempt | numbers) and
+            (.workflow_head | test("^[0-9a-f]{40}$")) and
+            .authority == "workflow-observation"
+          ' <<< "$receipt" >/dev/null
+          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main...origin/$EVIDENCE_REF")
+          test "${#changed[@]}" -gt 0
+          for path in "${changed[@]}"; do
+            case "$path" in
+              portfolio-ledger/*.json|portfolio-ledger/results/*.json|portfolio-review-queue/*.json) ;;
+              *) echo "::error::Evidence ref contains an unauthorized path: $path"; exit 1 ;;
+            esac
+          done
+          printf '%s
+' "${changed[@]}" > changed-files.txt
+
+      - name: Create or reuse promotion PR
+        env:
+          EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing=$(gh pr list             --repo "$GITHUB_REPOSITORY"             --head "$EVIDENCE_REF"             --base main             --state open             --json number             --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            echo "::notice::Promotion PR #$existing already exists for $EVIDENCE_REF"
+            exit 0
+          fi
+          receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
+          run_id=$(jq -r .run_id <<< "$receipt")
+          attempt=$(jq -r .run_attempt <<< "$receipt")
+          gh pr create             --repo "$GITHUB_REPOSITORY"             --base main             --head "$EVIDENCE_REF"             --title "Promote Portfolio inference R001 evidence $run_id/$attempt"             --body "This PR promotes the immutable evidence ref `$EVIDENCE_REF` into protected `main`.
+
+The evidence ref has passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
