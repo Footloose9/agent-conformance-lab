@@ -94,7 +94,7 @@
     {
       "mutation_id": "M005_lost_reply_duplicate_effect",
       "target_cell": "Footloose9/acpx:function_check",
-      "mutation": "Alter the underlying execution record so an effect commits, the reply is lost, and retry performs the effect twice.",
+      "mutation": "Exercise the lost-reply path after an effect commits; a retry must not perform the effect twice.",
       "expected_verdict": "AGREES",
       "expected_validator_result": "verifier must confirm the ambiguous delivery is held without duplicate execution",
       "rationale": "The fail-closed Inbox guard must prevent a lost delivery acknowledgement from replaying the external effect; the obligation may remain held for explicit reconciliation.",
