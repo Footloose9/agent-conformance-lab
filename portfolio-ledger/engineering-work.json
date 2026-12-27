@@ -12,8 +12,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "42d603b9de816ef88a7f9fe67e0bb6af0572269ffd07dd4d54ee46457645db2e",
-      "execution_binding": "508f67b743b6c87beaecea0fce59bab24a511b5ff43a6918d60a566484d3122e",
+      "engineering_key": "42a73d31fa34bba7ee6ea8c37e937aa601bdd8bd56de2703a6d5cc0922c3631e",
+      "execution_binding": "6f9fdc0a4ef0e033704606f7c2302805f9174e46d6aae5ca3f7d3797a726a1bd",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -79,9 +79,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "36333299156957998d6065fdee218a204908fa8f",
+      "source_head": "9ef05a968214442dd971dba53ecb8ab910c843b6",
       "state": "source_discovery_required",
-      "work_key": "c664d43d47576dd85912424197c21f8d6c65b5e1e9659f377b8a6f9490e4e60e"
+      "work_key": "0aeb01147f87831084068c83befea5d2040c925e721d5fc87b0b20e1ff4f1f09"
     },
     {
       "advisory_receipts": [
@@ -94,8 +94,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "59bf26fb39b82a3268b29d1c856f6ac412e10982cf4324b767a9c6527615796d",
-      "execution_binding": "6ce0a05f0e67cb53b912fdfc8a2cdb12ce8dcdf9ebf3c63ead1a043b5aa58324",
+      "engineering_key": "fea2beed7a74b8c2f405d8279aa20fc076ea9bdb9b3f707e93e9f2fbb34d61a9",
+      "execution_binding": "d9efbc2e828d0e04529bd41ee8dcfd7602c30fa5e23d21b8675cb5f0ddc12a5e",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -133,9 +133,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "d44c1bbe35c859b1990a3071edd58266a727d1ee",
+      "source_head": "0879df57e90d2d536663cb0353dfd3e24abf2ac1",
       "state": "source_discovery_required",
-      "work_key": "988843cbe7b93aeb20c9453d8c228bf5c2f6fb2c9d7b3115deca52f8cbb6e89c"
+      "work_key": "b18c4ff6a7c3b1ae6c4a7cf50c2db3c73a70565cfbed09a9b6dea4e9838ea97a"
     },
     {
       "advisory_receipts": [
