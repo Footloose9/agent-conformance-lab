@@ -35,12 +35,28 @@ executable contract for building and testing one.
 ## Live branch-head verifier
 
 M001 is implemented by `tools/verify_live_branch_heads.py`. It resolves each
-public branch with `git ls-remote` and compares the live SHA to the pinned
-snapshot in `portfolio-ledger/portfolio-live-branch-heads-20261227.json`.
-The mutation harness first requires the unmutated snapshot to match live state,
-then replaces the ACPX expected head with its previous commit and requires the
-live verifier to reject the mutation.
+public branch with `git ls-remote` and compares pinned entries to the public
+reference in `portfolio-ledger/portfolio-live-branch-heads-20261227.json`.
+Control repositories use `verification_mode: live_only` because a manifest
+cannot pin the SHA of the commit that contains itself; the other four
+repositories remain freshness-sensitive pinned snapshots. The mutation harness
+requires the unmutated snapshot to match live state, then replaces the ACPX
+expected head with its previous commit and requires the live verifier to reject
+the mutation.
 
 The snapshot is intentionally freshness-sensitive. A legitimate advancement of
-a listed default branch requires a new observation and manifest update; a stale
+a pinned default branch requires a new observation and manifest update; a stale
 snapshot is a failed verification, not an implicit pass.
+
+## M005 runtime effect observer
+
+M005 is implemented by `tools/m005_runtime_effect_observer.py` and exercised
+through `tools/execute_portfolio_evidence_mutations.py`. The observer executes
+the repository's real `Inbox` and `drain` path with a synthetic effect sink:
+the first delivery commits an effect and raises a simulated lost-reply error;
+the pending obligation is then retried. Two committed effects for the same
+semantic identity are an explicit `CONTRADICTED` result.
+
+This is a detector for the current replay-safety failure path. It does not
+establish that a downstream GitHub receiver is idempotent, and it does not
+convert a detected duplicate into a successful execution claim.
