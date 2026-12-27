@@ -5,11 +5,20 @@ on:
   repository_dispatch:
     types:
       - portfolio-state-change
+  pull_request:
+    paths:
+      - registry/federation-dependencies-v1.json
+      - tools/validate_federation_dependencies.py
+      - tests/test_federation_dependencies.py
+      - .github/workflows/federated-capability-contract.yml
   push:
     branches:
       - main
     paths:
       - registry/federation-manifest-v1.json
+      - registry/federation-dependencies-v1.json
+      - tools/validate_federation_dependencies.py
+      - tests/test_federation_dependencies.py
       - tools/validate_federation_manifest.py
       - tools/federated_dogfood_contract.py
       - tools/run_federation_adapters.py
@@ -37,7 +46,49 @@ env:
   FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 
 jobs:
+  dependency-contract-pull-request:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run dependency-contract unit tests
+        run: python3 -m unittest discover -s tests -p 'test_federation_dependencies.py' -v
+      - name: Resolve public federation heads
+        run: |
+          set -euo pipefail
+          mkdir -p checkouts
+          : > resolved-heads.jsonl
+          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          for repository in "${repositories[@]}"; do
+            head=$(git ls-remote "https://github.com/$FEDERATION_OWNER/$repository.git" refs/heads/main | awk '{print $1}')
+            [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+            slug="${repository#*/}"
+            root="checkouts/$slug"
+            git init "$root"
+            git -C "$root" config advice.detachedHead false
+            git -C "$root" remote add origin "https://github.com/$FEDERATION_OWNER/$repository.git"
+            git -C "$root" fetch --no-tags --depth=1 origin "$head"
+            git -C "$root" checkout --detach "$head"
+            jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head"               '{repository:$repository,head:$head}' >> resolved-heads.jsonl
+          done
+          jq -s 'sort_by(.repository)' resolved-heads.jsonl > resolved-heads.json
+      - name: Validate exact dependency contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_federation_dependencies.py             registry/federation-dependencies-v1.json             --federation-manifest registry/federation-manifest-v1.json             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federation-dependency-audit.json
+          test "$(jq -r .status federation-dependency-audit.json)" = "verified"
+          test "$(jq -r .repository_count federation-dependency-audit.json)" = 6
+
   contract:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -89,10 +140,21 @@ jobs:
             slug="${repository#*/}"
             root="checkouts/$slug"
             git init "$root"
-            git -C "$root" remote add origin "https://github.com/$repository.git"
+            git -C "$root" remote add origin "https://github.com/$FEDERATION_OWNER/$repository.git"
             git -C "$root" fetch --depth=1 origin "$head"
             git -C "$root" checkout --detach "$head"
           done < <(jq -r '.[] | [.repository,.head] | @tsv' resolved-heads.json)
+      - name: Validate exact federation dependency contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_federation_dependencies.py \
+            registry/federation-dependencies-v1.json \
+            --federation-manifest registry/federation-manifest-v1.json \
+            --checkouts checkouts \
+            --resolved-heads resolved-heads.json \
+            --output federation-dependency-audit.json
+          test "$(jq -r .status federation-dependency-audit.json)" = "verified"
+          test "$(jq -r .repository_count federation-dependency-audit.json)" = 6
       - name: Exercise all exact-head federation contracts
         run: |
           set -euo pipefail
@@ -118,7 +180,7 @@ jobs:
           fi
           path="portfolio-ledger/dogfood/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$state/$path"
-          for file in resolved-heads.json federation-dogfood-plan.json federated-dogfood-receipts.json; do
+          for file in resolved-heads.json federation-dogfood-plan.json federated-dogfood-receipts.json federation-dependency-audit.json; do
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           git -C "$state" add -f -- "$path"
@@ -138,6 +200,7 @@ jobs:
             resolved-heads.json
             federation-dogfood-plan.json
             federated-dogfood-receipts.json
+            federation-dependency-audit.json
             federation-capabilities/
           if-no-files-found: error
           retention-days: 90
