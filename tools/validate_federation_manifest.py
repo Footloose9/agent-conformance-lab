@@ -68,6 +68,7 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     if policy.get("promotion") != "never implicit; requires exact-head validation and explicit promotion authority":
         fail("dogfood promotion policy is too permissive")
     validate_execution_adapters(manifest, {row["repository"] for row in rows})
+    validate_orchestrated_capabilities(manifest, {row["repository"] for row in rows})
     return rows
 
 
@@ -136,6 +137,36 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             fail(f"{identifier}: cross-repository adapters must target all_active_repositories")
     return adapters
 
+
+
+def validate_orchestrated_capabilities(manifest: dict[str, Any], repositories: set[str]) -> list[dict[str, Any]]:
+    policy = manifest.get("execution_policy")
+    if not isinstance(policy, dict):
+        fail("execution_policy must be an object")
+    rows = policy.get("orchestrated_capabilities")
+    if not isinstance(rows, list) or not rows:
+        fail("orchestrated_capabilities must be a non-empty list")
+    seen: set[tuple[str, str]] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("orchestrated capability records must be objects")
+        repository = row.get("repository")
+        capability = row.get("capability")
+        identity = (repository, capability)
+        if not isinstance(repository, str) or repository not in repositories:
+            fail(f"orchestrated capability repository is outside the active set: {repository!r}")
+        if not isinstance(capability, str) or not capability:
+            fail("orchestrated capability name is required")
+        if identity in seen:
+            fail(f"duplicate orchestrated capability: {repository}/{capability}")
+        seen.add(identity)
+        if not isinstance(row.get("workflow"), str) or not row["workflow"]:
+            fail(f"{repository}/{capability}: workflow is required")
+        if row.get("receipt_schema") != "public-integrity.orchestration-receipt.v1":
+            fail(f"{repository}/{capability}: unexpected orchestration receipt schema")
+        if row.get("status") != "enabled":
+            fail(f"{repository}/{capability}: orchestration capability is not enabled")
+    return rows
 
 def validate_resolved_heads(data: Any, rows: list[dict[str, Any]]) -> dict[str, str]:
     if isinstance(data, list):
