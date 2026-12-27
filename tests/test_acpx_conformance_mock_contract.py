@@ -30,6 +30,13 @@ class AcpxConformanceMockContractTests(unittest.TestCase):
         self.assertIsNone(self.contract["agent_command"])
         self.assertEqual(self.contract["network"], "disabled")
         self.assertEqual(self.contract["credentials"], "none")
+        self.assertEqual(self.contract["side_effects"], "mock-harness-only")
+        self.assertEqual(
+            self.contract["filesystem_writes"],
+            "temporary-test-fixtures-only",
+        )
+        self.assertIn("no external process is spawned", self.contract["assertions"])
+        self.assertIn("no network is used", self.contract["assertions"])
 
     def test_real_conformance_is_not_enabled_in_federation(self):
         enabled = {
