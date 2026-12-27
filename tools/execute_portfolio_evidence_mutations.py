@@ -152,13 +152,14 @@ def main() -> int:
 
         if support == "requires_runtime_effect_observer":
             observation = runtime_effect.observe()
-            passed = observation.get("verdict") == "CONTRADICTED"
+            verdict = observation.get("verdict")
+            passed = bool(observation.get("valid")) and verdict == "AGREES"
             results.append({
                 "mutation_id": mutation_id,
                 "status": (
-                    "REJECTED_BY_RUNTIME_EFFECT_OBSERVER"
+                    "REPLAY_SAFETY_GUARD_CONFIRMED"
                     if passed
-                    else "NOT_REJECTED_BY_RUNTIME_EFFECT_OBSERVER"
+                    else "NOT_REPLAY_SAFE"
                 ),
                 "observer": observation,
             })
@@ -225,7 +226,7 @@ def main() -> int:
             in {
                 "REJECTED_BY_BOTH",
                 "REJECTED_BY_LIVE_BRANCH_VERIFIER",
-                "REJECTED_BY_RUNTIME_EFFECT_OBSERVER",
+                "REPLAY_SAFETY_GUARD_CONFIRMED",
                 "REJECTED_BY_RUNNER_REGISTRY",
             }
         ),
@@ -234,8 +235,8 @@ def main() -> int:
         "results": results,
         "limits": [
             "NOT_EXECUTED is an explicit capability boundary, not a pass.",
-            "M005 observes the real drain and Inbox replay path with a synthetic effect sink.",
-            "M005 detection is evidence of a replay-safety failure, not proof of downstream idempotency.",
+            "M005 observes the real drain and Inbox path with a synthetic effect sink.",
+            "M005 confirms at-most-once behavior by holding an ambiguous delivery; it does not prove completion of the held obligation.",
             "M006 requires exact runner identity/mode membership in the dated registry.",
             "M006 registry rejection does not establish cryptographic attestation.",
         ],
