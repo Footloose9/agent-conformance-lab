@@ -6,7 +6,7 @@ from pathlib import Path
 from portfolio_discovery import get
 from portfolio_request import build
 
-DEPENDENCY_MARKER = re.compile(r"^\\s*federation-depends-on\\s*:\\s*(.*?)\\s*$", re.IGNORECASE | re.MULTILINE)
+DEPENDENCY_MARKER = re.compile(r"^\s*federation-depends-on\s*:\s*(.*?)\s*$", re.IGNORECASE | re.MULTILINE)
 
 
 def declared_dependencies(body):
@@ -32,15 +32,20 @@ def plan(discovery, queue, results):
     for path in sorted(queue.glob("*.json")):
         packet = json.loads(path.read_text(encoding="utf-8"))
         packet["approved_for_external_inference"] = True
-        digest = hashlib.sha256(json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-        known[digest] = []
+        packet_digest = hashlib.sha256(json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        known[packet_digest] = []
     for path in sorted(results.glob("*.json")):
         raw = path.read_bytes()
         result = json.loads(raw)
         if result.get("status") == "completed" and result.get("packet_sha256") in known:
             result_digest = hashlib.sha256(raw).hexdigest()
             known[result["packet_sha256"]].append(result_digest)
-            receipts[result_digest] = {"review_key": result.get("review_key"), "packet_sha256": result["packet_sha256"], "result_sha256": result_digest, "authority": "advisory"}
+            receipts[result_digest] = {
+                "review_key": result.get("review_key"),
+                "packet_sha256": result["packet_sha256"],
+                "result_sha256": result_digest,
+                "authority": "advisory",
+            }
     rows = []
     for work in discovery["work"]:
         repo, number = work["repository"], work["issue"]
@@ -48,7 +53,7 @@ def plan(discovery, queue, results):
         if hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest() != work["work_key"]:
             raise ValueError("discovery work identity mismatch")
         meta = get(f"repos/{repo}")
-        head = get(f"repos/{repo}/commits/{meta["default_branch"]}")["sha"]
+        head = get(f"repos/{repo}/commits/{meta['default_branch']}")["sha"]
         if head != work["source_head"]:
             rows.append({**work, "state": "rediscover"})
             continue
@@ -64,35 +69,47 @@ def plan(discovery, queue, results):
             rows.append({**work, "state": "unsupported_excerpt"})
             continue
         approved = {**packet, "approved_for_external_inference": True}
-        digest = hashlib.sha256(json.dumps(approved, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-        matches = sorted(set(known.get(digest, [])))
+        packet_digest = hashlib.sha256(json.dumps(approved, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        matches = sorted(set(known.get(packet_digest, [])))
         execution_binding = hashlib.sha256(
-            json.dumps([work["work_key"], digest, dependencies], separators=(",", ":")).encode()
+            json.dumps([work["work_key"], packet_digest, dependencies], separators=(",", ":")).encode()
         ).hexdigest()
-        rows.append({**work, "state": "reuse_advisory" if matches else "review_proposed",
-                     "packet": packet, "packet_sha256": digest, "advisory_digests": matches,
-                     "dependencies": dependencies,
-                     "source_revision_verified_by_advisory": False,
-                     "engineering_complete": False,
-                     "advisory_receipts": [receipts[m] for m in matches],
-                     "result_scope": "issue-content-only",
-                     "execution_binding": execution_binding})
+        rows.append({
+            **work,
+            "state": "reuse_advisory" if matches else "review_proposed",
+            "packet": packet,
+            "packet_sha256": packet_digest,
+            "advisory_digests": matches,
+            "dependencies": dependencies,
+            "source_revision_verified_by_advisory": False,
+            "engineering_complete": False,
+            "advisory_receipts": [receipts[m] for m in matches],
+            "result_scope": "issue-content-only",
+            "execution_binding": execution_binding,
+        })
     engineering = []
     for row in rows:
         if row["state"] not in ("reuse_advisory", "review_proposed"):
             continue
-        binding = {"repository": row["repository"], "source_head": row["source_head"],
-                   "work_key": row["work_key"], "issue": row["issue"],
-                   "issue_body_sha256": row["issue_body_sha256"],
-                   "dependencies": row.get("dependencies", []),
-                   "execution_binding": row["execution_binding"]}
-        engineering.append({**binding,
+        binding = {
+            "repository": row["repository"],
+            "source_head": row["source_head"],
+            "work_key": row["work_key"],
+            "issue": row["issue"],
+            "issue_body_sha256": row["issue_body_sha256"],
+            "dependencies": row.get("dependencies", []),
+            "execution_binding": row["execution_binding"],
+        }
+        engineering.append({
+            **binding,
             "schema": "portfolio-engineering-work.v1",
             "obligation_key": obligation_key(row["repository"], row["issue"], row["issue_body_sha256"]),
             "engineering_key": hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest(),
             "advisory_receipts": row["advisory_receipts"],
             "required_verification": ["exact_destination_revision", "independent_review", "destination_native_ci"],
-            "state": "source_discovery_required", "engineering_complete": False})
+            "state": "source_discovery_required",
+            "engineering_complete": False,
+        })
     return {"schema": "portfolio-dispatch-plan.v1", "work": rows, "engineering_work": engineering}
 
 
