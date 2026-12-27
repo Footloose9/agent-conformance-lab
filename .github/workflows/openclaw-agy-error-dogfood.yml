@@ -1,0 +1,74 @@
+name: OpenClaw Antigravity error parser dogfood
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact Footloose9/openclaw revision to dogfood
+        required: true
+        default: db121852347f10287545e2d4ba9048ed9fa5f772
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openclaw-agy-error-dogfood
+  cancel-in-progress: false
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+          check-latest: false
+      - name: Fetch exact fork candidate
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "${#REVISION}" -eq 40
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init -q candidate
+          git -C candidate fetch --quiet --no-tags --depth=1 \
+            https://github.com/Footloose9/openclaw.git "$REVISION"
+          git -C candidate checkout --quiet --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "$REVISION"
+          test -z "$(git -C candidate status --porcelain=v1)"
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --no-audit --no-fund pnpm@12.15.0
+          test "$(pnpm --version)" = "12.15.0"
+          pnpm -C candidate install --frozen-lockfile --ignore-scripts --reporter append-only
+          git -C candidate diff --exit-code -- pnpm-lock.yaml
+      - name: Format changed source and regression test
+        run: |
+          set -euo pipefail
+          pnpm -C candidate exec oxfmt --check \
+            extensions/acpx/src/harness-attempt.ts \
+            extensions/acpx/src/harness-attempt.agent-end.test.ts
+      - name: Build and run ACPX extension regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > openclaw-agy-error-dogfood.log
+          pnpm -C candidate build 2>&1 | tee -a openclaw-agy-error-dogfood.log
+          pnpm -C candidate test:extension acpx 2>&1 | tee -a openclaw-agy-error-dogfood.log
+      - name: Preserve dogfood evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openclaw-agy-error-dogfood
+          path: openclaw-agy-error-dogfood.log
+          if-no-files-found: warn
