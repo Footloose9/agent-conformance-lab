@@ -10,9 +10,10 @@
           "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "796c28f150dfd90eeacc37676248164934326e078522e438e1d2719cc28f6b0c",
-      "execution_binding": "fba174bda0629eb9c3b3081eb3bbb21c3071b530c214099cdacb88ff4d7138fe",
+      "engineering_key": "b5a64c39e258b2b7202e3945f0289a3ba356cf5815f376f5444595e61f4a895c",
+      "execution_binding": "f58c074b816da4fc66dfd79f5ff4cf65da06c94f8788a8b4044e908fd561fc24",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -91,9 +92,10 @@
           "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "899d4d3bac593e2cb416483998725c3769c8131a98c687b518d59297afd16192",
-      "execution_binding": "c82fa91f115a16c8d5aaffac698f6814ea3b6dac10bc4b15a2e3be5689b5e5f0",
+      "engineering_key": "c9ff470c7fa582752bbe5242b52ef7be738fc6644d254ca37c8d4190311af6b3",
+      "execution_binding": "e25fd31264d0b74b35d55b0a0b691f505d4c0935e579f3b4aceced961d214a15",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -131,9 +133,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "f35927a1bf889246aac0162a4ef72a0b73da052c",
+      "source_head": "caaac1e30de1b9d318485f16126759dfc3983a58",
       "state": "source_discovery_required",
-      "work_key": "26648e1406285586c25f0f893936d3cd13c8d55b21530ba9860fc21b3cd5d580"
+      "work_key": "7e09be008217c9592a69e8f3a84077f3e2b36c959bf4fee91a79f6a167cd432d"
     },
     {
       "advisory_receipts": [
@@ -144,9 +146,10 @@
           "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "5b3e78559d545eb5b5c4fc7273b14410e9ab5905befce2d6cb4a1454156563b5",
-      "execution_binding": "48b85dd1d30580a25890afced9964cdd397af421eb730ec1689d214baa83ad47",
+      "engineering_key": "c3a4eddcfd6e2ed1790785f7e184605a5d60d2b3fc12d538986d6696937eb348",
+      "execution_binding": "b47fb0679bc3e290c2f7ee1de45d3a75d0ae1a30c95f4e4a702d3a7d02fbaa2c",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 12,
@@ -172,9 +175,10 @@
           "review_key": "1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "07e53ca89c4b604b9f3b858f8a0e3fc5ccd274bee3f56b9aad8ac1a2d4d671c2",
-      "execution_binding": "1a5547248574cda0e4a4d2d3261c5c31ecb16c12f6ca7a65a842d48c15db06b0",
+      "engineering_key": "50fe9e0680255d1e66d3293feeb5f60f229d25d2f8d51b85398a22a3f91e11d2",
+      "execution_binding": "82349fb74b26a4628b8f15cf1b355799f65028a1867f180a7790948264eeff38",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 144,
@@ -200,9 +204,10 @@
           "review_key": "393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "34b27647410261ef2b4b53451308851772ecc1537dcd33935b2a021540206499",
-      "execution_binding": "7304ae4d7fc0a661390e9831234fc927a9e6f23decc037a2bb8f5dd85b329e4f",
+      "engineering_key": "c4ddd2bbdbe455af91b8f7ad2bc9f3f17cd546180920906cdcb6f9f0e7098c2d",
+      "execution_binding": "c99bdcdeabc274a55c41af3b15a430a6574162a7c5d7f9d63f6fb65c8a0b730f",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -241,9 +246,10 @@
           "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
         }
       ],
+      "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "ba3538fbe26a8f5d6d00e7765c551ee8585074d71e9033be4be6af7b6882ffd1",
-      "execution_binding": "79827121053d39feae71be0c3a11905f0611bcf9d6aa1b16585c2f002b6b8105",
+      "engineering_key": "81989377b1f73179116456d125bbccb14883c267b0b354db8246d9ee8a8601eb",
+      "execution_binding": "97413251dae9484e9cd6bae194f559a84b921d2a76820f569ed2405fa80a8d6c",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
