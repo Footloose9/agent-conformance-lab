@@ -1,10 +1,11 @@
 name: Promote Portfolio inference R001 evidence
 
 on:
-  push:
-    branches:
-      - "evidence/portfolio-inference-r001/**"
-      - "main"
+  workflow_run:
+    workflows:
+      - "Portfolio inference R001"
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       evidence_ref:
@@ -25,15 +26,19 @@ jobs:
         id: ref
         env:
           INPUT_EVIDENCE_REF: ${{ inputs.evidence_ref }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+          UPSTREAM_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" == "main" ]]; then
-            echo "action=skip" >> "$GITHUB_OUTPUT"
-            echo "::notice::Main push is a validation no-op; no promotion ref supplied."
-            exit 0
-          fi
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            evidence_ref="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            if [[ "$UPSTREAM_CONCLUSION" != "success" ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::R001 did not complete successfully; promotion is held."
+              exit 0
+            fi
+            attempt="${UPSTREAM_RUN_ATTEMPT:-1}"
+            evidence_ref="evidence/portfolio-inference-r001/$UPSTREAM_RUN_ID/$attempt"
           else
             evidence_ref="$INPUT_EVIDENCE_REF"
           fi
@@ -75,7 +80,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          existing=$(gh pr list             --repo "$GITHUB_REPOSITORY"             --head "$EVIDENCE_REF"             --base main             --state open             --json number             --jq '.[0].number // empty')
+          existing=$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --head "$EVIDENCE_REF" \
+            --base main \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             echo "::notice::Promotion PR #$existing already exists for $EVIDENCE_REF"
             exit 0
@@ -83,6 +94,11 @@ jobs:
           receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
           run_id=$(jq -r .run_id <<< "$receipt")
           attempt=$(jq -r .run_attempt <<< "$receipt")
-          gh pr create             --repo "$GITHUB_REPOSITORY"             --base main             --head "$EVIDENCE_REF"             --title "Promote Portfolio inference R001 evidence $run_id/$attempt"             --body "This PR promotes the immutable evidence ref `$EVIDENCE_REF` into protected `main`.
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$EVIDENCE_REF" \
+            --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
+            --body "This PR promotes the immutable evidence ref `$EVIDENCE_REF` into protected `main`.
 
 The evidence ref has passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
