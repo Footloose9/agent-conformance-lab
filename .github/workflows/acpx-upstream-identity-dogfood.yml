@@ -6,7 +6,7 @@ on:
       revision:
         description: Exact Footloose9/acpx revision to dogfood
         required: true
-        default: 68a804082ccfa4b3823734ced810ae3c3c349ddc
+        default: f9719bad4126682bfb170221fa9701df988ad3ab
         type: string
 
 permissions:
@@ -59,6 +59,7 @@ jobs:
       - name: Build test graph and run client regression suite
         run: |
           set -euo pipefail
+          pnpm -C candidate run build
           pnpm -C candidate run build:test
           node --test --test-concurrency=4 candidate/dist-test/test/client.test.js 2>&1 | tee acpx-upstream-identity-dogfood.log
       - name: Preserve dogfood evidence
