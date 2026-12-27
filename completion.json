@@ -1,0 +1,181 @@
+{
+  "schema": "portfolio-native-completion.v1",
+  "dispatch": {
+    "package_revision": "e381e9b214bbfc4bc385c5899c33ce6e3ab93cbe",
+    "dispatch_id": "aa6bf85854d308827446a113a2c40ec97a40de49c1d747c1d1c2f91367ed1e8a",
+    "schema": "portfolio-native-dispatch.v2",
+    "repository": "Footloose9/acpx",
+    "observed_revision": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+    "origin_run": "52053712670",
+    "state": "accepted",
+    "execution_verified": false
+  },
+  "execution": {
+    "conclusion": "success",
+    "head_sha": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+    "id": 52053823035,
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "id": 160950874206,
+      "run_id": 52053823035,
+      "workflow_name": "Portfolio publication aa6bf85854d308827446a113a2c40ec97a40de49c1d747c1d1c2f91367ed1e8a",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/acpx/actions/runs/52053823035",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVzuf_c8AAAAleWtwXg",
+      "head_sha": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+      "url": "https://api.github.com/repos/Footloose9/acpx/actions/jobs/160950874206",
+      "html_url": "https://github.com/Footloose9/acpx/actions/runs/52053823035/job/160950874206",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T03:59:27Z",
+      "started_at": "2026-12-27T03:59:29Z",
+      "completed_at": "2026-12-27T03:59:33Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T03:59:30Z",
+          "completed_at": "2026-12-27T03:59:30Z"
+        },
+        {
+          "name": "Fetch public ledger and pinned publisher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T03:59:30Z",
+          "completed_at": "2026-12-27T03:59:31Z"
+        },
+        {
+          "name": "Publish repository-local advisory receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T03:59:31Z",
+          "completed_at": "2026-12-27T03:59:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T03:59:32Z",
+          "completed_at": "2026-12-27T03:59:32Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/acpx/check-runs/160950874206",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000014095,
+      "runner_name": "GitHub Actions 1000014095",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 160950874442,
+      "run_id": 52053823035,
+      "workflow_name": "Portfolio publication aa6bf85854d308827446a113a2c40ec97a40de49c1d747c1d1c2f91367ed1e8a",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/acpx/actions/runs/52053823035",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVzuf_c8AAAAleWtxSg",
+      "head_sha": "fc28377d34ad10c7e194625036d7e1ea2d7a1781",
+      "url": "https://api.github.com/repos/Footloose9/acpx/actions/jobs/160950874442",
+      "html_url": "https://github.com/Footloose9/acpx/actions/runs/52053823035/job/160950874442",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T03:59:27Z",
+      "started_at": "2026-12-27T03:59:30Z",
+      "completed_at": "2026-12-27T03:59:39Z",
+      "name": "native-engineering",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T03:59:31Z",
+          "completed_at": "2026-12-27T03:59:32Z"
+        },
+        {
+          "name": "Bind native execution to dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T03:59:32Z",
+          "completed_at": "2026-12-27T03:59:32Z"
+        },
+        {
+          "name": "Resolve completed semantic replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T03:59:32Z",
+          "completed_at": "2026-12-27T03:59:32Z"
+        },
+        {
+          "name": "Retrieve pinned engineering engine and retained work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T03:59:32Z",
+          "completed_at": "2026-12-27T03:59:34Z"
+        },
+        {
+          "name": "Execute destination-scoped retained engineering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-27T03:59:34Z",
+          "completed_at": "2026-12-27T03:59:34Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T03:59:34Z",
+          "completed_at": "2026-12-27T03:59:36Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-27T03:59:36Z",
+          "completed_at": "2026-12-27T03:59:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-27T03:59:38Z",
+          "completed_at": "2026-12-27T03:59:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/acpx/check-runs/160950874442",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000014096,
+      "runner_name": "GitHub Actions 1000014096",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "effects": {
+    "integration_fulfilled": false,
+    "outcomes": [],
+    "publication_fulfilled": true,
+    "repository": "footloose9/acpx",
+    "schema": "portfolio-effect-qualification.v1"
+  }
+}
