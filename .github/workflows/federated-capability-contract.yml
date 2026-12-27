@@ -19,6 +19,8 @@ on:
       - tests/test_orchestration_receipt.py
       - tests/test_acpx_conformance_mock_contract.py
       - tools/build_orchestration_receipt.py
+      - tools/validate_orchestration_receipt.py
+      - tests/test_orchestration_receipt_verifier.py
       - registry/acpx-conformance-mock-contract-v1.json
       - .github/workflows/federated-capability-contract.yml
       - .github/workflows/federated-capability-execution.yml
@@ -54,6 +56,8 @@ jobs:
 
       - name: Validate mock-only ACPX conformance contract
         run: python3 -m unittest discover -s tests -p 'test_acpx_conformance_mock_contract.py' -v
+      - name: Validate independent orchestration receipt verifier
+        run: python3 -m unittest discover -s tests -p 'test_orchestration_receipt_verifier.py' -v
       - name: Resolve exact federation heads and capability manifests
         env:
           GH_TOKEN: ${{ github.token }}
