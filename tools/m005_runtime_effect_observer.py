@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from tools.public_integrity_webhook import Inbox, drain
+from public_integrity_webhook import Inbox, drain
 
 
 class LostReply(RuntimeError):
