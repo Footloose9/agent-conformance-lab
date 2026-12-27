@@ -1,0 +1,40 @@
+name: Portfolio governance gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    name: portfolio-governance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          fetch-tags: false
+          submodules: false
+
+      - name: Validate governance JSON
+        run: |
+          set -euo pipefail
+          python3 -m json.tool portfolio-ledger/portfolio-evidence-matrix.schema.json >/dev/null
+          python3 -m json.tool portfolio-ledger/portfolio-evidence-matrix-20261227.json >/dev/null
+          python3 -m json.tool portfolio-ledger/portfolio-evidence-matrix-mutation-fixtures-20261227.json >/dev/null
+
+      - name: Run reference validator
+        run: python3 tools/validate_portfolio_evidence_matrix.py
+
+      - name: Run separate verifier
+        run: python3 tools/independent_verify_portfolio_evidence_matrix.py
+
+      - name: Execute supported mutation fixtures
+        run: python3 tools/execute_portfolio_evidence_mutations.py
