@@ -35,6 +35,9 @@ jobs:
       - name: Run runner registry verifier
         run: python3 tools/verify_portfolio_runner_registry.py
 
+      - name: Run Public Integrity reconciliation tests
+        run: python3 -m unittest tests/test_public_integrity_webhook.py -v
+
       - name: Run reference validator
         run: python3 tools/validate_portfolio_evidence_matrix.py
 
