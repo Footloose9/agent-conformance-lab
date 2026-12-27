@@ -60,9 +60,6 @@ jobs:
               *) echo "::error::Evidence ref contains an unauthorized path: $path"; exit 1 ;;
             esac
           done
-          printf '%s
-' "${changed[@]}" > changed-files.txt
-
       - name: Create or reuse promotion PR
         env:
           EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
