@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+VERIFICATION_MODES = {"pinned_snapshot", "live_only"}
 
 
 def resolve_live_head(repository: str, branch: str) -> str:
@@ -40,9 +41,9 @@ def resolve_live_head(repository: str, branch: str) -> str:
 def validate(
     manifest: Any,
     resolver: Callable[[str, str], str] = resolve_live_head,
-) -> tuple[list[str], list[dict[str, str]]]:
+) -> tuple[list[str], list[dict[str, Any]]]:
     errors: list[str] = []
-    observations: list[dict[str, str]] = []
+    observations: list[dict[str, Any]] = []
 
     if not isinstance(manifest, dict):
         return ["manifest must be an object"], observations
@@ -64,6 +65,7 @@ def validate(
 
         repository = item.get("repository")
         branch = item.get("branch")
+        mode = item.get("verification_mode", "pinned_snapshot")
         expected = item.get("expected_head_sha")
         if not isinstance(repository, str) or not repository:
             errors.append(f"{prefix}.repository must be non-empty")
@@ -71,12 +73,26 @@ def validate(
         if not isinstance(branch, str) or not branch:
             errors.append(f"{prefix}.branch must be non-empty")
             continue
+        if mode not in VERIFICATION_MODES:
+            errors.append(
+                f"{prefix}.verification_mode must be one of "
+                f"{sorted(VERIFICATION_MODES)}"
+            )
+            continue
+
         key = (repository, branch)
         if key in seen:
             errors.append(f"duplicate branch observation: {repository}:{branch}")
         seen.add(key)
-        if not isinstance(expected, str) or not SHA_RE.fullmatch(expected):
-            errors.append(f"{prefix}.expected_head_sha is malformed")
+
+        if mode == "pinned_snapshot":
+            if not isinstance(expected, str) or not SHA_RE.fullmatch(expected):
+                errors.append(f"{prefix}.expected_head_sha is malformed")
+                continue
+        elif expected is not None:
+            errors.append(
+                f"{prefix}.expected_head_sha must be null or absent for live_only"
+            )
             continue
 
         try:
@@ -85,14 +101,17 @@ def validate(
             errors.append(f"{repository}:{branch}: live lookup failed: {exc}")
             continue
 
-        observations.append({
+        observation: dict[str, Any] = {
             "repository": repository,
             "branch": branch,
+            "verification_mode": mode,
             "expected_head_sha": expected,
             "live_head_sha": live,
-            "matches": str(live == expected).lower(),
-        })
-        if live != expected:
+            "matches": "true" if mode == "live_only" else str(live == expected).lower(),
+        }
+        observations.append(observation)
+
+        if mode == "pinned_snapshot" and live != expected:
             errors.append(
                 f"{repository}:{branch}: expected {expected}, live head is {live}"
             )
@@ -122,7 +141,7 @@ def main() -> int:
     errors, observations = validate(manifest)
     result = {
         "verifier_id": "portfolio-live-branch-head-verifier",
-        "verifier_revision": "1.0",
+        "verifier_revision": "1.1",
         "valid": not errors,
         "observation_count": len(observations),
         "observations": observations,
