@@ -1,0 +1,648 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "portfolio_integrity_snapshot",
+  "observed_at": "2026-12-27T05:59:17.163-05:00",
+  "observer": {
+    "method": "GitHub connector REST reads against exact default-branch heads, repository metadata, branch protection, workflow runs, and the portfolio integrity schema",
+    "account": "Footloose9",
+    "limitations": [
+      "This is an observation record, not an aggregate trust score.",
+      "Same-account automation is not independent human review.",
+      "Rights, deployment, and substantive provenance are not inferred from passing CI.",
+      "A current head with no exact-head check is recorded as HOLD rather than inherited from its parent."
+    ]
+  },
+  "status_vocabulary": [
+    "PASS",
+    "FAIL",
+    "HOLD",
+    "UNKNOWN"
+  ],
+  "portfolio_limits": [
+    "No aggregate score or global certification is claimed.",
+    "Branch protection presence is recorded, but adequacy of each rule set is not independently adjudicated here.",
+    "Repository search and community comparison cannot prove that no other project has a similar composition."
+  ],
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "default_branch": "main",
+      "head_sha": "5632bbb5f2ca8c64b220158990e5bb09141123b4",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": true,
+        "tier": "OWNER_LOW_RISK_DOCUMENTATION",
+        "workflow_path": ".github/workflows/auto-merge-qualified-pr.yml",
+        "workflow_sha": "3c2316bd861fd5fd971347a0dfbfc49936a00257",
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Automatic lane is restricted to owner-authored same-repository PRs.",
+            "Only README.md, CHANGELOG.md, and docs/** paths are eligible.",
+            "Latest pull-request workflow runs must all be completed with success."
+          ],
+          "limits": [
+            "Workflow, source, test, dependency, publication, rights, and evidence changes remain human-gated."
+          ]
+        }
+      },
+      "observed_checks": [],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main as unprotected with required-check enforcement off."
+        ],
+        "limits": [
+          "No conclusion is drawn here about whether a separate review control compensates for the absent branch protection."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "HOLD",
+          "evidence": [
+            "The current head is a generated portfolio-inference commit with no exact-head workflow run observed in this read."
+          ],
+          "limits": [
+            "Prior parent checks were not silently transferred to the new head."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "HOLD",
+          "evidence": [
+            "No exact-head integration run was observed."
+          ],
+          "limits": [
+            "Prior integration evidence remains in earlier dated manifests."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero."
+          ],
+          "limits": [
+            "No independent human review is established by this snapshot."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "Current head is attributed to github-actions[bot]."
+          ],
+          "limits": [
+            "Bot attribution alone does not establish end-to-end provenance."
+          ]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "default_branch": "main",
+      "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": true,
+        "tier": "OWNER_LOW_RISK_DOCUMENTATION",
+        "workflow_path": ".github/workflows/auto-merge-qualified-pr.yml",
+        "workflow_sha": "effee044afd3ec46014fd41d31b8755e6c57b0f5",
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "PR #31 narrowed automatic merging to README.md, CHANGELOG.md, and docs/**.",
+            "The policy requires exact-head, same-repository owner checks and completed successful workflow runs.",
+            "PR #31 was merged only after native CI completed successfully."
+          ],
+          "limits": [
+            "The lane is still a narrow documentation lane; substantive changes remain human-gated."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52098131612,
+          "evidence": "https://github.com/Footloose9/acpx/actions/runs/52098131612"
+        },
+        {
+          "name": "CI",
+          "event": "push",
+          "head_sha": "04a7dbad9cbed1da894461ecc4e5878ba835499c",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_id": 52098131593,
+          "evidence": "https://github.com/Footloose9/acpx/actions/runs/52098131593"
+        }
+      ],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main as unprotected with required-check enforcement off."
+        ],
+        "limits": [
+          "The native CI run is observed separately; no branch protection conclusion is implied."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "HOLD",
+          "evidence": [
+            "Native CI for the exact main head is still in progress."
+          ],
+          "limits": [
+            "No success conclusion is claimed before completion."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "HOLD",
+          "evidence": [
+            "Portfolio state event completed successfully."
+          ],
+          "limits": [
+            "Full CI remains in progress."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero."
+          ],
+          "limits": [
+            "The merge was authorized as a human-gated policy change; no independent reviewer is inferred."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "GitHub reports the merge commit as cryptographically verified."
+          ],
+          "limits": [
+            "Commit verification is not a complete provenance chain."
+          ]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "default_branch": "main",
+      "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Repository-level automatic merging is disabled.",
+            "The assurance protocol remains human-gated."
+          ],
+          "limits": [
+            "No automatic merge lane is available for low-risk documentation either."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Portfolio publication",
+          "event": "push",
+          "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51947276158,
+          "evidence": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276158"
+        },
+        {
+          "name": "Offline Python and JavaScript tests",
+          "event": "push",
+          "head_sha": "33e9805c29918cd19b69782100bb329d91a81059",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51947276207,
+          "evidence": "https://github.com/Footloose9/hyperfabric-evolution/actions/runs/51947276207"
+        }
+      ],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main protected with required check unit-tests from app 15368."
+        ],
+        "limits": [
+          "Presence of a required check is recorded; sufficiency and reviewer requirements were not independently adjudicated here."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": [
+            "Offline Python and JavaScript tests completed successfully."
+          ],
+          "limits": [
+            "Test success does not establish rights, deployment, or independent review."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": [
+            "Portfolio publication completed successfully."
+          ],
+          "limits": [
+            "Publication success does not establish semantic correctness."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero.",
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No independent human review is inferred from the absence of open PRs."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "Exact-head workflow evidence is present."
+          ],
+          "limits": [
+            "End-to-end provenance and artifact attestation were not qualified."
+          ]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "default_branch": "main",
+      "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No automatic merge lane is available."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Validate fictional site fixtures",
+          "event": "push",
+          "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52052535149,
+          "evidence": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535149"
+        },
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52052535099,
+          "evidence": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535099"
+        },
+        {
+          "name": "Portfolio candidate verification",
+          "event": "push",
+          "head_sha": "8970a57db1d52cd3d5704a12c5cdaf98192d5503",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52052535127,
+          "evidence": "https://github.com/Footloose9/pro-se-legal-assistant/actions/runs/52052535127"
+        }
+      ],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main as unprotected with required-check enforcement off."
+        ],
+        "limits": [
+          "No conclusion is drawn here about compensating controls."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": [
+            "Fictional site fixtures validation completed successfully."
+          ],
+          "limits": [
+            "Passing fixtures do not establish legal accuracy or jurisdictional completeness."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": [
+            "Portfolio state event and candidate verification completed successfully."
+          ],
+          "limits": [
+            "Semantic integration was not independently adjudicated here."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero.",
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No independent human review is inferred."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "Exact-head workflow evidence is present."
+          ],
+          "limits": [
+            "End-to-end provenance was not qualified."
+          ]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "default_branch": "main",
+      "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No automatic merge lane is available."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Validate atlas",
+          "event": "push",
+          "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52053557366,
+          "evidence": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557366"
+        },
+        {
+          "name": "Portfolio state event",
+          "event": "push",
+          "head_sha": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52053557372,
+          "evidence": "https://github.com/Footloose9/scientia-universalis/actions/runs/52053557372"
+        }
+      ],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main as unprotected with required-check enforcement off."
+        ],
+        "limits": [
+          "No conclusion is drawn here about compensating controls."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": [
+            "Atlas validation completed successfully."
+          ],
+          "limits": [
+            "Validation does not establish the truth of structural claims."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "PASS",
+          "evidence": [
+            "Portfolio state event completed successfully."
+          ],
+          "limits": [
+            "Semantic integration was not independently adjudicated here."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero.",
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No independent human review is inferred."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "Exact-head workflow evidence is present."
+          ],
+          "limits": [
+            "End-to-end provenance was not qualified."
+          ]
+        }
+      }
+    },
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist",
+      "default_branch": "main",
+      "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+      "open_pull_requests": 0,
+      "automation": {
+        "allow_auto_merge": false,
+        "tier": "HUMAN_GATED",
+        "workflow_path": null,
+        "workflow_sha": null,
+        "policy_disposition": {
+          "status": "PASS",
+          "evidence": [
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No automatic merge lane is available."
+          ]
+        }
+      },
+      "observed_checks": [
+        {
+          "name": "Structural restoration trial",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030310,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030310"
+        },
+        {
+          "name": "RaRa semantic review qualification",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030358,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030358"
+        },
+        {
+          "name": "Archaeology reproducibility",
+          "event": "push",
+          "head_sha": "da2ac37e4d41011016a6cec675d63e02befe8788",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52051030279,
+          "evidence": "https://github.com/Footloose9/clawmas-repository-archaeologist/actions/runs/52051030279"
+        }
+      ],
+      "branch_protection": {
+        "status": "HOLD",
+        "evidence": [
+          "GitHub reports main as unprotected with required-check enforcement off."
+        ],
+        "limits": [
+          "No conclusion is drawn here about compensating controls."
+        ]
+      },
+      "assurance": {
+        "function": {
+          "status": "PASS",
+          "evidence": [
+            "Archaeology reproducibility and structural restoration trials completed successfully."
+          ],
+          "limits": [
+            "A successful trial does not prove restoration correctness for every candidate."
+          ]
+        },
+        "rights": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "No rights qualification was performed in this snapshot."
+          ]
+        },
+        "integration": {
+          "status": "HOLD",
+          "evidence": [
+            "Exact-head archaeology and semantic review evidence is present."
+          ],
+          "limits": [
+            "Portfolio-wide integration was not independently adjudicated here."
+          ]
+        },
+        "review": {
+          "status": "HOLD",
+          "evidence": [
+            "Open PR count is zero.",
+            "Automatic merging is disabled."
+          ],
+          "limits": [
+            "No independent human review is inferred."
+          ]
+        },
+        "deployment": {
+          "status": "UNKNOWN",
+          "evidence": [],
+          "limits": [
+            "Deployment state is outside this snapshot."
+          ]
+        },
+        "provenance": {
+          "status": "HOLD",
+          "evidence": [
+            "Exact-head workflow evidence is present."
+          ],
+          "limits": [
+            "End-to-end provenance was not qualified."
+          ]
+        }
+      }
+    }
+  ]
+}
