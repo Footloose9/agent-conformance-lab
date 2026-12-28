@@ -10,6 +10,7 @@
   "required_checks": [
     "destination_contract",
     "source_compile",
+    "source_dependencies",
     "source_native_tests"
   ]
 }
