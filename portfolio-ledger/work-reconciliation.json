@@ -22,23 +22,21 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "76e0aeb10cf422d7ed98a3d021bb5c50a5183264",
+      "source_head": "8a81aede77eebfe9f19132980c8bf2361f2991b6",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "fef80801eb12a7b5de577dbc559d775c574e72ab2c7b40e4b00316435a313a40"
+      "work_key": "597c08b6ff5c48d96fcd18414ee3f50b051c9f3358070351ca78f6246aecb136"
     },
     {
       "authority": "proposal",
       "issue": 144,
       "issue_body_sha256": "ae291bd80415d889bff704f419c229b5ed5ad6cf70417e84e054ab14b8e6ecef",
       "repository": "footloose9/hyperfabric-evolution",
-      "result_digests": [
-        "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
-      ],
-      "source_head": "e8aecdbc5ad6d87c73ae6793c4403aab390e1120",
-      "state": "receipt_present",
+      "result_digests": [],
+      "source_head": "7b6d62ad8e2aad2b6a6b2963189608e2dcbeed21",
+      "state": "review_required",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "596684098a4e374826cdd323631dc0186480fefb67dfe0713ad2f1cbd5f46cbd"
+      "work_key": "39c2f80278b4f31f93798e86391a718c19caee172843d8981134e1f5e04429fa"
     },
     {
       "authority": "proposal",
@@ -48,10 +46,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "3ef68a8ef3b27fcec11532185eabbd6da093fe66",
+      "source_head": "1fb56f50c6ce7b02e74f5479c454b20350206e48",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "871b542f1d18515ffa7e932286224d9709ce25812a2b156811bd64770f6dcec3"
+      "work_key": "d37004ec5dc8a2a357501869c1bef5018f194118627e4571c9192dedb9d5e2f1"
     },
     {
       "authority": "proposal",
