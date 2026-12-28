@@ -7,6 +7,10 @@ on:
       - "Portfolio inference R001"
     types:
       - completed
+  # Evidence refs are immutable branch-scoped outputs from the R001 workflow.
+  push:
+    branches:
+      - "evidence/portfolio-inference-r001/**"
   workflow_dispatch:
     inputs:
       evidence_ref:
@@ -20,10 +24,12 @@ permissions:
 
 jobs:
   create-promotion-pr:
-    # Accepted sources are successful R001 completion on main or explicit manual promotion.
-    # This guard also neutralizes any stale unsupported event registration without promoting data.
+    # Accepted promotion sources are successful R001 completion on main,
+    # an evidence-ref push, or explicit manual promotion.
+    # Any other push (including a stale main-push registration) is a successful hold.
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -50,6 +56,13 @@ jobs:
             evidence_ref="evidence/portfolio-inference-r001/${UPSTREAM_RUN_ID}/${attempt}"
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             evidence_ref="$INPUT_EVIDENCE_REF"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            evidence_ref="${GITHUB_REF#refs/heads/}"
+            if [[ ! "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Push ref $evidence_ref is outside the evidence promotion boundary; promotion is held."
+              exit 0
+            fi
           else
             echo "action=skip" >> "$GITHUB_OUTPUT"
             echo "::notice::Unsupported event $GITHUB_EVENT_NAME; promotion is held."
