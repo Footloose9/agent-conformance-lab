@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 import sys
 from pathlib import Path
 from typing import Any
@@ -61,7 +62,8 @@ def run_command(
     cwd: Path,
     env: dict[str, str],
     timeout: int,
-) -> tuple[int, bytes, bytes, bool]:
+) -> tuple[int, bytes, bytes, bool, float]:
+    started = time.perf_counter()
     try:
         result = subprocess.run(
             command,
@@ -71,14 +73,15 @@ def run_command(
             check=False,
             timeout=timeout,
         )
-        return result.returncode, result.stdout, result.stderr, False
+        returncode, stdout, stderr, timed_out = result.returncode, result.stdout, result.stderr, False
     except subprocess.TimeoutExpired as exc:
         stdout = exc.stdout or b""
         stderr = exc.stderr or b""
-        return 124, stdout, stderr + b"\nexecution timed out\n", True
+        returncode, stderr, timed_out = 124, stderr + b"\nexecution timed out\n", True
     except OSError as exc:
-        return 126, b"", f"{type(exc).__name__}: {exc}\n".encode(), False
-
+        returncode, stdout, stderr, timed_out = 126, b"", f"{type(exc).__name__}: {exc}\n".encode(), False
+    duration_ms = round((time.perf_counter() - started) * 1000, 3)
+    return returncode, stdout, stderr, timed_out, duration_ms
 
 def exact_checkout_head(root: Path) -> str:
     result = subprocess.run(
@@ -116,6 +119,7 @@ def command_record(
     stdout: bytes,
     stderr: bytes,
     timed_out: bool,
+    duration_ms: float,
     checks: dict[str, bool],
     report: Path | None = None,
     report_root: Path | None = None,
@@ -138,6 +142,7 @@ def command_record(
         "cwd": str(cwd),
         "returncode": returncode,
         "timed_out": timed_out,
+        "duration_ms": duration_ms,
         "stdout_sha256": sha256_bytes(stdout),
         "stderr_sha256": sha256_bytes(stderr),
         "checks": checks,
@@ -198,7 +203,7 @@ def execute_profile_adapter(
             "--repository",
             consumer,
         ]
-        returncode, stdout, stderr, timed_out = run_command(
+        returncode, stdout, stderr, timed_out, duration_ms = run_command(
             command, central_root, git_environment(), timeout=120
         )
         checks = {
@@ -218,6 +223,7 @@ def execute_profile_adapter(
                 stdout=stdout,
                 stderr=stderr,
                 timed_out=timed_out,
+                duration_ms=duration_ms,
                 checks=checks,
             )
         )
@@ -266,7 +272,7 @@ def execute_rara_adapter(
         ]
         env = git_environment()
         env["PYTHONPATH"] = str(producer_root / "tools")
-        returncode, stdout, stderr, timed_out = run_command(
+        returncode, stdout, stderr, timed_out, duration_ms = run_command(
             command, producer_root, env, timeout=300
         )
         report_valid = False
@@ -300,6 +306,7 @@ def execute_rara_adapter(
             stdout=stdout,
             stderr=stderr,
             timed_out=timed_out,
+            duration_ms=duration_ms,
             checks=checks,
             report=report,
             report_root=work_dir,
@@ -350,7 +357,7 @@ def execute_projection_adapter(
         ]
         projection_env = git_environment()
         projection_env["PYTHONPATH"] = str(central_root)
-        returncode, stdout, stderr, timed_out = run_command(
+        returncode, stdout, stderr, timed_out, duration_ms = run_command(
             command, central_root, projection_env, timeout=300
         )
         summary = None
@@ -391,6 +398,7 @@ def execute_projection_adapter(
             stdout=stdout,
             stderr=stderr,
             timed_out=timed_out,
+            duration_ms=duration_ms,
             checks=checks,
         )
         record["source_head"] = evidence_head
@@ -439,7 +447,7 @@ def execute_native_adapter(
     ]
     env = git_environment()
     env["CI"] = "true"
-    returncode, stdout, stderr, timed_out = run_command(
+    returncode, stdout, stderr, timed_out, duration_ms = run_command(
         command, producer_root, env, timeout=600
     )
     checks = {
@@ -458,6 +466,7 @@ def execute_native_adapter(
         stdout=stdout,
         stderr=stderr,
         timed_out=timed_out,
+        duration_ms=duration_ms,
         checks=checks,
     )
     record["declared_runtime"] = adapter["runtime"]
@@ -516,7 +525,7 @@ corepack pnpm install --frozen-lockfile --ignore-scripts
             "npm_config_registry": "https://registry.npmjs.org/",
         }
     )
-    returncode, stdout, stderr, timed_out = run_command(
+    returncode, stdout, stderr, timed_out, duration_ms = run_command(
         command, producer_root, env, timeout=1200
     )
     checks = {
@@ -535,6 +544,7 @@ corepack pnpm install --frozen-lockfile --ignore-scripts
         stdout=stdout,
         stderr=stderr,
         timed_out=timed_out,
+        duration_ms=duration_ms,
         checks=checks,
     )
     record["declared_runtime"] = adapter["runtime"]
@@ -601,7 +611,7 @@ python3 -m venv --system-site-packages "{install_root}"
             "PIP_DISABLE_PIP_VERSION_CHECK": "1",
         }
     )
-    returncode, stdout, stderr, timed_out = run_command(
+    returncode, stdout, stderr, timed_out, duration_ms = run_command(
         command, producer_root, env, timeout=600
     )
     checks = {
@@ -620,6 +630,7 @@ python3 -m venv --system-site-packages "{install_root}"
         stdout=stdout,
         stderr=stderr,
         timed_out=timed_out,
+        duration_ms=duration_ms,
         checks=checks,
     )
     record["declared_runtime"] = adapter["runtime"]
@@ -789,6 +800,17 @@ def main(argv: list[str] | None = None) -> int:
 
     passed = sum(execution["status"] == "passed" for execution in executions)
     failed = len(executions) - passed
+    durations = [execution["duration_ms"] for execution in executions]
+    slowest = max(executions, key=lambda execution: execution["duration_ms"]) if executions else None
+    timing = {
+        "execution_duration_ms_sum": round(sum(durations), 3),
+        "execution_duration_ms_max": round(max(durations), 3) if durations else 0.0,
+        "slowest_execution": {
+            "adapter_id": slowest["adapter_id"],
+            "consumer": slowest["consumer"],
+            "duration_ms": slowest["duration_ms"],
+        } if slowest is not None else None,
+    }
     receipt = {
         "schema": RECEIPT_SCHEMA,
         "mode": "adapter-execution",
@@ -799,6 +821,7 @@ def main(argv: list[str] | None = None) -> int:
         "execution_count": len(executions),
         "passed": passed,
         "failed": failed,
+        "timing": timing,
         "unadapted_capabilities": unadapted,
         "orchestrated_capabilities": orchestrated,
         "repository_heads": heads,
