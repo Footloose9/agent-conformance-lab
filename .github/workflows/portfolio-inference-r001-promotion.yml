@@ -7,8 +7,6 @@ on:
       - "Portfolio inference R001"
     types:
       - completed
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       evidence_ref:
