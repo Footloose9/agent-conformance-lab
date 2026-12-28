@@ -46,6 +46,7 @@
 !harness/stubs/src/logging/
 !harness/stubs/src/logging/subsystem.ts
 !harness/stubs/src/shared/
+!harness/stubs/src/shared/listeners.ts
 !patches/
 !patches/acpx-cli-model-intent-r029.patch
 !patches/acpx-cli-model-intent-r030.patch
