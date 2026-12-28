@@ -102,8 +102,8 @@ jobs:
           set -euo pipefail
           git init evidence-check
           git -C evidence-check remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
-          git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
+          git -C evidence-check fetch --no-tags origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
+          git -C evidence-check fetch --no-tags origin "refs/heads/main:refs/remotes/origin/main"
           receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
           jq -e --arg ref "$EVIDENCE_REF" '
             .schema == "portfolio-inference-evidence-ref.v1" and
