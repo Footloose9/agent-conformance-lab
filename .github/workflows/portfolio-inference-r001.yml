@@ -27,6 +27,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
+    outputs:
+      evidence_ref: ${{ steps.persist-evidence.outputs.evidence_ref }}
+      evidence_created: ${{ steps.persist-evidence.outputs.evidence_created }}
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
@@ -221,6 +224,7 @@ jobs:
         if: always()
         run: python tools/portfolio_delivery.py portfolio-receipts/routes.json portfolio-review-results --output portfolio-receipts/delivery.json
       - name: Persist completed public review evidence to immutable evidence ref
+        id: persist-evidence
         if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/portfolio-inference-provider-r001')
         env:
           EVIDENCE_RUN: ${{ github.run_id }}
@@ -247,16 +251,15 @@ jobs:
             git add -f -- "$f"
           done
           if git diff --cached --quiet; then
+            echo "evidence_created=false" >> "$GITHUB_OUTPUT"
             echo "::notice::No public inference evidence changed; no evidence ref created."
             exit 0
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com'             commit -m "Retain public portfolio inference evidence $EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
           git push origin "HEAD:refs/heads/$evidence_ref"
-          gh workflow run .github/workflows/portfolio-inference-r001-promotion-registered.yml \
-            --repo "$GITHUB_REPOSITORY" \
-            --ref main \
-            -f "evidence_ref=$evidence_ref"
-          echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref and promotion workflow dispatched"
+          echo "evidence_ref=$evidence_ref" >> "$GITHUB_OUTPUT"
+          echo "evidence_created=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref; inline promotion job will validate and create the reviewable PR"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -265,3 +268,60 @@ jobs:
             portfolio-review-results/
             portfolio-receipts/
           if-no-files-found: ignore
+
+  promote:
+    needs: review
+    if: >-
+      needs.review.result == 'success' &&
+      needs.review.outputs.evidence_created == 'true' &&
+      github.repository == 'Footloose9/agent-conformance-lab' &&
+      github.ref == 'refs/heads/main'
+    name: create-promotion-pr
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate and create promotion PR
+        env:
+          EVIDENCE_REF: ${{ needs.review.outputs.evidence_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$EVIDENCE_REF" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
+          git init evidence-check
+          git -C evidence-check remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
+          receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
+          jq -e --arg ref "$EVIDENCE_REF" '\
+            .schema == "portfolio-inference-evidence-ref.v1" and
+            .evidence_ref == $ref and
+            (.run_id | numbers) and (.run_attempt | numbers) and
+            (.workflow_head | test("^[0-9a-f]{40}$")) and
+            .authority == "workflow-observation"
+          ' <<< "$receipt" >/dev/null
+          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main...origin/$EVIDENCE_REF")
+          test "${#changed[@]}" -gt 0
+          for path in "${changed[@]}"; do
+            case "$path" in
+              portfolio-ledger/*.json|portfolio-ledger/results/*.json|portfolio-review-queue/*.json) ;;
+              *) echo "::error::Evidence ref contains an unauthorized path: $path"; exit 1 ;;
+            esac
+          done
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$EVIDENCE_REF" --base main --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            echo "::notice::Promotion PR #$existing already exists for $EVIDENCE_REF"
+            exit 0
+          fi
+          run_id=$(jq -r .run_id <<< "$receipt")
+          attempt=$(jq -r .run_attempt <<< "$receipt")
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$EVIDENCE_REF" \
+            --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
+            --body "This PR promotes the immutable evidence ref \`$EVIDENCE_REF\` into protected \`main\`.\n\nThe evidence ref passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
