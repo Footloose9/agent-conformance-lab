@@ -64,6 +64,18 @@ jobs:
           git -C upstream checkout --quiet --detach "$UPSTREAM_SHA"
           test "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
           test -z "$(git -C upstream status --porcelain=v1)"
+          mkdir -p "$RUNNER_TEMP/reporter-evidence"
+          printf '%s\n' "$UPSTREAM_SHA" > "$RUNNER_TEMP/reporter-evidence/requested-revision"
+
+      - name: Record exact reporter source identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C upstream rev-parse HEAD > "$RUNNER_TEMP/reporter-evidence/revision"
+          for path in src/agents/prepared-model-runtime.publication-events.ts src/agents/prepared-model-runtime.publication-events.test.ts test/vitest/vitest.agents-core.config.ts pnpm-lock.yaml; do
+            blob="$(git -C upstream rev-parse "HEAD:$path")"
+            printf '%s %s\n' "$blob" "$path"
+          done | tee "$RUNNER_TEMP/reporter-evidence/source-identities"
 
       - name: Install current-head dependencies with frozen lockfile
         shell: bash
@@ -78,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/restored.log" 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/green.log" 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/baseline.log"
 
       - name: Verify and apply current-head probe tests only
         shell: bash
@@ -119,9 +131,11 @@ jobs:
           (
             cd upstream
             node scripts/run-vitest.mjs run               --config test/vitest/vitest.agents-core.config.ts               src/agents/prepared-model-runtime.publication-events.test.ts               --maxWorkers=1 --no-file-parallelism
-          )
+          ) > "$RUNNER_TEMP/reporter-evidence/negative.log" 2>&1
           rc="$?"
           set -e
+          cat "$RUNNER_TEMP/reporter-evidence/negative.log"
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/reporter-evidence/negative-exit"
           echo "Negative-control exit: $rc"
           cp "$RUNNER_TEMP/publication-events.before-negative.ts" "$source_file"
           test "$rc" -ne 0
@@ -133,3 +147,11 @@ jobs:
           set -euo pipefail
           cd upstream
           node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism
+
+      - name: Retain reporter qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reporter-evidence-${{ inputs.upstream_sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reporter-evidence
+          if-no-files-found: warn
