@@ -22,7 +22,8 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Verify the PR, exact head, latest checks, and low-risk paths
+      - name: Classify the PR, exact head, latest checks, and path risk
+        id: eligibility
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -32,31 +33,48 @@ jobs:
           set -euo pipefail
           owner="${REPOSITORY%%/*}"
           pr="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")"
-          test "$(jq -r '.state' <<<"$pr")" = 'open'
-          test "$(jq -r '.draft' <<<"$pr")" = 'false'
-          test "$(jq -r '.head.sha' <<<"$pr")" = "$RUN_SHA"
-          test "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$REPOSITORY"
-          test "$(jq -r '.user.login' <<<"$pr")" = "$owner"
+
+          hold() {
+            echo "::notice::Auto-merge held: $1"
+            echo "decision=hold" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          state="$(jq -r '.state' <<<"$pr")"
+          draft="$(jq -r '.draft' <<<"$pr")"
+          head_sha="$(jq -r '.head.sha' <<<"$pr")"
+          head_repo="$(jq -r '.head.repo.full_name' <<<"$pr")"
+          author="$(jq -r '.user.login' <<<"$pr")"
+
+          [[ "$state" == "open" ]] || hold "PR is no longer open."
+          [[ "$draft" == "false" ]] || hold "PR is still a draft."
+          [[ "$head_sha" == "$RUN_SHA" ]] || hold "PR head no longer matches the triggering workflow run."
+          [[ "$head_repo" == "$REPOSITORY" ]] || hold "PR head is not in the controlled repository."
+          [[ "$author" == "$owner" ]] || hold "PR author is not the repository owner."
 
           # Automatic merging is deliberately limited to low-risk documentation
           # changes. Workflow, source, test, dependency, publication, rights,
-          # and evidence changes remain human-gated.
+          # and evidence changes remain human-gated. An expected human gate is a
+          # successful hold, not a failed workflow.
           changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
-          test -n "$changed"
+          [[ -n "$changed" ]] || hold "PR has no resolved changed paths."
           while IFS= read -r path; do
             case "$path" in
               README.md|CHANGELOG.md|docs/*) ;;
-              *) echo "automatic merge denied for high-risk path: $path"; exit 1 ;;
+              *) hold "high-risk path requires human review: $path" ;;
             esac
           done <<<"$changed"
 
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&event=pull_request&per_page=100")"
           latest="$(jq -c '[.workflow_runs | sort_by([.workflow_id, .created_at]) | group_by(.workflow_id)[] | .[-1] | select(.name != "Auto-merge qualified PR")]' <<<"$runs")"
-          test "$(jq 'length' <<<"$latest")" -gt 0
+          [[ "$(jq 'length' <<<"$latest")" -gt 0 ]] || hold "No completed candidate check set is available yet."
           bad="$(jq '[.[] | select(.status != "completed" or .conclusion != "success")] | length' <<<"$latest")"
-          test "$bad" -eq 0
+          [[ "$bad" -eq 0 ]] || hold "$bad candidate check(s) are not successful."
+
+          echo "decision=merge" >> "$GITHUB_OUTPUT"
 
       - name: Enable automatic squash merge
+        if: steps.eligibility.outputs.decision == 'merge'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
