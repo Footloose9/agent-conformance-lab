@@ -9,10 +9,10 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "11634c3651ad7e9e88c6a830c07fc755fcdcf5b3",
+      "source_head": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "4abafbe172103689887441146677b1000cf97d90b5e4591604201a2caf7fa820"
+      "work_key": "2d6d1455d24267badfaf63e161a7919e5ceffe5c2e01159d23ddadb1bbde0495"
     },
     {
       "authority": "proposal",
@@ -22,10 +22,10 @@
       "result_digests": [
         "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6"
       ],
-      "source_head": "1a997f9dbb26f4a110749208a99907eeb575bfbf",
+      "source_head": "b5b5cf0df88312e7737c685a6b7f7272d055d3f0",
       "state": "receipt_present",
       "title": "Reconcile A2A and OpenClaw catalog evidence against current upstream heads",
-      "work_key": "7ea78eed1ba6773b3131babef939db0665b364cd0907f88ac14bbd7019aee7dd"
+      "work_key": "05e6425ebe8692c0a65139cb0382b546d4bc229c91d835368dbe8f763a70ded8"
     },
     {
       "authority": "proposal",
@@ -48,10 +48,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "source_head": "d668bfe43e949c9f644aafc6a39b0fcb525e7f06",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "62adf201daa3d13ff42ca617a354d031126c904f421380e07282dfdb8d564566"
+      "work_key": "b2faf5dfe56abbfb132c835f9734dd10830841d4b423f4893981706b7557e553"
     },
     {
       "authority": "proposal",
@@ -74,10 +74,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "source_head": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
+      "work_key": "73a4e76268d57ba13a3ae02ffd60784618e26b42257abb172920d879d33d96b9"
     }
   ]
 }
