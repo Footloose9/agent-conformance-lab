@@ -128,3 +128,6 @@
 !docs/HERMES_FETCH_PROVENANCE_CONFORMANCE_R001.md
 !tests/fixtures/hermes_fetch_provenance_conformance_r001.json
 !tests/test_hermes_fetch_provenance_conformance_r001.py
+!docs/HERMES_ROUTING_COST_CONFORMANCE_R001.md
+!tests/fixtures/hermes_routing_cost_conformance_r001.json
+!tests/test_hermes_routing_cost_conformance_r001.py
