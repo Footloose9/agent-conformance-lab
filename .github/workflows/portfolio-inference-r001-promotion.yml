@@ -1,11 +1,14 @@
 name: Promote Portfolio inference R001 evidence
 
 on:
+  # Promote only after a completed R001 run on the protected main line.
   workflow_run:
     workflows:
       - "Portfolio inference R001"
     types:
       - completed
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       evidence_ref:
@@ -19,6 +22,14 @@ permissions:
 
 jobs:
   create-promotion-pr:
+    # Accepted sources are successful R001 completion on main or explicit manual promotion.
+    # This guard also neutralizes any stale unsupported event registration without promoting data.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     name: create-promotion-pr
     runs-on: ubuntu-24.04
     steps:
@@ -38,9 +49,13 @@ jobs:
               exit 0
             fi
             attempt="${UPSTREAM_RUN_ATTEMPT:-1}"
-            evidence_ref="evidence/portfolio-inference-r001/$UPSTREAM_RUN_ID/$attempt"
-          else
+            evidence_ref="evidence/portfolio-inference-r001/${UPSTREAM_RUN_ID}/${attempt}"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             evidence_ref="$INPUT_EVIDENCE_REF"
+          else
+            echo "action=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unsupported event $GITHUB_EVENT_NAME; promotion is held."
+            exit 0
           fi
           [[ "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
           echo "action=promote" >> "$GITHUB_OUTPUT"
