@@ -1,0 +1,157 @@
+{
+  "schema": "agent_conformance.hermes_windows_runtime.v1",
+  "schema_version": "1.0.0",
+  "execution_boundary": "offline-deterministic-fixture",
+  "run": {
+    "run_id": "run-hermes-windows-r001",
+    "session_id": "session-hermes-windows-r001",
+    "route_identity": "fixture/hermes-windows-runtime-r001",
+    "provider_calls": false,
+    "external_side_effects": false
+  },
+  "environment": {
+    "os": "Windows",
+    "python_version": "3.14.9",
+    "sqlite_version": "3.53.1",
+    "hermes_commit": "fixture-hermes-head",
+    "worker_count": 8,
+    "profile_count": 2,
+    "statement_cache_mode": "disabled",
+    "pragma_quick_check": "ok",
+    "crash_resolution_claimed": false
+  },
+  "events": [
+    {
+      "event_id": "win-evt-001",
+      "sequence": 1,
+      "event_type": "run.accepted",
+      "causal_parent": null,
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "accepted",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable"
+    },
+    {
+      "event_id": "win-evt-002",
+      "sequence": 2,
+      "event_type": "connection.lease_opened",
+      "causal_parent": "win-evt-001",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "active",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "connection_id": "conn-001",
+      "worker_id": "worker-1",
+      "lease_id": "lease-001",
+      "cursor_id": "cursor-001"
+    },
+    {
+      "event_id": "win-evt-003",
+      "sequence": 3,
+      "event_type": "connection.lease_ended",
+      "causal_parent": "win-evt-002",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "ended",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "connection_id": "conn-001",
+      "worker_id": "worker-1",
+      "lease_id": "lease-001",
+      "cursor_id": "cursor-001"
+    },
+    {
+      "event_id": "win-evt-004",
+      "sequence": 4,
+      "event_type": "worker.handoff",
+      "causal_parent": "win-evt-003",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "safe",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "previous_worker_id": "worker-1",
+      "next_worker_id": "worker-2",
+      "previous_lease_id": "lease-001",
+      "next_lease_id": "lease-002",
+      "cursor_reused": false,
+      "statement_cache_mode": "disabled"
+    },
+    {
+      "event_id": "win-evt-005",
+      "sequence": 5,
+      "event_type": "database.integrity_checked",
+      "causal_parent": "win-evt-004",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "ok",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "pragma": "quick_check",
+      "result": "ok"
+    },
+    {
+      "event_id": "win-evt-006",
+      "sequence": 6,
+      "event_type": "run.interrupted",
+      "causal_parent": "win-evt-005",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "unknown_execution",
+      "error_class": "native_gateway_crash",
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "execution_receipt_id": "execution-001",
+      "side_effect_state": "unknown"
+    },
+    {
+      "event_id": "win-evt-007",
+      "sequence": 7,
+      "event_type": "recovery.held",
+      "causal_parent": "win-evt-006",
+      "route_identity": "fixture/hermes-windows-runtime-r001",
+      "schema_version": "1.0.0",
+      "status": "held",
+      "error_class": "unknown_execution",
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "execution_receipt_id": "execution-001",
+      "replayed": false,
+      "admission_retried": false,
+      "operator_resolution_required": true
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "cursor-cannot-cross-ended-lease",
+      "cursor_reused": true,
+      "completion_allowed": false
+    },
+    {
+      "case_id": "unknown-execution-cannot-be-replayed",
+      "side_effect_state": "unknown",
+      "replayed": true,
+      "completion_allowed": false
+    },
+    {
+      "case_id": "quick-check-is-not-crash-resolution",
+      "pragma_quick_check": "ok",
+      "crash_resolution_claimed": true,
+      "completion_allowed": false
+    }
+  ]
+}
