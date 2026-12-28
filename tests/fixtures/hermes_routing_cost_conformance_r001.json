@@ -1,0 +1,147 @@
+{
+  "schema": "agent_conformance.hermes_routing_cost.v1",
+  "schema_version": "1.0.0",
+  "execution_boundary": "offline-deterministic-fixture",
+  "run": {
+    "run_id": "run-hermes-routing-r001",
+    "session_id": "session-hermes-routing-r001",
+    "route_identity": "fixture/hermes-routing-cost-r001",
+    "provider_calls": false,
+    "external_side_effects": false
+  },
+  "route_request": {
+    "requested_model": "claude-opus-4-6",
+    "requested_provider": null,
+    "route_policy": "provider-neutral"
+  },
+  "events": [
+    {
+      "event_id": "route-evt-001",
+      "sequence": 1,
+      "event_type": "run.accepted",
+      "causal_parent": null,
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "accepted",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable"
+    },
+    {
+      "event_id": "route-evt-002",
+      "sequence": 2,
+      "event_type": "route.resolved",
+      "causal_parent": "route-evt-001",
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "resolved",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "requested_model": "claude-opus-4-6",
+      "inferred_provider": "anthropic",
+      "canonical_model": "claude-opus-4-20250514",
+      "resolution_source": "provider_inference+model_alias",
+      "pricing_snapshot_id": "pricing-snapshot-2026-12-28",
+      "route_attempt_id": "route-attempt-001"
+    },
+    {
+      "event_id": "route-evt-003",
+      "sequence": 3,
+      "event_type": "usage.recorded",
+      "causal_parent": "route-evt-002",
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "recorded",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "route_attempt_id": "route-attempt-001",
+      "input_tokens": 1000,
+      "output_tokens": 200,
+      "input_rate_usd_per_token": "0.000015",
+      "output_rate_usd_per_token": "0.000075",
+      "input_cost_usd": "0.015000",
+      "output_cost_usd": "0.015000",
+      "total_cost_usd": "0.030000",
+      "cost_status": "actual",
+      "pricing_basis": "pricing-snapshot-2026-12-28"
+    },
+    {
+      "event_id": "route-evt-004",
+      "sequence": 4,
+      "event_type": "route.fallback",
+      "causal_parent": "route-evt-003",
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "not_used",
+      "error_class": "none",
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "route_attempt_id": "route-attempt-002",
+      "parent_route_attempt_id": "route-attempt-001",
+      "reason": "primary route remained available"
+    },
+    {
+      "event_id": "route-evt-005",
+      "sequence": 5,
+      "event_type": "budget.reconciled",
+      "causal_parent": "route-evt-004",
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "reconciled",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "route_attempt_id": "route-attempt-001",
+      "line_item_costs_usd": [
+        "0.015000",
+        "0.015000"
+      ],
+      "reconciled_total_cost_usd": "0.030000",
+      "budget_before_usd": "1.000000",
+      "budget_after_usd": "0.970000"
+    },
+    {
+      "event_id": "route-evt-006",
+      "sequence": 6,
+      "event_type": "run.completed",
+      "causal_parent": "route-evt-005",
+      "route_identity": "fixture/hermes-routing-cost-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "cost_receipt_event_id": "route-evt-005"
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "unresolved-alias-must-not-report-zero",
+      "pricing_status": "unresolved",
+      "reported_total_cost_usd": "0.000000",
+      "completion_allowed": false
+    },
+    {
+      "case_id": "missing-usage-must-not-invent-tokens",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_status": "unknown",
+      "completion_allowed": false
+    },
+    {
+      "case_id": "fallback-preserves-original-route-receipt",
+      "original_route_attempt_id": "route-attempt-001",
+      "fallback_route_attempt_id": "route-attempt-002",
+      "overwrites_original": false,
+      "completion_allowed": false
+    }
+  ]
+}
