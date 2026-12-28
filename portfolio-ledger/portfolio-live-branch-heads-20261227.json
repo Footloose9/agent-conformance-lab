@@ -35,7 +35,7 @@
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "83a8fb7cc954bcaec4992c71c8283deb3d201f0c",
+      "expected_head_sha": "3ef68a8ef3b27fcec11532185eabbd6da093fe66",
       "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
     },
     {
@@ -53,5 +53,5 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-28T01:57:24Z"
+  "observation_timestamp_utc": "2026-12-28T03:29:11Z"
 }
