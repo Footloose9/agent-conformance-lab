@@ -10,20 +10,58 @@ on:
   workflow_dispatch:
     inputs:
       manifest:
-        description: Exact upstream dogfood manifest
-        required: true
-        default: portfolio-ledger/upstream-dogfood/hermes-agent-165059.json
+        description: Exact upstream dogfood manifest (blank runs all manifests)
+        required: false
+        default: ""
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: hermes-upstream-dogfood-${{ github.event.pull_request.number || inputs.manifest || 'default' }}
+  group: ${{ github.event.pull_request.number || inputs.manifest || 'all' }}
   cancel-in-progress: false
 
 jobs:
+  resolve-manifests:
+    runs-on: ubuntu-24.04
+    outputs:
+      manifests: ${{ steps.resolve.outputs.manifests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Resolve manifest set
+        id: resolve
+        env:
+          INPUT_MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          from pathlib import Path
+
+          requested = os.environ.get("INPUT_MANIFEST", "").strip()
+          if requested:
+              manifests = [requested]
+          else:
+              manifests = sorted(
+                  str(path)
+                  for path in Path("portfolio-ledger/upstream-dogfood").glob("*.json")
+              )
+          if not manifests:
+              raise SystemExit("no dogfood manifests found")
+          print("manifests=" + json.dumps(manifests, separators=(",", ":")))
+          PY
+
   dogfood:
+    needs: resolve-manifests
+    strategy:
+      fail-fast: false
+      matrix:
+        manifest: ${{ fromJSON(needs.resolve-manifests.outputs.manifests) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -37,29 +75,33 @@ jobs:
       - name: Resolve manifest
         id: manifest
         env:
-          INPUT_MANIFEST: ${{ inputs.manifest }}
+          MANIFEST: ${{ matrix.manifest }}
         run: |
           set -euo pipefail
-          manifest="${INPUT_MANIFEST:-portfolio-ledger/upstream-dogfood/hermes-agent-165059.json}"
-          test -f "$manifest"
-          case "$manifest" in
+          test -f "$MANIFEST"
+          case "$MANIFEST" in
             portfolio-ledger/upstream-dogfood/*.json) ;;
             *) echo "::error::Manifest is outside the dogfood directory"; exit 1 ;;
           esac
-          echo "path=$manifest" >> "$GITHUB_OUTPUT"
+          echo "path=$MANIFEST" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$MANIFEST" .json)" >> "$GITHUB_OUTPUT"
 
       - name: Run exact-revision dogfood
         id: dogfood
         continue-on-error: true
         run: |
           set -euo pipefail
-          python3 tools/hermes_upstream_dogfood.py             --manifest "${{ steps.manifest.outputs.path }}"             --destination-root "$GITHUB_WORKSPACE"             --local-revision "$GITHUB_SHA"             --output-dir hermes-upstream-dogfood-evidence
+          python3 tools/hermes_upstream_dogfood.py \
+            --manifest "${{ steps.manifest.outputs.path }}" \
+            --destination-root "$GITHUB_WORKSPACE" \
+            --local-revision "$GITHUB_SHA" \
+            --output-dir hermes-upstream-dogfood-evidence
 
       - name: Preserve dogfood receipt
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: hermes-upstream-dogfood-${{ github.run_id }}
+          name: hermes-upstream-dogfood-${{ github.run_id }}-${{ steps.manifest.outputs.name }}
           path: hermes-upstream-dogfood-evidence
           if-no-files-found: error
 
