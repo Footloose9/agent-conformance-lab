@@ -99,7 +99,22 @@ def validate_manifest(value: Any) -> dict[str, Any]:
 
 
 def _run(command: tuple[str, ...], cwd: Path, log_path: Path, timeout: int) -> dict[str, Any]:
+    allowed_names = (
+        "PATH",
+        "HOME",
+        "TMPDIR",
+        "TMP",
+        "TEMP",
+        "USER",
+        "CI",
+        "GITHUB_ACTIONS",
+    )
     environment = {
+        name: os.environ[name]
+        for name in allowed_names
+        if os.environ.get(name)
+    }
+    environment.update({
         "GIT_TERMINAL_PROMPT": "0",
         "GIT_CONFIG_NOSYSTEM": "1",
         "PYTHONHASHSEED": "0",
@@ -107,7 +122,7 @@ def _run(command: tuple[str, ...], cwd: Path, log_path: Path, timeout: int) -> d
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
         "CI": "true",
-    }
+    })
     result = subprocess.run(
         list(command),
         cwd=cwd,
@@ -170,7 +185,12 @@ def dogfood(manifest_path: str | Path, destination_root: str | Path, local_revis
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"},
+                env={
+                    name: os.environ[name]
+                    for name in ("PATH", "HOME", "TMPDIR", "TMP", "TEMP")
+                    if os.environ.get(name)
+                }
+                | {"GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"},
             )
             subprocess.run(
                 ["git", "-C", str(checkout), "checkout", "--quiet", "--detach", "FETCH_HEAD"],
