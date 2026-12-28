@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/restored.log" 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/green.log" 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/baseline.log"
+          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/baseline.log"
 
       - name: Verify and apply current-head probe tests only
         shell: bash
@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/green.log"
 
       - name: Run deliberate production negative control (red)
         shell: bash
@@ -146,7 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           cd upstream
-          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism
+          node scripts/run-vitest.mjs run             --config test/vitest/vitest.agents-core.config.ts             src/agents/prepared-model-runtime.publication-events.test.ts             --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$RUNNER_TEMP/reporter-evidence/restored.log"
 
       - name: Retain reporter qualification evidence
         if: always()
