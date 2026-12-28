@@ -297,7 +297,7 @@ jobs:
           git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
           git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
           receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
-          jq -e --arg ref "$EVIDENCE_REF" '\
+          jq -e --arg ref "$EVIDENCE_REF" '
             .schema == "portfolio-inference-evidence-ref.v1" and
             .evidence_ref == $ref and
             (.run_id | numbers) and (.run_attempt | numbers) and
