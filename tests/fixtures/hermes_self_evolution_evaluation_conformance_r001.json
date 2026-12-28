@@ -1,0 +1,183 @@
+{
+  "schema": "agent_conformance.hermes_self_evolution_evaluation.v1",
+  "schema_version": "1.0.0",
+  "execution_boundary": "offline-deterministic-fixture",
+  "run": {
+    "run_id": "run-hermes-evolution-r001",
+    "session_id": "session-hermes-evolution-r001",
+    "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+    "provider_calls": false,
+    "external_side_effects": false
+  },
+  "experiment": {
+    "experiment_id": "experiment-evolution-r001",
+    "baseline_catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "candidate_catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "edit_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "pinned_split_id": "heldout-split-001",
+    "model_route": "recorded-model/fixture-v1",
+    "pricing_snapshot_id": "pricing-snapshot-2026-12-28"
+  },
+  "events": [
+    {
+      "event_id": "evo-evt-001",
+      "sequence": 1,
+      "event_type": "experiment.accepted",
+      "causal_parent": null,
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "accepted",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "experiment_id": "experiment-evolution-r001"
+    },
+    {
+      "event_id": "evo-evt-002",
+      "sequence": 2,
+      "event_type": "evaluation.baseline",
+      "causal_parent": "evo-evt-001",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "receipt_id": "receipt-baseline-001",
+      "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "split_id": "heldout-split-001",
+      "model_route": "recorded-model/fixture-v1",
+      "score": "0.7500",
+      "cost_usd": "0.010000"
+    },
+    {
+      "event_id": "evo-evt-003",
+      "sequence": 3,
+      "event_type": "evaluation.candidate",
+      "causal_parent": "evo-evt-002",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "receipt_id": "receipt-candidate-001",
+      "catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "split_id": "heldout-split-001",
+      "model_route": "recorded-model/fixture-v1",
+      "score": "0.8500",
+      "cost_usd": "0.010000",
+      "transfer_status": "confirmed"
+    },
+    {
+      "event_id": "evo-evt-004",
+      "sequence": 4,
+      "event_type": "evaluation.controls",
+      "causal_parent": "evo-evt-003",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "order_only_score": "0.7500",
+      "unrelated_edit_score": "0.7500",
+      "order_only_diagnostic": "no improvement",
+      "unrelated_edit_diagnostic": "no improvement",
+      "cost_usd": "0.020000"
+    },
+    {
+      "event_id": "evo-evt-005",
+      "sequence": 5,
+      "event_type": "evidence.graded",
+      "causal_parent": "evo-evt-004",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "failed_reply_count": 1,
+      "evidence_credit_granted": false,
+      "follow_up_anchor_created": false,
+      "cost_usd": "0.000000"
+    },
+    {
+      "event_id": "evo-evt-006",
+      "sequence": 6,
+      "event_type": "checkpoint.rejected",
+      "causal_parent": "evo-evt-005",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "rejected",
+      "error_class": "stale_checkpoint",
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "checkpoint_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expected_catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checkpoint_catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "event_id": "evo-evt-007",
+      "sequence": 7,
+      "event_type": "experiment.completed",
+      "causal_parent": "evo-evt-006",
+      "route_identity": "fixture/hermes-self-evolution-evaluation-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "improvement_claim": "candidate transfer improvement",
+      "baseline_receipt_id": "receipt-baseline-001",
+      "candidate_receipt_id": "receipt-candidate-001",
+      "control_event_id": "evo-evt-004",
+      "evidence_event_id": "evo-evt-005",
+      "checkpoint_event_id": "evo-evt-006",
+      "total_cost_usd": "0.040000"
+    }
+  ],
+  "retry_cases": [
+    {
+      "operation": "candidate.evaluation",
+      "idempotency_key": "experiment-evolution-r001:candidate:heldout-split-001",
+      "first_receipt_id": "receipt-candidate-001",
+      "retry_receipt_id": "receipt-candidate-001",
+      "new_cost_usd": "0.000000"
+    },
+    {
+      "operation": "experiment.admission_after_recorder_loss",
+      "first_experiment_id": "experiment-evolution-r001",
+      "retry_experiment_id": "experiment-evolution-r001",
+      "new_experiments": 0
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "order-only-selection-is-not-model-improvement",
+      "order_only_score": "0.8500",
+      "model_transfer_score": "0.7500",
+      "improvement_claim_allowed": false
+    },
+    {
+      "case_id": "stale-checkpoint-cannot_be_used",
+      "checkpoint_catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected_catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "improvement_claim_allowed": false
+    },
+    {
+      "case_id": "failed-reply-cannot_create_evidence_authority",
+      "failed_reply": true,
+      "evidence_credit_granted": false,
+      "follow_up_anchor_created": false,
+      "improvement_claim_allowed": false
+    }
+  ]
+}
