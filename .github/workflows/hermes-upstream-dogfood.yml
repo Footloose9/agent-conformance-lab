@@ -1,0 +1,70 @@
+name: Hermes upstream dogfood
+
+on:
+  pull_request:
+    paths:
+      - "tools/hermes_upstream_dogfood.py"
+      - "tests/test_hermes_upstream_dogfood.py"
+      - "portfolio-ledger/upstream-dogfood/**"
+      - ".github/workflows/hermes-upstream-dogfood.yml"
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Exact upstream dogfood manifest
+        required: true
+        default: portfolio-ledger/upstream-dogfood/hermes-agent-165059.json
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-upstream-dogfood-${{ github.event.pull_request.number || inputs.manifest || 'default' }}
+  cancel-in-progress: false
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve manifest
+        id: manifest
+        env:
+          INPUT_MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          manifest="${INPUT_MANIFEST:-portfolio-ledger/upstream-dogfood/hermes-agent-165059.json}"
+          test -f "$manifest"
+          case "$manifest" in
+            portfolio-ledger/upstream-dogfood/*.json) ;;
+            *) echo "::error::Manifest is outside the dogfood directory"; exit 1 ;;
+          esac
+          echo "path=$manifest" >> "$GITHUB_OUTPUT"
+
+      - name: Run exact-revision dogfood
+        id: dogfood
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 tools/hermes_upstream_dogfood.py             --manifest "${{ steps.manifest.outputs.path }}"             --destination-root "$GITHUB_WORKSPACE"             --local-revision "$GITHUB_SHA"             --output-dir hermes-upstream-dogfood-evidence
+
+      - name: Preserve dogfood receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hermes-upstream-dogfood-${{ github.run_id }}
+          path: hermes-upstream-dogfood-evidence
+          if-no-files-found: error
+
+      - name: Enforce dogfood result
+        if: steps.dogfood.outcome != 'success'
+        run: |
+          echo "::error::Hermes upstream dogfood did not pass; inspect the preserved receipt artifact."
+          exit 1

@@ -1,0 +1,14 @@
+{
+  "schema": "public-integrity.hermes-upstream-dogfood.v1",
+  "contribution_id": "hermes-agent-pr-165059",
+  "upstream_repository": "NousResearch/hermes-agent",
+  "upstream_revision": "48110599699359f46797ad58011aa6f8a97fcafd",
+  "upstream_pull_request": 165059,
+  "suite": "local-runtime",
+  "claim": "Validate the exact Hermes local-runtime contribution revision that incorporated Footloose9's Windows boundary and preset-integration findings against focused upstream tests and the local contribution contract.",
+  "required_checks": [
+    "destination_contract",
+    "source_compile",
+    "source_native_tests"
+  ]
+}
