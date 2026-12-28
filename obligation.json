@@ -1,0 +1,15 @@
+{
+  "effects": [
+    "native-publication",
+    "verified-effect-receipts"
+  ],
+  "handler": "native-engineering",
+  "identity": "86b17907f190840f9117954c96c8c78db7755d871f9942082e74f4add5c9c54e",
+  "inputs": {
+    "closure": "50106c95721ba0766bb20331b2bee67f28794bf00fe264fa52e0a88462a03f75",
+    "destination_revision": "4a7f3b77ee8074767814f1023411cb56b347ffb2",
+    "engine_revision": "8660da3fce71eb8d5d3d0fa4fc09d74bdaa993ea"
+  },
+  "repository": "footloose9/hyperfabric-evolution",
+  "schema": "portfolio-obligation.v1"
+}
