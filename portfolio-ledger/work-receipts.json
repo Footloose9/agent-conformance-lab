@@ -1,78 +1,67 @@
 {
   "execution": {
     "attempt": "1",
-    "head": "1a997f9dbb26f4a110749208a99907eeb575bfbf",
-    "run_id": "52150238544",
-    "trigger_attempt": null,
-    "trigger_head": null,
-    "trigger_run_id": null
+    "head": "4f23a3499052b4433a3bea176ddf36a72e6ece4c",
+    "run_id": "52256239172",
+    "trigger_attempt": 1,
+    "trigger_head": "4f23a3499052b4433a3bea176ddf36a72e6ece4c",
+    "trigger_run_id": 52255955553
   },
   "receipts": [
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "776334edf8d458b3eaa18bddb682ecbae32c1f229632dda32e355fafdf5ad32c",
+      "execution_binding": "2dcffaf1deb0cb9f347c4b7a416eaf3cd28b5487290b5b0653a9cfb39e49b85f",
       "packet_sha256": "f48ba80e0a1d9c17f3aa83fa2e333d1dcd577614378266d7af97d24c126414d8",
       "result_sha256": "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782",
       "review_key": "c3ddee7a10cb697f388238aeb1c0cf231c716cd323ea79cb3295d553c4fc2e09",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "4abafbe172103689887441146677b1000cf97d90b5e4591604201a2caf7fa820"
+      "work_key": "2d6d1455d24267badfaf63e161a7919e5ceffe5c2e01159d23ddadb1bbde0495"
     },
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "feaa2f88b62b642e874d6c9d1880f129aa407f54af0ea9b3a1fb265b541df1ee",
-      "packet_sha256": "77fe0efd976aefc52ac7385b271acca133ba66e245ad9e228f17cd62415416a3",
-      "result_sha256": "f0acab3fc9ed1d18177ff3daddc77cb2136ba0f3d5a46f982dd8fdf13728e8c6",
-      "review_key": "62a69fbdb5b8a088b4a87501449efcf931708a87f43be8b8b0a23d71ea6d8300",
-      "scope": "issue-content-only",
-      "status": "completed",
-      "work_key": "7ea78eed1ba6773b3131babef939db0665b364cd0907f88ac14bbd7019aee7dd"
-    },
-    {
-      "authority": "advisory",
-      "engineering_complete": false,
-      "execution_binding": "e4f2afcc3d6e267e02a026fb3459740a95949216d501be0d9aebd9e1220a83e8",
+      "execution_binding": "d0e799b596cd504eb22616fbb8369035ce59aac94345036cb5cc80cba4abec6e",
       "packet_sha256": "2e637d4cd39a171c22098be8d37600d36c3e4d55b89691a7c3475ad6bd632e6c",
       "result_sha256": "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62",
       "review_key": "68da846a572287054ca8653672ea7bd5ec53afeef1e491ae9bb15ca748f067cd",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "cc512394c108191ab2e5d06e9561ab4e07545cf48a23ba1e41d7bbe6f486d6db"
+      "work_key": "fef80801eb12a7b5de577dbc559d775c574e72ab2c7b40e4b00316435a313a40"
     },
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "82349fb74b26a4628b8f15cf1b355799f65028a1867f180a7790948264eeff38",
+      "execution_binding": "7ecd928ae545b542b42281927e476f217d3b9666f7c9429864d8f6925e933881",
       "packet_sha256": "e200cc0b92982bc23527c893ac81fc9126a213a9058a8549984c5ac4e2b161a9",
       "result_sha256": "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02",
       "review_key": "1812157c497ecb9449877f72b86c57cf8e8bc71c8c55d293679ce5e243d74037",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "62adf201daa3d13ff42ca617a354d031126c904f421380e07282dfdb8d564566"
+      "work_key": "c03cc22ce1859951ff7d5c2d38c1a3e452f830cb680b29106bd26fc7488e9386"
     },
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "c99bdcdeabc274a55c41af3b15a430a6574162a7c5d7f9d63f6fb65c8a0b730f",
+      "execution_binding": "cd7dc4a44f4cc110c02ae23b3f0e464ceaef337e328507e908cf0685bb33138c",
       "packet_sha256": "ee65ac6f16b83651ce51694d306c028a9f14828af1f24ab8bcfbdcb9cd40b980",
       "result_sha256": "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5",
       "review_key": "393e1a60a0c69c06a83f5d88ccedf65e20a01cb205785ba1c054346ec3564b85",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "c35da6de73b41bd02b25c04ebb58d3b0639b1db057fb1877a839cd6262f4e666"
+      "work_key": "871b542f1d18515ffa7e932286224d9709ce25812a2b156811bd64770f6dcec3"
     },
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "97413251dae9484e9cd6bae194f559a84b921d2a76820f569ed2405fa80a8d6c",
+      "execution_binding": "137205fe847884e3c7c0f28a74cf048a75af74101fa4a0108728955319759b47",
       "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
       "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
       "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
+      "work_key": "73a4e76268d57ba13a3ae02ffd60784618e26b42257abb172920d879d33d96b9"
     }
   ],
   "schema": "portfolio-work-receipts.v1"
