@@ -294,8 +294,8 @@ jobs:
           [[ "$EVIDENCE_REF" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
           git init evidence-check
           git -C evidence-check remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
-          git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
+          git -C evidence-check fetch origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
+          git -C evidence-check fetch origin "refs/heads/main:refs/remotes/origin/main"
           receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
           jq -e --arg ref "$EVIDENCE_REF" '
             .schema == "portfolio-inference-evidence-ref.v1" and
@@ -304,7 +304,7 @@ jobs:
             (.workflow_head | test("^[0-9a-f]{40}$")) and
             .authority == "workflow-observation"
           ' <<< "$receipt" >/dev/null
-          mapfile -t changed < <(git -C evidence-check ls-tree -r --name-only "origin/$EVIDENCE_REF")
+          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main...origin/$EVIDENCE_REF")
           test "${#changed[@]}" -gt 0
           for path in "${changed[@]}"; do
             case "$path" in
