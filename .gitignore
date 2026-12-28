@@ -131,3 +131,6 @@
 !docs/HERMES_ROUTING_COST_CONFORMANCE_R001.md
 !tests/fixtures/hermes_routing_cost_conformance_r001.json
 !tests/test_hermes_routing_cost_conformance_r001.py
+!docs/HERMES_SELF_EVOLUTION_EVALUATION_CONFORMANCE_R001.md
+!tests/fixtures/hermes_self_evolution_evaluation_conformance_r001.json
+!tests/test_hermes_self_evolution_evaluation_conformance_r001.py
