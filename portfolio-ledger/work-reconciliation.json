@@ -35,10 +35,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "565948514e1fa3603c12b093c2fbb059ba04c420",
+      "source_head": "e8aecdbc5ad6d87c73ae6793c4403aab390e1120",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "c03cc22ce1859951ff7d5c2d38c1a3e452f830cb680b29106bd26fc7488e9386"
+      "work_key": "596684098a4e374826cdd323631dc0186480fefb67dfe0713ad2f1cbd5f46cbd"
     },
     {
       "authority": "proposal",

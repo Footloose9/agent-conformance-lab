@@ -1,0 +1,10 @@
+{
+  "schema": "portfolio-inference-promotion-replay.v1",
+  "evidence_ref": "evidence/portfolio-inference-r001/52259763570/1",
+  "prior_replay_commit": "c5f3b58afff488e356ef910a67f69c8470cabb67",
+  "final_tree_validation_fix_commit": "5ded1b2ccb2c13df3a975e30fd1510f7853e6e88",
+  "content_tree_unchanged": true,
+  "purpose": "Final append-only synchronization marker after the promotion workflow reached successful validation; original evidence remains preserved.",
+  "replay_promotion_pr": 263,
+  "created_at_utc": "2026-12-28T09:04:30.000Z"
+}

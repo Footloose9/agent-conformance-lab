@@ -1,0 +1,12 @@
+{
+  "schema": "portfolio-inference-promotion-replay.v1",
+  "evidence_ref": "evidence/portfolio-inference-r001/52259763570/1",
+  "source_evidence_head": "a737e9874ff2cd77675a6000ba699aff0ad5d15e",
+  "replay_parent": "a737e9874ff2cd77675a6000ba699aff0ad5d15e",
+  "content_tree_unchanged": true,
+  "purpose": "Append-only replay marker so the preserved evidence ref is re-evaluated against the refreshed federated main snapshot.",
+  "prior_promotion_pr": 261,
+  "replay_promotion_pr": 263,
+  "federation_snapshot_correction_pr": 262,
+  "created_at_utc": "2026-12-28T08:55:58.271Z"
+}
