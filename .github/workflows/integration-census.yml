@@ -111,6 +111,7 @@ jobs:
           test "$(jq -r '.repository.full_name' <<<"$run_json")" = "$GITHUB_REPOSITORY"
           test "$(jq -r '.head_branch' <<<"$run_json")" = "$SOURCE_REF"
           test "$GITHUB_REF_NAME" = "$SOURCE_REF"
+  # Every phase has a job-level bound; command-level timeouts remain authoritative inside the tools.
   census:
     if: >-
       ${{
@@ -118,6 +119,7 @@ jobs:
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         id: checkout
@@ -201,6 +203,7 @@ jobs:
       contents: read
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools
         uses: actions/download-artifact@v4
@@ -238,6 +241,7 @@ jobs:
       contents: read
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -372,6 +376,7 @@ jobs:
           - scientia-universalis
           - clawmas-repository-archaeologist
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
@@ -443,6 +448,7 @@ jobs:
       contents: write
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -636,6 +642,7 @@ jobs:
       pull-requests: write
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     concurrency:
       group: census-ledger-independent
       cancel-in-progress: false
