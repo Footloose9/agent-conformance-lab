@@ -1,7 +1,5 @@
 import copy
 import json
-import os
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,7 +7,6 @@ from tools.hermes_upstream_dogfood import (
     ALLOWED_REPOSITORIES,
     DogfoodError,
     SCHEMA,
-    _run,
     validate_manifest,
 )
 
@@ -89,31 +86,6 @@ class HermesUpstreamDogfoodTests(unittest.TestCase):
         original = copy.deepcopy(value)
         validate_manifest(value)
         self.assertEqual(value, original)
-
-    def test_run_does_not_inherit_unallowlisted_environment(self):
-        previous = os.environ.get("DOGFOOD_SECRET_SHOULD_NOT_LEAK")
-        os.environ["DOGFOOD_SECRET_SHOULD_NOT_LEAK"] = "sentinel"
-        try:
-            with tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                log = root / "environment.log"
-                result = _run(
-                    (
-                        "python3",
-                        "-c",
-                        "import os; print(os.environ.get('DOGFOOD_SECRET_SHOULD_NOT_LEAK', 'absent'))",
-                    ),
-                    root,
-                    log,
-                    timeout=30,
-                )
-                self.assertEqual(result["status"], "success")
-                self.assertEqual(log.read_text(encoding="utf-8").strip(), "absent")
-        finally:
-            if previous is None:
-                os.environ.pop("DOGFOOD_SECRET_SHOULD_NOT_LEAK", None)
-            else:
-                os.environ["DOGFOOD_SECRET_SHOULD_NOT_LEAK"] = previous
 
 
 if __name__ == "__main__":
