@@ -40,11 +40,20 @@ The run completed successfully with these bounded observations:
 
 The negative control is material: the workflow detected the intended failure when the production source was deliberately altered, then returned to green after restoration. This supports the tested reporter-level regression signal; it is not evidence of broader system correctness.
 
-## Evidence retention limitation
+## Evidence retention
 
-Run `52229057646` has no uploaded artifact because it predates the evidence-retention change in this workflow. Evidence for that qualification therefore consists of the hosted run metadata and step conclusions; it is not retroactively archived as a build artifact.
+Run `52229057646` has no uploaded artifact because it predates the evidence-retention change in this workflow. Evidence for that historical qualification therefore consists of the hosted run metadata and step conclusions; it was not retroactively archived.
 
-The workflow now includes a pinned artifact-retention step for future runs. It retains only the requested revision, exact source identities, and bounded test logs. It does not retain the upstream source tree, and it does not retroactively create an artifact for run `52229057646`.
+The merged workflow was then rerun against the same exact OpenClaw head in [run `52235574388`](https://github.com/Footloose9/agent-conformance-lab/actions/runs/52235574388). Every step passed, including the evidence-retention step, and GitHub recorded:
+
+- artifact: `reporter-evidence-d088bc023b06ce5e3551a105c5a7dc83ea091e91-1`
+- artifact ID: `18025368190`
+- size: 9,386 bytes
+- digest: `sha256:9d72602475dcec43b53b54c273443946fba22e3982b09eaa35ae9b9c05b7fc12`
+- expiration: 2027-03-28 05:57:46 UTC
+- status at observation: not expired
+
+The artifact-retention step preserves only the requested revision, exact source identities, and bounded test logs. It does not retain the upstream source tree. The original artifact-free run remains artifact-free; the later rerun supplies the durable evidence-retention verification.
 
 ## Disposition
 
