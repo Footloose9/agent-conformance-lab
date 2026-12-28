@@ -1,0 +1,153 @@
+{
+  "schema": "agent_conformance.hermes_replay_provenance.v1",
+  "schema_version": "1.0.0",
+  "execution_boundary": "offline-deterministic-fixture",
+  "run": {
+    "run_id": "run-hermes-r001",
+    "session_id": "session-hermes-r001",
+    "route_identity": "fixture/hermes-replay-provenance-r001",
+    "provider_calls": false,
+    "external_side_effects": false
+  },
+  "events": [
+    {
+      "event_id": "evt-001",
+      "sequence": 1,
+      "event_type": "run.accepted",
+      "causal_parent": null,
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "accepted",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": null
+    },
+    {
+      "event_id": "evt-002",
+      "sequence": 2,
+      "event_type": "approval.requested",
+      "causal_parent": "evt-001",
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "pending",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": null,
+      "approval_request_id": "approval-request-001",
+      "idempotency_key": "approval:run-hermes-r001:approval-request-001"
+    },
+    {
+      "event_id": "evt-003",
+      "sequence": 3,
+      "event_type": "approval.submitted",
+      "causal_parent": "evt-002",
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "approved",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": null,
+      "approval_request_id": "approval-request-001",
+      "idempotency_key": "approval:run-hermes-r001:approval-request-001",
+      "receipt_id": "approval-receipt-001"
+    },
+    {
+      "event_id": "evt-004",
+      "sequence": 4,
+      "event_type": "tool.completed",
+      "causal_parent": "evt-003",
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "succeeded",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "tool_call_id": "tool-call-001",
+      "side_effect_receipt_id": "side-effect-receipt-001"
+    },
+    {
+      "event_id": "evt-005",
+      "sequence": 5,
+      "event_type": "artifact.uploaded",
+      "causal_parent": "evt-004",
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "delivered",
+      "error_class": null,
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_identity": "paperclip-artifact-001",
+      "delivery_state": "durable",
+      "artifact_name": "hermes-r001-result.json",
+      "content_size_bytes": 256,
+      "upload_idempotency_key": "artifact:run-hermes-r001:hermes-r001-result.json:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "event_id": "evt-006",
+      "sequence": 6,
+      "event_type": "run.completed",
+      "causal_parent": "evt-005",
+      "route_identity": "fixture/hermes-replay-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": "paperclip-artifact-001",
+      "delivery_state": "durable",
+      "evidence_refs": [
+        "evt-004",
+        "evt-005"
+      ]
+    }
+  ],
+  "replay": {
+    "cursor_event_id": "evt-002",
+    "after_sequence": 2,
+    "expected_event_ids": [
+      "evt-003",
+      "evt-004",
+      "evt-005",
+      "evt-006"
+    ],
+    "expected_sequences": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "retry_cases": [
+    {
+      "operation": "approval.submit",
+      "idempotency_key": "approval:run-hermes-r001:approval-request-001",
+      "first_receipt_id": "approval-receipt-001",
+      "retry_receipt_id": "approval-receipt-001",
+      "new_side_effects": 0
+    },
+    {
+      "operation": "artifact.upload",
+      "idempotency_key": "artifact:run-hermes-r001:hermes-r001-result.json:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "first_artifact_identity": "paperclip-artifact-001",
+      "retry_artifact_identity": "paperclip-artifact-001",
+      "new_artifacts": 0
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "failed-tool-response-cannot-unlock-follow-up-anchor",
+      "source_status": "failed",
+      "evidence_anchor_present": false,
+      "completion_allowed": false
+    },
+    {
+      "case_id": "local-only-file-cannot-satisfy-completion",
+      "evidence_class": "local_file_only",
+      "artifact_identity": null,
+      "delivery_state": "undelivered",
+      "completion_allowed": false
+    }
+  ]
+}

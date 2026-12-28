@@ -120,3 +120,8 @@
 !.github/workflows/integrity-core.yml
 !docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R006.md
 !docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R008.md
+
+!docs/HERMES_REPLAY_PROVENANCE_CONFORMANCE_R001.md
+!tests/fixtures/
+!tests/fixtures/hermes_replay_provenance_conformance_r001.json
+!tests/test_hermes_replay_provenance_conformance_r001.py
