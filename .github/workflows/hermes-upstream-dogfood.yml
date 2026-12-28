@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  resolve-manifests:
+  resolve_manifests:
     runs-on: ubuntu-24.04
     outputs:
       manifests: ${{ steps.resolve.outputs.manifests }}
@@ -57,11 +57,11 @@ jobs:
           PY
 
   dogfood:
-    needs: resolve-manifests
+    needs: resolve_manifests
     strategy:
       fail-fast: false
       matrix:
-        manifest: ${{ fromJSON(needs.resolve-manifests.outputs.manifests) }}
+        manifest: ${{ fromJSON(needs.resolve_manifests.outputs.manifests) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
