@@ -1,0 +1,15 @@
+{
+  "schema": "public-integrity.hermes-upstream-dogfood.v1",
+  "contribution_id": "hermes-agent-self-evolution-pr-590",
+  "upstream_repository": "NousResearch/hermes-agent-self-evolution",
+  "source_repository": "Wrestle7/hermes-agent-self-evolution",
+  "upstream_revision": "1447f345e4ccf9f4fc5278e94d34451b5f70a4b5",
+  "upstream_pull_request": 590,
+  "suite": "targets-search",
+  "claim": "Validate the exact stale-GEPA-checkpoint revision against its focused target tests and the local contribution contract. The claim is limited to sequential stale-check behavior; concurrent run-directory ownership is not claimed.",
+  "required_checks": [
+    "destination_contract",
+    "source_compile",
+    "source_native_tests"
+  ]
+}
