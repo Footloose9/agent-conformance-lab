@@ -90,22 +90,15 @@
 !docs/evidence/openai-cloud-structural-r002/51704473684/cloud-candidate.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/cloud-evaluation.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/model-metadata.json
+!docs/evidence/openai-cloud-structural-r002/51704473684/cloud-evaluation.json
+!docs/evidence/openai-cloud-structural-r002/51704473684/model-metadata.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/negative-candidate.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/negative-evaluation.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/restored-candidate.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/restored-evaluation.json
+!docs/evidence/openai-cloud-structural-r002/51704473684/restored-evaluation.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/run-result.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/trace-event.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/
-!docs/evidence/openai-cloud-structural-r002/51704706486/cloud-candidate.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/cloud-evaluation.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/model-metadata.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/negative-candidate.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/negative-evaluation.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/restored-candidate.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/restored-evaluation.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/run-result.json
-!docs/evidence/openai-cloud-structural-r002/51704706486/trace-event.json
 
 !tools/
 !tools/acl62_compare.py
@@ -120,3 +113,8 @@
 !.github/workflows/integrity-core.yml
 !docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R006.md
 !docs/A2A_OPENCLAW_CURRENT_HEAD_REFRESH_R008.md
+
+!docs/HERMES_REPLAY_PROVENANCE_CONFORMANCE_R001.md
+!tests/fixtures/
+!tests/fixtures/hermes_replay_provenance_conformance_r001.json
+!tests/test_hermes_replay_provenance_conformance_r001.py
