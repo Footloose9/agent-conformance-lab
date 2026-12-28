@@ -28,7 +28,7 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "f2f52d0b14333067df6989a802338c7edb8c7cd9",
+      "expected_head_sha": "9a1a2a355a0f0e3c7623291bce447e8e2cba44e0",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-28T09:49:00Z",
+  "observation_timestamp_utc": "2026-12-28T10:20:22Z",
   "refresh_reason": "Refresh pinned snapshots after legitimate protected-main advances observed by the live branch-head verifier."
 }
