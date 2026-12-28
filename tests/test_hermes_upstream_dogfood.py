@@ -81,6 +81,12 @@ class HermesUpstreamDogfoodTests(unittest.TestCase):
                 "upstream_revision": "fa3a1daab4d6441902e185526c55aa2f0d91eb96",
                 "upstream_pull_request": 581,
                 "suite": "verification-evidence",
+                "required_checks": [
+                    "destination_contract",
+                    "source_compile",
+                    "source_dependencies",
+                    "source_native_tests",
+                ],
             },
             "hermes-agent-self-evolution-590.json": {
                 "contribution_id": "hermes-agent-self-evolution-pr-590",
@@ -89,6 +95,12 @@ class HermesUpstreamDogfoodTests(unittest.TestCase):
                 "upstream_revision": "1447f345e4ccf9f4fc5278e94d34451b5f70a4b5",
                 "upstream_pull_request": 590,
                 "suite": "targets-search",
+                "required_checks": [
+                    "destination_contract",
+                    "source_compile",
+                    "source_dependencies",
+                    "source_native_tests",
+                ],
             },
         }
         manifest_root = Path(__file__).resolve().parents[1] / "portfolio-ledger" / "upstream-dogfood"
