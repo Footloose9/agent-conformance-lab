@@ -12,8 +12,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "2a0d75dee11bb18a3c137cdde690dc65afd8d5e59afad675e5c03b1cec303985",
-      "execution_binding": "776334edf8d458b3eaa18bddb682ecbae32c1f229632dda32e355fafdf5ad32c",
+      "engineering_key": "03bd671f03ac6cc49d0164b4cbde488becfa4b85f97b2cf93be732cbfba94423",
+      "execution_binding": "2dcffaf1deb0cb9f347c4b7a416eaf3cd28b5487290b5b0653a9cfb39e49b85f",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -79,9 +79,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "11634c3651ad7e9e88c6a830c07fc755fcdcf5b3",
+      "source_head": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
       "state": "source_discovery_required",
-      "work_key": "4abafbe172103689887441146677b1000cf97d90b5e4591604201a2caf7fa820"
+      "work_key": "2d6d1455d24267badfaf63e161a7919e5ceffe5c2e01159d23ddadb1bbde0495"
     },
     {
       "advisory_receipts": [
@@ -94,8 +94,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "11ad9de90ed872acc2076ebcc98d21a218e397a04aaa0d748529795d39087bdd",
-      "execution_binding": "feaa2f88b62b642e874d6c9d1880f129aa407f54af0ea9b3a1fb265b541df1ee",
+      "engineering_key": "4ecf267d7c2b4503bac2b1bbee4eed54dd3e24f4c6804f8023d1583d207cc5e3",
+      "execution_binding": "6587589f6e05a12015779242f326140a68f03bd7b5126cc1fd887a2b3bd2a9a3",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -133,9 +133,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "1a997f9dbb26f4a110749208a99907eeb575bfbf",
+      "source_head": "b5b5cf0df88312e7737c685a6b7f7272d055d3f0",
       "state": "source_discovery_required",
-      "work_key": "7ea78eed1ba6773b3131babef939db0665b364cd0907f88ac14bbd7019aee7dd"
+      "work_key": "05e6425ebe8692c0a65139cb0382b546d4bc229c91d835368dbe8f763a70ded8"
     },
     {
       "advisory_receipts": [
@@ -177,8 +177,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "50fe9e0680255d1e66d3293feeb5f60f229d25d2f8d51b85398a22a3f91e11d2",
-      "execution_binding": "82349fb74b26a4628b8f15cf1b355799f65028a1867f180a7790948264eeff38",
+      "engineering_key": "c10a4c7584f6c181046f28a2e57d065917ef4bd74b68e3064d725172f655a2fc",
+      "execution_binding": "6c5fccdd6e6afcaff911f5ebdb3a6be1913f431822609f02755ba95efd589a35",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 144,
@@ -191,9 +191,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "33e9805c29918cd19b69782100bb329d91a81059",
+      "source_head": "d668bfe43e949c9f644aafc6a39b0fcb525e7f06",
       "state": "source_discovery_required",
-      "work_key": "62adf201daa3d13ff42ca617a354d031126c904f421380e07282dfdb8d564566"
+      "work_key": "b2faf5dfe56abbfb132c835f9734dd10830841d4b423f4893981706b7557e553"
     },
     {
       "advisory_receipts": [
@@ -248,8 +248,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "81989377b1f73179116456d125bbccb14883c267b0b354db8246d9ee8a8601eb",
-      "execution_binding": "97413251dae9484e9cd6bae194f559a84b921d2a76820f569ed2405fa80a8d6c",
+      "engineering_key": "297f26bc6fbd49bad04565031c69499feef67b567745a36d43c42f217de930f6",
+      "execution_binding": "137205fe847884e3c7c0f28a74cf048a75af74101fa4a0108728955319759b47",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
@@ -262,9 +262,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2",
+      "source_head": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
       "state": "source_discovery_required",
-      "work_key": "e9a857771b263c79f568a5114b61b9eec2aad028edfeea39f68bd677e5f728e5"
+      "work_key": "73a4e76268d57ba13a3ae02ffd60784618e26b42257abb172920d879d33d96b9"
     }
   ]
 }
