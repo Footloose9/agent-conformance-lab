@@ -1,5 +1,7 @@
 import copy
+import json
 import unittest
+from pathlib import Path
 
 from tools.hermes_upstream_dogfood import (
     ALLOWED_REPOSITORIES,
@@ -27,6 +29,30 @@ class HermesUpstreamDogfoodTests(unittest.TestCase):
         value = validate_manifest(manifest())
         self.assertEqual(value["upstream_revision"], "a" * 40)
         self.assertIn(value["suite"], ALLOWED_REPOSITORIES[value["upstream_repository"]])
+
+    def test_checked_in_manifest_is_valid_and_revision_pinned(self):
+        manifest_path = (
+            Path(__file__).resolve().parents[1]
+            / "portfolio-ledger"
+            / "upstream-dogfood"
+            / "hermes-agent-165059.json"
+        )
+        with manifest_path.open(encoding="utf-8") as stream:
+            value = json.load(stream)
+
+        normalized = validate_manifest(value)
+        self.assertEqual(normalized["contribution_id"], "hermes-agent-pr-165059")
+        self.assertEqual(normalized["upstream_repository"], "NousResearch/hermes-agent")
+        self.assertEqual(
+            normalized["upstream_revision"],
+            "48110599699359f46797ad58011aa6f8a97fcafd",
+        )
+        self.assertEqual(normalized["upstream_pull_request"], 165059)
+        self.assertEqual(normalized["suite"], "local-runtime")
+        self.assertEqual(
+            normalized["required_checks"],
+            ["destination_contract", "source_compile", "source_native_tests"],
+        )
 
     def test_wrong_revision_is_rejected(self):
         value = manifest()
