@@ -46,7 +46,6 @@
 !harness/stubs/src/logging/
 !harness/stubs/src/logging/subsystem.ts
 !harness/stubs/src/shared/
-!harness/stubs/src/shared/listeners.ts
 !patches/
 !patches/acpx-cli-model-intent-r029.patch
 !patches/acpx-cli-model-intent-r030.patch
@@ -96,6 +95,16 @@
 !docs/evidence/openai-cloud-structural-r002/51704473684/restored-evaluation.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/run-result.json
 !docs/evidence/openai-cloud-structural-r002/51704473684/trace-event.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/
+!docs/evidence/openai-cloud-structural-r002/51704706486/cloud-candidate.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/cloud-evaluation.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/model-metadata.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/negative-candidate.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/negative-evaluation.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/restored-candidate.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/restored-evaluation.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/run-result.json
+!docs/evidence/openai-cloud-structural-r002/51704706486/trace-event.json
 
 !tools/
 !tools/acl62_compare.py
