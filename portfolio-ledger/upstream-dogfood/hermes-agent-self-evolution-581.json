@@ -1,0 +1,15 @@
+{
+  "schema": "public-integrity.hermes-upstream-dogfood.v1",
+  "contribution_id": "hermes-agent-self-evolution-pr-581",
+  "upstream_repository": "NousResearch/hermes-agent-self-evolution",
+  "source_repository": "Codebank-Pranav-Tej-Ch-Network/hermes-agent-self-evolution",
+  "upstream_revision": "fa3a1daab4d6441902e185526c55aa2f0d91eb96",
+  "upstream_pull_request": 581,
+  "suite": "verification-evidence",
+  "claim": "Validate the exact evidence-exposure revision against its focused verification tests and the local contribution contract. The claim excludes concurrent-runner safety and promotion authority.",
+  "required_checks": [
+    "destination_contract",
+    "source_compile",
+    "source_native_tests"
+  ]
+}
