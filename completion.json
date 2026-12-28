@@ -1,0 +1,181 @@
+{
+  "schema": "portfolio-native-completion.v1",
+  "dispatch": {
+    "package_revision": "7f3a064ea6fa68cf39ecfe91798ede20870c5b52",
+    "dispatch_id": "d68f81c3c5d69db73f15e8f7a8f0e53121a6b9352d0b2b23c1dd12fa40b10ac3",
+    "schema": "portfolio-native-dispatch.v2",
+    "repository": "Footloose9/scientia-universalis",
+    "observed_revision": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+    "origin_run": "52207456466",
+    "state": "accepted",
+    "execution_verified": false
+  },
+  "execution": {
+    "conclusion": "success",
+    "head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+    "id": 52207609338,
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "id": 161443668603,
+      "run_id": 52207609338,
+      "workflow_name": "Portfolio publication d68f81c3c5d69db73f15e8f7a8f0e53121a6b9352d0b2b23c1dd12fa40b10ac3",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/scientia-universalis/actions/runs/52207609338",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWSefKs8AAAAllsriew",
+      "head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "url": "https://api.github.com/repos/Footloose9/scientia-universalis/actions/jobs/161443668603",
+      "html_url": "https://github.com/Footloose9/scientia-universalis/actions/runs/52207609338/job/161443668603",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T02:11:27Z",
+      "started_at": "2026-12-28T02:11:30Z",
+      "completed_at": "2026-12-28T02:11:38Z",
+      "name": "native-engineering",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-28T02:11:30Z",
+          "completed_at": "2026-12-28T02:11:31Z"
+        },
+        {
+          "name": "Bind native execution to dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-28T02:11:31Z",
+          "completed_at": "2026-12-28T02:11:31Z"
+        },
+        {
+          "name": "Resolve completed semantic replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-28T02:11:31Z",
+          "completed_at": "2026-12-28T02:11:32Z"
+        },
+        {
+          "name": "Retrieve pinned engineering engine and retained work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-28T02:11:32Z",
+          "completed_at": "2026-12-28T02:11:33Z"
+        },
+        {
+          "name": "Execute destination-scoped retained engineering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-28T02:11:33Z",
+          "completed_at": "2026-12-28T02:11:34Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-28T02:11:34Z",
+          "completed_at": "2026-12-28T02:11:35Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-28T02:11:35Z",
+          "completed_at": "2026-12-28T02:11:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-28T02:11:36Z",
+          "completed_at": "2026-12-28T02:11:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/scientia-universalis/check-runs/161443668603",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000015950,
+      "runner_name": "GitHub Actions 1000015950",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 161443668940,
+      "run_id": 52207609338,
+      "workflow_name": "Portfolio publication d68f81c3c5d69db73f15e8f7a8f0e53121a6b9352d0b2b23c1dd12fa40b10ac3",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Footloose9/scientia-universalis/actions/runs/52207609338",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWSefKs8AAAAllsrjzA",
+      "head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "url": "https://api.github.com/repos/Footloose9/scientia-universalis/actions/jobs/161443668940",
+      "html_url": "https://github.com/Footloose9/scientia-universalis/actions/runs/52207609338/job/161443668940",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T02:11:27Z",
+      "started_at": "2026-12-28T02:11:30Z",
+      "completed_at": "2026-12-28T02:11:36Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-28T02:11:31Z",
+          "completed_at": "2026-12-28T02:11:31Z"
+        },
+        {
+          "name": "Fetch public ledger and pinned publisher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-28T02:11:31Z",
+          "completed_at": "2026-12-28T02:11:33Z"
+        },
+        {
+          "name": "Publish repository-local advisory receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-28T02:11:33Z",
+          "completed_at": "2026-12-28T02:11:34Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-28T02:11:34Z",
+          "completed_at": "2026-12-28T02:11:34Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Footloose9/scientia-universalis/check-runs/161443668940",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000015951,
+      "runner_name": "GitHub Actions 1000015951",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "effects": {
+    "integration_fulfilled": false,
+    "outcomes": [],
+    "publication_fulfilled": true,
+    "repository": "footloose9/scientia-universalis",
+    "schema": "portfolio-effect-qualification.v1"
+  }
+}
