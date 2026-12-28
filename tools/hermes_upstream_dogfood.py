@@ -126,7 +126,7 @@ def _run(command: tuple[str, ...], cwd: Path, log_path: Path, timeout: int) -> d
     result = subprocess.run(
         list(command),
         cwd=cwd,
-        env={**os.environ, **environment},
+        env=environment,
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
