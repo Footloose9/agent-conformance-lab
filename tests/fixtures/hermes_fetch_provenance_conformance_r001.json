@@ -1,0 +1,117 @@
+{
+  "schema": "agent_conformance.hermes_fetch_provenance.v1",
+  "schema_version": "1.0.0",
+  "execution_boundary": "offline-deterministic-fixture",
+  "run": {
+    "run_id": "run-hermes-fetch-r001",
+    "session_id": "session-hermes-fetch-r001",
+    "route_identity": "fixture/hermes-fetch-provenance-r001",
+    "provider_calls": false,
+    "external_side_effects": false
+  },
+  "events": [
+    {
+      "event_id": "fetch-evt-001",
+      "sequence": 1,
+      "event_type": "run.accepted",
+      "causal_parent": null,
+      "route_identity": "fixture/hermes-fetch-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "accepted",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable"
+    },
+    {
+      "event_id": "fetch-evt-002",
+      "sequence": 2,
+      "event_type": "tool.call",
+      "causal_parent": "fetch-evt-001",
+      "route_identity": "fixture/hermes-fetch-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "started",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "tool_call_id": "tool-call-tavily-001",
+      "tool": "tavily",
+      "url": "https://example.invalid/market-data"
+    },
+    {
+      "event_id": "fetch-evt-003",
+      "sequence": 3,
+      "event_type": "tool.evidence",
+      "causal_parent": "fetch-evt-002",
+      "route_identity": "fixture/hermes-fetch-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "captured",
+      "error_class": null,
+      "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "tool_call_id": "tool-call-tavily-001",
+      "tool": "tavily",
+      "url": "https://example.invalid/market-data",
+      "http_status": null,
+      "provider_status": "reported_success",
+      "retrieved_at": "2026-12-28T22:00:00.000Z",
+      "finding_references": [
+        "finding-001"
+      ]
+    },
+    {
+      "event_id": "fetch-evt-004",
+      "sequence": 4,
+      "event_type": "finding.emitted",
+      "causal_parent": "fetch-evt-003",
+      "route_identity": "fixture/hermes-fetch-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "supported",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "finding_id": "finding-001",
+      "evidence_event_ids": [
+        "fetch-evt-003"
+      ]
+    },
+    {
+      "event_id": "fetch-evt-005",
+      "sequence": 5,
+      "event_type": "run.completed",
+      "causal_parent": "fetch-evt-004",
+      "route_identity": "fixture/hermes-fetch-provenance-r001",
+      "schema_version": "1.0.0",
+      "status": "completed",
+      "error_class": null,
+      "content_sha256": null,
+      "artifact_identity": null,
+      "delivery_state": "durable",
+      "evidence_refs": [
+        "fetch-evt-003"
+      ]
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "prose-without-linked-fetch",
+      "evidence_event_ids": [],
+      "completion_allowed": false
+    },
+    {
+      "case_id": "finding-references-unknown-tool-call",
+      "tool_call_id": "missing-tool-call",
+      "completion_allowed": false
+    },
+    {
+      "case_id": "provider-status-must-not-be-fabricated",
+      "provider_status": "reported_success",
+      "http_status": 200,
+      "provider_exposes_http_status": false,
+      "completion_allowed": false
+    }
+  ]
+}

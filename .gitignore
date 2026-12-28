@@ -125,3 +125,6 @@
 !tests/fixtures/
 !tests/fixtures/hermes_replay_provenance_conformance_r001.json
 !tests/test_hermes_replay_provenance_conformance_r001.py
+!docs/HERMES_FETCH_PROVENANCE_CONFORMANCE_R001.md
+!tests/fixtures/hermes_fetch_provenance_conformance_r001.json
+!tests/test_hermes_fetch_provenance_conformance_r001.py
