@@ -42,7 +42,9 @@ The negative control is material: the workflow detected the intended failure whe
 
 ## Evidence retention limitation
 
-Run `52229057646` has no uploaded artifact. The workflow does not currently contain an artifact-preservation step. Evidence for this qualification therefore consists of the hosted run metadata and step conclusions, which are finite and are not archived as a build artifact in this repository.
+Run `52229057646` has no uploaded artifact because it predates the evidence-retention change in this workflow. Evidence for that qualification therefore consists of the hosted run metadata and step conclusions; it is not retroactively archived as a build artifact.
+
+The workflow now includes a pinned artifact-retention step for future runs. It retains only the requested revision, exact source identities, and bounded test logs. It does not retain the upstream source tree, and it does not retroactively create an artifact for run `52229057646`.
 
 ## Disposition
 
