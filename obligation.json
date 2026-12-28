@@ -1,0 +1,15 @@
+{
+  "effects": [
+    "native-publication",
+    "verified-effect-receipts"
+  ],
+  "handler": "native-engineering",
+  "identity": "a34bc6fd362f9833e690817ee50d666a1b1b49b3e46488452d30f740eea8341e",
+  "inputs": {
+    "closure": "c6d2f91e9b40a114054f072fea911ca2e5e50c670f720d9f65879d3e6098cf88",
+    "destination_revision": "83a8fb7cc954bcaec4992c71c8283deb3d201f0c",
+    "engine_revision": "8660da3fce71eb8d5d3d0fa4fc09d74bdaa993ea"
+  },
+  "repository": "footloose9/pro-se-legal-assistant",
+  "schema": "portfolio-obligation.v1"
+}
