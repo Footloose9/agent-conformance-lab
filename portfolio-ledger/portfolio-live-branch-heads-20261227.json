@@ -28,14 +28,14 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "e8aecdbc5ad6d87c73ae6793c4403aab390e1120",
+      "expected_head_sha": "f2f52d0b14333067df6989a802338c7edb8c7cd9",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "3ef68a8ef3b27fcec11532185eabbd6da093fe66",
+      "expected_head_sha": "1fb56f50c6ce7b02e74f5479c454b20350206e48",
       "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
     },
     {
@@ -53,5 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-28T08:50:02.358Z"
+  "observation_timestamp_utc": "2026-12-28T09:49:00Z",
+  "refresh_reason": "Refresh pinned snapshots after legitimate protected-main advances observed by the live branch-head verifier."
 }
