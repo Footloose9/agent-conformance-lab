@@ -1,0 +1,10 @@
+{
+  "schema": "portfolio-inference-promotion-replay.v1",
+  "evidence_ref": "evidence/portfolio-inference-r001/52259763570/1",
+  "prior_replay_commit": "cd5e39ab77e1d56278c910c8d3aefbcd302276ab",
+  "workflow_fix_commit": "a331cc2810264dc7d3406645989ba5d563753a53",
+  "content_tree_unchanged": true,
+  "purpose": "Append-only replay marker after promotion workflow YAML repair; all original evidence remains preserved.",
+  "replay_promotion_pr": 263,
+  "created_at_utc": "2026-12-28T08:58:00.000Z"
+}
