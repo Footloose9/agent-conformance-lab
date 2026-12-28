@@ -224,6 +224,7 @@ jobs:
         env:
           EVIDENCE_RUN: ${{ github.run_id }}
           EVIDENCE_ATTEMPT: ${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           evidence_ref="evidence/portfolio-inference-r001/$EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
@@ -250,7 +251,8 @@ jobs:
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com'             commit -m "Retain public portfolio inference evidence $EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
           git push origin "HEAD:refs/heads/$evidence_ref"
-          echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches"             -f event_type=portfolio-inference-evidence-ready             -f "client_payload[repository]=$GITHUB_REPOSITORY"             -f "client_payload[evidence_ref]=$evidence_ref"             -f "client_payload[run_id]=$EVIDENCE_RUN"             -f "client_payload[run_attempt]=$EVIDENCE_ATTEMPT"             -f "client_payload[workflow_head]=$GITHUB_SHA"
+          echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref and promotion receipt dispatched"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

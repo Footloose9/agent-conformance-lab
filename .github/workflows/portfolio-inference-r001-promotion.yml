@@ -7,6 +7,10 @@ on:
       - "Portfolio inference R001"
     types:
       - completed
+  # The source workflow sends this after writing the immutable evidence ref.
+  repository_dispatch:
+    types:
+      - portfolio-inference-evidence-ready
   # Evidence refs are immutable branch-scoped outputs from the R001 workflow.
   push:
     branches:
@@ -25,10 +29,11 @@ permissions:
 jobs:
   create-promotion-pr:
     # Accepted promotion sources are successful R001 completion on main,
-    # an evidence-ref push, or explicit manual promotion.
+    # a source-issued evidence receipt, an evidence-ref push, or explicit manual promotion.
     # Any other push (including a stale main-push registration) is a successful hold.
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'repository_dispatch' ||
       github.event_name == 'push' ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
@@ -44,6 +49,10 @@ jobs:
           UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
           UPSTREAM_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          DISPATCH_REPOSITORY: ${{ github.event.client_payload.repository }}
+          DISPATCH_EVIDENCE_REF: ${{ github.event.client_payload.evidence_ref }}
+          DISPATCH_RUN_ID: ${{ github.event.client_payload.run_id }}
+          DISPATCH_RUN_ATTEMPT: ${{ github.event.client_payload.run_attempt }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
@@ -56,6 +65,18 @@ jobs:
             evidence_ref="evidence/portfolio-inference-r001/${UPSTREAM_RUN_ID}/${attempt}"
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             evidence_ref="$INPUT_EVIDENCE_REF"
+          elif [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
+            if [[ "$DISPATCH_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Repository dispatch source does not match this repository; promotion is held."
+              exit 0
+            fi
+            if [[ ! "$DISPATCH_RUN_ID" =~ ^[0-9]+$ || ! "$DISPATCH_RUN_ATTEMPT" =~ ^[0-9]+$ ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Repository dispatch lacks a valid source run identity; promotion is held."
+              exit 0
+            fi
+            evidence_ref="$DISPATCH_EVIDENCE_REF"
           elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             evidence_ref="${GITHUB_REF#refs/heads/}"
             if [[ ! "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]; then
