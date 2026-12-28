@@ -43,6 +43,47 @@ ALLOWED_REPOSITORIES = {
             ),
         ),
     },
+    "NousResearch/hermes-agent-self-evolution": {
+        "verification-evidence": (
+            (
+                "source_compile",
+                ("python3", "-m", "compileall", "-q", "evolution", "tests"),
+            ),
+            (
+                "source_native_tests",
+                (
+                    "python3",
+                    "-m",
+                    "pytest",
+                    "tests/verification/test_evidence_exposure.py",
+                    "-q",
+                ),
+            ),
+        ),
+        "targets-search": (
+            (
+                "source_compile",
+                ("python3", "-m", "compileall", "-q", "evolution", "tests"),
+            ),
+            (
+                "source_native_tests",
+                ("python3", "-m", "pytest", "tests/targets/test_targets.py", "-q"),
+            ),
+        ),
+    },
+}
+
+# The canonical repository identifies the project under review. A fork is
+# separately pinned because an open pull request's head may not be reachable
+# from the canonical repository by SHA alone.
+ALLOWED_SOURCE_REPOSITORIES = {
+    "NousResearch/hermes-agent": {
+        "NousResearch/hermes-agent",
+    },
+    "NousResearch/hermes-agent-self-evolution": {
+        "Codebank-Pranav-Tej-Ch-Network/hermes-agent-self-evolution",
+        "Wrestle7/hermes-agent-self-evolution",
+    },
 }
 
 
@@ -61,8 +102,15 @@ def validate_manifest(value: Any) -> dict[str, Any]:
         raise DogfoodError("unsupported dogfood manifest schema")
 
     repository = value.get("upstream_repository")
-    if repository not in ALLOWED_REPOSITORIES:
+    if not isinstance(repository, str) or repository not in ALLOWED_REPOSITORIES:
         raise DogfoodError("upstream repository is not allowlisted")
+
+    source_repository = value.get("source_repository", repository)
+    if (
+        not isinstance(source_repository, str)
+        or source_repository not in ALLOWED_SOURCE_REPOSITORIES[repository]
+    ):
+        raise DogfoodError("source repository is not allowlisted for the upstream repository")
 
     revision = _full_sha(value.get("upstream_revision"), "upstream_revision")
     contribution_id = value.get("contribution_id")
@@ -74,7 +122,7 @@ def validate_manifest(value: Any) -> dict[str, Any]:
         raise DogfoodError("upstream_pull_request must be a positive integer")
 
     suite = value.get("suite")
-    if suite not in ALLOWED_REPOSITORIES[repository]:
+    if not isinstance(suite, str) or suite not in ALLOWED_REPOSITORIES[repository]:
         raise DogfoodError("suite is not allowlisted for the repository")
 
     claim = value.get("claim")
@@ -90,6 +138,7 @@ def validate_manifest(value: Any) -> dict[str, Any]:
     return {
         **value,
         "upstream_repository": repository,
+        "source_repository": source_repository,
         "upstream_revision": revision,
         "contribution_id": contribution_id,
         "upstream_pull_request": pull_request,
@@ -155,6 +204,7 @@ def dogfood(manifest_path: str | Path, destination_root: str | Path, local_revis
         "schema": RECEIPT_SCHEMA,
         "contribution_id": manifest["contribution_id"],
         "upstream_repository": manifest["upstream_repository"],
+        "source_repository": manifest["source_repository"],
         "upstream_revision": manifest["upstream_revision"],
         "upstream_pull_request": manifest["upstream_pull_request"],
         "suite": manifest["suite"],
@@ -178,7 +228,7 @@ def dogfood(manifest_path: str | Path, destination_root: str | Path, local_revis
                     "--quiet",
                     "--no-tags",
                     "--depth=1",
-                    f"https://github.com/{manifest['upstream_repository']}.git",
+                    f"https://github.com/{manifest['source_repository']}.git",
                     manifest["upstream_revision"],
                 ],
                 check=True,
