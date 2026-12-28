@@ -112,7 +112,7 @@ jobs:
             (.workflow_head | test("^[0-9a-f]{40}$")) and
             .authority == "workflow-observation"
           ' <<< "$receipt" >/dev/null
-          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main...origin/$EVIDENCE_REF")
+          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main" "origin/$EVIDENCE_REF")
           test "${#changed[@]}" -gt 0
           for path in "${changed[@]}"; do
             case "$path" in
