@@ -46,6 +46,20 @@ ALLOWED_REPOSITORIES = {
     "NousResearch/hermes-agent-self-evolution": {
         "verification-evidence": (
             (
+                "source_dependencies",
+                (
+                    "python3",
+                    "-m",
+                    "pip",
+                    "install",
+                    "--disable-pip-version-check",
+                    "--no-input",
+                    "--quiet",
+                    "-e",
+                    ".[dev]",
+                ),
+            ),
+            (
                 "source_compile",
                 ("python3", "-m", "compileall", "-q", "evolution", "tests"),
             ),
@@ -61,6 +75,20 @@ ALLOWED_REPOSITORIES = {
             ),
         ),
         "targets-search": (
+            (
+                "source_dependencies",
+                (
+                    "python3",
+                    "-m",
+                    "pip",
+                    "install",
+                    "--disable-pip-version-check",
+                    "--no-input",
+                    "--quiet",
+                    "-e",
+                    ".[dev]",
+                ),
+            ),
             (
                 "source_compile",
                 ("python3", "-m", "compileall", "-q", "evolution", "tests"),
