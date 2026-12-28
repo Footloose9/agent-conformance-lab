@@ -1,0 +1,131 @@
+name: Promote Portfolio inference R001 evidence (registered)
+
+on:
+  workflow_dispatch:
+    inputs:
+      evidence_ref:
+        description: Evidence ref to promote through a reviewable PR
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-promotion-pr:
+    # Accepted promotion sources are successful R001 completion on main,
+    # a source-issued evidence receipt, an evidence-ref push, or explicit manual promotion.
+    # Any other push (including a stale main-push registration) is a successful hold.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+    name: create-promotion-pr
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resolve evidence ref
+        id: ref
+        env:
+          INPUT_EVIDENCE_REF: ${{ inputs.evidence_ref }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+          UPSTREAM_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          DISPATCH_REPOSITORY: ${{ github.event.client_payload.repository }}
+          DISPATCH_EVIDENCE_REF: ${{ github.event.client_payload.evidence_ref }}
+          DISPATCH_RUN_ID: ${{ github.event.client_payload.run_id }}
+          DISPATCH_RUN_ATTEMPT: ${{ github.event.client_payload.run_attempt }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            if [[ "$UPSTREAM_CONCLUSION" != "success" ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::R001 did not complete successfully; promotion is held."
+              exit 0
+            fi
+            attempt="${UPSTREAM_RUN_ATTEMPT:-1}"
+            evidence_ref="evidence/portfolio-inference-r001/${UPSTREAM_RUN_ID}/${attempt}"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            evidence_ref="$INPUT_EVIDENCE_REF"
+          elif [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
+            if [[ "$DISPATCH_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Repository dispatch source does not match this repository; promotion is held."
+              exit 0
+            fi
+            if [[ ! "$DISPATCH_RUN_ID" =~ ^[0-9]+$ || ! "$DISPATCH_RUN_ATTEMPT" =~ ^[0-9]+$ ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Repository dispatch lacks a valid source run identity; promotion is held."
+              exit 0
+            fi
+            evidence_ref="$DISPATCH_EVIDENCE_REF"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            evidence_ref="${GITHUB_REF#refs/heads/}"
+            if [[ ! "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]; then
+              echo "action=skip" >> "$GITHUB_OUTPUT"
+              echo "::notice::Push ref $evidence_ref is outside the evidence promotion boundary; promotion is held."
+              exit 0
+            fi
+          else
+            echo "action=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unsupported event $GITHUB_EVENT_NAME; promotion is held."
+            exit 0
+          fi
+          [[ "$evidence_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]]
+          echo "action=promote" >> "$GITHUB_OUTPUT"
+          echo "evidence_ref=$evidence_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch and validate evidence ref
+        if: steps.ref.outputs.action == 'promote'
+        env:
+          EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init evidence-check
+          git -C evidence-check remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/$EVIDENCE_REF:refs/remotes/origin/$EVIDENCE_REF"
+          git -C evidence-check fetch --depth 1 origin "refs/heads/main:refs/remotes/origin/main"
+          receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
+          jq -e --arg ref "$EVIDENCE_REF" '
+            .schema == "portfolio-inference-evidence-ref.v1" and
+            .evidence_ref == $ref and
+            (.run_id | numbers) and (.run_attempt | numbers) and
+            (.workflow_head | test("^[0-9a-f]{40}$")) and
+            .authority == "workflow-observation"
+          ' <<< "$receipt" >/dev/null
+          mapfile -t changed < <(git -C evidence-check diff --name-only "origin/main...origin/$EVIDENCE_REF")
+          test "${#changed[@]}" -gt 0
+          for path in "${changed[@]}"; do
+            case "$path" in
+              portfolio-ledger/*.json|portfolio-ledger/results/*.json|portfolio-review-queue/*.json) ;;
+              *) echo "::error::Evidence ref contains an unauthorized path: $path"; exit 1 ;;
+            esac
+          done
+      - name: Create or reuse promotion PR
+        if: steps.ref.outputs.action == 'promote'
+        env:
+          EVIDENCE_REF: ${{ steps.ref.outputs.evidence_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing=$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --head "$EVIDENCE_REF" \
+            --base main \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            echo "::notice::Promotion PR #$existing already exists for $EVIDENCE_REF"
+            exit 0
+          fi
+          receipt=$(git -C evidence-check show "origin/$EVIDENCE_REF:portfolio-ledger/portfolio-inference-evidence-receipt.json")
+          run_id=$(jq -r .run_id <<< "$receipt")
+          attempt=$(jq -r .run_attempt <<< "$receipt")
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$EVIDENCE_REF" \
+            --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
+            --body "This PR promotes the immutable evidence ref `$EVIDENCE_REF` into protected `main`.
+
+The evidence ref has passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."

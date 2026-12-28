@@ -252,7 +252,7 @@ jobs:
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com'             commit -m "Retain public portfolio inference evidence $EVIDENCE_RUN/$EVIDENCE_ATTEMPT"
           git push origin "HEAD:refs/heads/$evidence_ref"
-          gh workflow run .github/workflows/portfolio-inference-r001-promotion.yml \
+          .github/workflows/portfolio-inference-r001-promotion-registered.yml \
             --repo "$GITHUB_REPOSITORY" \
             --ref main \
             -f "evidence_ref=$evidence_ref"
