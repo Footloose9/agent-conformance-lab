@@ -6,7 +6,7 @@ on:
       upstream_sha:
         description: Exact OpenClaw commit to qualify
         required: true
-        default: 6760613bc5fdfd1373efab44037f32642906934d
+        default: d088bc023b06ce5e3551a105c5a7dc83ea091e91
         type: string
 
 permissions:
