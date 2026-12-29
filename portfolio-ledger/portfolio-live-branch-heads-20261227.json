@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "0a878eb2b2ab1bc11f0c3eba2073182f73c3230f",
+      "expected_head_sha": "a647c036db7deae96942ac29a6f432593c691e4a",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T08:06:00Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 Dirichlet minimum family merge."
+  "observation_timestamp_utc": "2026-12-29T08:12:00Z",
+  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 entropy-mixing family merge."
 }

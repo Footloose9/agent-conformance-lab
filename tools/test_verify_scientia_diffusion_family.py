@@ -119,6 +119,24 @@ def dirichlet_family_fixture():
     }
 
 
+def entropy_family_fixture():
+    return {
+        "family_id": "scientia.entropy-mixing.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/entropy_mixing_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [{"fixture_count": 209}, {"fixture_count": 552}]
+        },
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
 def parent_fixture(connection_id):
     return {
         "connection_id": connection_id,
@@ -161,6 +179,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/graph_relabeling_family_r002.json": graph_family_fixture(),
             "docs/data/hamiltonian_midpoint_family_r002.json": hamiltonian_family_fixture(),
             "docs/data/dirichlet_minimum_family_r002.json": dirichlet_family_fixture(),
+            "docs/data/entropy_mixing_family_r002.json": entropy_family_fixture(),
             "docs/data/graph_diffusion_falsifiers.json": parent_fixture(
                 "graph-diffusion-consensus"
             ),
@@ -188,6 +207,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/dirichlet_minimum_falsifiers.json": parent_fixture(
                 "dirichlet-minimum"
             ),
+            "docs/data/entropy_mixing_falsifiers.json": parent_fixture(
+                "entropy-mixing"
+            ),
         }
 
     def resolve(self, repository, branch):
@@ -199,8 +221,8 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
     def test_verified_families_and_parents_pass(self):
         errors, result = validate(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["family_count"], 7)
-        self.assertEqual(result["parent_ledger_count"], 9)
+        self.assertEqual(result["family_count"], 8)
+        self.assertEqual(result["parent_ledger_count"], 10)
         self.assertEqual(
             result["family_ids"],
             [
@@ -211,6 +233,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
                 "scientia.graph-relabeling.r002",
                 "scientia.hamiltonian-midpoint.r002",
                 "scientia.dirichlet-minimum.r002",
+                "scientia.entropy-mixing.r002",
             ],
         )
 

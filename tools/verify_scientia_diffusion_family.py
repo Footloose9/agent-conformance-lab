@@ -77,6 +77,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
         },
     },
+    "docs/data/entropy_mixing_family_r002.json": {
+        "family_id": "scientia.entropy-mixing.r002",
+        "counts": [209, 552],
+        "parent_paths": ["docs/data/entropy_mixing_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
+        },
+    },
 }
 
 
@@ -140,6 +148,10 @@ def _validate_family(
         errors.append(f"{family_path}: ledger type mismatch")
 
     accepted = family.get("accepted_families")
+    if accepted is None:
+        parameterization = family.get("parameterization")
+        if isinstance(parameterization, dict):
+            accepted = parameterization.get("accepted_families")
     if accepted is None:
         accepted = [family.get("accepted_family")]
     counts = [

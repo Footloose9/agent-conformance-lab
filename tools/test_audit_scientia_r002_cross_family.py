@@ -60,6 +60,18 @@ FAMILIES = {
         "accepted_family": {"id": "DM-A", "fixture_count": 400},
         "boundary_controls": [],
     },
+    "docs/data/entropy_mixing_family_r002.json": {
+        "family_id": "scientia.entropy-mixing.r002",
+        "source_connection": "entropy-mixing",
+        "parent_ledger": "docs/data/entropy_mixing_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"id": "EM-A", "fixture_count": 209},
+                {"id": "EM-B", "fixture_count": 552},
+            ]
+        },
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -76,6 +88,7 @@ PARENTS = {
     "docs/data/graph_relabeling_falsifiers.json": "graph-relabeling",
     "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
     "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
+    "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
 }
 
 
@@ -134,7 +147,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 9)
+        self.assertEqual(result["parent_ledger_count"], 10)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])
