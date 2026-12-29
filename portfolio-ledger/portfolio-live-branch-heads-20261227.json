@@ -21,7 +21,7 @@
       "repository": "Footloose9/acpx",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "2378115eabe0666090618d81b626e65f127dda31",
+      "expected_head_sha": "80288981cafc377c2fc894d00df969c191c948e4",
       "source": "https://api.github.com/repos/Footloose9/acpx/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T10:39:00Z",
-  "refresh_reason": "Refresh the ACPX and Hyperfabric Evolution pinned snapshots after their live main branches legitimately advanced during federation reconciliation."
+  "observation_timestamp_utc": "2026-12-29T16:08:00Z",
+  "refresh_reason": "Refresh the ACPX pinned snapshot after its signed live main branch legitimately advanced with the upstream synchronization implementation."
 }
