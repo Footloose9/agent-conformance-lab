@@ -247,7 +247,7 @@ jobs:
         if: always()
         env:
           REPOSITORY: ${{ github.repository }}
-          POLICY_REVISION: auto-merge-qualified-pr/v2
+          POLICY_REVISION: auto-merge-qualified-pr/v3
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha || '' }}
