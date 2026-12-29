@@ -9,7 +9,11 @@ on:
       - "tools/download_federated_structural_artifacts.py"
       - "tools/reconcile_federated_structural_evidence.py"
       - "tools/retain_federated_structural_reconciliation.py"
+      - "tools/retain_federated_structural_reconciliation.py"
       - "tools/verify_federated_structural_evidence_index.py"
+      - "tests/test_reconcile_federated_structural_evidence.py"
+      - "tests/test_retain_federated_structural_reconciliation.py"
+      - "tests/test_retain_federated_structural_reconciliation.py"
       - ".github/workflows/portfolio-federated-structural-evidence-reconciliation.yml"
   pull_request:
     branches: [main]
@@ -68,7 +72,10 @@ jobs:
             --output artifacts/federated-structural-evidence-reconciliation.json
 
       - name: Run reconciliation mutation tests
-        run: python3 -m unittest tests/test_reconcile_federated_structural_evidence.py -v
+        run: |
+          python3 -m unittest \
+            tests/test_reconcile_federated_structural_evidence.py \
+            tests/test_retain_federated_structural_reconciliation.py -v
 
       - name: Prepare content-addressed publication
         if: ${{ github.event_name != 'pull_request' }}
@@ -87,6 +94,7 @@ jobs:
           set -euo pipefail
           cp tools/retain_federated_structural_reconciliation.py "$RUNNER_TEMP/retain-reconciliation.py"
           cp artifacts/federated-structural-evidence-reconciliation.json "$RUNNER_TEMP/reconciliation-report.json"
+          cp artifacts/publication-manifest.json "$RUNNER_TEMP/publication-manifest.json"
           git fetch origin refs/heads/evidence/federated-census
           git switch --detach FETCH_HEAD
           target_root=portfolio-ledger/federated-structural-evidence-reconciliation
