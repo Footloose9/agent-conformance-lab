@@ -353,7 +353,7 @@ jobs:
           retention-days: 90
 
   rara-native-restoration:
-    needs: [rara-reconcile, rara-native-aggregate, resume_guard]
+    needs: [rara-reconcile, resume_guard]
     if: >-
       ${{
         always() &&
@@ -475,16 +475,7 @@ jobs:
           for file in integration-census.json integration-work.json restoration-candidates.json; do
             if test -f "base/$file"; then cp "base/$file" .; fi
           done
-          mkdir -p assembled
-          if test -d reconciliation-evidence; then
-            cp -a reconciliation-evidence assembled/
-          fi
-          if test -d rara-restoration-artifacts; then
-            cp -a rara-restoration-artifacts assembled/
-          fi
-          if test -f native-restoration-summary.json; then
-            cp native-restoration-summary.json assembled/
-          fi
+          mkdir -p reconciliation-evidence rara-restoration-artifacts
       - name: Upload assembled reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -494,7 +485,9 @@ jobs:
             integration-census.json
             integration-work.json
             restoration-candidates.json
-            assembled/
+            reconciliation-evidence/
+            rara-restoration-artifacts/
+            native-restoration-summary.json
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
