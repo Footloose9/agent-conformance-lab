@@ -121,6 +121,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/linear_resistive_falsifiers.json": "linear-resistive-network",
         },
     },
+    "docs/data/lp_duality_family_r002.json": {
+        "family_id": "scientia.lp-duality.r002",
+        "counts": [81, 18],
+        "parent_paths": ["docs/data/lp_duality_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/lp_duality_falsifiers.json": "lp-duality",
+        },
+    },
 }
 
 
