@@ -47,7 +47,7 @@ class LocalWorkerTests(unittest.TestCase):
             "schema_version": "agent-conformance-lab.run-result.v1",
             "run": {"run_id": run_id, "adapter_id": worker.ADAPTER_ID, "adapter_version": worker.ADAPTER_REVISION, "status": "success"},
             "subject": {"source_revision": revision, "model_id": worker.MODEL_ID},
-            "provenance": {"run_manifest_digest": worker.digest_json(json.loads(challenge.read_text(encoding="utf-8")))},
+            "provenance": {"run_manifest_digest": "sha256:" + hashlib.sha256(challenge.read_bytes()).hexdigest()},
         }
         output.mkdir(parents=True, exist_ok=True)
         (output / "run-result.json").write_text(json.dumps(result, sort_keys=True), encoding="utf-8")
