@@ -93,6 +93,26 @@ FAMILY_EXPECTATIONS = {
             "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
         },
     },
+    "docs/data/graph_profile_inference_family_r002.json": {
+        "family_id": "scientia.graph-profile-inference.r002",
+        "counts": [64, 27],
+        "source_connection": "graph-profile-inference",
+        "parent_paths": ["docs/data/graph_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
+        },
+        "parent_modes": {
+            "docs/data/graph_falsifiers.json": "graph_falsification_r001",
+        },
+    },
+    "docs/data/joint_information_family_r002.json": {
+        "family_id": "scientia.joint-information.r002",
+        "counts": [12],
+        "parent_paths": ["docs/data/joint_information_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/joint_information_falsifiers.json": "joint-information",
+        },
+    },
 }
 
 
@@ -119,7 +139,30 @@ def fetch_json(repository: str, ref: str, path: str) -> Any:
         return json.load(response)
 
 
-def _parent_error(path: str, ledger: Any, expected_id: str) -> str | None:
+def _graph_parent_error(path: str, ledger: Any, expected_id: str) -> str | None:
+    if not isinstance(ledger, dict) or ledger.get("ledger_id") != expected_id:
+        return f"{path}: graph ledger identity mismatch"
+    cases = ledger.get("cases")
+    if not isinstance(cases, list) or len(cases) != 4:
+        return f"{path}: expected exactly four graph R001 cases"
+    if any(
+        not isinstance(case, dict)
+        or case.get("evidence_class") != "finite_computation"
+        or case.get("review_status") != "reproduced_by_exact_test"
+        for case in cases
+    ):
+        return f"{path}: graph R001 cases are not exact reproduced fixtures"
+    return None
+
+
+def _parent_error(
+    path: str,
+    ledger: Any,
+    expected_id: str,
+    mode: str | None = None,
+) -> str | None:
+    if mode == "graph_falsification_r001":
+        return _graph_parent_error(path, ledger, expected_id)
     if not isinstance(ledger, dict) or ledger.get("connection_id") != expected_id:
         return f"{path}: connection binding mismatch"
     cases = ledger.get("cases")
@@ -197,7 +240,8 @@ def _validate_family(
         except Exception as exc:
             errors.append(f"{path}: fetch failed: {exc}")
             continue
-        error = _parent_error(path, ledger, expected_id)
+        mode = expected.get("parent_modes", {}).get(path)
+        error = _parent_error(path, ledger, expected_id, mode)
         if error:
             errors.append(error)
     return errors

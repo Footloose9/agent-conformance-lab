@@ -84,6 +84,25 @@ FAMILIES = {
         },
         "boundary_controls": [],
     },
+    "docs/data/graph_profile_inference_family_r002.json": {
+        "family_id": "scientia.graph-profile-inference.r002",
+        "source_connection": "graph-profile-inference",
+        "parent_ledger": "docs/data/graph_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"id": "GF-A", "fixture_count": 64},
+                {"id": "GF-B", "fixture_count": 27},
+            ]
+        },
+        "boundary_controls": [],
+    },
+    "docs/data/joint_information_family_r002.json": {
+        "family_id": "scientia.joint-information.r002",
+        "source_connection": "joint-information",
+        "parent_ledger": "docs/data/joint_information_falsifiers.json",
+        "accepted_family": {"id": "JI-A", "fixture_count": 12},
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -102,6 +121,8 @@ PARENTS = {
     "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
     "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
     "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
+    "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
+    "docs/data/joint_information_falsifiers.json": "joint-information",
 }
 
 
@@ -116,6 +137,18 @@ def control_rows(prefix):
         for i in range(1, 5)
     ]
 
+
+def graph_parent_fixture():
+    return {
+        "ledger_id": "scientia-graph-falsifiers-r001",
+        "cases": [
+            {
+                "evidence_class": "finite_computation",
+                "review_status": "reproduced_by_exact_test",
+            }
+            for _ in range(4)
+        ],
+    }
 
 def parent_fixture(connection_id):
     return {
@@ -149,7 +182,10 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
         for path, family in self.files.items():
             family["boundary_controls"] = control_rows(family["family_id"].split(".")[1])
         for path, connection_id in PARENTS.items():
-            self.files[path] = parent_fixture(connection_id)
+            if path == "docs/data/graph_falsifiers.json":
+                self.files[path] = graph_parent_fixture()
+            else:
+                self.files[path] = parent_fixture(connection_id)
 
     def resolve(self, repository, branch):
         return "a" * 40
@@ -160,7 +196,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 11)
+        self.assertEqual(result["parent_ledger_count"], 13)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])

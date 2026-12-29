@@ -49,7 +49,36 @@ def _accepted_rows(family: dict[str, Any]) -> list[dict[str, Any]]:
     return [singular] if isinstance(singular, dict) else []
 
 
-def _parent_disposition_error(parent_path: str, parent: Any, source_connection: str) -> str | None:
+def _graph_parent_disposition_error(
+    parent_path: str, parent: Any, expected_id: str
+) -> str | None:
+    if not isinstance(parent, dict):
+        return f"{parent_path}: graph parent must be an object"
+    if parent.get("ledger_id") != expected_id:
+        return f"{parent_path}: graph ledger identity mismatch"
+    cases = parent.get("cases")
+    if not isinstance(cases, list) or len(cases) != 4:
+        return f"{parent_path}: expected exactly four graph parent cases"
+    if any(
+        not isinstance(case, dict)
+        or case.get("evidence_class") != "finite_computation"
+        or case.get("review_status") != "reproduced_by_exact_test"
+        for case in cases
+    ):
+        return f"{parent_path}: graph parent contains unreproduced evidence"
+    return None
+
+
+def _parent_disposition_error(
+    parent_path: str,
+    parent: Any,
+    source_connection: str,
+    mode: str | None = None,
+) -> str | None:
+    if mode == "graph_falsification_r001":
+        return _graph_parent_disposition_error(
+            parent_path, parent, source_connection
+        )
     if not isinstance(parent, dict):
         return f"{parent_path}: parent must be an object"
     if parent.get("connection_id") != source_connection:
@@ -158,7 +187,10 @@ def audit(
             seen_family_ids.add(family_id)
             result["family_ids"].append(family_id)
         if len(expected_parent_ids) == 1:
-            if source_connection != expected_parent_ids[0]:
+            expected_source_id = expectation.get(
+                "source_connection", expected_parent_ids[0]
+            )
+            if source_connection != expected_source_id:
                 errors.append(f"{family_path}: source connection is missing or mismatched")
             source_ids = [source_connection]
         else:
@@ -233,18 +265,28 @@ def audit(
                 continue
             if canonical_digest(parent_first) != canonical_digest(parent_second):
                 errors.append(f"{parent_path}: parent replay digest changed between reads")
-            if isinstance(parent_first, dict) and parent_first.get("connection_id") != expected_id:
+            parent_mode = expectation.get("parent_modes", {}).get(parent_path)
+            if parent_mode == "graph_falsification_r001":
+                if (
+                    isinstance(parent_first, dict)
+                    and parent_first.get("ledger_id") != expected_id
+                ):
+                    errors.append(f"{parent_path}: expected graph ledger binding mismatch")
+            elif (
+                isinstance(parent_first, dict)
+                and parent_first.get("connection_id") != expected_id
+            ):
                 errors.append(f"{parent_path}: expected connection binding mismatch")
             disposition_error = _parent_disposition_error(
-                parent_path, parent_first, expected_id
+                parent_path, parent_first, expected_id, parent_mode
             )
             if disposition_error:
                 errors.append(disposition_error)
 
     result["parent_ledger_count"] = len(seen_parent_paths)
     result["unique_family_ids"] = len(seen_family_ids) == len(FAMILY_EXPECTATIONS)
-    result["unique_source_connections"] = len(seen_sources) == 11
-    result["unique_control_ids"] = len(seen_control_ids) == 36
+    result["unique_source_connections"] = len(seen_sources) == 13
+    result["unique_control_ids"] = len(seen_control_ids) == 44
     result["replay_digests_stable"] = not any(
         "replay digest changed" in error for error in errors
     )
