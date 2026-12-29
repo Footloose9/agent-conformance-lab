@@ -36,9 +36,9 @@ FAMILIES = {
 }
 
 PARENTS = {
-    "docs/data/graph_diffusion_falsifiers.json": "diffusion-foundation",
-    "docs/data/spectral_diffusion_energy_falsifiers.json": "diffusion-foundation",
-    "docs/data/conserved_mass_entropy_falsifiers.json": "diffusion-foundation",
+    "docs/data/graph_diffusion_falsifiers.json": "graph-diffusion-consensus",
+    "docs/data/spectral_diffusion_energy_falsifiers.json": "spectral-diffusion-energy",
+    "docs/data/conserved_mass_entropy_falsifiers.json": "conserved-mass-entropy",
     "docs/data/coordinate_hamiltonian_falsifiers.json": "coordinate-hamiltonian",
     "docs/data/transport_optimization_certificates_falsifiers.json": (
         "transport-optimization-certificates"
