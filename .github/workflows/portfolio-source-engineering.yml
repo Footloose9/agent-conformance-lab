@@ -324,6 +324,7 @@ jobs:
     outputs:
       proposal_available: ${{ steps.availability.outputs.available }}
       inference_authorized: ${{ steps.inference-gate.outputs.enabled }}
+      inference_provider: ${{ steps.inference-gate.outputs.provider }}
     permissions:
       contents: read
       actions: read
@@ -393,26 +394,32 @@ jobs:
         with:
           path: source-proposal.json
           key: source-engineering-${{ github.sha }}-${{ steps.work.outputs.key }}
-      # OPEN_ROUTER and OPENROUTER_FREE_MODEL are required for this deterministic inference lane.
+      # OpenAI Luna is primary; the explicit zero-cost OpenRouter route is fallback only.
       - name: Determine hosted inference authorization
         id: inference-gate
         shell: bash
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.6-luna' }}
+          OPENAI_REASONING_EFFORT: "high"
           OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
           OPENROUTER_REQUIRE_EXPLICIT_MODEL: "true"
+          INFERENCE_PROVIDER: ${{ needs.infer.outputs.inference_provider }}
         run: |
           set -euo pipefail
-          if [[ -n "${OPENROUTER_API_KEY:-}" && -n "${OPENROUTER_FREE_MODEL:-}" ]]; then
+          if [[ -n "${OPENAI_API_KEY:-}" && "${OPENAI_MODEL:-}" == "gpt-5.6-luna" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Hosted inference is enabled through the explicit zero-cost OpenRouter model."
+            echo "provider=openai" >> "$GITHUB_OUTPUT"
+            echo "::notice::Hosted inference is enabled through the OpenAI gpt-5.6-luna Responses API route."
+          elif [[ -n "${OPENROUTER_API_KEY:-}" && -n "${OPENROUTER_FREE_MODEL:-}" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "provider=openrouter-free" >> "$GITHUB_OUTPUT"
+            echo "::notice::OpenAI Luna is unavailable; using the explicit zero-cost OpenRouter fallback."
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
-              echo "::notice::Hosted inference remains held: the OPEN_ROUTER repository secret is absent."
-            else
-              echo "::notice::Hosted inference remains held: OPENROUTER_FREE_MODEL is absent."
-            fi
+            echo "provider=held" >> "$GITHUB_OUTPUT"
+            echo "::notice::Hosted inference is held: neither the qualified OpenAI Luna route nor the explicit free fallback is available."
           fi
       - name: Generate revision-bound proposal
         if: steps.inference-gate.outputs.enabled == 'true'
@@ -420,9 +427,13 @@ jobs:
         env:
           RARA_ECOSYSTEM_DIR: ${{ runner.temp }}/ecosystem/portfolio-ledger/census
           RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.6-luna' }}
+          OPENAI_REASONING_EFFORT: "high"
           OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
           OPENROUTER_REQUIRE_EXPLICIT_MODEL: "true"
+          INFERENCE_PROVIDER: ${{ steps.inference-gate.outputs.provider }}
       - name: Record proposal availability
         id: availability
         run: |
@@ -454,6 +465,9 @@ jobs:
       - name: Run independent adversarial review
         run: python3 tools/portfolio_source_adversary.py proposal/source-proposal.json adversarial.json
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.6-luna' }}
+          OPENAI_REASONING_EFFORT: "high"
           OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
           OPENROUTER_REQUIRE_EXPLICIT_MODEL: "true"
