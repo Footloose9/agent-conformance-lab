@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-SPEC = importlib.util.spec_from_file_location("worker", ROOT / "run_chatgpt_codex_local_worker.py")
+SPEC = importlib.util.spec_from_file_location("worker", ROOT / "tools" / "run_chatgpt_codex_local_worker.py")
 worker = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(worker)
