@@ -285,6 +285,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
                 "fourier-periodic-systems"
             ),
             "docs/data/graph_falsifiers.json": graph_parent_fixture(),
+            "docs/data/joint_information_falsifiers.json": parent_fixture(
+                "joint-information"
+            ),
         }
 
     def resolve(self, repository, branch):
