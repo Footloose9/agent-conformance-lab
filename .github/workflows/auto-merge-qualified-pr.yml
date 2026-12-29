@@ -56,6 +56,13 @@ jobs:
              {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
         run: |
           set -euo pipefail
+          dependency_failure() {
+            status=$?
+            echo "::notice::Auto-merge indeterminate: GitHub dependency failed (status $status)."
+            printf 'decision=delivery_unknown\\nreason=GitHub dependency failure (status %s)\\n' "$status" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          trap 'dependency_failure' ERR
           owner="${REPOSITORY%%/*}"
 
           hold() {
@@ -168,6 +175,13 @@ jobs:
           BASE_SHA: ${{ steps.eligibility.outputs.base_sha }}
         run: |
           set -euo pipefail
+          dependency_failure() {
+            status=$?
+            echo "::notice::Auto-merge indeterminate at final gate: GitHub dependency failed (status $status)."
+            printf 'proceed=false\\nreason=delivery_unknown: GitHub dependency failure (status %s)\\n' "$status" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          trap 'dependency_failure' ERR
           hold_final() {
             echo "::notice::Auto-merge held at final gate: $1"
             printf 'proceed=false\nreason=%s\n' "$1" >> "$GITHUB_OUTPUT"
