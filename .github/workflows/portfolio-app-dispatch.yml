@@ -1,4 +1,4 @@
-name: Portfolio app dispatch
+﻿name: Portfolio app dispatch
 on:
   push:
     branches: [main]
@@ -688,9 +688,19 @@ jobs:
           permission-pull-requests: write
           permission-checks: read
           permission-statuses: read
+      - uses: actions/create-github-app-token@v2
+        id: central
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: agent-conformance-lab
+          permission-actions: write
+          permission-contents: write
       - name: Recover exact outstanding promotion
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          CENTRAL_TOKEN: ${{ steps.central.outputs.token }}
           DESTINATION: ${{ matrix.repository }}
         run: |
           set -euo pipefail
@@ -718,18 +728,23 @@ jobs:
             exit 0
           fi
           test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$base"
-          gh pr merge "$pr" --repo "$repo" --merge --match-head-commit "$head"
-          gh pr view "$pr" --repo "$repo" --json state,headRefOid,mergeCommit > promotion.json
-          jq -e --arg head "$head" '.state == "MERGED" and .headRefOid == $head and .mergeCommit.oid != null' promotion.json
-      - uses: actions/create-github-app-token@v2
-        id: central
-        with:
-          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
-          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: ${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab
-          permission-actions: write
-          permission-contents: write
+          evidence_digest=$(jq -cS --arg repo "$repo" --arg pr "$pr" --arg head "$head" --arg base "$base" --argjson required "$required" '{repository:$repo,pr:($pr|tonumber),head_sha:$head,base_sha:$base,required_checks:$required}' | sha256sum | cut -d' ' -f1)
+          decision_payload=$(jq -n --arg schema "public-integrity.merge-decision.v1" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base" --arg evidence_digest "$evidence_digest" --arg policy_revision "public-integrity-merge-policy.v1" --arg issuer "public-integrity-central" --arg risk_class "low" --arg decision "approve" --argjson required_checks "$required" '{schema:$schema,decision:$decision,policy_revision:$policy_revision,issuer:$issuer,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_branch:"main",base_sha:$base_sha,evidence_digest:$evidence_digest,risk_class:$risk_class,required_checks:$required_checks}')
+          decision_id=$(printf '%s' "$decision_payload" | jq -cS . | sha256sum | cut -d' ' -f1)
+          decision_payload=$(jq -c --arg decision_id "$decision_id" '. + {decision_id:$decision_id}' <<< "$decision_payload")
+          jq -n --arg event_type "public-integrity-merge-decision" --argjson payload "$decision_payload" '{event_type:$event_type,client_payload:$payload}' | GH_TOKEN="$CENTRAL_TOKEN" gh api --method POST repos/Footloose9/agent-conformance-lab/dispatches --input -
+          merged=false
+          for attempt in $(seq 1 60); do
+            observed=$(gh api "repos/$repo/pulls/$pr" 2>/dev/null || true)
+            if jq -e --arg head "$head" '.state == "closed" and .merged == true and .head.sha == $head and .merge_commit_sha != null' <<< "$observed" >/dev/null; then
+              printf '%s' "$observed" > promotion.json
+              merged=true
+              break
+            fi
+            sleep 10
+          done
+          test "$merged" = true
+          jq -e --arg head "$head" '.state == "closed" and .merged == true and .head.sha == $head and .merge_commit_sha != null' promotion.json
       - name: Activate exact promoted destination
         env:
           GH_TOKEN: ${{ steps.central.outputs.token }}
@@ -739,7 +754,7 @@ jobs:
           set -euo pipefail
           revision=$(GH_TOKEN="$DESTINATION_TOKEN" gh api "repos/Footloose9/$DESTINATION/git/ref/heads/main" --jq .object.sha)
           if [[ -s promotion.json ]]; then
-            test "$revision" = "$(jq -er '.mergeCommit.oid' promotion.json)"
+            test "$revision" = "$(jq -er '.merge_commit_sha' promotion.json)"
           fi
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           receiver=$(GH_TOKEN="$DESTINATION_TOKEN" gh api "repos/Footloose9/$DESTINATION/contents/.github/workflows/portfolio-publication.yml?ref=$revision" --jq .content | base64 -d)
