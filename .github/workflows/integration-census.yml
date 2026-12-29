@@ -82,6 +82,14 @@ on:
         options:
           - 'false'
           - 'true'
+      reconcile_prs:
+        description: 'Reconcile managed PRs already integrated into current main'
+        required: false
+        default: observe
+        type: choice
+        options:
+          - observe
+          - apply
 permissions:
   contents: read
   actions: read
@@ -227,6 +235,41 @@ jobs:
           name: rara-discovery-${{ matrix.repository }}
           path: discovery-${{ matrix.repository }}.json
           if-no-files-found: warn
+          retention-days: 90
+
+  pr-supersession-reconciliation:
+    if: >-
+      ${{
+        github.event_name == 'push' ||
+        github.event_name == 'repository_dispatch' ||
+        github.event_name == 'workflow_dispatch'
+      }}
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reconcile managed pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.reconcile_prs == 'apply' && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          if [[ "$APPLY" == "true" ]]; then
+            python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json --apply
+          else
+            python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr-supersession-reconciliation
+          path: pr-supersession-reconciliation.json
+          if-no-files-found: error
           retention-days: 90
 
   rara-reconcile:
