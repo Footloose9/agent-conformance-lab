@@ -1,4 +1,5 @@
 """Run incumbent RaRa archaeology and restoration in disposable hosted clones."""
+import argparse
 import base64
 import hashlib
 import json
@@ -10,22 +11,33 @@ from tools.integration_census import REPOS
 from tools.reconciliation_store import retain
 from tools.rara_federated_cycle import REVISION
 
-def execute(source, packet, ledger, artifacts):
+def execute(source, packet, ledger, artifacts, repository=None):
     source, ledger, artifacts = map(lambda p: Path(p).resolve(), (source, ledger, artifacts))
     if subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip() != REVISION:
         raise ValueError("unexpected RaRa revision")
     data = json.loads(Path(packet).read_text())
+    repositories = [repository] if repository is not None else list(REPOS)
+    if repository is not None and repository not in REPOS:
+        raise ValueError("unexpected repository")
     artifacts.mkdir(parents=True, exist_ok=True)
-    for repo in REPOS:
+    failures = []
+    for repo in repositories:
         name = "footloose9/" + repo
         head = data["current_heads"].get(name)
         if not head:
             continue
         out = artifacts / repo
-        out.mkdir()
+        out.mkdir(parents=True, exist_ok=True)
         receipt = {"schema": "portfolio-rara-native-restoration.v1", "repository": name,
                    "source_revision": REVISION, "target_revision": head,
                    "engineering_complete": False, "steps": []}
+        if not head:
+            receipt["status"] = "failed"
+            receipt["error"] = "missing_current_head"
+            (out / "receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2))
+            retain(ledger, receipt)
+            failures.append(repo)
+            continue
         try:
             with tempfile.TemporaryDirectory() as temp:
                 clone = Path(temp) / "repo"
@@ -72,8 +84,12 @@ def execute(source, packet, ledger, artifacts):
                 "sha256": digest, "encoding": "base64",
                 "content": base64.b64encode(raw).decode("ascii"),
                 "authority": "review-only"})
+        successful = not receipt.get("error") and len(receipt["steps"]) == 2 and all(step["exit_code"] == 0 for step in receipt["steps"])
+        receipt["status"] = "success" if successful else "failed"
+        (out / "receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2))
         receipt_digest = retain(ledger, receipt)
-        if receipt.get("error") or len(receipt["steps"]) != 2 or any(step["exit_code"] != 0 for step in receipt["steps"]):
+        if not successful:
+            failures.append(repo)
             continue
         for relative, patch_digest in sorted(receipt["retained_patches"].items()):
             retain(ledger, {"schema": "portfolio-rara-review-work.v1",
@@ -81,6 +97,14 @@ def execute(source, packet, ledger, artifacts):
                 "receipt_digest": receipt_digest, "patch_digest": patch_digest,
                 "artifact": relative, "required_checks": ["current_head", "patch_integrity", "regression", "diff_review"],
                 "authority": "proposal", "engineering_complete": False})
+    return 1 if failures else 0
 
 if __name__ == "__main__":
-    execute(*sys.argv[1:])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repository", choices=REPOS)
+    parser.add_argument("source")
+    parser.add_argument("packet")
+    parser.add_argument("ledger")
+    parser.add_argument("artifacts")
+    args = parser.parse_args()
+    raise SystemExit(execute(args.source, args.packet, args.ledger, args.artifacts, args.repository))
