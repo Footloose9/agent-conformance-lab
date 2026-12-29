@@ -246,6 +246,42 @@ class Inbox:
             )
 
 
+class LocalHandoffInbox:
+    """Separate durable admission for local inference; never consumed by workflow dispatch."""
+
+    def __init__(self, path):
+        self.path = path
+        with sqlite3.connect(path) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS local_handoffs ("
+                "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
+                "state TEXT NOT NULL DEFAULT 'pending')"
+            )
+
+    def admit(self, record):
+        payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO local_handoffs(identity,payload) VALUES (?,?)",
+                (record["identity"], payload),
+            )
+            existing = db.execute(
+                "SELECT payload FROM local_handoffs WHERE identity=?",
+                (record["identity"],),
+            ).fetchone()
+            if existing[0] != payload:
+                raise ValueError("conflicting local handoff")
+
+    def pending(self):
+        with sqlite3.connect(self.path) as db:
+            return [
+                json.loads(row[0])
+                for row in db.execute(
+                    "SELECT payload FROM local_handoffs WHERE state='pending' ORDER BY identity"
+                )
+            ]
+
+
 def durable_app(secret, inbox):
     return make_app(secret, lambda: None, lambda record, _: inbox.admit(record))
 
@@ -376,6 +412,10 @@ def serve():
     import threading
     from wsgiref.simple_server import make_server
     inbox = Inbox(os.environ["PUBLIC_INTEGRITY_INBOX"])
+    local_inbox_path = os.environ.get(
+        "PUBLIC_INTEGRITY_HANDOFF_INBOX", inbox.path + ".local"
+    )
+    local_inbox = LocalHandoffInbox(local_inbox_path)
     secret = os.environ["PUBLIC_INTEGRITY_WEBHOOK_SECRET"].encode()
     wake = threading.Event()
     def admit(record, _):
@@ -396,10 +436,7 @@ def serve():
     github_app = make_app(secret, lambda: None, admit)
     handoff_secret = os.environ.get("PUBLIC_INTEGRITY_HANDOFF_SECRET")
     if handoff_secret:
-        class WakeInbox:
-            def admit(self, record):
-                admit(record, None)
-        local_app = durable_local_handoff_app(handoff_secret.encode(), WakeInbox())
+        local_app = durable_local_handoff_app(handoff_secret.encode(), local_inbox)
     else:
         def local_app(environ, start_response):
             start_response("503 Service Unavailable", [("Content-Length", "0")])

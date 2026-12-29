@@ -19,11 +19,12 @@ The intake validates:
 - the completed local receipt and its digest;
 - the pinned Scientia Universalis source identity.
 
-Accepted handoffs enter the existing durable Public Integrity inbox. Duplicate
-semantic admission is idempotent; conflicting content is rejected. The intake
-does not publish, dispatch, promote, or merge. Existing GitHub webhook behavior
-is unchanged, and the new route returns service-unavailable until its dedicated
-secret is configured.
+Accepted handoffs enter a separate durable local-handoff inbox; they are not
+eligible for the GitHub workflow dispatcher. Duplicate semantic admission is
+idempotent; conflicting content is rejected. The intake does not publish,
+dispatch, promote, or merge. Existing GitHub webhook behavior is unchanged, and
+the new route returns service-unavailable until its dedicated secret is
+configured.
 
 Deployment must provide the dedicated secret through the existing service
 configuration. It must not be committed to the repository or copied into the
