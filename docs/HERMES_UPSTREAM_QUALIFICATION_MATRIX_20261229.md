@@ -1,0 +1,43 @@
+# Hermes upstream qualification matrix — 2026-12-29
+
+This matrix is the durable adoption gate for the Hermes-related work tracked by Agent Conformance Lab. It separates confirmed repository state from recommendations and prevents a passing synthetic fixture from being mistaken for upstream platform qualification.
+
+## Current upstream state
+
+| Upstream item | Confirmed state | Adoption gate |
+| --- | --- | --- |
+| [Hermes #178515](https://github.com/NousResearch/hermes-agent/pull/178515) — Windows SQLite statement-cache mitigation | Open official PR; reviews report no code blocker; native Windows crash remains unconfirmed; P1 | Require an affected native-Windows run, cache-on/cache-off comparison, runtime metadata, and durable unknown-execution recovery evidence |
+| [Hermes #178281](https://github.com/NousResearch/hermes-agent/pull/178281) — sandbox context-reference root | Open official PR; latest Blacksmith report lists seven failures after relative-path and mounted-folder changes | Do not treat as merge-ready until failures are classified and the intended mounted-launch-folder exception is green or explicitly waived |
+| [Hermes #177921](https://github.com/NousResearch/hermes-agent/pull/177921) — compaction reasoning-role cleanup | Open official PR; targeted regression and repository checks were reported green | Require strict-backend rejection, session reload, repeated rebuild, assistant-field preservation, and terminal retry classification |
+| [Hermes #21115](https://github.com/NousResearch/hermes-agent/pull/21115) — resumable structured run events | Open, stale structured-run implementation | Compare against the run-stream fixture before adoption; require durable-before-emit, cursor replay, terminal replay, and idempotent approval behavior |
+| Self-evolution [#575](https://github.com/NousResearch/hermes-agent-self-evolution/pull/575) | Open routing-transfer audit | Require recorded-model transfer evidence, pinned split, and control comparisons |
+| Self-evolution [#581](https://github.com/NousResearch/hermes-agent-self-evolution/pull/581) | Open evidence-exposure correction; contributor confirmed failed browse replies remain gated | Require explicit failed-browse-to-follow-up regression coverage |
+| Self-evolution [#590](https://github.com/NousResearch/hermes-agent-self-evolution/pull/590) | Open stale-GEPA-checkpoint rejection | Require fresh-directory and interrupted-recorder coverage without reusing old winners or scores |
+| Self-evolution [#593](https://github.com/NousResearch/hermes-agent-self-evolution/pull/593) | Open proof-audit hardening | Require independent kernel-level verification and rejection of stale bindings |
+| Paperclip [#193](https://github.com/NousResearch/hermes-paperclip-adapter/pull/193) / [#170](https://github.com/NousResearch/hermes-paperclip-adapter/issues/170) | Open, stale artifact-delivery work | Require artifact receipt, content hash, durable delivery, and completion rejection for local-only files |
+| Paperclip [#195](https://github.com/NousResearch/hermes-paperclip-adapter/issues/195) | Open structured per-tool provenance request; Agent Conformance Lab PR #288 is now mentioned there | Require tool-call identity, exact URL, provider-honest status, capture time, raw-response hash, and finding references |
+
+## Merged conformance contracts
+
+The following contracts are on current Agent Conformance Lab `main`:
+
+- [#285](https://github.com/Footloose9/agent-conformance-lab/pull/285): replay, provenance, approval idempotency, and artifact delivery;
+- [#288](https://github.com/Footloose9/agent-conformance-lab/pull/288): fetch provenance;
+- [#291](https://github.com/Footloose9/agent-conformance-lab/pull/291): provider/model routing and cost reconciliation;
+- [#296](https://github.com/Footloose9/agent-conformance-lab/pull/296): self-evolution evaluation integrity;
+- [#297](https://github.com/Footloose9/agent-conformance-lab/pull/297): Windows runtime recovery;
+- [#298](https://github.com/Footloose9/agent-conformance-lab/pull/298): structured run-stream transport.
+
+All were merged with the repository's profile, governance, and temporal-dogfood workflows passing.
+
+## Operating rule
+
+A synthetic fixture establishes a contract, not upstream conformance. An upstream change becomes adoption-ready only when:
+
+1. the relevant fixture passes against the implementation;
+2. platform-specific claims have platform-specific evidence;
+3. failed, interrupted, stale, and unresolved states remain explicit;
+4. receipts, provenance, and cost accounting reconcile;
+5. the change is current with its target branch and its required CI is green.
+
+Until then, the status remains `candidate — qualification pending`, not `verified`.
