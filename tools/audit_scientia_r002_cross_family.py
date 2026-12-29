@@ -142,6 +142,7 @@ def audit(
 
         family_id = family.get("family_id")
         source_connection = family.get("source_connection")
+        expected_parent_ids = list(expectation["parent_ids"].values())
         if family_id != expectation["family_id"]:
             errors.append(f"{family_path}: family identity mismatch")
         if not isinstance(family_id, str) or family_id in seen_family_ids:
@@ -149,13 +150,22 @@ def audit(
         elif isinstance(family_id, str):
             seen_family_ids.add(family_id)
             result["family_ids"].append(family_id)
-        if not isinstance(source_connection, str) or not source_connection:
-            errors.append(f"{family_path}: source connection is missing")
-        elif source_connection in seen_sources:
-            errors.append(f"{family_path}: source connection is duplicated")
+        if len(expected_parent_ids) == 1:
+            if source_connection != expected_parent_ids[0]:
+                errors.append(f"{family_path}: source connection is missing or mismatched")
+            source_ids = [source_connection]
         else:
-            seen_sources.add(source_connection)
-            result["source_connections"].append(source_connection)
+            if source_connection is not None:
+                errors.append(f"{family_path}: composite family has an unexpected source connection")
+            source_ids = expected_parent_ids
+        for source_id in source_ids:
+            if not isinstance(source_id, str) or not source_id:
+                errors.append(f"{family_path}: source connection is missing")
+            elif source_id in seen_sources:
+                errors.append(f"{family_path}: source connection is duplicated")
+            else:
+                seen_sources.add(source_id)
+                result["source_connections"].append(source_id)
 
         accepted = _accepted_rows(family)
         if len(accepted) != len(expectation["counts"]):
@@ -208,8 +218,6 @@ def audit(
             if parent_path in seen_parent_paths:
                 errors.append(f"{parent_path}: parent ledger is consumed more than once")
             seen_parent_paths.add(parent_path)
-            if not isinstance(source_connection, str):
-                continue
             try:
                 parent_first = fetcher(SCIENTIA, expected_sha, parent_path)
                 parent_second = fetcher(SCIENTIA, expected_sha, parent_path)
@@ -221,14 +229,14 @@ def audit(
             if isinstance(parent_first, dict) and parent_first.get("connection_id") != expected_id:
                 errors.append(f"{parent_path}: expected connection binding mismatch")
             disposition_error = _parent_disposition_error(
-                parent_path, parent_first, source_connection
+                parent_path, parent_first, expected_id
             )
             if disposition_error:
                 errors.append(disposition_error)
 
     result["parent_ledger_count"] = len(seen_parent_paths)
     result["unique_family_ids"] = len(seen_family_ids) == len(FAMILY_EXPECTATIONS)
-    result["unique_source_connections"] = len(seen_sources) == len(FAMILY_EXPECTATIONS)
+    result["unique_source_connections"] = len(seen_sources) == 5
     result["unique_control_ids"] = len(seen_control_ids) == 12
     result["replay_digests_stable"] = not any(
         "replay digest changed" in error for error in errors
