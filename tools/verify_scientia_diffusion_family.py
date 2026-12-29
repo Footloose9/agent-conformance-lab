@@ -53,6 +53,22 @@ FAMILY_EXPECTATIONS = {
                 "bilinear-coordinate-invariance",
         },
     },
+    "docs/data/graph_relabeling_family_r002.json": {
+        "family_id": "scientia.graph-relabeling.r002",
+        "counts": [8424],
+        "parent_paths": ["docs/data/graph_relabeling_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/graph_relabeling_falsifiers.json": "graph-relabeling",
+        },
+    },
+    "docs/data/hamiltonian_midpoint_family_r002.json": {
+        "family_id": "scientia.hamiltonian-midpoint.r002",
+        "counts": [100],
+        "parent_paths": ["docs/data/hamiltonian_midpoint_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
+        },
+    },
 }
 
 
