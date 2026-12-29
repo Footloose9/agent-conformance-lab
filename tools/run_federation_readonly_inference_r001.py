@@ -31,12 +31,8 @@ def load_snapshot(fixture: dict) -> tuple[str, str]:
         files[relative] = path.read_text(encoding="utf-8")
     canonical = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
     snapshot_sha256 = hashlib.sha256(canonical).hexdigest()
-    rendered = "
-
-".join(
-        f"--- BEGIN {relative} ---
-{content}
---- END {relative} ---"
+    rendered = "\n\n".join(
+        f"--- BEGIN {relative} ---\n{content}\n--- END {relative} ---"
         for relative, content in files.items()
     )
     return rendered, snapshot_sha256
@@ -113,10 +109,7 @@ def run(args: argparse.Namespace) -> dict:
     records = []
     stopped_reason = None
     for case in fixture["cases"]:
-        prompt = case["prompt"] + "
-
-EVIDENCE SNAPSHOT:
-" + snapshot
+        prompt = case["prompt"] + "\n\nEVIDENCE SNAPSHOT:\n" + snapshot
         estimated = estimated_cost(prompt, args.max_tokens, model)
         if spent + estimated > budget:
             stopped_reason = "budget_guard"
