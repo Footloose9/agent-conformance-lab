@@ -32,6 +32,9 @@ jobs:
           python3 -m json.tool portfolio-ledger/portfolio-live-branch-heads-20261227.json >/dev/null
           python3 -m json.tool portfolio-ledger/portfolio-runner-registry-20261227.json >/dev/null
 
+      - name: Run OpenRouter routing policy verifier
+        run: python3 tools/validate_openrouter_routing_policy.py
+
       - name: Run runner registry verifier
         run: python3 tools/verify_portfolio_runner_registry.py
 
