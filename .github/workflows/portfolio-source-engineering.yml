@@ -388,20 +388,26 @@ jobs:
         with:
           path: source-proposal.json
           key: source-engineering-${{ github.sha }}-${{ steps.work.outputs.key }}
+      # OPEN_ROUTER is the repository secret; OPENROUTER_FREE_MODEL is optional.
+      # The transport selects a free structured-output model when the variable is unset.
       - name: Determine hosted inference authorization
         id: inference-gate
         shell: bash
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
         run: |
           set -euo pipefail
-          if [[ -n "${OPENROUTER_API_KEY:-}" && -n "${OPENROUTER_FREE_MODEL:-}" ]]; then
+          if [[ -n "${OPENROUTER_API_KEY:-}" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Hosted inference is enabled through the configured zero-cost provider route."
+            if [[ -n "${OPENROUTER_FREE_MODEL:-}" ]]; then
+              echo "::notice::Hosted inference is enabled through the OpenRouter free route with an explicit model."
+            else
+              echo "::notice::Hosted inference is enabled through the OpenRouter free route with deterministic catalog-based model selection."
+            fi
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Hosted inference remains held: the configured provider credential or free model variable is absent."
+            echo "::notice::Hosted inference remains held: the OPEN_ROUTER repository secret is absent."
           fi
       - name: Generate revision-bound proposal
         if: steps.inference-gate.outputs.enabled == 'true'
@@ -409,7 +415,7 @@ jobs:
         env:
           RARA_ECOSYSTEM_DIR: ${{ runner.temp }}/ecosystem/portfolio-ledger/census
           RARA_RECOVERY_DIR: ${{ runner.temp }}/recovery/portfolio-ledger/engineering-attempts
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
       - name: Record proposal availability
         id: availability
@@ -436,7 +442,7 @@ jobs:
       - if: ${{ false }}
         run: python3 tools/portfolio_source_adversary.py "$RUNNER_TEMP/proposal/source-proposal.json" "$RUNNER_TEMP/adversarial.json"
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
           OPENROUTER_FREE_MODEL: ${{ vars.OPENROUTER_FREE_MODEL }}
       - uses: actions/upload-artifact@v4
         if: always()
