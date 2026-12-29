@@ -93,6 +93,18 @@ FAMILY_EXPECTATIONS = {
             "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
         },
     },
+    "docs/data/graph_profile_inference_family_r002.json": {
+        "family_id": "scientia.graph-profile-inference.r002",
+        "counts": [64, 27],
+        "source_connection": "graph-profile-inference",
+        "parent_paths": ["docs/data/graph_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
+        },
+        "parent_modes": {
+            "docs/data/graph_falsifiers.json": "graph_falsification_r001",
+        },
+    },
 }
 
 
