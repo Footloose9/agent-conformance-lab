@@ -30,3 +30,13 @@ identity checks.
 This repository change makes the worker available and testable. It does not
 claim that a process is currently running on The_Launchpad; that requires a
 separate local launch and observation of a receipt.
+
+## Tandem Ollama lane
+
+The repository also contains `tools/run_ollama_structural_r001.py`, a separate
+Launchpad-only adapter for the explicitly qualified local models
+`deepseek-r1:1.5b` and `nemotron-3-nano:4b`. It calls only the loopback Ollama
+endpoint, uses deterministic request settings, and feeds the same independent
+structural evaluator and `run-result.v1` evidence contract. It has no API-key
+path and does not publish or merge anything. The 30B and other installed models
+remain outside this lane until separately qualified for this workload.
