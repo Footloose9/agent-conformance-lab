@@ -144,7 +144,7 @@ def _result_summary(output: Path, job: dict[str, Any], challenge: dict[str, Any]
     if subject.get("source_revision") != job["source"]["revision"] or subject.get("model_id") != MODEL_ID:
         raise WorkerInterrupted("adapter result does not match the authorized source or model")
     observed_manifest_digest = result.get("provenance", {}).get("run_manifest_digest")
-    expected_manifest_digest = digest_json(challenge)
+    expected_manifest_digest = job["source"]["challenge_sha256"]
     if observed_manifest_digest not in {expected_manifest_digest, "sha256:" + expected_manifest_digest}:
         raise WorkerInterrupted("adapter result challenge digest does not match the job")
     return {
