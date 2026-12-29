@@ -95,6 +95,7 @@ def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, 
                 "schema": SCHEMA
             }
         },
+        "reasoning": {"effort": "high"},
         "max_output_tokens": 2000
     }
     request = Request(
@@ -111,6 +112,7 @@ def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, 
     candidate = json.loads(text)
     metadata = {
         "model": model,
+        "reasoning_effort": "high",
         "returned_model": raw.get("model"),
         "request_configuration_digest": "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest(),
         "response_id": raw.get("id"),
@@ -155,7 +157,7 @@ def main() -> int:
         {
             "event_id": "evt-002", "sequence": 2, "kind": "model-request", "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "status": "emitted", "actor": {"kind": "model", "id": args.model, "version": "cloud"},
-            "visibility": "public", "data": {"api": "Responses", "structured_output": True, "raw_input": "excluded"}
+            "visibility": "public", "data": {"api": "Responses", "structured_output": True, "reasoning_effort": "high", "raw_input": "excluded"}
         }
     ]
     candidate, metadata = call_responses(args.model, challenge)

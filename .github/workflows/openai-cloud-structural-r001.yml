@@ -6,7 +6,7 @@ on:
       model:
         description: "One explicitly selected OpenAI model ID; this is not a ranking run"
         required: true
-        default: "gpt-6.2-sol"
+        default: "gpt-5.6-luna"
         type: string
       challenge:
         description: "Versioned Scientia challenge lane"
