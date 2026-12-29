@@ -67,9 +67,32 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         fail("initial dogfood mode must remain contract-only")
     if policy.get("promotion") != "never implicit; requires exact-head validation and explicit promotion authority":
         fail("dogfood promotion policy is too permissive")
+    validate_evidence_publication_contract(manifest)
     validate_execution_adapters(manifest, {row["repository"] for row in rows})
     validate_orchestrated_capabilities(manifest, {row["repository"] for row in rows})
     return rows
+
+
+def validate_evidence_publication_contract(manifest: dict[str, Any]) -> dict[str, Any]:
+    control_plane = manifest.get("control_plane")
+    if not isinstance(control_plane, dict):
+        fail("control_plane must be an object")
+    contract = control_plane.get("evidence_publication")
+    if not isinstance(contract, dict):
+        fail("control_plane.evidence_publication must be an object")
+    expected = {
+        "source_branch": "evidence/federated-census",
+        "publication_root": "portfolio-ledger/federated-structural-evidence-reconciliation",
+        "report_schema": "public-integrity.federated-structural-artifact-reconciliation.v1",
+        "publication_schema": "public-integrity.federated-structural-evidence-publication.v1",
+        "retention": "content-addressed-exact-bytes",
+        "identical_replay": "reused",
+        "promotion": "not-promoted",
+    }
+    for key, value in expected.items():
+        if contract.get(key) != value:
+            fail(f"evidence publication contract field {key!r} is not exact")
+    return contract
 
 
 def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]) -> list[dict[str, Any]]:
@@ -125,8 +148,17 @@ def validate_execution_adapters(manifest: dict[str, Any], repositories: set[str]
             if not isinstance(adapter.get("runtime"), str) or not adapter["runtime"]:
                 fail(f"{identifier}: producer-local checks require a runtime declaration")
         elif adapter.get("kind") == "cross-repository-evidence-projection":
-            if adapter.get("source_branch") != "evidence/federated-census":
-                fail(f"{identifier}: projection source must be evidence/federated-census")
+            contract = manifest["control_plane"]["evidence_publication"]
+            for field in (
+                "source_branch",
+                "publication_root",
+                "report_schema",
+                "publication_schema",
+                "retention",
+                "identical_replay",
+            ):
+                if adapter.get(field) != contract.get(field):
+                    fail(f"{identifier}: {field} does not match evidence publication contract")
         elif adapter.get("source_branch") is not None:
             fail(f"{identifier}: source_branch is only valid for evidence projection")
         if adapter.get("kind") not in {
