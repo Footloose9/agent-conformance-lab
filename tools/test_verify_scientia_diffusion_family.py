@@ -124,7 +124,9 @@ def entropy_family_fixture():
         "family_id": "scientia.entropy-mixing.r002",
         "ledger_type": "parameterized_family_falsification",
         "parent_ledger": "docs/data/entropy_mixing_falsifiers.json",
-        "accepted_families": [{"fixture_count": 209}, {"fixture_count": 552}],
+        "parameterization": {
+            "accepted_families": [{"fixture_count": 209}, {"fixture_count": 552}]
+        },
         "boundary_controls": [
             {
                 "expected_classification": "outside_premises",
