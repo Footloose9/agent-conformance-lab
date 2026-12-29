@@ -124,6 +124,20 @@ jobs:
           git -C evidence-source fetch --depth=1 origin "$evidence_head"
           git -C evidence-source checkout --detach "$evidence_head"
 
+      - name: Resolve ACPX pnpm store
+        id: acpx-pnpm-store
+        run: |
+          set -euo pipefail
+          store="$(corepack pnpm store path --silent)"
+          test -n "$store"
+          echo "path=$store" >> "$GITHUB_OUTPUT"
+
+      - name: Cache ACPX pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.acpx-pnpm-store.outputs.path }}
+          key: federated-acpx-pnpm-${{ runner.os }}-node22-pnpm11-${{ hashFiles('checkouts/acpx/pnpm-lock.yaml') }}
+
       - name: Execute enabled federation adapters
         run: |
           set -euo pipefail
