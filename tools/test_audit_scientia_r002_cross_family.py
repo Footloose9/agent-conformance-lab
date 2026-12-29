@@ -64,10 +64,12 @@ FAMILIES = {
         "family_id": "scientia.entropy-mixing.r002",
         "source_connection": "entropy-mixing",
         "parent_ledger": "docs/data/entropy_mixing_falsifiers.json",
-        "accepted_families": [
-            {"id": "EM-A", "fixture_count": 209},
-            {"id": "EM-B", "fixture_count": 552},
-        ],
+        "parameterization": {
+            "accepted_families": [
+                {"id": "EM-A", "fixture_count": 209},
+                {"id": "EM-B", "fixture_count": 552},
+            ]
+        },
         "boundary_controls": [],
     },
 }
