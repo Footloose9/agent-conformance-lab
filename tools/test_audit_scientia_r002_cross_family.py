@@ -115,6 +115,18 @@ FAMILIES = {
         },
         "boundary_controls": [],
     },
+    "docs/data/lp_duality_family_r002.json": {
+        "family_id": "scientia.lp-duality.r002",
+        "source_connection": "lp-duality",
+        "parent_ledger": "docs/data/lp_duality_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"id": "LPD-A", "fixture_count": 81},
+                {"id": "LPD-B", "fixture_count": 18},
+            ]
+        },
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -136,6 +148,7 @@ PARENTS = {
     "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
     "docs/data/joint_information_falsifiers.json": "joint-information",
     "docs/data/linear_resistive_falsifiers.json": "linear-resistive-network",
+    "docs/data/lp_duality_falsifiers.json": "lp-duality",
 }
 
 
@@ -209,7 +222,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 14)
+        self.assertEqual(result["parent_ledger_count"], 15)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])
