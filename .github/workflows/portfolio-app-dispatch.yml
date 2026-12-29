@@ -302,7 +302,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t receipt_files < <(find route-receipts -type f -name receipt.json -print | sort)
-          (\${#receipt_files[@]} > 0)
+          ((${#receipt_files[@]} > 0))
           execution_id=$(printf '%s|%s|%s|%s' "$GITHUB_REPOSITORY" "$GITHUB_EVENT_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -d' ' -f1)
           route_id=$(printf '%s|%s' "$SOURCE_EVENT_ID" "$execution_id" | sha256sum | cut -d' ' -f1)
           jq -s --arg schema "public-integrity.branch-reconciliation.aggregate.v1" --arg route_id "$route_id" --arg source_event_id "$SOURCE_EVENT_ID" --arg execution_id "$execution_id" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '{schema:$schema,route_id:$route_id,source_event_id:$source_event_id,execution_id:$execution_id,central_repository:env.GITHUB_REPOSITORY,github_run:($run|tonumber),attempt:($attempt|tonumber),receipts:map(.[])}' "${receipt_files[@]}" > aggregate.json
