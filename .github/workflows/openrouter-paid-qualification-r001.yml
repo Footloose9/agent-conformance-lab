@@ -1,0 +1,44 @@
+name: OpenRouter paid qualification R001
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Repetitions per synthetic case
+        required: false
+        default: "2"
+        type: string
+      max_cases:
+        description: Maximum synthetic cases per model
+        required: false
+        default: "4"
+        type: string
+      budget_per_model_usd:
+        description: Hard budget guard per model
+        required: false
+        default: "1.25"
+        type: string
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - openai/gpt-oss-20b
+          - openai/gpt-oss-120b
+          - deepseek/deepseek-v4.1-flash-1214
+          - thinkingmachines/inkling-2-small
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bounded paid qualification
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
+        run: |
+          python3 tools/run_openrouter_paid_qualification_r001.py             --model "${{ matrix.model }}"             --repetitions "${{ inputs.repetitions || '2' }}"             --max-cases "${{ inputs.max_cases || '4' }}"             --budget-usd "${{ inputs.budget_per_model_usd || '1.25' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paid-qualification-${{ strategy.job-index }}
+          path: paid-qualification-*.json
