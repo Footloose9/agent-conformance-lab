@@ -5,12 +5,12 @@
     "client_payload": {
       "event": "push",
       "repository": "Footloose9/acpx",
-      "revision": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
-      "run_id": "52197191351"
+      "revision": "2378115eabe0666090618d81b626e65f127dda31",
+      "run_id": "52530076221"
     },
     "event_type": "portfolio-state-change"
   },
   "schema": "portfolio-retained-state-event.v1",
-  "source_revision": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
-  "source_run_id": "52197191351"
+  "source_revision": "2378115eabe0666090618d81b626e65f127dda31",
+  "source_run_id": "52530076221"
 }
