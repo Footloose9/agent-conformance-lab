@@ -149,6 +149,10 @@ def _validate_family(
 
     accepted = family.get("accepted_families")
     if accepted is None:
+        parameterization = family.get("parameterization")
+        if isinstance(parameterization, dict):
+            accepted = parameterization.get("accepted_families")
+    if accepted is None:
         accepted = [family.get("accepted_family")]
     counts = [
         row.get("fixture_count")
