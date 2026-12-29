@@ -8,6 +8,7 @@ on:
       - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
       - "tools/download_federated_structural_artifacts.py"
       - "tools/reconcile_federated_structural_evidence.py"
+      - "tools/retain_federated_structural_reconciliation.py"
       - "tools/verify_federated_structural_evidence_index.py"
       - ".github/workflows/portfolio-federated-structural-evidence-reconciliation.yml"
   pull_request:
@@ -18,11 +19,12 @@ on:
       - "tools/reconcile_federated_structural_evidence.py"
       - "tools/verify_federated_structural_evidence_index.py"
       - "tests/test_reconcile_federated_structural_evidence.py"
+      - "tests/test_retain_federated_structural_reconciliation.py"
       - ".github/workflows/portfolio-federated-structural-evidence-reconciliation.yml"
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   reconcile:
@@ -68,10 +70,47 @@ jobs:
       - name: Run reconciliation mutation tests
         run: python3 -m unittest tests/test_reconcile_federated_structural_evidence.py -v
 
+      - name: Prepare content-addressed publication
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          set -euo pipefail
+          python3 tools/retain_federated_structural_reconciliation.py \
+            --report artifacts/federated-structural-evidence-reconciliation.json \
+            --destination-root artifacts/publication \
+            --manifest artifacts/publication-manifest.json
+
+      - name: Publish idempotently to evidence branch
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp tools/retain_federated_structural_reconciliation.py "$RUNNER_TEMP/retain-reconciliation.py"
+          cp artifacts/federated-structural-evidence-reconciliation.json "$RUNNER_TEMP/reconciliation-report.json"
+          git fetch origin refs/heads/evidence/federated-census
+          git switch --detach FETCH_HEAD
+          target_root=portfolio-ledger/federated-structural-evidence-reconciliation
+          python3 "$RUNNER_TEMP/retain-reconciliation.py" \
+            --report "$RUNNER_TEMP/reconciliation-report.json" \
+            --destination-root "$target_root" \
+            --manifest "$RUNNER_TEMP/publication-manifest.json"
+          git add -f "$target_root"
+          if git diff --cached --quiet; then
+            echo "RECONCILIATION_ALREADY_RETAINED=true"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Retain federated structural reconciliation report'
+            git push origin HEAD:refs/heads/evidence/federated-census
+            echo "RECONCILIATION_PUBLISHED=true"
+          fi
+
       - name: Upload reconciliation report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: federated-structural-evidence-reconciliation
-          path: artifacts/federated-structural-evidence-reconciliation.json
-          if-no-files-found: error
+          path: |
+            artifacts/federated-structural-evidence-reconciliation.json
+            artifacts/publication-manifest.json
+          if-no-files-found: warn
           retention-days: 30
