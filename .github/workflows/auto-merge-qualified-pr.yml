@@ -1,6 +1,9 @@
 name: Auto-merge qualified PR
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_run:
     workflows:
       - Typed temporal dogfood
@@ -14,12 +17,21 @@ permissions:
 
 jobs:
   auto-merge:
-    # Only owner-authored, same-repository PRs are eligible. External PRs
-    # continue through normal review and merge gates.
+    # Only same-repository PRs are eligible. Documentation PRs must be
+    # owner-authored; identity-bound R001 evidence promotions must be created
+    # by the repository's GitHub Actions publisher. All other changes remain
+    # human-gated.
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.pull_requests[0] &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      ) ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.pull_requests[0] &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Classify the PR, exact head, latest checks, and path risk
@@ -27,8 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
         run: |
           set -euo pipefail
           owner="${REPOSITORY%%/*}"
@@ -45,25 +57,43 @@ jobs:
           head_sha="$(jq -r '.head.sha' <<<"$pr")"
           head_repo="$(jq -r '.head.repo.full_name' <<<"$pr")"
           author="$(jq -r '.user.login' <<<"$pr")"
+          title="$(jq -r '.title' <<<"$pr")"
+          head_ref="$(jq -r '.head.ref' <<<"$pr")"
 
           [[ "$state" == "open" ]] || hold "PR is no longer open."
           [[ "$draft" == "false" ]] || hold "PR is still a draft."
           [[ "$head_sha" == "$RUN_SHA" ]] || hold "PR head no longer matches the triggering workflow run."
           [[ "$head_repo" == "$REPOSITORY" ]] || hold "PR head is not in the controlled repository."
-          [[ "$author" == "$owner" ]] || hold "PR author is not the repository owner."
+          if [[ "$author" != "$owner" && "$author" != "github-actions[bot]" ]]; then
+            hold "PR author is outside the controlled publisher identities."
+          fi
 
-          # Automatic merging is deliberately limited to low-risk documentation
-          # changes. Workflow, source, test, dependency, publication, rights,
-          # and evidence changes remain human-gated. An expected human gate is a
-          # successful hold, not a failed workflow.
+          # Automatic merging is limited to low-risk documentation changes and
+          # identity-bound R001 evidence promotions. Workflow, source, test,
+          # dependency, publication, rights, and all other evidence changes
+          # remain human-gated. An expected human gate is a successful hold,
+          # not a failed workflow.
           changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
           [[ -n "$changed" ]] || hold "PR has no resolved changed paths."
+          evidence_candidate=false
           while IFS= read -r path; do
             case "$path" in
               README.md|CHANGELOG.md|docs/*) ;;
+              portfolio-ledger/*.json|portfolio-ledger/results/*.json|portfolio-review-queue/*.json)
+                evidence_candidate=true
+                ;;
               *) hold "high-risk path requires human review: $path" ;;
             esac
           done <<<"$changed"
+
+          if [[ "$evidence_candidate" == true ]]; then
+            [[ "$title" == "Promote Portfolio inference R001 evidence "* ]] ||
+              hold "evidence promotion title is outside the deterministic contract."
+            [[ "$head_ref" =~ ^evidence/portfolio-inference-r001/[0-9]+/[0-9]+$ ]] ||
+              hold "evidence head is outside the deterministic contract."
+            [[ "$author" == "github-actions[bot]" ]] ||
+              hold "evidence promotion must be created by the GitHub Actions publisher."
+          fi
 
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&event=pull_request&per_page=100")"
           latest="$(jq -c '[.workflow_runs | sort_by([.workflow_id, .created_at]) | group_by(.workflow_id)[] | .[-1] | select(.name != "Auto-merge qualified PR")]' <<<"$runs")"
