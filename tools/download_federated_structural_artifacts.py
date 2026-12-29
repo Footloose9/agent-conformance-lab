@@ -8,7 +8,20 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse
+from urllib.request import (
+    HTTPRedirectHandler,
+    Request,
+    build_opener,
+)
+
+
+class CrossHostRedirectWithoutAuthorization(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None and urlparse(req.full_url).netloc != urlparse(newurl).netloc:
+            redirected.headers.pop("Authorization", None)
+        return redirected
 
 
 def download(repo: str, token: str, artifact_id: int, destination: Path) -> None:
@@ -21,7 +34,8 @@ def download(repo: str, token: str, artifact_id: int, destination: Path) -> None
             "User-Agent": "agent-conformance-lab-artifact-reconciler",
         },
     )
-    with urlopen(request, timeout=60) as response:
+    opener = build_opener(CrossHostRedirectWithoutAuthorization)
+    with opener.open(request, timeout=60) as response:
         destination.write_bytes(response.read())
 
 
