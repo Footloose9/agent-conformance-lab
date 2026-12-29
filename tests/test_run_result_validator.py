@@ -101,5 +101,34 @@ class RunResultValidatorTests(unittest.TestCase):
             validator.validate_result(self.write_result(value))
 
 
+    def test_observation_receipts_are_validated(self):
+        value = result()
+        value["provenance"]["observation_receipts"] = [{
+            "schema_version": "agent-conformance-lab.observation-receipt.v1",
+            "source": "https://xrplcluster.com/",
+            "source_method": "ledger",
+            "captured_at_utc": "2026-12-29T03:45:00Z",
+            "raw_response_sha256": "A" * 64,
+            "pagination": "NOT_APPLICABLE",
+            "ledger_index": 123,
+            "ledger_hash": "B" * 64,
+            "provider_reports_validated": True,
+        }]
+        validator.validate_result(self.write_result(value))
+
+    def test_malformed_observation_receipt_fails_closed(self):
+        value = result()
+        value["provenance"]["observation_receipts"] = [{
+            "schema_version": "agent-conformance-lab.observation-receipt.v1",
+            "source": "https://xrplcluster.com/",
+            "source_method": "ledger",
+            "captured_at_utc": "2026-12-29T03:45:00Z",
+            "raw_response_sha256": "not-a-digest",
+            "pagination": "NOT_APPLICABLE",
+        }]
+        with self.assertRaises(validator.ResultError):
+            validator.validate_result(self.write_result(value))
+
+
 if __name__ == "__main__":
     unittest.main()
