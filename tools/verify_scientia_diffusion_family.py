@@ -143,7 +143,7 @@ def main() -> int:
     errors, observation = validate(manifest)
     print(json.dumps({
         "verifier_id": "scientia-diffusion-family-r002-consumer",
-        "verifier_revision": "1.0",
+        "verifier_revision": "1.1",
         "valid": not errors,
         "observation": observation,
         "errors": errors,
