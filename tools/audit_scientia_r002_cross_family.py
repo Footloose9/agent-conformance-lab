@@ -39,6 +39,10 @@ def _parent_paths(family: dict[str, Any]) -> list[str] | None:
 
 def _accepted_rows(family: dict[str, Any]) -> list[dict[str, Any]]:
     plural = family.get("accepted_families")
+    if plural is None:
+        parameterization = family.get("parameterization")
+        if isinstance(parameterization, dict):
+            plural = parameterization.get("accepted_families")
     if plural is not None:
         return [row for row in plural if isinstance(row, dict)]
     singular = family.get("accepted_family")
