@@ -1,0 +1,239 @@
+name: OpenAI Luna production candidate R001
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "The only model permitted by this lane"
+        required: true
+        default: "gpt-5.6-luna"
+        type: string
+      base_ref:
+        description: "Protected base ref from which the candidate branch is created"
+        required: true
+        default: "main"
+        type: string
+      scientia_revision:
+        description: "Exact Scientia challenge revision"
+        required: true
+        default: "661e29a627cb497fab6238be68374b97d0ce0253"
+        type: string
+  schedule:
+    - cron: "0 7 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: openai-luna-production-candidate-r001-${{ github.ref }}-${{ inputs.base_ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    outputs:
+      run_candidate: ${{ steps.guard.outputs.run_candidate }}
+      publication_branch: ${{ steps.guard.outputs.publication_branch }}
+      evidence_key: ${{ steps.guard.outputs.evidence_key }}
+    steps:
+      - name: Check out the repository for branch-existence checks
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Enforce one scheduled request per UTC date
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            date_key="$(date -u +%F)"
+            publication_branch="automation/openai-production/daily-$date_key"
+            evidence_key="daily-$date_key"
+          else
+            publication_branch="automation/openai-production/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            evidence_key="manual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fi
+          existing_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$publication_branch" --state all --json number --jq length)"
+          if [ "$existing_prs" -gt 0 ] || git ls-remote --exit-code origin "refs/heads/$publication_branch" >/dev/null 2>&1; then
+            echo "A branch or PR already exists for this idempotence key; no inference request will be sent."
+            echo "run_candidate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_candidate=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "publication_branch=$publication_branch" >> "$GITHUB_OUTPUT"
+          echo "evidence_key=$evidence_key" >> "$GITHUB_OUTPUT"
+
+  candidate:
+    needs: guard
+    if: needs.guard.outputs.run_candidate == "true"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENAI_MODEL: ${{ inputs.model || 'gpt-5.6-luna' }}
+      BASE_REF: ${{ inputs.base_ref || 'main' }}
+      SCIENTIA_REVISION: ${{ inputs.scientia_revision || '661e29a627cb497fab6238be68374b97d0ce0253' }}
+      SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
+      PUBLICATION_BRANCH: ${{ needs.guard.outputs.publication_branch }}
+      EVIDENCE_KEY: ${{ needs.guard.outputs.evidence_key }}
+    steps:
+      - name: Check out the requested protected base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_ref || 'main' }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Require explicit or owner-authorized Luna grant use
+        shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${OPENAI_API_KEY:-}" || {
+            echo "OPENAI_API_KEY is absent; no request will be sent."
+            exit 1
+          }
+          test "$OPENAI_MODEL" = "gpt-5.6-luna" || {
+            echo "This production lane is restricted to gpt-5.6-luna."
+            exit 1
+          }
+          git fetch origin "$BASE_REF"
+          BASE_SHA="$(git rev-parse "origin/$BASE_REF")"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          echo "BASE_SHA=$BASE_SHA" >> "$GITHUB_ENV"
+
+      - name: Validate federated routing policy
+        run: python tools/validate_federated_inference_routing_policy.py
+
+      - name: Fetch exact Scientia challenge revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init scientia-source
+          git -C scientia-source remote add origin "$SCIENTIA_REPOSITORY"
+          git -C scientia-source fetch --depth 1 origin "$SCIENTIA_REVISION"
+          git -C scientia-source checkout --detach "$SCIENTIA_REVISION"
+          test "$(git -C scientia-source rev-parse HEAD)" = "$SCIENTIA_REVISION"
+          test -f scientia-source/challenges/federated-structural-r002.json
+
+      - name: Generate one Luna candidate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python tools/run_openai_cloud_structural_r001.py \
+            --challenge scientia-source/challenges/federated-structural-r002.json \
+            --scientia-revision "$SCIENTIA_REVISION" \
+            --model "$OPENAI_MODEL" \
+            --reasoning-effort high \
+            --run-id "openai-production-candidate-r001-${GITHUB_RUN_ID}" \
+            --output artifacts/openai-production-candidate-r001
+
+      - name: Apply deterministic gates
+        run: |
+          python tools/validate_run_result.py artifacts/openai-production-candidate-r001/run-result.json
+          python tools/validate_trace_event.py artifacts/openai-production-candidate-r001/trace-event.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("artifacts/openai-production-candidate-r001/cloud-evaluation.json").read_text())
+          negative = json.loads(Path("artifacts/openai-production-candidate-r001/negative-evaluation.json").read_text())
+          restored = json.loads(Path("artifacts/openai-production-candidate-r001/restored-evaluation.json").read_text())
+          assert result["accepted"] is True
+          assert negative["accepted"] is False
+          assert restored["accepted"] is True
+          PY
+
+      - name: Upload candidate evidence before publication
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: openai-production-candidate-r001-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/openai-production-candidate-r001
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish only sanitized evidence to a scoped branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export EVIDENCE_DIR="evidence/openai-production/${EVIDENCE_KEY}"
+          mkdir -p "$EVIDENCE_DIR"
+          for name in cloud-candidate.json cloud-evaluation.json negative-evaluation.json restored-evaluation.json model-metadata.json run-result.json trace-event.json; do
+            cp "artifacts/openai-production-candidate-r001/$name" "$EVIDENCE_DIR/$name"
+          done
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["EVIDENCE_DIR"])
+          files = {}
+          for path in sorted(root.iterdir()):
+              if path.is_file():
+                  files[path.name] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+          (root / "publication-manifest.json").write_text(json.dumps({
+              "schema": "agent-conformance-lab.openai-production-publication.v1",
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "model": os.environ["OPENAI_MODEL"],
+              "reasoning_effort": "high",
+              "route": "openai-platform-grant",
+              "base_ref": os.environ["BASE_REF"],
+              "base_sha": os.environ["BASE_SHA"],
+              "idempotence_key": os.environ["EVIDENCE_KEY"],
+              "allowed_root": "evidence/openai-production/",
+              "model_direct_mutation": False,
+              "protected_main_direct_write": False,
+              "automatic_merge": False,
+              "files": files
+          }, indent=2, sort_keys=True) + "\n")
+          PY
+          git switch -c "$PUBLICATION_BRANCH"
+          git add "$EVIDENCE_DIR"
+          files="$(git diff --cached --name-only)"
+          test -n "$files"
+          while IFS= read -r file; do
+            case "$file" in
+              "$EVIDENCE_DIR"/*) ;;
+              *) echo "Unexpected staged path: $file"; exit 1 ;;
+            esac
+          done <<< "$files"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish Luna production candidate evidence"
+          git push --set-upstream origin "$PUBLICATION_BRANCH"
+
+      - name: Open and read back the candidate PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="$PUBLICATION_BRANCH"
+          BODY="${RUNNER_TEMP}/openai-production-pr.md"
+          cat > "$BODY" <<EOF
+          ## Luna production candidate
+
+          This PR contains sanitized, deterministically validated evidence from one explicit Luna high run.
+
+          - Model: ${OPENAI_MODEL}
+          - Base ref: ${BASE_REF}
+          - Protected-main direct write: forbidden
+          - Automatic merge: disabled
+          - Model direct mutation: forbidden
+          - Evidence root: evidence/openai-production/
+
+          Human or repository-owned deterministic review remains required before any integration.
+          EOF
+          PR_URL="$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_REF" --head "$BRANCH" --title "Luna production candidate evidence ${EVIDENCE_KEY}" --body-file "$BODY")"
+          test -n "$PR_URL"
+          gh pr view "$PR_URL" --repo "$GITHUB_REPOSITORY" --json baseRefName,headRefName,state,url --jq 'select(.baseRefName == "'"$BASE_REF"'" and .headRefName == "'"$PUBLICATION_BRANCH"'" and .state == "OPEN") | .url'
