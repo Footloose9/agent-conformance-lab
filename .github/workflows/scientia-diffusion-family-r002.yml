@@ -5,6 +5,8 @@ on:
       - "portfolio-ledger/portfolio-live-branch-heads-20261227.json"
       - "tools/verify_scientia_diffusion_family.py"
       - "tools/test_verify_scientia_diffusion_family.py"
+      - "tools/audit_scientia_r002_cross_family.py"
+      - "tools/test_audit_scientia_r002_cross_family.py"
       - ".github/workflows/scientia-diffusion-family-r002.yml"
   workflow_dispatch:
 permissions:
@@ -20,3 +22,7 @@ jobs:
         run: python3 tools/verify_scientia_diffusion_family.py
       - name: Run consumer tests
         run: python3 -m unittest tools/test_verify_scientia_diffusion_family.py -v
+      - name: Run adversarial cross-family audit
+        run: python3 tools/audit_scientia_r002_cross_family.py
+      - name: Run adversarial audit tests
+        run: python3 -m unittest tools/test_audit_scientia_r002_cross_family.py -v
