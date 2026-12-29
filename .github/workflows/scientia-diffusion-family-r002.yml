@@ -1,0 +1,22 @@
+name: Scientia diffusion family R002 consumer
+on:
+  pull_request:
+    paths:
+      - "portfolio-ledger/portfolio-live-branch-heads-20261227.json"
+      - "tools/verify_scientia_diffusion_family.py"
+      - "tools/test_verify_scientia_diffusion_family.py"
+      - ".github/workflows/scientia-diffusion-family-r002.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify pinned Scientia R002 family
+        run: python3 tools/verify_scientia_diffusion_family.py
+      - name: Run consumer tests
+        run: python3 -m unittest tools/test_verify_scientia_diffusion_family.py -v
