@@ -101,6 +101,7 @@ PARENTS = {
     "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
     "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
     "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
+    "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
 }
 
 
