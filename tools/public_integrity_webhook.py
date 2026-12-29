@@ -250,6 +250,90 @@ def durable_app(secret, inbox):
     return make_app(secret, lambda: None, lambda record, _: inbox.admit(record))
 
 
+
+LOCAL_HANDOFF_SCHEMA = "agent-conformance-lab.local-inference-federation-handoff.v1"
+LOCAL_HANDOFF_AUTHORITY = "launchpad-local-codex"
+LOCAL_HANDOFF_REPOSITORY = "Footloose9/scientia-universalis"
+
+
+def local_handoff(body, signature, secret):
+    """Authenticate and normalize one sanitized Launchpad federation handoff."""
+    expected = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, signature):
+        raise PermissionError("invalid local handoff signature")
+    payload = json.loads(body)
+    if not isinstance(payload, dict):
+        raise ValueError("local handoff body must be an object")
+    if payload.get("schema") != LOCAL_HANDOFF_SCHEMA:
+        raise ValueError("unexpected local handoff schema")
+    if payload.get("authority") != LOCAL_HANDOFF_AUTHORITY:
+        raise ValueError("untrusted local handoff authority")
+    if payload.get("publication") != "pending":
+        raise ValueError("local handoff is not pending")
+    if payload.get("raw_output") != "excluded" or payload.get("credentials") != "excluded":
+        raise ValueError("local handoff is not sanitized")
+    if payload.get("github_writes") != []:
+        raise ValueError("local handoff claims a GitHub write")
+    receipt = payload.get("receipt")
+    if not isinstance(receipt, dict) or receipt.get("schema") != "agent-conformance-lab.local-inference-receipt.v1":
+        raise ValueError("local handoff receipt is missing or unsupported")
+    if receipt.get("status") != "completed" or receipt.get("source_repository") != LOCAL_HANDOFF_REPOSITORY:
+        raise ValueError("local handoff receipt is not an authorized completion")
+    if receipt.get("raw_output") != "excluded" or receipt.get("credentials") != "excluded":
+        raise ValueError("local handoff receipt is not sanitized")
+    if receipt.get("github_writes") != []:
+        raise ValueError("local handoff receipt claims a GitHub write")
+    if payload.get("job_id") != receipt.get("job_id") or payload.get("request_sha256") != receipt.get("request_sha256"):
+        raise ValueError("local handoff identity fields do not match the receipt")
+    receipt_digest = hashlib.sha256(
+        json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if payload.get("receipt_sha256") != receipt_digest:
+        raise ValueError("local handoff receipt digest mismatch")
+    identity = hashlib.sha256(
+        f"local-inference:{payload['job_id']}:{payload['request_sha256']}:{receipt_digest}".encode("utf-8")
+    ).hexdigest()
+    return {
+        "identity": identity,
+        "job_id": payload["job_id"],
+        "request_sha256": payload["request_sha256"],
+        "receipt_sha256": receipt_digest,
+        "handoff": payload,
+        "authority": LOCAL_HANDOFF_AUTHORITY,
+    }
+
+
+def durable_local_handoff_app(secret, inbox):
+    """WSGI intake for sanitized handoffs; admission only, never publication."""
+    def app(environ, start_response):
+        status = "204 No Content"
+        try:
+            if environ.get("REQUEST_METHOD") != "POST" or environ.get("PATH_INFO") != "/local-inference/handoff":
+                status = "404 Not Found"
+            else:
+                length = int(environ.get("CONTENT_LENGTH") or 0)
+                if not 0 < length <= 1024 * 1024:
+                    raise ValueError("invalid local handoff body length")
+                body = environ["wsgi.input"].read(length)
+                if len(body) != length:
+                    raise ValueError("truncated local handoff body")
+                record = local_handoff(
+                    body,
+                    environ.get("HTTP_X_PUBLIC_INTEGRITY_SIGNATURE", ""),
+                    secret,
+                )
+                inbox.admit(record)
+        except PermissionError:
+            status = "401 Unauthorized"
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            status = "400 Bad Request"
+        except Exception:
+            status = "503 Service Unavailable"
+        start_response(status, [("Content-Length", "0")])
+        return [b""]
+    return app
+
+
 def drain(inbox, token_provider, deliver=dispatch):
     """Deliver each admission once; ambiguous results enter a durable hold."""
     while True:
@@ -309,8 +393,23 @@ def serve():
                 continue
     threading.Thread(target=consumer, daemon=True).start()
     wake.set()
+    github_app = make_app(secret, lambda: None, admit)
+    handoff_secret = os.environ.get("PUBLIC_INTEGRITY_HANDOFF_SECRET")
+    if handoff_secret:
+        class WakeInbox:
+            def admit(self, record):
+                admit(record, None)
+        local_app = durable_local_handoff_app(handoff_secret.encode(), WakeInbox())
+    else:
+        def local_app(environ, start_response):
+            start_response("503 Service Unavailable", [("Content-Length", "0")])
+            return [b""]
+    def combined_app(environ, start_response):
+        if environ.get("PATH_INFO") == "/local-inference/handoff":
+            return local_app(environ, start_response)
+        return github_app(environ, start_response)
     with make_server("0.0.0.0", int(os.environ.get("PORT", "8080")),
-                     make_app(secret, lambda: None, admit)) as server:
+                     combined_app) as server:
         server.serve_forever()
 
 
