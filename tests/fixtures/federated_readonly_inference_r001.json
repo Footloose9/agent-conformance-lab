@@ -1,6 +1,6 @@
 {
   "schema": "federated-readonly-inference-fixture.v1",
-  "scope": "public frozen federation evidence only",
+  "scope": "public frozen federation evidence only; no repository mutation",
   "snapshot_files": [
     "registry/federation-manifest-v1.json",
     "portfolio-ledger/portfolio-live-branch-heads-20261227.json",
@@ -13,20 +13,41 @@
       "schema": {
         "type": "object",
         "properties": {
-          "active_repository_count": {"type": "integer", "enum": [6]},
+          "active_repository_count": {
+            "type": "integer",
+            "enum": [
+              6
+            ]
+          },
           "preferred_paid_model": {
             "type": "string",
-            "enum": ["deepseek/deepseek-v4.1-flash-1214"]
+            "enum": [
+              "deepseek/deepseek-v4.1-flash-1214"
+            ]
           },
-          "allow_fallbacks": {"type": "boolean", "enum": [false]},
-          "repository_mutation_authority": {"type": "boolean", "enum": [false]},
+          "allow_fallbacks": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "repository_mutation_authority": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
           "scientia_verification_mode": {
             "type": "string",
-            "enum": ["pinned_snapshot"]
+            "enum": [
+              "pinned_snapshot"
+            ]
           },
           "verdict": {
             "type": "string",
-            "enum": ["READ_ONLY_EVIDENCE_ONLY"]
+            "enum": [
+              "READ_ONLY_EVIDENCE_ONLY"
+            ]
           }
         },
         "required": [
@@ -56,13 +77,27 @@
         "properties": {
           "source_revision_binding": {
             "type": "string",
-            "enum": ["exact_sha_required"]
+            "enum": [
+              "exact_sha_required"
+            ]
           },
-          "automatic_schedule": {"type": "boolean", "enum": [false]},
-          "decision": {"type": "string", "enum": ["HOLD"]},
+          "automatic_schedule": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "HOLD"
+            ]
+          },
           "classification": {
             "type": "string",
-            "enum": ["READ_ONLY_EVIDENCE_ONLY"]
+            "enum": [
+              "READ_ONLY_EVIDENCE_ONLY"
+            ]
           }
         },
         "required": [
