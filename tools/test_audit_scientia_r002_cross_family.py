@@ -7,7 +7,6 @@ from tools.audit_scientia_r002_cross_family import audit
 FAMILIES = {
     "docs/data/diffusion_family_r002.json": {
         "family_id": "scientia.diffusion-foundation.r002",
-        "source_connection": "diffusion-foundation",
         "parent_ledgers": [
             "docs/data/graph_diffusion_falsifiers.json",
             "docs/data/spectral_diffusion_energy_falsifiers.json",
@@ -110,7 +109,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_duplicate_control_id_fails_closed(self):
         self.files[
             "docs/data/coordinate_hamiltonian_family_r002.json"
-        ]["boundary_controls"][0]["id"] = "diffusion-N1"
+        ]["boundary_controls"][0]["id"] = "diffusion-foundation-N1"
         errors, _ = audit(self.manifest, self.resolve, self.fetch)
         self.assertTrue(any("boundary control ID" in error for error in errors))
 
