@@ -131,7 +131,30 @@ def fetch_json(repository: str, ref: str, path: str) -> Any:
         return json.load(response)
 
 
-def _parent_error(path: str, ledger: Any, expected_id: str) -> str | None:
+def _graph_parent_error(path: str, ledger: Any, expected_id: str) -> str | None:
+    if not isinstance(ledger, dict) or ledger.get("ledger_id") != expected_id:
+        return f"{path}: graph ledger identity mismatch"
+    cases = ledger.get("cases")
+    if not isinstance(cases, list) or len(cases) != 4:
+        return f"{path}: expected exactly four graph R001 cases"
+    if any(
+        not isinstance(case, dict)
+        or case.get("evidence_class") != "finite_computation"
+        or case.get("review_status") != "reproduced_by_exact_test"
+        for case in cases
+    ):
+        return f"{path}: graph R001 cases are not exact reproduced fixtures"
+    return None
+
+
+def _parent_error(
+    path: str,
+    ledger: Any,
+    expected_id: str,
+    mode: str | None = None,
+) -> str | None:
+    if mode == "graph_falsification_r001":
+        return _graph_parent_error(path, ledger, expected_id)
     if not isinstance(ledger, dict) or ledger.get("connection_id") != expected_id:
         return f"{path}: connection binding mismatch"
     cases = ledger.get("cases")
@@ -209,7 +232,8 @@ def _validate_family(
         except Exception as exc:
             errors.append(f"{path}: fetch failed: {exc}")
             continue
-        error = _parent_error(path, ledger, expected_id)
+        mode = expected.get("parent_modes", {}).get(path)
+        error = _parent_error(path, ledger, expected_id, mode)
         if error:
             errors.append(error)
     return errors
