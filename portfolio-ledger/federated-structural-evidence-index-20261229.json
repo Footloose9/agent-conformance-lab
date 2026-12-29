@@ -37,6 +37,12 @@
         "adversarial_rejections": 3,
         "minimum_completion_count": 2,
         "maximum_completion_count": 8
+      },
+      "artifact": {
+        "artifact_id": 18136004056,
+        "artifact_name": "federated-structural-r003-corpus-evidence",
+        "archive_digest": "sha256:3bdf8dd8124ef25945db4c134fc7790def1d3f640c7ad1c721ee7a2fec26cc9d",
+        "artifact_run_id": 52503505101
       }
     },
     {
@@ -57,6 +63,12 @@
         "baseline_acceptances": 3,
         "fault_variants": 18,
         "fault_rejections": 18
+      },
+      "artifact": {
+        "artifact_id": 18137298980,
+        "artifact_name": "federated-structural-r003-negative-matrix-evidence",
+        "archive_digest": "sha256:ef8e13b0dfea7f8b539147da487b038fbd447ff45c6aa49037d12b28f3670971",
+        "artifact_run_id": 52505237362
       }
     }
   ],
@@ -80,5 +92,11 @@
     },
     "promotion_required": true,
     "promotion_note": "This index records observed cross-family evidence; it does not authorize execution, publication, or scientific uniqueness."
+  },
+  "artifact_reconciliation": {
+    "status": "required",
+    "method": "download exact GitHub Actions artifact, verify archive digest and safe member inventory, validate typed run-result and trace, then compare provenance and metrics",
+    "report_schema": "public-integrity.federated-structural-artifact-reconciliation.v1",
+    "promotion_status": "not-promoted"
   }
 }
