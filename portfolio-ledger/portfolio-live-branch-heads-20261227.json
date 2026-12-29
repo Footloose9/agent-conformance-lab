@@ -28,7 +28,7 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "e9909b9d714395ae371c7e42f8acdbb2f2949b09",
+      "expected_head_sha": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
