@@ -1,0 +1,53 @@
+{
+  "schema": "openrouter-selected-repeatability-summary.v1",
+  "run": {
+    "workflow": "OpenRouter selected paid repeatability R002",
+    "run_id": 52466932930,
+    "run_number": 1,
+    "event": "workflow_dispatch",
+    "workflow_url": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52466932930",
+    "head_sha": "8d698d829de144801cfe6fabdd13ea4c08940616",
+    "created_at_utc": "2026-12-29T06:45:13Z",
+    "completed_at_utc": "2026-12-29T06:46:02Z"
+  },
+  "controls": {
+    "repetitions_per_case": 4,
+    "cases": 4,
+    "hard_budget_per_model_usd": "0.25",
+    "total_confirmed_spend_usd": "0.0006594788",
+    "routing": "allow_fallbacks=false; require_parameters=true; sort=price",
+    "scope": "synthetic public evidence only",
+    "mutation": "none",
+    "credential_handling": "OPEN_ROUTER Actions secret; no credential values recorded"
+  },
+  "cases": [
+    "byte-identity-name-conflict",
+    "provenance-gap",
+    "authority-boundary",
+    "temporal-ancestry"
+  ],
+  "results": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "status": "QUALIFIED",
+      "passed": 16,
+      "attempted": 16,
+      "spent_usd": "0.0000656688",
+      "interpretation": "All four contracts passed across four repetitions."
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "status": "QUALIFIED",
+      "passed": 16,
+      "attempted": 16,
+      "spent_usd": "0.000593810",
+      "interpretation": "All four contracts passed across four repetitions."
+    }
+  ],
+  "conclusion": {
+    "repeatability": "Both R001-qualified models reproduced all contracts with no invalid responses or refusals.",
+    "observed_cost_ratio": "DeepSeek cost approximately 9.05x less than Inkling in this run.",
+    "routing_recommendation": "Use DeepSeek V4.1 Flash as the default low-cost paid candidate; retain Inkling 2 Small for independent comparison or higher-cost review.",
+    "authority_boundary": "This benchmark grants neither model authority to mutate repositories."
+  }
+}

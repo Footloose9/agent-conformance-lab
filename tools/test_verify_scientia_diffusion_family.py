@@ -1,0 +1,174 @@
+import unittest
+
+from tools.verify_scientia_diffusion_family import validate
+
+
+def family_fixture():
+    return {
+        "family_id": "scientia.diffusion-foundation.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledgers": [
+            "docs/data/graph_diffusion_falsifiers.json",
+            "docs/data/spectral_diffusion_energy_falsifiers.json",
+            "docs/data/conserved_mass_entropy_falsifiers.json",
+        ],
+        "accepted_families": [{"fixture_count": 156}, {"fixture_count": 324}],
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
+def coordinate_family_fixture():
+    return {
+        "family_id": "scientia.coordinate-hamiltonian.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/coordinate_hamiltonian_falsifiers.json",
+        "accepted_family": {"fixture_count": 1728},
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
+def transport_family_fixture():
+    return {
+        "family_id": "scientia.transport-optimization-certificates.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/transport_optimization_certificates_falsifiers.json",
+        "accepted_family": {"fixture_count": 243},
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
+def bilinear_family_fixture():
+    return {
+        "family_id": "scientia.bilinear-coordinate-invariance.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/bilinear_coordinate_invariance_falsifiers.json",
+        "accepted_family": {"fixture_count": 11664},
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
+def parent_fixture(connection_id):
+    return {
+        "connection_id": connection_id,
+        "cases": [
+            {"classification": "in_scope", "expected": {"promotion": "accepted"}},
+            *[
+                {
+                    "classification": "outside_premises",
+                    "expected": {"promotion": "refused"},
+                }
+                for _ in range(4)
+            ],
+        ],
+    }
+
+
+class ScientiaR002FamilyConsumerTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = {
+            "repositories": [
+                {
+                    "repository": "Footloose9/scientia-universalis",
+                    "branch": "main",
+                    "verification_mode": "pinned_snapshot",
+                    "expected_head_sha": "a" * 40,
+                }
+            ]
+        }
+        self.files = {
+            "docs/data/diffusion_family_r002.json": family_fixture(),
+            "docs/data/coordinate_hamiltonian_family_r002.json": (
+                coordinate_family_fixture()
+            ),
+            "docs/data/transport_optimization_certificates_family_r002.json": (
+                transport_family_fixture()
+            ),
+            "docs/data/bilinear_coordinate_invariance_family_r002.json": (
+                bilinear_family_fixture()
+            ),
+            "docs/data/graph_diffusion_falsifiers.json": parent_fixture(
+                "graph-diffusion-consensus"
+            ),
+            "docs/data/spectral_diffusion_energy_falsifiers.json": parent_fixture(
+                "spectral-diffusion-energy"
+            ),
+            "docs/data/conserved_mass_entropy_falsifiers.json": parent_fixture(
+                "conserved-mass-entropy"
+            ),
+            "docs/data/coordinate_hamiltonian_falsifiers.json": parent_fixture(
+                "coordinate-hamiltonian"
+            ),
+            "docs/data/transport_optimization_certificates_falsifiers.json": (
+                parent_fixture("transport-optimization-certificates")
+            ),
+            "docs/data/bilinear_coordinate_invariance_falsifiers.json": parent_fixture(
+                "bilinear-coordinate-invariance"
+            ),
+        }
+
+    def resolve(self, repository, branch):
+        return "a" * 40
+
+    def fetch(self, repository, ref, path):
+        return self.files[path]
+
+    def test_verified_families_and_parents_pass(self):
+        errors, result = validate(self.manifest, self.resolve, self.fetch)
+        self.assertEqual(errors, [])
+        self.assertEqual(result["family_count"], 4)
+        self.assertEqual(result["parent_ledger_count"], 6)
+        self.assertEqual(
+            result["family_ids"],
+            [
+                "scientia.diffusion-foundation.r002",
+                "scientia.coordinate-hamiltonian.r002",
+                "scientia.transport-optimization-certificates.r002",
+                "scientia.bilinear-coordinate-invariance.r002",
+            ],
+        )
+
+    def test_head_mismatch_fails_closed(self):
+        errors, _ = validate(self.manifest, lambda *_: "b" * 40, self.fetch)
+        self.assertTrue(any("expected" in error for error in errors))
+
+    def test_parent_disposition_mismatch_fails_closed(self):
+        broken = dict(self.files["docs/data/graph_diffusion_falsifiers.json"])
+        broken["cases"] = broken["cases"][:-1]
+        self.files["docs/data/graph_diffusion_falsifiers.json"] = broken
+        errors, _ = validate(self.manifest, self.resolve, self.fetch)
+        self.assertTrue(any("exactly five" in error for error in errors))
+
+    def test_coordinate_count_mismatch_fails_closed(self):
+        broken = dict(self.files["docs/data/coordinate_hamiltonian_family_r002.json"])
+        broken["accepted_family"] = {"fixture_count": 1727}
+        self.files["docs/data/coordinate_hamiltonian_family_r002.json"] = broken
+        errors, _ = validate(self.manifest, self.resolve, self.fetch)
+        self.assertTrue(any("coordinate_hamiltonian_family_r002.json" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

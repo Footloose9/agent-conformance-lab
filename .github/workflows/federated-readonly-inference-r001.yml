@@ -1,0 +1,39 @@
+name: Federated read-only inference benchmark R001
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Reserved for future repeated evidence runs
+        required: false
+        default: "1"
+        type: string
+      budget_per_model_usd:
+        description: Hard budget guard per model
+        required: false
+        default: "0.10"
+        type: string
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - deepseek/deepseek-v4.1-flash-1214
+          - thinkingmachines/inkling-2-small
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate registered routing policy
+        run: python3 tools/validate_openrouter_routing_policy.py
+      - name: Run read-only federation evidence reconstruction
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
+        run: |
+          python3 tools/run_federation_readonly_inference_r001.py             --model "${{ matrix.model }}"             --budget-usd "${{ inputs.budget_per_model_usd || '0.10' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: federated-readonly-${{ strategy.job-index }}
+          path: federated-readonly-*.json

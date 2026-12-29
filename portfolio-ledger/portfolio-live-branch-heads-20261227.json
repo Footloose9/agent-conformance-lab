@@ -3,7 +3,7 @@
   "manifest_type": "portfolio_live_branch_head_manifest",
   "purpose": "Record expected public default-branch heads and live-only observations used by the live branch-head verifier.",
   "observation_mode": "mixed_pinned_and_live",
-  "observed_on": "2026-12-28",
+  "observed_on": "2026-12-29",
   "limits": [
     "Pinned snapshots must be refreshed when a listed default branch legitimately advances.",
     "Control repositories use live_only because a file cannot pin the SHA of the commit that contains the file itself.",
@@ -35,14 +35,14 @@
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "1fb56f50c6ce7b02e74f5479c454b20350206e48",
+      "expected_head_sha": "392d2ba258e53e99b67f68da081953460fff3587",
       "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
     },
     {
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "expected_head_sha": "73422dd0a44b291db7f1c05d8ba06fcd2b70ca71",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-28T10:20:22Z",
-  "refresh_reason": "Refresh pinned snapshots after legitimate protected-main advances observed by the live branch-head verifier."
+  "observation_timestamp_utc": "2026-12-29T07:39:03Z",
+  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 bilinear coordinate-invariance family merge."
 }
