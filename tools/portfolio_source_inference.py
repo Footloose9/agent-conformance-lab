@@ -79,6 +79,28 @@ def independent_source(record):
             implementation[p] = {"sha256":hashlib.sha256(blob).hexdigest(),"text":blob.decode(errors="replace")}
         return {"source_revision":revision,"paths":[p for p in paths if p],"documents":docs,"implementation":implementation,"remaining_candidates":candidates[1:],"rights_verified":False}
 
+def partition_engineering_work(work_set, base, repository):
+    """Separate qualified, remote, and invalid work records without trusting invalid identities."""
+    if work_set.get("schema") != "portfolio-engineering-work-set.v1":
+        raise ValueError("invalid engineering work set")
+    local, remote, quarantined = [], [], []
+    for work in work_set["work"]:
+        binding = {k: work[k] for k in ("repository", "source_head", "work_key", "issue", "issue_body_sha256", "execution_binding")}
+        expected = hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest()
+        if expected != work["engineering_key"]:
+            quarantined.append({
+                "repository": work.get("repository"),
+                "source_head": work.get("source_head"),
+                "work_key": work.get("work_key"),
+                "issue": work.get("issue"),
+                "reason": "engineering_key_mismatch",
+            })
+            continue
+        if work["repository"].lower() == repository.lower() and work["source_head"] == base:
+            local.append(work)
+        else:
+            remote.append(work)
+    return local, remote, quarantined
 def main():
     base = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
     path = "tools/portfolio_source_materialization.py"
@@ -109,25 +131,9 @@ def main():
     work_path = Path("portfolio-ledger/engineering-work.json")
     if work_path.is_file():
         work_set = json.loads(work_path.read_text(encoding="utf-8"))
-        if work_set.get("schema") != "portfolio-engineering-work-set.v1":
-            raise ValueError("invalid engineering work set")
-        local, remote, quarantined = [], [], []
-        for work in work_set["work"]:
-            binding = {k: work[k] for k in ("repository", "source_head", "work_key", "issue", "issue_body_sha256", "execution_binding")}
-            expected = hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest()
-            if expected != work["engineering_key"]:
-                quarantined.append({
-                    "repository": work.get("repository"),
-                    "source_head": work.get("source_head"),
-                    "work_key": work.get("work_key"),
-                    "issue": work.get("issue"),
-                    "reason": "engineering_key_mismatch",
-                })
-                continue
-            if work["repository"].lower() == os.environ.get("GITHUB_REPOSITORY", "").lower() and work["source_head"] == base:
-                local.append(work)
-            else:
-                remote.append(work)
+        local, remote, quarantined = partition_engineering_work(
+            work_set, base, os.environ.get("GITHUB_REPOSITORY", "")
+        )
         task["qualified_local_work"] = local
         task["destination_work_observations"] = remote
         task["quarantined_work_records"] = quarantined
