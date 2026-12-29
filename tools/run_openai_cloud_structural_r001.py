@@ -128,7 +128,7 @@ def evaluate(challenge: Path, candidate: Path, output: Path, expected_rejection:
     completed = subprocess.run([
         sys.executable, "tools/federated_structural_evaluator.py",
         "--challenge", str(challenge), "--candidate", str(candidate), "--output", str(output)
-    ], capture_output=True, text=True)
+    ], capture_output=True, text=True, encoding="utf-8", errors="replace")
     result = json.loads(output.read_text(encoding="utf-8"))
     if (completed.returncode != 0) != expected_rejection:
         raise RuntimeError(f"unexpected evaluator outcome: {completed.stdout} {completed.stderr}")
