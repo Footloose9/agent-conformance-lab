@@ -55,6 +55,22 @@ def transport_family_fixture():
     }
 
 
+def bilinear_family_fixture():
+    return {
+        "family_id": "scientia.bilinear-coordinate-invariance.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/bilinear_coordinate_invariance_falsifiers.json",
+        "accepted_family": {"fixture_count": 11664},
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
+
 def parent_fixture(connection_id):
     return {
         "connection_id": connection_id,
@@ -91,6 +107,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/transport_optimization_certificates_family_r002.json": (
                 transport_family_fixture()
             ),
+            "docs/data/bilinear_coordinate_invariance_family_r002.json": (
+                bilinear_family_fixture()
+            ),
             "docs/data/graph_diffusion_falsifiers.json": parent_fixture(
                 "graph-diffusion-consensus"
             ),
@@ -106,6 +125,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/transport_optimization_certificates_falsifiers.json": (
                 parent_fixture("transport-optimization-certificates")
             ),
+            "docs/data/bilinear_coordinate_invariance_falsifiers.json": parent_fixture(
+                "bilinear-coordinate-invariance"
+            ),
         }
 
     def resolve(self, repository, branch):
@@ -117,14 +139,15 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
     def test_verified_families_and_parents_pass(self):
         errors, result = validate(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["family_count"], 3)
-        self.assertEqual(result["parent_ledger_count"], 5)
+        self.assertEqual(result["family_count"], 4)
+        self.assertEqual(result["parent_ledger_count"], 6)
         self.assertEqual(
             result["family_ids"],
             [
                 "scientia.diffusion-foundation.r002",
                 "scientia.coordinate-hamiltonian.r002",
                 "scientia.transport-optimization-certificates.r002",
+                "scientia.bilinear-coordinate-invariance.r002",
             ],
         )
 

@@ -32,6 +32,13 @@ FAMILIES = {
         "accepted_family": {"id": "TOC-A", "fixture_count": 243},
         "boundary_controls": [],
     },
+    "docs/data/bilinear_coordinate_invariance_family_r002.json": {
+        "family_id": "scientia.bilinear-coordinate-invariance.r002",
+        "source_connection": "bilinear-coordinate-invariance",
+        "parent_ledger": "docs/data/bilinear_coordinate_invariance_falsifiers.json",
+        "accepted_family": {"id": "BCI-A", "fixture_count": 11664},
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -41,6 +48,9 @@ PARENTS = {
     "docs/data/coordinate_hamiltonian_falsifiers.json": "coordinate-hamiltonian",
     "docs/data/transport_optimization_certificates_falsifiers.json": (
         "transport-optimization-certificates"
+    ),
+    "docs/data/bilinear_coordinate_invariance_falsifiers.json": (
+        "bilinear-coordinate-invariance"
     ),
 }
 
@@ -100,7 +110,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 5)
+        self.assertEqual(result["parent_ledger_count"], 6)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])

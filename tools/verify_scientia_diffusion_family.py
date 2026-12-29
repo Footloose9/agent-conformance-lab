@@ -44,6 +44,15 @@ FAMILY_EXPECTATIONS = {
                 "transport-optimization-certificates",
         },
     },
+    "docs/data/bilinear_coordinate_invariance_family_r002.json": {
+        "family_id": "scientia.bilinear-coordinate-invariance.r002",
+        "counts": [11664],
+        "parent_paths": ["docs/data/bilinear_coordinate_invariance_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/bilinear_coordinate_invariance_falsifiers.json":
+                "bilinear-coordinate-invariance",
+        },
+    },
 }
 
 
