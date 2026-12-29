@@ -7,11 +7,36 @@
     "automatic_schedule": false,
     "require_explicit_dispatch": true,
     "repository_mutation_authority": false,
-    "side_effects": "inference_receipts_only"
+    "deterministic_executor_authority": "scoped_candidate_branch_and_pull_request",
+    "protected_main_direct_write": false,
+    "side_effects": "scoped_candidate_branch_and_pull_request"
+  },
+  "production_lane": {
+    "status": "enabled_scoped_candidate_lane",
+    "workflow": ".github/workflows/openai-production-candidate-r001.yml",
+    "mode": "model_candidate_to_deterministic_validation_to_scoped_branch_to_pull_request",
+    "model_authority": "generate_candidate_and_sanitized_evidence_only",
+    "executor_authority": "validate_allowlist_commit_scoped_branch_open_pull_request",
+    "protected_ref": "main",
+    "protected_ref_direct_write": false,
+    "automatic_merge": false,
+    "allowed_output_root": "evidence/openai-production/",
+    "required_gates": [
+      "explicit_workflow_dispatch",
+      "OPENAI_API_KEY_presence_check",
+      "structured_output",
+      "independent_deterministic_evaluator",
+      "negative_control_rejection",
+      "typed_result_validation",
+      "normalized_trace_validation",
+      "allowlisted_evidence_path",
+      "non_fast_forward_branch_push",
+      "pull_request_readback"
+    ]
   },
   "paid_route_policy": {
-    "selection": "coequal_explicit_dispatch",
-    "allocation_target": "50_percent_openai_grant_50_percent_deepseek",
+    "selection": "luna_primary_with_explicit_openai_grant_and_deepseek_fallback",
+    "allocation_target": "Luna_primary; OpenAI_grant_for_high_value_reasoning; DeepSeek_only_when_Luna_and_OpenAI_are_unavailable_or_explicitly_selected",
     "comparison_unit": "matched_workload_or_alternating_workload_digest",
     "automatic_scheduler": false,
     "routes": [
@@ -37,13 +62,17 @@
       "priority": 2,
       "provider": "openai-platform-api",
       "billing": "grant_credits",
+      "model": "gpt-5.6-luna",
       "model_selection": "explicit_workflow_input",
+      "reasoning_effort": "high",
       "credential_reference": "OPENAI_API_KEY",
-      "status": "authorized",
+      "status": "qualified",
       "last_probe": {
-        "run_id": 52497660587,
-        "outcome": "HTTP_429_AVAILABILITY_REFUSAL",
-        "capability_conclusion": "none"
+        "run_id": 52503724345,
+        "outcome": "SUCCESS",
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "high",
+        "capability_conclusion": "qualified"
       },
       "fallback_when": ["unavailable", "transient_failure"]
     },
@@ -74,7 +103,8 @@
       "hard_budget_per_model_usd": "0.25",
       "provider_fallbacks": false,
       "requires_explicit_paid_dispatch": true,
-      "coequal_paid_route": true
+      "coequal_paid_route": false,
+      "fallback_role": "only_when_primary_routes_are_unavailable_or_explicitly_selected"
     }
   ],
   "controls": {
@@ -86,13 +116,17 @@
     "deterministic_post_validation_required": true,
     "truncation_is_failure": true,
     "http_refusal_is_availability_state": true,
-    "paid_route_allocation": "coequal",
-    "repository_publication_or_mutation": "forbidden"
+    "paid_route_allocation": "Luna_primary",
+    "model_direct_repository_mutation": "forbidden",
+    "deterministic_scoped_pr_creation": "allowed",
+    "automatic_merge": false,
+    "repository_publication_or_mutation": "scoped_candidate_pr_only"
   },
   "boundaries": {
     "workspace_codex_is_not_an_api_key": true,
     "openai_platform_grant_is_separate_from_workspace_billing": true,
     "codex_api_key_not_required": true,
-    "openrouter_secret_values_recorded": false
+    "openrouter_secret_values_recorded": false,
+    "protected_main_is_outside_model_authority": true
   }
 }
