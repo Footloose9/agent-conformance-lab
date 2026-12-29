@@ -1,4 +1,5 @@
 """Zero-cost OpenRouter transport for public portfolio engineering."""
+import hashlib
 import json
 import os
 from decimal import Decimal
@@ -36,23 +37,32 @@ def select_model(catalog, preferred=None):
         raise RuntimeError('No eligible free structured-output model')
     return sorted(candidates, key=lambda m: (-m.get('context_length', 0), m['id']))[0]['id']
 
-def complete(body):
-    preferred = os.environ.get("OPENROUTER_FREE_MODEL")
-    key = os.environ["OPENROUTER_API_KEY"]
-    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
-    with urlopen(Request(BASE + "/models", headers=headers)) as response:
-        model = select_model(json.load(response), preferred)
+def build_payload(body, model):
     fmt = body["text"]["format"]
-    payload = {
+    return {
         "model": model,
         "messages": [{"role": "system", "content": body["instructions"]},
                      {"role": "user", "content": body["input"]}],
+        "temperature": 0,
         "response_format": {"type": "json_schema", "json_schema": {
             "name": fmt["name"], "strict": True, "schema": fmt["schema"]}},
         "provider": {"allow_fallbacks": False, "require_parameters": True,
                      "max_price": {"prompt": 0, "completion": 0, "request": 0}},
         "usage": {"include": True},
     }
+
+def complete(body):
+    preferred = os.environ.get("OPENROUTER_FREE_MODEL")
+    if os.environ.get("OPENROUTER_REQUIRE_EXPLICIT_MODEL", "").lower() == "true" and not preferred:
+        raise RuntimeError("OPENROUTER_FREE_MODEL is required for deterministic inference")
+    key = os.environ["OPENROUTER_API_KEY"]
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    with urlopen(Request(BASE + "/models", headers=headers)) as response:
+        model = select_model(json.load(response), preferred)
+    payload = build_payload(body, model)
+    request_sha256 = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    ).hexdigest()
     with urlopen(Request(BASE + "/chat/completions", data=json.dumps(payload).encode(), headers=headers)) as response:
         result = json.load(response)
     choice = result["choices"][0]
@@ -62,4 +72,4 @@ def complete(body):
     if "cost" not in usage or Decimal(str(usage["cost"])) != 0:
         raise RuntimeError("Zero cost not confirmed")
     output = json.loads(choice["message"]["content"])
-    return output, {"id": result["id"], "model": result["model"], "usage": usage}
+    return output, {"id": result["id"], "model": result["model"], "usage": usage, "request_sha256": request_sha256}
