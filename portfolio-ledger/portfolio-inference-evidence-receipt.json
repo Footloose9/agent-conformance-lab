@@ -1,8 +1,8 @@
 {
   "schema": "portfolio-inference-evidence-ref.v1",
-  "evidence_ref": "evidence/portfolio-inference-r001/52259763570/1",
-  "run_id": 52259763570,
+  "evidence_ref": "evidence/portfolio-inference-r001/52435935182/1",
+  "run_id": 52435935182,
   "run_attempt": 1,
-  "workflow_head": "81c96a92391298d4e16357047c9f6ea5c1bbd1fd",
+  "workflow_head": "ff97e57385bd9bee7935773754a4c24c43f48e45",
   "authority": "workflow-observation"
 }
