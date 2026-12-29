@@ -62,7 +62,7 @@ def output_text(value: object) -> str | None:
     return None
 
 
-def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, object], dict[str, object]]:
+def call_responses(model: str, challenge: dict[str, object], reasoning_effort: str) -> tuple[dict[str, object], dict[str, object]]:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise SystemExit("OPENAI_API_KEY is absent; no cloud request was sent")
@@ -95,6 +95,7 @@ def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, 
                 "schema": SCHEMA
             }
         },
+        "reasoning": {"effort": reasoning_effort},
         "max_output_tokens": 2000
     }
     request = Request(
@@ -115,7 +116,8 @@ def call_responses(model: str, challenge: dict[str, object]) -> tuple[dict[str, 
         "request_configuration_digest": "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest(),
         "response_id": raw.get("id"),
         "status": raw.get("status"),
-        "usage": raw.get("usage", {})
+        "usage": raw.get("usage", {}),
+        "reasoning_effort": reasoning_effort
     }
     return candidate, metadata
 
@@ -142,6 +144,7 @@ def main() -> int:
     parser.add_argument("--model", required=True)
     parser.add_argument("--run-id", default="openai-cloud-structural-r001")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--reasoning-effort", choices=("low", "medium", "high"), default="high")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     challenge = json.loads(args.challenge.read_text(encoding="utf-8"))
@@ -158,7 +161,7 @@ def main() -> int:
             "visibility": "public", "data": {"api": "Responses", "structured_output": True, "raw_input": "excluded"}
         }
     ]
-    candidate, metadata = call_responses(args.model, challenge)
+    candidate, metadata = call_responses(args.model, challenge, args.reasoning_effort)
     write_json(args.output / "model-metadata.json", metadata)
     candidate.update({
         "schema_version": "agent-conformance-lab.federated-candidate.v1",

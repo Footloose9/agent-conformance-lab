@@ -6,7 +6,7 @@ on:
       model:
         description: "One explicitly selected OpenAI model ID; this is not a ranking run"
         required: true
-        default: "gpt-6.2-sol"
+        default: "gpt-5.6-luna"
         type: string
 
 permissions:
@@ -63,6 +63,7 @@ jobs:
             --challenge scientia-source/challenges/federated-structural-r002.json \
             --scientia-revision "$SCIENTIA_REVISION" \
             --model "$OPENAI_MODEL" \
+            --reasoning-effort high \
             --run-id openai-cloud-structural-r002 \
             --output artifacts/openai-cloud-structural-r002
 
