@@ -12,13 +12,22 @@ from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from tools.run_openrouter_paid_qualification_r001 import (
-    decimal_price,
-    estimated_cost,
-    provider_max_price,
-    request_json,
-    validate_model,
-)
+try:
+    from tools.run_openrouter_paid_qualification_r001 import (
+        decimal_price,
+        estimated_cost,
+        provider_max_price,
+        request_json,
+        validate_model,
+    )
+except ModuleNotFoundError:
+    from run_openrouter_paid_qualification_r001 import (
+        decimal_price,
+        estimated_cost,
+        provider_max_price,
+        request_json,
+        validate_model,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FIXTURE = ROOT / "tests" / "fixtures" / "federated_readonly_inference_r001.json"
