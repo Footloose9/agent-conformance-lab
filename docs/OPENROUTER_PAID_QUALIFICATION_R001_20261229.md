@@ -19,3 +19,5 @@ The two qualified models satisfied all four contracts across both repetitions:
 - temporal ancestry mismatch
 
 DeepSeek V4.1 Flash is the cheapest qualified candidate in this run. Inkling 2 Small is retained as the higher-cost comparison. The result is a bounded qualification signal, not a general capability ranking and not authorization for autonomous repository mutation.
+
+The durable record is informational: it does not itself enable inference, select a provider, or authorize repository mutation.
