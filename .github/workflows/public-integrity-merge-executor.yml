@@ -1,0 +1,164 @@
+name: Public Integrity merge executor
+
+on:
+  repository_dispatch:
+    types: [public-integrity-merge-decision]
+
+concurrency:
+  group: public-integrity-merge-executor-\${{ github.event.client_payload.decision_id || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PUBLIC_INTEGRITY_APP_ID: '5872933'
+  FEDERATION_OWNER: Footloose9
+  MERGE_POLICY_ID: public-integrity-merge-policy.v1
+  MERGE_BOT_LOGIN: hf-public-integrity-footloose9[bot]
+
+jobs:
+  execute:
+    if: github.actor == 'hf-public-integrity-footloose9[bot]' && github.event.action == 'public-integrity-merge-decision'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create scoped federation token
+        id: federation
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: \${{ env.FEDERATION_OWNER }}
+          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          permission-administration: read
+          permission-actions: read
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
+
+      - name: Validate and execute exact merge decision
+        id: execute
+        env:
+          GH_TOKEN: \${{ steps.federation.outputs.token }}
+          EVENT: \${{ toJSON(github.event.client_payload) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          mkdir -p "$RUNNER_TEMP/merge-evidence"
+          printf '%s' "$EVENT" > "$RUNNER_TEMP/merge-evidence/input.json"
+
+          schema=$(jq -r '.schema // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          decision=$(jq -r '.decision // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          policy=$(jq -r '.policy_revision // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          issuer=$(jq -r '.issuer // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          repo=$(jq -r '.repository // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          pr=$(jq -r '.pr // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          head=$(jq -r '.head_sha // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          base_branch=$(jq -r '.base_branch // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          base_sha=$(jq -r '.base_sha // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          evidence=$(jq -r '.evidence_digest // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          risk=$(jq -r '.risk_class // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          decision_id=$(jq -r '.decision_id // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          required=$(jq -c '.required_checks // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+
+          test "$schema" = "public-integrity.merge-decision.v1"
+          test "$decision" = "approve"
+          test "$policy" = "$MERGE_POLICY_ID"
+          test "$issuer" = "public-integrity-central"
+          test "$risk" = "low"
+          test "$base_branch" = "main"
+          test "$decision_id" =~ ^[0-9a-f]{64}$
+          test "$head" =~ ^[0-9a-f]{40}$
+          test "$base_sha" =~ ^[0-9a-f]{40}$
+          test "$evidence" =~ ^[0-9a-f]{64}$
+          test "$pr" =~ ^[0-9]+$
+          test "$(jq -r 'type' <<< "$required")" = array
+          test "$(jq 'length' <<< "$required")" -gt 0
+          jq -e 'all(.[]; type == "string" and length > 0)' <<< "$required" >/dev/null
+
+          case "\${repo,,}" in
+            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist) ;;
+            *) echo "::error::target repository is outside the merge executor scope"; exit 1 ;;
+          esac
+          test "$repo" = "Footloose9/\${repo#*/}"
+
+          canonical=$(jq -cS '{schema,repository,pr,head_sha,base_branch,base_sha,required_checks,policy_revision,evidence_digest,risk_class,decision,issuer}' "$RUNNER_TEMP/merge-evidence/input.json")
+          expected_id=$(printf '%s' "$canonical" | sha256sum | cut -d' ' -f1)
+          test "$decision_id" = "$expected_id"
+
+          evidence_dir="$RUNNER_TEMP/evidence"
+          git init -q "$evidence_dir"
+          git -C "$evidence_dir" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$evidence_dir" config user.name 'public-integrity[bot]'
+          git -C "$evidence_dir" config user.email 'public-integrity[bot]@users.noreply.github.com'
+          gh auth setup-git
+
+          effect_ref="refs/heads/evidence/merge-effect/$decision_id"
+          if git -C "$evidence_dir" ls-remote --exit-code origin "$effect_ref" >/dev/null 2>&1; then
+            git -C "$evidence_dir" fetch -q origin "$effect_ref"
+            git -C "$evidence_dir" show FETCH_HEAD:effect.json > "$RUNNER_TEMP/merge-evidence/effect.json"
+            jq -e --arg repo "$repo" --arg pr "$pr" --arg head "$head" '.schema == "public-integrity.merge-effect.v1" and .repository == $repo and (.pr|tostring) == $pr and .head_sha == $head and .state == "merged"' "$RUNNER_TEMP/merge-evidence/effect.json" >/dev/null
+            echo "::notice::Idempotent replay; retained merge effect already exists"
+            exit 0
+          fi
+
+          pr_json="$RUNNER_TEMP/merge-evidence/pr.json"
+          gh api "repos/$repo/pulls/$pr" > "$pr_json"
+          jq -e --arg repo "$repo" --arg head "$head" --arg base "$base_branch" --arg base_sha "$base_sha" '.state == "open" and (.draft == false) and .head.sha == $head and .head.ref != "main" and .head.repo.full_name == $repo and .base.ref == $base and .base.sha == $base_sha and .mergeable == true and .mergeable_state == "clean"' "$pr_json" >/dev/null
+
+          current_base=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
+          test "$current_base" = "$base_sha"
+
+          protection="$RUNNER_TEMP/merge-evidence/protection.json"
+          gh api "repos/$repo/branches/main/protection" > "$protection"
+          jq -e '(.required_status_checks != null) and (.enforce_admins.enabled == true) and ((.allow_force_pushes // {enabled:false}).enabled == false) and ((.allow_deletions // {enabled:false}).enabled == false)' "$protection" >/dev/null
+
+          checks="$RUNNER_TEMP/merge-evidence/check-runs.json"
+          gh api --paginate "repos/$repo/commits/$head/check-runs?per_page=100" | jq -s '[.[].check_runs[]]' > "$checks"
+          jq -e --argjson required "$required" --slurpfile runs "$checks" 'all($required[]; . as $name | any($runs[0][]; .name == $name and .status == "completed" and .conclusion == "success"))' "$checks" >/dev/null
+
+          files="$RUNNER_TEMP/merge-evidence/files.json"
+          gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" | jq -s 'add' > "$files"
+          jq -e 'all(.[]; (.filename | startswith(".github/workflows/") | not)) and all(.[]; (.filename | startswith("public-integrity/") | not)) and all(.[]; (.filename != "AGENTS.md" and .filename != "SECURITY.md"))' "$files" >/dev/null
+
+          jq -n --arg schema "public-integrity.merge-intent.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base_sha" --arg evidence_digest "$evidence" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --slurpfile decision "$RUNNER_TEMP/merge-evidence/input.json" --slurpfile protection "$protection" --slurpfile checks "$checks" --slurpfile files "$files" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_sha:$base_sha,evidence_digest:$evidence_digest,github_run:($github_run|tonumber),attempt:($attempt|tonumber),decision:$decision[0],branch_protection:$protection[0],successful_checks:[$checks[0][] | select(.status=="completed" and .conclusion=="success") | .name],changed_files:[$files[0][].filename],state:"qualified"}' > "$RUNNER_TEMP/merge-evidence/intent.json"
+
+          intent_ref="refs/heads/evidence/merge-intent/$decision_id"
+          blob=$(git -C "$evidence_dir" hash-object -w "$RUNNER_TEMP/merge-evidence/intent.json")
+          tree=$(printf '100644 blob %s\tintent.json\n' "$blob" | git -C "$evidence_dir" mktree)
+          commit=$(git -C "$evidence_dir" commit-tree "$tree" -m "Qualify Public Integrity merge $decision_id")
+          if ! git -C "$evidence_dir" push -q origin "$commit:$intent_ref"; then
+            git -C "$evidence_dir" fetch -q origin "$intent_ref"
+            git -C "$evidence_dir" show FETCH_HEAD:intent.json > "$RUNNER_TEMP/merge-evidence/existing-intent.json"
+            cmp "$RUNNER_TEMP/merge-evidence/intent.json" "$RUNNER_TEMP/merge-evidence/existing-intent.json"
+          fi
+
+          set +e
+          gh pr merge "$pr" --repo "$repo" --squash --match-head-commit "$head"
+          merge_status=$?
+          set -e
+          if (( merge_status != 0 )); then
+            jq -n --arg schema "public-integrity.merge-hold.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg reason "gh pr merge did not complete; no automatic retry without revalidation" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,state:"hold",reason:$reason}' > "$RUNNER_TEMP/merge-evidence/hold.json"
+            cat "$RUNNER_TEMP/merge-evidence/hold.json"
+            exit "$merge_status"
+          fi
+
+          after="$RUNNER_TEMP/merge-evidence/after.json"
+          gh api "repos/$repo/pulls/$pr" > "$after"
+          jq -e --arg head "$head" '.state == "closed" and .merged == true and .head.sha == $head and .merge_commit_sha != null' "$after" >/dev/null
+          merge_commit=$(jq -r .merge_commit_sha "$after")
+          jq -n --arg schema "public-integrity.merge-effect.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg merge_commit "$merge_commit" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,merge_commit:$merge_commit,github_run:($github_run|tonumber),attempt:($attempt|tonumber),state:"merged"}' > "$RUNNER_TEMP/merge-evidence/effect.json"
+
+          effect_blob=$(git -C "$evidence_dir" hash-object -w "$RUNNER_TEMP/merge-evidence/effect.json")
+          effect_tree=$(printf '100644 blob %s\teffect.json\n' "$effect_blob" | git -C "$evidence_dir" mktree)
+          effect_commit=$(git -C "$evidence_dir" commit-tree "$effect_tree" -m "Record Public Integrity merge $decision_id")
+          git -C "$evidence_dir" push -q origin "$effect_commit:$effect_ref"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-integrity-merge-\${{ github.event.client_payload.decision_id || github.run_id }}
+          path: \${{ runner.temp }}/merge-evidence
+          if-no-files-found: ignore
