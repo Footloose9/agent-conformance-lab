@@ -12,8 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.validate_run_result import validate_result
-from tools.validate_trace_event import validate_trace
+try:
+    from tools.validate_run_result import validate_result
+    from tools.validate_trace_event import validate_trace
+except ModuleNotFoundError:
+    from validate_run_result import validate_result
+    from validate_trace_event import validate_trace
 
 
 def digest(path: Path) -> str:
