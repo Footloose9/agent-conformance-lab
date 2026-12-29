@@ -3,6 +3,7 @@ import unittest
 from tools.run_openrouter_paid_qualification_r001 import (
     decimal_price,
     estimated_cost,
+    provider_max_price,
     validate_model,
 )
 
@@ -29,6 +30,10 @@ class PaidQualificationTests(unittest.TestCase):
                 },
                 "example/model",
             )
+
+    def test_provider_max_price_converts_catalog_units(self):
+        result = provider_max_price({"prompt_price": "0.00000003", "completion_price": "0.00000015"})
+        self.assertEqual(result, {"prompt": 0.03, "completion": 0.15})
 
     def test_budget_estimate_is_positive_and_decimal(self):
         estimate = estimated_cost(

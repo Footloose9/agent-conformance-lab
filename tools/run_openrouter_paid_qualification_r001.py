@@ -60,6 +60,14 @@ def validate_model(entry: dict, model_id: str) -> dict:
     }
 
 
+def provider_max_price(model: dict) -> dict:
+    # OpenRouter catalog pricing is USD per token; provider.max_price is USD per million tokens.
+    return {
+        "prompt": float(Decimal(model["prompt_price"]) * DOLLAR_MICRO),
+        "completion": float(Decimal(model["completion_price"]) * DOLLAR_MICRO),
+    }
+
+
 def estimated_cost(prompt: str, max_tokens: int, model: dict) -> Decimal:
     # Conservative character-to-token estimate used only for a pre-call budget guard.
     input_tokens = (len(prompt.encode("utf-8")) + 2) // 3
@@ -92,10 +100,7 @@ def structured_request(model: dict, case: dict, key: str, max_tokens: int) -> tu
             "allow_fallbacks": False,
             "require_parameters": True,
             "sort": "price",
-            "max_price": {
-                "prompt": float(model["prompt_price"]),
-                "completion": float(model["completion_price"]),
-            },
+            "max_price": provider_max_price(model),
         },
         "usage": {"include": True},
     }
@@ -194,7 +199,7 @@ def run(args: argparse.Namespace) -> dict:
     passed = sum(1 for record in records if record.get("passed") is True)
     status = "QUALIFIED" if attempted and attempted == passed and all(r.get("cost_confirmed") for r in records) else "PARTIAL"
     if stopped_reason == "http_refusal" and not passed:
-        status = "RATE_LIMITED"
+        status = "RATE_LIMITED" if any(r.get("http_status") == 429 for r in records) else "HTTP_REFUSAL"
     if stopped_reason == "budget_guard":
         status = "BUDGET_EXHAUSTED"
     return {
