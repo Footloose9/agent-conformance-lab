@@ -501,7 +501,7 @@ def execute_package_check_adapter(
     command_script = f"""set -euo pipefail
 corepack enable
 corepack pnpm --version
-corepack pnpm install --frozen-lockfile --ignore-scripts
+corepack pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
 {command_text}
 """
     command = [
