@@ -243,8 +243,8 @@ def audit(
 
     result["parent_ledger_count"] = len(seen_parent_paths)
     result["unique_family_ids"] = len(seen_family_ids) == len(FAMILY_EXPECTATIONS)
-    result["unique_source_connections"] = len(seen_sources) == 10
-    result["unique_control_ids"] = len(seen_control_ids) == 32
+    result["unique_source_connections"] = len(seen_sources) == 11
+    result["unique_control_ids"] = len(seen_control_ids) == 36
     result["replay_digests_stable"] = not any(
         "replay digest changed" in error for error in errors
     )

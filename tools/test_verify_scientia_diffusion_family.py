@@ -137,6 +137,26 @@ def entropy_family_fixture():
     }
 
 
+def fourier_family_fixture():
+    return {
+        "family_id": "scientia.fourier-periodic.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/fourier_periodic_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"fixture_count": 625},
+                {"fixture_count": 256},
+            ]
+        },
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
 def parent_fixture(connection_id):
     return {
         "connection_id": connection_id,
@@ -180,6 +200,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/hamiltonian_midpoint_family_r002.json": hamiltonian_family_fixture(),
             "docs/data/dirichlet_minimum_family_r002.json": dirichlet_family_fixture(),
             "docs/data/entropy_mixing_family_r002.json": entropy_family_fixture(),
+            "docs/data/fourier_periodic_family_r002.json": fourier_family_fixture(),
             "docs/data/graph_diffusion_falsifiers.json": parent_fixture(
                 "graph-diffusion-consensus"
             ),
@@ -210,6 +231,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/entropy_mixing_falsifiers.json": parent_fixture(
                 "entropy-mixing"
             ),
+            "docs/data/fourier_periodic_falsifiers.json": parent_fixture(
+                "fourier-periodic-systems"
+            ),
         }
 
     def resolve(self, repository, branch):
@@ -221,8 +245,8 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
     def test_verified_families_and_parents_pass(self):
         errors, result = validate(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["family_count"], 8)
-        self.assertEqual(result["parent_ledger_count"], 10)
+        self.assertEqual(result["family_count"], 9)
+        self.assertEqual(result["parent_ledger_count"], 11)
         self.assertEqual(
             result["family_ids"],
             [
@@ -234,6 +258,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
                 "scientia.hamiltonian-midpoint.r002",
                 "scientia.dirichlet-minimum.r002",
                 "scientia.entropy-mixing.r002",
+                "scientia.fourier-periodic.r002",
             ],
         )
 
