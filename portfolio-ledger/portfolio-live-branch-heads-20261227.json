@@ -28,7 +28,7 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
+      "expected_head_sha": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T08:21:00Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 Fourier periodic family merge."
+  "observation_timestamp_utc": "2026-12-29T08:34:58Z",
+  "refresh_reason": "Refresh the Hyperfabric pinned snapshot after the verified Evernode dossier R001 merge."
 }
