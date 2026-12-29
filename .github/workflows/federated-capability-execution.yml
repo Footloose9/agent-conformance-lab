@@ -128,15 +128,18 @@ jobs:
         id: acpx-pnpm-store
         run: |
           set -euo pipefail
+          pnpm_version="$(corepack pnpm --version)"
           store="$(corepack pnpm store path --silent)"
+          test -n "$pnpm_version"
           test -n "$store"
+          echo "version=$pnpm_version" >> "$GITHUB_OUTPUT"
           echo "path=$store" >> "$GITHUB_OUTPUT"
 
       - name: Cache ACPX pnpm store
         uses: actions/cache@v4
         with:
           path: ${{ steps.acpx-pnpm-store.outputs.path }}
-          key: federated-acpx-pnpm-${{ runner.os }}-node22-pnpm11-${{ hashFiles('checkouts/acpx/pnpm-lock.yaml') }}
+          key: federated-acpx-pnpm-${{ runner.os }}-node22-${{ steps.acpx-pnpm-store.outputs.version }}-${{ hashFiles('checkouts/acpx/pnpm-lock.yaml') }}
 
       - name: Execute enabled federation adapters
         run: |
