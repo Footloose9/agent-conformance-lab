@@ -338,7 +338,8 @@ jobs:
   dispatch:
     if: >
       (github.event_name == 'workflow_dispatch' && inputs.release == '' &&
-       !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist') ||
+       !inputs.reconcile && !inputs.branch_reconcile &&
+       inputs.repository != 'clawmas-repository-archaeologist') ||
       (github.event_name == 'repository_dispatch' &&
        github.event.action == 'portfolio-native-request')
     runs-on: ubuntu-latest
