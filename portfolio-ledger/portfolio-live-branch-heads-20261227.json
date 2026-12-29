@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "024d4289d2f644bf814dcd24db0e2d99f3ca5e40",
+      "expected_head_sha": "959117b2ac22b033fb8c19295f9166419157a6c3",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T06:08:51Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified LP-duality falsification-ledger merge."
+  "observation_timestamp_utc": "2026-12-29T06:14:03Z",
+  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified entropy-mixing falsification-ledger merge."
 }
