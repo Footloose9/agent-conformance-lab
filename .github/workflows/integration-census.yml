@@ -82,6 +82,14 @@ on:
         options:
           - 'false'
           - 'true'
+      reconcile_prs:
+        description: 'Reconcile managed PRs already integrated into current main'
+        required: false
+        default: observe
+        type: choice
+        options:
+          - observe
+          - apply
 permissions:
   contents: read
   actions: read
@@ -229,6 +237,41 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  pr-supersession-reconciliation:
+    if: >-
+      ${{
+        github.event_name == 'push' ||
+        github.event_name == 'repository_dispatch' ||
+        github.event_name == 'workflow_dispatch'
+      }}
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reconcile managed pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.reconcile_prs == 'apply' && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          if [[ "$APPLY" == "true" ]]; then
+            python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json --apply
+          else
+            python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr-supersession-reconciliation
+          path: pr-supersession-reconciliation.json
+          if-no-files-found: error
+          retention-days: 90
+
   rara-reconcile:
     needs: [census, rara-discovery, resume_guard]
     if: >-
@@ -245,7 +288,8 @@ jobs:
       contents: read
       actions: read
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Pinned reconciliation and evidence assembly; native restoration is isolated below.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -329,9 +373,6 @@ jobs:
           git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git 76741414d2cfa6023bc5b27d9ac3cb91e5557a37
           git -C rara-core checkout --detach FETCH_HEAD
           python3 -m tools.rara_federated_cycle rara-core restoration-candidates.json reconciliation-evidence
-      - name: Execute native RaRa restoration trials
-        if: always()
-        run: python3 -m tools.rara_native_restoration rara-core restoration-candidates.json reconciliation-evidence rara-restoration-artifacts
       - name: Discover and retain upstream assimilation work
         if: always()
         env:
@@ -354,15 +395,155 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-  rara-qualification:
+  rara-native-restoration:
     needs: [rara-reconcile, resume_guard]
     if: >-
       ${{
         always() &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+        (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
+        needs.rara-reconcile.result == 'success'
+      }}
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - agent-conformance-lab
+          - acpx
+          - hyperfabric-evolution
+          - pro-se-legal-assistant
+          - scientia-universalis
+          - clawmas-repository-archaeologist
+          - hermes-agent
+          - hermes-agent-self-evolution
+          - hermes-paperclip-adapter
+          - openclaw
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover reconciliation base
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Prepare repository evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f base/restoration-candidates.json
+          mkdir -p reconciliation-evidence rara-restoration-artifacts
+          if test -d base/reconciliation-evidence; then
+            cp -a base/reconciliation-evidence/. reconciliation-evidence/
+          fi
+          if test -d base/rara-restoration-artifacts; then
+            cp -a base/rara-restoration-artifacts/. rara-restoration-artifacts/
+          fi
+      - name: Recover pinned RaRa source
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(python3 -c 'from tools.rara_federated_cycle import REVISION; print(REVISION)')"
+          git init rara-core
+          git -C rara-core fetch --depth 1 https://github.com/Footloose9/clawmas-repository-archaeologist.git "$revision"
+          git -C rara-core checkout --detach FETCH_HEAD
+      - name: Execute native RaRa restoration for one repository
+        run: >-
+          python3 -m tools.rara_native_restoration
+          --repository "${{ matrix.repository }}"
+          rara-core base/restoration-candidates.json reconciliation-evidence rara-restoration-artifacts
+      - name: Stage repository evidence
+        if: always()
+        shell: bash
+        run: |
+          set -u
+          mkdir -p native-output/rara-restoration-artifacts native-output/reconciliation-evidence
+          if test -d rara-restoration-artifacts; then
+            cp -a rara-restoration-artifacts/. native-output/rara-restoration-artifacts/
+          fi
+          if test -d reconciliation-evidence; then
+            cp -a reconciliation-evidence/. native-output/reconciliation-evidence/
+          fi
+      - name: Upload repository evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rara-native-restoration-${{ matrix.repository }}
+          path: native-output/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-native-aggregate:
+    needs: [rara-reconcile, rara-native-restoration, resume_guard]
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+        (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
+        needs.rara-reconcile.result == 'success'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover reconciliation base
+        uses: actions/download-artifact@v4
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Recover isolated repository evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rara-native-restoration-*
+          path: native-import
+          merge-multiple: false
+      - name: Aggregate isolated restoration evidence
+        run: >-
+          python3 -m tools.rara_native_aggregate
+          base native-import reconciliation-evidence rara-restoration-artifacts
+          native-restoration-summary.json
+      - name: Assemble final reconciliation artifact
+        if: always()
+        shell: bash
+        run: |
+          set -u
+          for file in integration-census.json integration-work.json restoration-candidates.json; do
+            if test -f "base/$file"; then cp "base/$file" .; fi
+          done
+          mkdir -p reconciliation-evidence rara-restoration-artifacts
+      - name: Upload assembled reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reconciliation-assembled
+          path: |
+            integration-census.json
+            integration-work.json
+            restoration-candidates.json
+            reconciliation-evidence/
+            rara-restoration-artifacts/
+            native-restoration-summary.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90
+
+  rara-qualification:
+    needs: [rara-reconcile, rara-native-aggregate, resume_guard]
+    if: >-
+      ${{
+        always() &&
+        github.repository == 'Footloose9/agent-conformance-lab' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
-          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' ||
+          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success' ||
           (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' && needs.resume_guard.result == 'success')
         )
       }}
@@ -407,13 +588,13 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
         uses: actions/download-artifact@v4
         with:
-          name: reconciliation-base
+          name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
         uses: actions/download-artifact@v4
         with:
-          name: reconciliation-base
+          name: reconciliation-assembled
           path: base
           run-id: ${{ inputs.source_run_id }}
           repository: ${{ github.repository }}
@@ -441,14 +622,14 @@ jobs:
           retention-days: 90
 
   rara-finalize:
-    needs: [rara-reconcile, rara-qualification, resume_guard]
+    needs: [rara-reconcile, rara-native-aggregate, rara-qualification, resume_guard]
     if: >-
       ${{
         always() &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
-          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification') && needs.rara-reconcile.result == 'success' && needs.rara-qualification.result == 'success' ||
+          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success' && needs.rara-qualification.result == 'success' ||
           (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' && needs.resume_guard.result == 'success')
         )
       }}
@@ -465,13 +646,13 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
         uses: actions/download-artifact@v4
         with:
-          name: reconciliation-base
+          name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
         uses: actions/download-artifact@v4
         with:
-          name: reconciliation-base
+          name: reconciliation-assembled
           path: base
           run-id: ${{ inputs.source_run_id }}
           repository: ${{ github.repository }}
