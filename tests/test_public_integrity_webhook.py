@@ -5,7 +5,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from tools.public_integrity_webhook import Inbox, completion, drain, durable_app
+from tools.public_integrity_webhook import (
+    Inbox,
+    completion,
+    drain,
+    durable_app,
+    durable_local_handoff_app,
+    local_handoff,
+)
 
 SECRET = b"synthetic-test-secret"
 
@@ -42,6 +49,47 @@ def ingress_evidence(record):
         "conclusion": record["conclusion"],
         "authority": "authenticated-public-integrity-ingress",
     }
+
+
+
+def local_handoff_fixture():
+    receipt = {
+        "schema": "agent-conformance-lab.local-inference-receipt.v1",
+        "job_id": "local-job-001",
+        "request_sha256": "a" * 64,
+        "status": "completed",
+        "run_id": "chatgpt-codex-local-local-job-001",
+        "adapter_id": "model.openai.chatgpt-codex.local",
+        "adapter_revision": "r1",
+        "model_id": "gpt-5.6-luna",
+        "reasoning_effort": "high",
+        "source_repository": "Footloose9/scientia-universalis",
+        "source_revision": "b" * 40,
+        "challenge_id": "scientia-r001",
+        "challenge_revision": "r001",
+        "result_sha256": "c" * 64,
+        "raw_output": "excluded",
+        "credentials": "excluded",
+        "github_writes": [],
+    }
+    receipt_sha256 = hashlib.sha256(
+        json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    payload = {
+        "schema": "agent-conformance-lab.local-inference-federation-handoff.v1",
+        "job_id": receipt["job_id"],
+        "request_sha256": receipt["request_sha256"],
+        "receipt_sha256": receipt_sha256,
+        "receipt": receipt,
+        "publication": "pending",
+        "authority": "launchpad-local-codex",
+        "raw_output": "excluded",
+        "credentials": "excluded",
+        "github_writes": [],
+    }
+    body = json.dumps(payload, sort_keys=True).encode()
+    signature = "sha256=" + hmac.new(SECRET, body, hashlib.sha256).hexdigest()
+    return body, signature, payload
 
 
 class WebhookTests(unittest.TestCase):
@@ -139,6 +187,55 @@ class WebhookTests(unittest.TestCase):
             self.assertEqual(status, ["204 No Content"])
             self.assertEqual(len(inbox.pending()), 1)
 
+
+    def test_local_handoff_authentication_and_durable_admission(self):
+        body, signature, payload = local_handoff_fixture()
+        record = local_handoff(body, signature, SECRET)
+        self.assertEqual(record["handoff"], payload)
+        self.assertEqual(record["authority"], "launchpad-local-codex")
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Inbox(Path(tmp) / "handoff.db")
+            app = durable_local_handoff_app(SECRET, inbox)
+            status = []
+            app(
+                {
+                    "REQUEST_METHOD": "POST",
+                    "PATH_INFO": "/local-inference/handoff",
+                    "CONTENT_LENGTH": str(len(body)),
+                    "wsgi.input": io.BytesIO(body),
+                    "HTTP_X_PUBLIC_INTEGRITY_SIGNATURE": signature,
+                },
+                lambda s, h: status.append(s),
+            )
+            self.assertEqual(status, ["204 No Content"])
+            self.assertEqual(inbox.pending()[0]["identity"], record["identity"])
+            inbox.admit(record)
+            self.assertEqual(len(inbox.pending()), 1)
+
+    def test_local_handoff_rejects_tampering_and_untrusted_content(self):
+        body, signature, payload = local_handoff_fixture()
+        with self.assertRaises(PermissionError):
+            local_handoff(body, "sha256=" + "0" * 64, SECRET)
+        tampered = dict(payload, publication="approved")
+        tampered_body = json.dumps(tampered, sort_keys=True).encode()
+        tampered_signature = "sha256=" + hmac.new(
+            SECRET, tampered_body, hashlib.sha256
+        ).hexdigest()
+        with self.assertRaises(ValueError):
+            local_handoff(tampered_body, tampered_signature, SECRET)
+        status = []
+        app = durable_local_handoff_app(SECRET, Inbox(":memory:"))
+        app(
+            {
+                "REQUEST_METHOD": "POST",
+                "PATH_INFO": "/wrong",
+                "CONTENT_LENGTH": str(len(body)),
+                "wsgi.input": io.BytesIO(body),
+                "HTTP_X_PUBLIC_INTEGRITY_SIGNATURE": signature,
+            },
+            lambda s, h: status.append(s),
+        )
+        self.assertEqual(status, ["404 Not Found"])
 
 if __name__ == "__main__":
     unittest.main()
