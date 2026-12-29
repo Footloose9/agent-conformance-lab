@@ -18,7 +18,6 @@ on:
     paths:
       - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
       - "tools/download_federated_structural_artifacts.py"
-      - "tools/reconcile_federated_structural_artifacts.py"
       - "tools/reconcile_federated_structural_evidence.py"
       - "tools/retain_federated_structural_reconciliation.py"
       - "tools/verify_federated_structural_evidence_index.py"
