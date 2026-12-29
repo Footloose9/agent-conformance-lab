@@ -21,14 +21,14 @@
       "repository": "Footloose9/acpx",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
+      "expected_head_sha": "2378115eabe0666090618d81b626e65f127dda31",
       "source": "https://api.github.com/repos/Footloose9/acpx/branches/main"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
+      "expected_head_sha": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
@@ -54,5 +54,5 @@
     }
   ],
   "observation_timestamp_utc": "2026-12-29T10:39:00Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R003 structural adversarial corpus merge."
+  "refresh_reason": "Refresh the ACPX and Hyperfabric Evolution pinned snapshots after their live main branches legitimately advanced during federation reconciliation."
 }
