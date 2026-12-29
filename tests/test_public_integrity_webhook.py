@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from tools.public_integrity_webhook import (
     Inbox,
+    LocalHandoffInbox,
     completion,
     drain,
     durable_app,
@@ -194,7 +195,8 @@ class WebhookTests(unittest.TestCase):
         self.assertEqual(record["handoff"], payload)
         self.assertEqual(record["authority"], "launchpad-local-codex")
         with tempfile.TemporaryDirectory() as tmp:
-            inbox = Inbox(Path(tmp) / "handoff.db")
+            inbox_path = Path(tmp) / "handoff.db"
+            inbox = LocalHandoffInbox(inbox_path)
             app = durable_local_handoff_app(SECRET, inbox)
             status = []
             app(
@@ -209,6 +211,7 @@ class WebhookTests(unittest.TestCase):
             )
             self.assertEqual(status, ["204 No Content"])
             self.assertEqual(inbox.pending()[0]["identity"], record["identity"])
+            self.assertEqual(Inbox(inbox_path).pending(), [])
             inbox.admit(record)
             self.assertEqual(len(inbox.pending()), 1)
 
