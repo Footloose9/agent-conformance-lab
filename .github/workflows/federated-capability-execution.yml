@@ -141,12 +141,15 @@ jobs:
           echo "path=$store" >> "$GITHUB_OUTPUT"
 
       - name: Cache ACPX pnpm store
+        id: acpx-pnpm-cache
         uses: actions/cache@v4
         with:
           path: ${{ steps.acpx-pnpm-store.outputs.path }}
           key: federated-acpx-pnpm-${{ runner.os }}-node22-${{ steps.acpx-pnpm-store.outputs.version }}-${{ hashFiles('checkouts/acpx/pnpm-lock.yaml') }}
 
       - name: Execute enabled federation adapters
+        env:
+          FEDERATED_ACPX_CACHE_HIT: ${{ steps.acpx-pnpm-cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           rara_python="$(command -v python3)"
