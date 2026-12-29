@@ -8,11 +8,15 @@ repository.
 
 1. Workspace Codex: the verified local ChatGPT/Codex session using
    `gpt-5.6-luna` at high reasoning effort.
-2. OpenAI Platform grant: the separate grant-credit route, only when its runtime
-   credential and balance are independently available.
-3. OpenRouter free: the zero-price `openrouter/free` route.
-4. OpenRouter paid DeepSeek: `deepseek/deepseek-v4.1-flash-1214`, qualified by
+2. OpenAI Platform grant: the separate grant-credit route.
+3. OpenRouter paid DeepSeek: `deepseek/deepseek-v4.1-flash-1214`, qualified by
    R001 and R002, with a hard per-model budget of $0.25.
+4. OpenRouter free: the zero-price `openrouter/free` route.
+
+The OpenAI grant and paid DeepSeek routes are a co-equal paid pair. Comparable
+paid workloads should be split approximately 50/50 by matched fixtures or
+alternating workload digests, with independent receipts for each route. This is
+balanced explicit dispatch, not an automatic background scheduler.
 
 The first two routes are distinct billing domains. Workspace Codex does not use
 the OpenAI API key, and the OpenAI grant route does not represent Workspace
@@ -22,8 +26,9 @@ subscription capacity. No Codex API key is assumed.
 
 Fallback is ordered, explicit, and receipt-producing. A provider may not silently
 substitute another model. OpenRouter provider fallback remains disabled. Free
-routes have a zero price cap. Paid DeepSeek requires an explicit workflow
-dispatch and retains the existing qualification receipts.
+routes have a zero price cap. Both paid routes require explicit workflow
+dispatch. DeepSeek retains its existing qualification receipts; an OpenAI HTTP
+refusal remains an availability state and is not treated as a capability result.
 
 All inference remains read-only with deterministic post-validation. Truncation,
 schema failure, HTTP refusal, or budget exhaustion is a recorded availability or

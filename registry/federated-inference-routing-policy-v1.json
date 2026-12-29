@@ -9,6 +9,17 @@
     "repository_mutation_authority": false,
     "side_effects": "inference_receipts_only"
   },
+  "paid_route_policy": {
+    "selection": "coequal_explicit_dispatch",
+    "allocation_target": "50_percent_openai_grant_50_percent_deepseek",
+    "comparison_unit": "matched_workload_or_alternating_workload_digest",
+    "automatic_scheduler": false,
+    "routes": [
+      "openai-platform-grant",
+      "openrouter-paid-deepseek"
+    ],
+    "availability_failure_is_not_capability_failure": true
+  },
   "route_order": [
     {
       "id": "workspace-codex",
@@ -28,7 +39,12 @@
       "billing": "grant_credits",
       "model_selection": "explicit_workflow_input",
       "credential_reference": "OPENAI_API_KEY",
-      "status": "authorized_pending_runtime_secret_and_balance_check",
+      "status": "authorized",
+      "last_probe": {
+        "run_id": 52497660587,
+        "outcome": "HTTP_429_AVAILABILITY_REFUSAL",
+        "capability_conclusion": "none"
+      },
       "fallback_when": ["unavailable", "transient_failure"]
     },
     {
@@ -57,7 +73,8 @@
       "qualification_observation": "R001 8/8; R002 16/16",
       "hard_budget_per_model_usd": "0.25",
       "provider_fallbacks": false,
-      "requires_explicit_paid_dispatch": true
+      "requires_explicit_paid_dispatch": true,
+      "coequal_paid_route": true
     }
   ],
   "controls": {
@@ -69,6 +86,7 @@
     "deterministic_post_validation_required": true,
     "truncation_is_failure": true,
     "http_refusal_is_availability_state": true,
+    "paid_route_allocation": "coequal",
     "repository_publication_or_mutation": "forbidden"
   },
   "boundaries": {
