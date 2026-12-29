@@ -51,7 +51,16 @@
     "transport": "Public Integrity GitHub App",
     "execution": "repository-native GitHub Actions",
     "evidence_branch": "evidence/federated-census",
-    "revision_policy": "Resolve refs/heads/main at execution start; bind every obligation to the resolved 40-hex SHA; never execute from a floating ref."
+    "revision_policy": "Resolve refs/heads/main at execution start; bind every obligation to the resolved 40-hex SHA; never execute from a floating ref.",
+    "evidence_publication": {
+      "source_branch": "evidence/federated-census",
+      "publication_root": "portfolio-ledger/federated-structural-evidence-reconciliation",
+      "report_schema": "public-integrity.federated-structural-artifact-reconciliation.v1",
+      "publication_schema": "public-integrity.federated-structural-evidence-publication.v1",
+      "retention": "content-addressed-exact-bytes",
+      "identical_replay": "reused",
+      "promotion": "not-promoted"
+    }
   },
   "dogfood_policy": {
     "matrix": "directed",
@@ -133,7 +142,12 @@
       "network": "disabled",
       "source_branch": "evidence/federated-census",
       "output_schema": "public-integrity.federated-capability-execution.v1",
-      "status": "enabled"
+      "status": "enabled",
+      "publication_root": "portfolio-ledger/federated-structural-evidence-reconciliation",
+      "report_schema": "public-integrity.federated-structural-artifact-reconciliation.v1",
+      "publication_schema": "public-integrity.federated-structural-evidence-publication.v1",
+      "retention": "content-addressed-exact-bytes",
+      "identical_replay": "reused"
     },
     {
       "id": "public-integrity-observer-contract.v1",
