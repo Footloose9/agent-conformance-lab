@@ -105,6 +105,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/graph_falsifiers.json": "graph_falsification_r001",
         },
     },
+    "docs/data/joint_information_family_r002.json": {
+        "family_id": "scientia.joint-information.r002",
+        "counts": [12],
+        "parent_paths": ["docs/data/joint_information_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/joint_information_falsifiers.json": "joint-information",
+        },
+    },
 }
 
 

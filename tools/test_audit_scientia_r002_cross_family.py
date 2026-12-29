@@ -96,6 +96,13 @@ FAMILIES = {
         },
         "boundary_controls": [],
     },
+    "docs/data/joint_information_family_r002.json": {
+        "family_id": "scientia.joint-information.r002",
+        "source_connection": "joint-information",
+        "parent_ledger": "docs/data/joint_information_falsifiers.json",
+        "accepted_family": {"id": "JI-A", "fixture_count": 12},
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -115,6 +122,7 @@ PARENTS = {
     "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
     "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
     "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
+    "docs/data/joint_information_falsifiers.json": "joint-information",
 }
 
 
@@ -188,7 +196,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 12)
+        self.assertEqual(result["parent_ledger_count"], 13)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])
