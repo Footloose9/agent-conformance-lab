@@ -1,0 +1,66 @@
+name: Federated reconciliation R001
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types:
+      - federation-state-change
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "registry/federated-repositories-v1.json"
+      - "tools/reconcile_federation_state.py"
+      - "tests/test_federation_reconciliation.py"
+      - ".github/workflows/federation-reconciliation-r001.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "registry/federated-repositories-v1.json"
+      - "tools/reconcile_federation_state.py"
+      - "tests/test_federation_reconciliation.py"
+      - ".github/workflows/federation-reconciliation-r001.yml"
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: federated-reconciliation-r001
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Read-only federation reconciliation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out reconciler
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic replay tests
+        run: python -m unittest tests/test_federation_reconciliation.py -v
+
+      - name: Reconcile repository refs and receipts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: |
+          python tools/reconcile_federation_state.py \
+            --config registry/federated-repositories-v1.json \
+            --output artifacts/federation/reconciliation.json
+
+      - name: Upload reconciliation receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: federation-reconciliation-r001-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/federation/reconciliation.json
+          if-no-files-found: error
+          retention-days: 30
