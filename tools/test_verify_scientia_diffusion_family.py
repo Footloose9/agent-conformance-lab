@@ -231,6 +231,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/entropy_mixing_falsifiers.json": parent_fixture(
                 "entropy-mixing"
             ),
+            "docs/data/fourier_periodic_falsifiers.json": parent_fixture(
+                "fourier-periodic-systems"
+            ),
         }
 
     def resolve(self, repository, branch):
