@@ -43,6 +43,14 @@ class PaidQualificationTests(unittest.TestCase):
         )
         self.assertGreater(estimate, decimal_price("0"))
 
+    def test_reasoning_budget_is_not_part_of_price_guard(self):
+        estimate = estimated_cost(
+            "A synthetic qualification prompt.",
+            768,
+            {"prompt_price": "0.00000003", "completion_price": "0.00000015"},
+        )
+        self.assertLess(estimate, decimal_price("0.001"))
+
 
 if __name__ == "__main__":
     unittest.main()
