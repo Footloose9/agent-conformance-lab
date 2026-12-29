@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "f6b613e462ee75ccf208362ba809fef6c32d6961",
+      "expected_head_sha": "5f05258cf3997a16f4ab265d900e3691b4b76ecc",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T05:18:30Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified Fourier periodic falsification-ledger merge."
+  "observation_timestamp_utc": "2026-12-29T05:28:11Z",
+  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified bilinear coordinate-invariance falsification-ledger merge."
 }
