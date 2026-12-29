@@ -40,14 +40,28 @@ def select_superseded(
         if not isinstance(item, dict):
             continue
         head = item.get("headRefName")
+        if head is None and isinstance(item.get("head"), dict):
+            head = item["head"].get("ref")
         old = parse_evidence_ref(head)
         if old is None or head == new_ref or old >= newest:
             continue
-        if item.get("baseRefName", "main") != "main":
+
+        base = item.get("baseRefName")
+        if base is None and isinstance(item.get("base"), dict):
+            base = item["base"].get("ref")
+        if base is not None and base != "main":
             continue
-        if item.get("isCrossRepository", False) is not False:
+
+        cross_repository = item.get("isCrossRepository")
+        if cross_repository is None:
+            head_repo = item.get("head", {}).get("repo", {}).get("full_name") if isinstance(item.get("head"), dict) else None
+            base_repo = item.get("base", {}).get("repo", {}).get("full_name") if isinstance(item.get("base"), dict) else None
+            if head_repo is not None and base_repo is not None:
+                cross_repository = head_repo != base_repo
+        if cross_repository is True:
             continue
-        author = item.get("author")
+
+        author = item.get("author", item.get("user"))
         login = author.get("login") if isinstance(author, dict) else None
         if login != BOT_LOGIN:
             continue
