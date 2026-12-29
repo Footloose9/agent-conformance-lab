@@ -1,0 +1,62 @@
+{
+  "schema": "public-integrity.openrouter-routing-policy.v1",
+  "schema_version": "1.0.0",
+  "reviewed_on": "2026-12-29",
+  "provider": "openrouter",
+  "credential_reference": "OPEN_ROUTER",
+  "activation": {
+    "mode": "registration_only",
+    "execution": "explicit_workflow_dispatch",
+    "automatic_schedule": false,
+    "repository_mutation_authority": false,
+    "side_effects": "inference_receipts_only"
+  },
+  "route_controls": {
+    "allow_fallbacks": false,
+    "require_parameters": true,
+    "sort": "price",
+    "require_structured_outputs": true,
+    "hard_budget_per_model_usd": "0.25",
+    "benchmark_scope": "synthetic public evidence only"
+  },
+  "candidates": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "role": "preferred_paid_candidate",
+      "selection_default_for": "manual_paid_inference",
+      "qualification_status": "qualified",
+      "qualification_receipt": "benchmarks/openrouter-paid-qualification-r001/20261229-run-52463804726.json",
+      "repeatability_receipt": "benchmarks/openrouter-selected-repeatability-r002/20261229-run-52466932930.json",
+      "qualification_observation": "R001 8/8; R002 16/16",
+      "observed_repeatability_spend_usd": "0.0000656688"
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "role": "qualified_comparison_candidate",
+      "selection_default_for": "manual_comparison_inference",
+      "qualification_status": "qualified",
+      "qualification_receipt": "benchmarks/openrouter-paid-qualification-r001/20261229-run-52463804726.json",
+      "repeatability_receipt": "benchmarks/openrouter-selected-repeatability-r002/20261229-run-52466932930.json",
+      "qualification_observation": "R001 8/8; R002 16/16",
+      "observed_repeatability_spend_usd": "0.000593810"
+    }
+  ],
+  "ineligible_candidates": [
+    {
+      "model": "openai/gpt-oss-20b",
+      "status": "not_qualified",
+      "reason": "R001 passed 6/8 and violated the temporal-ancestry structured-output contract twice."
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "status": "unqualified_pending_retest",
+      "reason": "R001 received HTTP 429 before capability evaluation; confirmed spend was zero."
+    }
+  ],
+  "provenance": {
+    "policy_basis": "OpenRouter paid qualification R001 and selected-model repeatability R002",
+    "no_secret_values_recorded": true,
+    "no_raw_model_outputs_recorded": true,
+    "promotion_rule": "qualification does not grant repository mutation authority"
+  }
+}
