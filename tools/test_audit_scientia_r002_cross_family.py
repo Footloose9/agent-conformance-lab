@@ -135,6 +135,7 @@ PARENTS = {
     "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
     "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
     "docs/data/joint_information_falsifiers.json": "joint-information",
+    "docs/data/linear_resistive_falsifiers.json": "linear-resistive-network",
 }
 
 
