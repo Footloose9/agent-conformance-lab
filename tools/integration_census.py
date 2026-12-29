@@ -10,7 +10,7 @@ from tools.public_integrity_observer import observe
 from tools.lifecycle_reconciler import digest
 from tools.reconciliation_store import canonical
 
-REPOS=("agent-conformance-lab","acpx","clawmas-repository-archaeologist","scientia-universalis","hyperfabric-evolution","pro-se-legal-assistant")
+REPOS=("agent-conformance-lab","acpx","clawmas-repository-archaeologist","scientia-universalis","hyperfabric-evolution","pro-se-legal-assistant","hermes-agent","hermes-agent-self-evolution","hermes-paperclip-adapter","openclaw")
 BASE="https://api.github.com/repos/Footloose9/"
 
 def get(path):
