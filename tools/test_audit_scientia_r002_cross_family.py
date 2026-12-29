@@ -86,6 +86,7 @@ PARENTS = {
     "docs/data/graph_relabeling_falsifiers.json": "graph-relabeling",
     "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
     "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
+    "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
 }
 
 
