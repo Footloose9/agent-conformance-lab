@@ -429,7 +429,9 @@ jobs:
           fi
   adversarial:
     needs: infer
-    if: needs.infer.outputs.proposal_available == 'true'
+    # The adversary implementation is intentionally disabled; skip the entire job
+    # so a disabled step cannot create a false artifact-download failure.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
