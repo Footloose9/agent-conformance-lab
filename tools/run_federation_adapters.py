@@ -499,10 +499,22 @@ def execute_package_check_adapter(
         fail(f"{producer}/{adapter['capability']}: package adapter requires a concrete command")
 
     command_script = f"""set -euo pipefail
+install_start_ns="$(date +%s%N)"
 corepack enable
 corepack pnpm --version
 corepack pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
-{command_text}
+install_end_ns="$(date +%s%N)"
+printf '__PUBLIC_INTEGRITY_PHASE__ pnpm_install_ms=%s\\n' "$(( (install_end_ns - install_start_ns) / 1000000 ))"
+check_start_ns="$(date +%s%N)"
+check_status=0
+if {command_text}; then
+    check_status=0
+else
+    check_status=$?
+fi
+check_end_ns="$(date +%s%N)"
+printf '__PUBLIC_INTEGRITY_PHASE__ declared_check_ms=%s\\n' "$(( (check_end_ns - check_start_ns) / 1000000 ))"
+exit "$check_status"
 """
     command = [
         "bash",
@@ -550,6 +562,19 @@ corepack pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
     record["declared_runtime"] = adapter["runtime"]
     record["declared_capability_side_effects"] = capability["side_effects"]
     record["declared_command"] = command_text
+    phase_durations: dict[str, float] = {}
+    for line in stdout.decode("utf-8", "replace").splitlines():
+        prefix = "__PUBLIC_INTEGRITY_PHASE__ "
+        if line.startswith(prefix) and "=" in line:
+            key, value = line[len(prefix):].split("=", 1)
+            try:
+                phase_durations[key] = float(value)
+            except ValueError:
+                pass
+    record["phase_durations_ms"] = phase_durations
+    cache_hit = os.environ.get("FEDERATED_ACPX_CACHE_HIT")
+    if cache_hit in {"true", "false"}:
+        record["package_store_cache_hit"] = cache_hit == "true"
     record["registry_scope"] = "https://registry.npmjs.org/"
     if returncode != 0 or timed_out:
         record["diagnostic_excerpt"] = (
