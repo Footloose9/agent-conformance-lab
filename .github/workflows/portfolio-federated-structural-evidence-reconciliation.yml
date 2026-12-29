@@ -1,0 +1,77 @@
+name: Reconcile federated structural evidence artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
+      - "tools/download_federated_structural_artifacts.py"
+      - "tools/reconcile_federated_structural_evidence.py"
+      - "tools/verify_federated_structural_evidence_index.py"
+      - ".github/workflows/portfolio-federated-structural-evidence-reconciliation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
+      - "tools/download_federated_structural_artifacts.py"
+      - "tools/reconcile_federated_structural_evidence.py"
+      - "tools/verify_federated_structural_evidence_index.py"
+      - "tests/test_reconcile_federated_structural_evidence.py"
+      - ".github/workflows/portfolio-federated-structural-evidence-reconciliation.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  reconcile:
+    name: Reconcile exact hosted evidence artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate the shared index
+        run: python3 tools/verify_federated_structural_evidence_index.py
+
+      - name: Download exact indexed artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 tools/download_federated_structural_artifacts.py \
+            --index portfolio-ledger/federated-structural-evidence-index-20261229.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --output artifacts/downloaded > artifacts/bindings.txt
+
+      - name: Reconcile typed results and traces
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r binding; do
+            test -n "$binding"
+            args+=(--artifact "$binding")
+          done < artifacts/bindings.txt
+          python3 tools/reconcile_federated_structural_evidence.py \
+            --index portfolio-ledger/federated-structural-evidence-index-20261229.json \
+            "${args[@]}" \
+            --output artifacts/federated-structural-evidence-reconciliation.json
+
+      - name: Run reconciliation mutation tests
+        run: python3 -m unittest tests/test_reconcile_federated_structural_evidence.py -v
+
+      - name: Upload reconciliation report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: federated-structural-evidence-reconciliation
+          path: artifacts/federated-structural-evidence-reconciliation.json
+          if-no-files-found: error
+          retention-days: 30
