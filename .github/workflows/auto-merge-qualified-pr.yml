@@ -10,6 +10,13 @@ on:
       - Integration census
     types: [completed]
 
+# One non-cancellable decision lane per repository and triggering head.
+# A later event may re-evaluate the same head, but it cannot cancel an
+# in-flight classification or merge request.
+concurrency:
+  group: auto-merge-qualified-pr-${{ github.repository }}-${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   actions: read
@@ -29,29 +36,49 @@ jobs:
       (
         github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.pull_requests[0] &&
         github.event.workflow_run.head_repository.full_name == github.repository
       )
     runs-on: ubuntu-latest
     steps:
-      - name: Classify the PR, exact head, latest checks, and path risk
+      - name: Classify the PR, exact head, current base, checks, and path risk
         id: eligibility
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          EVENT_PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || '' }}
+          WORKFLOW_RUN_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || '' }}
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
-          PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
+          TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
+          POLICY_REVISION: auto-merge-qualified-pr/v2
+          REQUIRED_WORKFLOWS: >-
+            [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
+             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
         run: |
           set -euo pipefail
           owner="${REPOSITORY%%/*}"
-          pr="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")"
 
           hold() {
             echo "::notice::Auto-merge held: $1"
-            echo "decision=hold" >> "$GITHUB_OUTPUT"
+            printf 'decision=hold\nreason=%s\n' "$1" >> "$GITHUB_OUTPUT"
             exit 0
           }
 
+          event_pr="${EVENT_PR_NUMBER:-}"
+          if [[ -n "$event_pr" ]]; then
+            pr="$(gh api "repos/$REPOSITORY/pulls/$event_pr")"
+          else
+            [[ -n "${WORKFLOW_RUN_BRANCH:-}" ]] ||
+              hold "workflow completion has no resolvable head branch."
+            candidates="$(gh api "repos/$REPOSITORY/pulls?state=open&head=$owner:$WORKFLOW_RUN_BRANCH&per_page=100")"
+            matches="$(jq -c --arg sha "$RUN_SHA" --arg repo "$REPOSITORY"               '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo)]'               <<<"$candidates")"
+            match_count="$(jq 'length' <<<"$matches")"
+            [[ "$match_count" -eq 1 ]] ||
+              hold "workflow completion did not resolve exactly one open PR for the exact head."
+            pr="$(jq -c '.[0]' <<<"$matches")"
+          fi
+
+          pr_number="$(jq -r '.number' <<<"$pr")"
           state="$(jq -r '.state' <<<"$pr")"
           draft="$(jq -r '.draft' <<<"$pr")"
           head_sha="$(jq -r '.head.sha' <<<"$pr")"
@@ -59,11 +86,23 @@ jobs:
           author="$(jq -r '.user.login' <<<"$pr")"
           title="$(jq -r '.title' <<<"$pr")"
           head_ref="$(jq -r '.head.ref' <<<"$pr")"
+          base_ref="$(jq -r '.base.ref' <<<"$pr")"
+          base_sha="$(jq -r '.base.sha' <<<"$pr")"
+
+          printf 'pr_number=%s\nhead_sha=%s\nbase_sha=%s\n'             "$pr_number" "$head_sha" "$base_sha" >> "$GITHUB_OUTPUT"
 
           [[ "$state" == "open" ]] || hold "PR is no longer open."
           [[ "$draft" == "false" ]] || hold "PR is still a draft."
-          [[ "$head_sha" == "$RUN_SHA" ]] || hold "PR head no longer matches the triggering workflow run."
-          [[ "$head_repo" == "$REPOSITORY" ]] || hold "PR head is not in the controlled repository."
+          [[ "$head_sha" == "$RUN_SHA" ]] ||
+            hold "PR head no longer matches the triggering workflow run."
+          [[ "$head_repo" == "$REPOSITORY" ]] ||
+            hold "PR head is not in the controlled repository."
+          [[ "$base_ref" == "main" ]] ||
+            hold "PR targets a branch outside the deterministic mainline."
+          current_base_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          [[ "$base_sha" == "$current_base_sha" ]] ||
+            hold "PR base is stale relative to current main; refresh or supersede it before merging."
+
           if [[ "$author" != "$owner" && "$author" != "github-actions[bot]" ]]; then
             hold "PR author is outside the controlled publisher identities."
           fi
@@ -73,7 +112,7 @@ jobs:
           # dependency, publication, rights, and all other evidence changes
           # remain human-gated. An expected human gate is a successful hold,
           # not a failed workflow.
-          changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
+          changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$pr_number/files?per_page=100" --jq '.[].filename')"
           [[ -n "$changed" ]] || hold "PR has no resolved changed paths."
           evidence_candidate=false
           while IFS= read -r path; do
@@ -95,18 +134,117 @@ jobs:
               hold "evidence promotion must be created by the GitHub Actions publisher."
           fi
 
-          runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&event=pull_request&per_page=100")"
-          latest="$(jq -c '[.workflow_runs | sort_by([.workflow_id, .created_at]) | group_by(.workflow_id)[] | .[-1] | select(.name != "Auto-merge qualified PR")]' <<<"$runs")"
-          [[ "$(jq 'length' <<<"$latest")" -gt 0 ]] || hold "No completed candidate check set is available yet."
-          bad="$(jq '[.[] | select(.status != "completed" or .conclusion != "success")] | length' <<<"$latest")"
-          [[ "$bad" -eq 0 ]] || hold "$bad candidate check(s) are not successful."
+          # The required-check contract is explicit. Only the latest rerun of
+          # each exact workflow path is considered, and it must be a completed
+          # successful pull_request run for this exact head SHA. Missing,
+          # action_required, skipped, cancelled, stale, or unrelated runs hold.
+          runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&per_page=100")"
+          mapfile -t required_checks < <(jq -c '.[]' <<<"$REQUIRED_WORKFLOWS")
+          for check in "${required_checks[@]}"; do
+            check_name="$(jq -r '.name' <<<"$check")"
+            check_path="$(jq -r '.path' <<<"$check")"
+            candidate="$(jq -c               --arg name "$check_name"               --arg path "$check_path"               --arg sha "$RUN_SHA"               '[.workflow_runs[]
+                | select(.name == $name and .path == $path and .head_sha == $sha and .event == "pull_request")]
+                | sort_by([(.run_attempt // 0), (.created_at // "")])
+                | .[-1] // empty'               <<<"$runs")"
+            [[ -n "$candidate" ]] ||
+              hold "required workflow is missing for the exact head: $check_name"
+            status="$(jq -r '.status' <<<"$candidate")"
+            conclusion="$(jq -r '.conclusion' <<<"$candidate")"
+            [[ "$status" == "completed" && "$conclusion" == "success" ]] ||
+              hold "required workflow is not completed successfully: $check_name ($status/$conclusion)"
+          done
 
-          echo "decision=merge" >> "$GITHUB_OUTPUT"
+          printf 'decision=merge\nreason=qualified\n' >> "$GITHUB_OUTPUT"
 
-      - name: Enable automatic squash merge
+      - name: Revalidate exact identity immediately before merge
+        id: final_gate
         if: steps.eligibility.outputs.decision == 'merge'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
-        run: gh pr merge "$PR_NUMBER" --auto --squash --repo "$REPOSITORY"
+          PR_NUMBER: ${{ steps.eligibility.outputs.pr_number }}
+          RUN_SHA: ${{ steps.eligibility.outputs.head_sha }}
+          BASE_SHA: ${{ steps.eligibility.outputs.base_sha }}
+        run: |
+          set -euo pipefail
+          hold_final() {
+            echo "::notice::Auto-merge held at final gate: $1"
+            printf 'proceed=false\nreason=%s\n' "$1" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          pr="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")"
+          [[ "$(jq -r '.state' <<<"$pr")" == "open" ]] ||
+            hold_final "PR is no longer open."
+          [[ "$(jq -r '.draft' <<<"$pr")" == "false" ]] ||
+            hold_final "PR became a draft."
+          [[ "$(jq -r '.head.repo.full_name' <<<"$pr")" == "$REPOSITORY" ]] ||
+            hold_final "PR head repository changed."
+          [[ "$(jq -r '.head.sha' <<<"$pr")" == "$RUN_SHA" ]] ||
+            hold_final "PR head changed after qualification."
+          [[ "$(jq -r '.base.ref' <<<"$pr")" == "main" ]] ||
+            hold_final "PR base branch changed."
+          [[ "$(jq -r '.base.sha' <<<"$pr")" == "$BASE_SHA" ]] ||
+            hold_final "PR base changed after qualification."
+          current_base_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          [[ "$current_base_sha" == "$BASE_SHA" ]] ||
+            hold_final "main advanced after qualification."
+
+          printf 'proceed=true\nreason=exact identity still current\n' >> "$GITHUB_OUTPUT"
+
+      - name: Enable automatic squash merge
+        id: merge
+        if: steps.eligibility.outputs.decision == 'merge' && steps.final_gate.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.eligibility.outputs.pr_number }}
+        run: |
+          set -euo pipefail
+          gh pr merge "$PR_NUMBER" --auto --squash --repo "$REPOSITORY"
+          echo "merge_state=enabled" >> "$GITHUB_OUTPUT"
+
+      - name: Emit deterministic decision receipt
+        if: always()
+        env:
+          REPOSITORY: ${{ github.repository }}
+          POLICY_REVISION: auto-merge-qualified-pr/v2
+          TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
+          TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
+          RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha || '' }}
+          DECISION: ${{ steps.eligibility.outputs.decision || 'error' }}
+          REASON: ${{ steps.final_gate.outputs.reason || steps.eligibility.outputs.reason || 'controller execution failed before classification' }}
+          PR_NUMBER: ${{ steps.eligibility.outputs.pr_number || '' }}
+          BASE_SHA: ${{ steps.eligibility.outputs.base_sha || '' }}
+          FINAL_GATE: ${{ steps.final_gate.outputs.proceed || 'not_run' }}
+          MERGE_STATE: ${{ steps.merge.outputs.merge_state || 'not_attempted' }}
+          REQUIRED_WORKFLOWS: >-
+            [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
+             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
+        run: |
+          set -euo pipefail
+          mkdir -p decision-receipt
+          jq -n             --arg schema "public-integrity.auto-merge-decision.v2"             --arg policy "$POLICY_REVISION"             --arg repository "$REPOSITORY"             --arg pr "$PR_NUMBER"             --arg trigger "$TRIGGER_RUN_ID"             --arg attempt "$TRIGGER_RUN_ATTEMPT"             --arg run_sha "$RUN_SHA"             --arg base_sha "$BASE_SHA"             --arg decision "$DECISION"             --arg reason "$REASON"             --arg final_gate "$FINAL_GATE"             --arg merge_state "$MERGE_STATE"             --arg required "$REQUIRED_WORKFLOWS"             '{
+              schema_version: $schema,
+              policy_revision: $policy,
+              repository: $repository,
+              pr_number: (if $pr == "" then null else ($pr | tonumber) end),
+              trigger_run_id: (if $trigger == "" then null else ($trigger | tonumber) end),
+              trigger_run_attempt: (if $attempt == "" then null else ($attempt | tonumber) end),
+              run_sha: $run_sha,
+              base_sha: $base_sha,
+              decision: $decision,
+              reason: $reason,
+              final_gate: $final_gate,
+              merge_state: $merge_state,
+              required_workflows: ($required | fromjson)
+            }' > decision-receipt/decision.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: auto-merge-decision-receipt
+          path: decision-receipt/decision.json
+          if-no-files-found: error
+          retention-days: 90
