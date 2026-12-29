@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "expected_head_sha": "225c8d738f5572e0140b3a7aca9042fa00b41ace",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
