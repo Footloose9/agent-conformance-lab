@@ -59,7 +59,7 @@ jobs:
           dependency_failure() {
             status=$?
             echo "::notice::Auto-merge indeterminate: GitHub dependency failed (status $status)."
-            printf 'decision=delivery_unknown\\nreason=GitHub dependency failure (status %s)\\n' "$status" >> "$GITHUB_OUTPUT"
+            printf 'decision=delivery_unknown\nreason=GitHub dependency failure (status %s)\n' "$status" >> "$GITHUB_OUTPUT"
             exit 0
           }
           trap 'dependency_failure' ERR
@@ -178,7 +178,7 @@ jobs:
           dependency_failure() {
             status=$?
             echo "::notice::Auto-merge indeterminate at final gate: GitHub dependency failed (status $status)."
-            printf 'proceed=false\\nreason=delivery_unknown: GitHub dependency failure (status %s)\\n' "$status" >> "$GITHUB_OUTPUT"
+            printf 'proceed=false\\nreason=delivery_unknown: GitHub dependency failure (status %s)\n' "$status" >> "$GITHUB_OUTPUT"
             exit 0
           }
           trap 'dependency_failure' ERR
