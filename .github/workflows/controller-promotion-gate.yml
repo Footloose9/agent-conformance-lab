@@ -18,16 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: __EXPR__ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 1
 
       - name: Verify bounded controller promotion contract
         env:
-          GH_TOKEN: __EXPR__ github.token }}
-          REPOSITORY: __EXPR__ github.repository }}
-          PR_NUMBER: __EXPR__ github.event.pull_request.number }}
-          HEAD_SHA: __EXPR__ github.event.pull_request.head.sha }}
-          BASE_SHA: __EXPR__ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           pr=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")
