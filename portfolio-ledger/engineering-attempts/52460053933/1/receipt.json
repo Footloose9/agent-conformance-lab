@@ -1,0 +1,13 @@
+{
+  "schema": "portfolio-engineering-attempt.v1",
+  "repository": "Footloose9/agent-conformance-lab",
+  "base": "a15ed1c911f4817081905a82d8a2a55e1bff9d09",
+  "run": "52460053933",
+  "attempt": "1",
+  "stages": {
+    "infer": "failure",
+    "review": "skipped",
+    "verify": "skipped",
+    "publish": "skipped"
+  }
+}
