@@ -17,6 +17,10 @@ on:
         description: Recover existing promotion obligations
         type: boolean
         default: false
+      branch_reconcile:
+        description: Reconcile managed PR branches to current main
+        type: boolean
+        default: false
       release:
         description: Qualified shared engine revision to propagate (optional)
         required: false
@@ -30,7 +34,9 @@ on:
         required: true
         type: string
   repository_dispatch:
-    types: [portfolio-destination-completed, portfolio-native-request]
+    types: [portfolio-destination-completed, portfolio-native-request, public-integrity-pr-event]
+  schedule:
+    - cron: "*/15 * * * *"
 permissions:
   contents: read
 env:
@@ -155,10 +161,185 @@ jobs:
         with:
           name: public-integrity-installation-scope
           path: installation-scope.json
+  branch-reconciliation:
+    if: >-
+      (github.event_name == 'repository_dispatch' && github.event.action == 'public-integrity-pr-event') ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.branch_reconcile)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - agent-conformance-lab
+          - acpx
+          - hyperfabric-evolution
+          - pro-se-legal-assistant
+          - scientia-universalis
+          - clawmas-repository-archaeologist
+          - hermes-agent
+          - hermes-agent-self-evolution
+          - hermes-paperclip-adapter
+          - openclaw
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: federation
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: ${{ matrix.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-actions: read
+
+      - name: Reconcile one managed repository
+        env:
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          REPOSITORY: Footloose9/${{ matrix.repository }}
+          TRIGGER: ${{ github.event_name }}
+          SOURCE_EVENT_ID: ${{ github.event.client_payload.event_id || github.event.client_payload.delivery_id || github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p route-receipt
+          main_sha=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          prs=$(gh api --paginate "repos/$REPOSITORY/pulls?state=open&base=main&per_page=100" | jq -s 'add')
+          source_event_id="$SOURCE_EVENT_ID"
+          execution_id=$(printf '%s|%s|%s|%s' "$GITHUB_REPOSITORY" "$GITHUB_EVENT_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -d' ' -f1)
+          records=()
+
+          while IFS= read -r pr; do
+            number=$(jq -r '.number' <<<"$pr")
+            head_sha=$(jq -r '.head.sha' <<<"$pr")
+            base_sha=$(jq -r '.base.sha' <<<"$pr")
+            head_repo=$(jq -r '.head.repo.full_name // empty' <<<"$pr")
+            draft=$(jq -r '.draft' <<<"$pr")
+            mergeable=$(jq -r '.mergeable // false' <<<"$pr")
+            mergeable_state=$(jq -r '.mergeable_state // "unknown"' <<<"$pr")
+
+            state="in_sync"
+            reason="PR base already equals current main"
+            updated_head_sha=""
+
+            if [[ "$head_repo" != "$REPOSITORY" ]]; then
+              state="held"
+              reason="cross-repository head is not eligible for branch mutation"
+            elif [[ "$draft" != "false" ]]; then
+              state="held"
+              reason="draft PR is not eligible for branch mutation"
+            elif [[ "$base_sha" != "$main_sha" ]]; then
+              if [[ "$mergeable" != "true" ]]; then
+                state="held"
+                reason="GitHub does not report the PR as safely mergeable"
+              elif [[ "$mergeable_state" == "dirty" || "$mergeable_state" == "unknown" ]]; then
+                state="held"
+                reason="GitHub reports an unsafe or unresolved merge state: $mergeable_state"
+              else
+                error_file=$(mktemp)
+                if update_response=$(gh api --method PUT "repos/$REPOSITORY/pulls/$number/update-branch" -f expected_head_sha="$head_sha" -f update_method=merge 2>"$error_file"); then
+                  updated_head_sha=$(jq -r '.head.sha // empty' <<<"$update_response")
+                  if [[ -n "$updated_head_sha" ]]; then
+                    state="updated"
+                    reason="branch advanced to current main with expected-head compare-and-swap"
+                  else
+                    state="held"
+                    reason="update accepted without a verifiable new head"
+                  fi
+                else
+                  state="held"
+                  reason=$(tr -d '\r\n' <"$error_file" | cut -c1-500)
+                fi
+                rm -f "$error_file"
+              fi
+            fi
+
+            records+=("$(jq -n --arg schema "public-integrity.branch-reconciliation.v1" --arg source_event_id "$source_event_id" --arg execution_id "$execution_id" --arg repository "$REPOSITORY" --arg trigger "$TRIGGER" --arg pr "$number" --arg head_sha "$head_sha" --arg base_sha "$base_sha" --arg current_main_sha "$main_sha" --arg state "$state" --arg reason "$reason" --arg updated_head_sha "$updated_head_sha" '{schema:$schema,source_event_id:$source_event_id,execution_id:$execution_id,repository:$repository,trigger:$trigger,pr:($pr|tonumber),previous_head_sha:$head_sha,previous_base_sha:$base_sha,current_main_sha:$current_main_sha,state:$state,reason:$reason,updated_head_sha:(if $updated_head_sha=="" then null else $updated_head_sha end)}')")
+          done < <(jq -c '.[]' <<<"$prs")
+
+          if ((${#records[@]} == 0)); then
+            jq -n --arg schema "public-integrity.branch-reconciliation.v1" --arg source_event_id "$source_event_id" --arg execution_id "$execution_id" --arg repository "$REPOSITORY" --arg trigger "$TRIGGER" --arg current_main_sha "$main_sha" '[{schema:$schema,source_event_id:$source_event_id,execution_id:$execution_id,repository:$repository,trigger:$trigger,pr:null,previous_head_sha:null,previous_base_sha:null,current_main_sha:$current_main_sha,state:"no_open_prs",reason:"no open main-targeting PRs",updated_head_sha:null}]' > route-receipt/receipt.json
+          else
+            printf '%s\n' "${records[@]}" | jq -s . > route-receipt/receipt.json
+          fi
+
+          jq -e 'all(.[]; .schema == "public-integrity.branch-reconciliation.v1")' route-receipt/receipt.json
+          jq -e --arg repository "$REPOSITORY" 'all(.[]; .repository == $repository)' route-receipt/receipt.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-integrity-branch-reconciliation-${{ matrix.repository }}-${{ github.run_id }}
+          path: route-receipt/receipt.json
+          if-no-files-found: warn
+          retention-days: 90
+
+  branch-reconciliation-aggregate:
+    if: always() && needs.branch-reconciliation.result != 'skipped'
+    needs: branch-reconciliation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: public-integrity-branch-reconciliation-*-${{ github.run_id }}
+          path: route-receipts
+          merge-multiple: false
+
+      - uses: actions/create-github-app-token@v2
+        id: federation
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: agent-conformance-lab
+          permission-contents: write
+
+      - name: Aggregate and retain central route receipt
+        env:
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          SOURCE_EVENT_ID: ${{ github.event.client_payload.event_id || github.event.client_payload.delivery_id || github.run_id }}
+        run: |
+          set -euo pipefail
+          mapfile -t receipt_files < <(find route-receipts -type f -name receipt.json -print | sort)
+          ((${#receipt_files[@]} > 0))
+          execution_id=$(printf '%s|%s|%s|%s' "$GITHUB_REPOSITORY" "$GITHUB_EVENT_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -d' ' -f1)
+          route_id=$(printf '%s|%s' "$SOURCE_EVENT_ID" "$execution_id" | sha256sum | cut -d' ' -f1)
+          jq -s --arg schema "public-integrity.branch-reconciliation.aggregate.v1" --arg route_id "$route_id" --arg source_event_id "$SOURCE_EVENT_ID" --arg execution_id "$execution_id" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '{schema:$schema,route_id:$route_id,source_event_id:$source_event_id,execution_id:$execution_id,central_repository:env.GITHUB_REPOSITORY,github_run:($run|tonumber),attempt:($attempt|tonumber),receipts:map(.[])}' "${receipt_files[@]}" > aggregate.json
+          jq -e '(.schema == "public-integrity.branch-reconciliation.aggregate.v1") and (.receipts|type) == "array" and (.receipts|length > 0)' aggregate.json
+
+          evidence_dir="$RUNNER_TEMP/branch-reconciliation-evidence"
+          git init -q "$evidence_dir"
+          git -C "$evidence_dir" config user.name 'public-integrity[bot]'
+          git -C "$evidence_dir" config user.email 'public-integrity[bot]@users.noreply.github.com'
+          git -C "$evidence_dir" remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          blob=$(git -C "$evidence_dir" hash-object -w "$GITHUB_WORKSPACE/aggregate.json")
+          tree=$(printf '100644 blob %s\taggregate.json\n' "$blob" | git -C "$evidence_dir" mktree)
+          commit=$(git -C "$evidence_dir" commit-tree "$tree" -m "Retain Public Integrity branch reconciliation $route_id")
+          ref="refs/heads/evidence/branch-reconciliation/$route_id"
+          if ! git -C "$evidence_dir" push -q origin "$commit:$ref"; then
+            git -C "$evidence_dir" fetch -q origin "$ref"
+            git -C "$evidence_dir" show FETCH_HEAD:aggregate.json > existing-aggregate.json
+            cmp aggregate.json existing-aggregate.json
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-integrity-branch-reconciliation-aggregate-${{ github.run_id }}
+          path: aggregate.json
+          if-no-files-found: error
+          retention-days: 90
+
   dispatch:
     if: >
       (github.event_name == 'workflow_dispatch' && inputs.release == '' &&
-       !inputs.reconcile && inputs.repository != 'clawmas-repository-archaeologist') ||
+       !inputs.reconcile && !inputs.branch_reconcile &&
+       inputs.repository != 'clawmas-repository-archaeologist') ||
       (github.event_name == 'repository_dispatch' &&
        github.event.action == 'portfolio-native-request')
     runs-on: ubuntu-latest

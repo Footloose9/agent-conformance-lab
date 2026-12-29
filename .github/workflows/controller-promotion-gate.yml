@@ -1,0 +1,51 @@
+name: Controller promotion gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  controller-promotion:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.title == 'Automatically refresh eligible PRs before auto-merge'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+
+      - name: Verify bounded controller promotion contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")
+          test "$(jq -r '.state' <<<"$pr")" = open
+          test "$(jq -r '.draft' <<<"$pr")" = false
+          test "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$REPOSITORY"
+          test "$(jq -r '.head.sha' <<<"$pr")" = "$HEAD_SHA"
+          test "$(jq -r '.base.ref' <<<"$pr")" = main
+          test "$(jq -r '.base.sha' <<<"$pr")" = "$BASE_SHA"
+          changed=$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')
+          changed_json=$(printf '%s\n' "$changed" | jq -Rsc 'split("\n") | map(select(length > 0))')
+          python3 tools/controller_promotion_policy.py             --workflow .github/workflows/auto-merge-qualified-pr.yml             --changed-files-json "$changed_json"             --head-sha "$HEAD_SHA"             --base-sha "$BASE_SHA"
+          python3 -m unittest tests/test_controller_promotion_policy.py -v
+          mkdir -p controller-promotion-receipt
+          jq -n             --arg schema "public-integrity.controller-promotion.v1"             --arg repository "$REPOSITORY"             --arg pr "$PR_NUMBER"             --arg head "$HEAD_SHA"             --arg base "$BASE_SHA"             '{schema:$schema,repository:$repository,pr:($pr|tonumber),head_sha:$head,base_sha:$base,decision:"qualified"}'             > controller-promotion-receipt/decision.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: controller-promotion-receipt
+          path: controller-promotion-receipt/decision.json

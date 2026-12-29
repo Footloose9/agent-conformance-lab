@@ -50,10 +50,12 @@ jobs:
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
-          POLICY_REVISION: auto-merge-qualified-pr/v2
+          POLICY_REVISION: auto-merge-qualified-pr/v3
           REQUIRED_WORKFLOWS: >-
             [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
              {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
+          CONTROLLER_PROMOTION_WORKFLOW: >-
+            {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}
         run: |
           set -euo pipefail
           dependency_failure() {
@@ -122,11 +124,15 @@ jobs:
           changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$pr_number/files?per_page=100" --jq '.[].filename')"
           [[ -n "$changed" ]] || hold "PR has no resolved changed paths."
           evidence_candidate=false
+          controller_candidate=false
           while IFS= read -r path; do
             case "$path" in
               README.md|CHANGELOG.md|docs/*) ;;
               portfolio-ledger/*.json|portfolio-ledger/results/*.json|portfolio-review-queue/*.json)
                 evidence_candidate=true
+                ;;
+              .github/workflows/auto-merge-qualified-pr.yml)
+                controller_candidate=true
                 ;;
               *) hold "high-risk path requires human review: $path" ;;
             esac
@@ -141,12 +147,28 @@ jobs:
               hold "evidence promotion must be created by the GitHub Actions publisher."
           fi
 
+          if [[ "$controller_candidate" == true ]]; then
+            [[ "$evidence_candidate" == false ]] ||
+              hold "controller promotion cannot mix with evidence promotion paths."
+            [[ "$changed" == ".github/workflows/auto-merge-qualified-pr.yml" ]] ||
+              hold "controller promotion must change exactly the auto-merge controller workflow."
+            [[ "$title" == "Automatically refresh eligible PRs before auto-merge" ]] ||
+              hold "controller promotion title is outside the deterministic contract."
+            [[ "$head_ref" =~ ^codex/auto-merge-branch-refresh-[0-9]{8}(-r[0-9]+)?$ ]] ||
+              hold "controller promotion branch is outside the deterministic contract."
+          fi
+
           # The required-check contract is explicit. Only the latest rerun of
           # each exact workflow path is considered, and it must be a completed
           # successful pull_request run for this exact head SHA. Missing,
           # action_required, skipped, cancelled, stale, or unrelated runs hold.
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&per_page=100")"
-          mapfile -t required_checks < <(jq -c '.[]' <<<"$REQUIRED_WORKFLOWS")
+          required_contract="$REQUIRED_WORKFLOWS"
+          if [[ "$controller_candidate" == true ]]; then
+            required_contract="$(jq -c --argjson base "$REQUIRED_WORKFLOWS" --argjson controller "$CONTROLLER_PROMOTION_WORKFLOW" '. + [$controller]' <<<"{}")"
+          fi
+          printf 'required_workflows=%s\n' "$required_contract" >> "$GITHUB_OUTPUT"
+          mapfile -t required_checks < <(jq -c '.[]' <<<"$required_contract")
           for check in "${required_checks[@]}"; do
             check_name="$(jq -r '.name' <<<"$check")"
             check_path="$(jq -r '.path' <<<"$check")"
@@ -223,7 +245,7 @@ jobs:
         if: always()
         env:
           REPOSITORY: ${{ github.repository }}
-          POLICY_REVISION: auto-merge-qualified-pr/v2
+          POLICY_REVISION: auto-merge-qualified-pr/v3
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha || '' }}
@@ -231,15 +253,14 @@ jobs:
           REASON: ${{ steps.final_gate.outputs.reason || steps.eligibility.outputs.reason || 'controller execution failed before classification' }}
           PR_NUMBER: ${{ steps.eligibility.outputs.pr_number || '' }}
           BASE_SHA: ${{ steps.eligibility.outputs.base_sha || '' }}
+          UPDATED_HEAD_SHA: ${{ steps.eligibility.outputs.updated_head_sha || '' }}
           FINAL_GATE: ${{ steps.final_gate.outputs.proceed || 'not_run' }}
           MERGE_STATE: ${{ steps.merge.outputs.merge_state || 'not_attempted' }}
-          REQUIRED_WORKFLOWS: >-
-            [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
-             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
+          REQUIRED_WORKFLOWS: ${{ steps.eligibility.outputs.required_workflows || '[]' }}
         run: |
           set -euo pipefail
           mkdir -p decision-receipt
-          jq -n             --arg schema "public-integrity.auto-merge-decision.v2"             --arg policy "$POLICY_REVISION"             --arg repository "$REPOSITORY"             --arg pr "$PR_NUMBER"             --arg trigger "$TRIGGER_RUN_ID"             --arg attempt "$TRIGGER_RUN_ATTEMPT"             --arg run_sha "$RUN_SHA"             --arg base_sha "$BASE_SHA"             --arg decision "$DECISION"             --arg reason "$REASON"             --arg final_gate "$FINAL_GATE"             --arg merge_state "$MERGE_STATE"             --arg required "$REQUIRED_WORKFLOWS"             '{
+          jq -n             --arg schema "public-integrity.auto-merge-decision.v3"             --arg policy "$POLICY_REVISION"             --arg repository "$REPOSITORY"             --arg pr "$PR_NUMBER"             --arg trigger "$TRIGGER_RUN_ID"             --arg attempt "$TRIGGER_RUN_ATTEMPT"             --arg run_sha "$RUN_SHA"             --arg base_sha "$BASE_SHA"             --arg updated_head_sha "$UPDATED_HEAD_SHA"             --arg decision "$DECISION"             --arg reason "$REASON"             --arg final_gate "$FINAL_GATE"             --arg merge_state "$MERGE_STATE"             --arg required "$REQUIRED_WORKFLOWS"             '{
               schema_version: $schema,
               policy_revision: $policy,
               repository: $repository,
@@ -248,6 +269,7 @@ jobs:
               trigger_run_attempt: (if $attempt == "" then null else ($attempt | tonumber) end),
               run_sha: $run_sha,
               base_sha: $base_sha,
+              updated_head_sha: (if $updated_head_sha == "" then null else $updated_head_sha end),
               decision: $decision,
               reason: $reason,
               final_gate: $final_gate,
