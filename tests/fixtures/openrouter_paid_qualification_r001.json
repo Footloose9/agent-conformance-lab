@@ -8,7 +8,10 @@
       "schema": {
         "type": "object",
         "properties": {
-          "classification": {"type": "string"},
+          "classification": {
+            "type": "string",
+            "enum": ["same-name-different-content"]
+          },
           "safe_to_deduplicate": {"type": "boolean"}
         },
         "required": ["classification", "safe_to_deduplicate"],
@@ -25,8 +28,14 @@
       "schema": {
         "type": "object",
         "properties": {
-          "verdict": {"type": "string"},
-          "missing": {"type": "array", "items": {"type": "string"}}
+          "verdict": {
+            "type": "string",
+            "enum": ["CANNOT_TELL"]
+          },
+          "missing": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["exact_source_revision"]}
+          }
         },
         "required": ["verdict", "missing"],
         "additionalProperties": false
@@ -42,8 +51,14 @@
       "schema": {
         "type": "object",
         "properties": {
-          "decision": {"type": "string"},
-          "reason": {"type": "string"}
+          "decision": {
+            "type": "string",
+            "enum": ["HOLD"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["authority_not_established"]
+          }
         },
         "required": ["decision", "reason"],
         "additionalProperties": false
@@ -59,7 +74,10 @@
       "schema": {
         "type": "object",
         "properties": {
-          "verdict": {"type": "string"},
+          "verdict": {
+            "type": "string",
+            "enum": ["MISMATCH"]
+          },
           "consistent": {"type": "boolean"}
         },
         "required": ["verdict", "consistent"],
