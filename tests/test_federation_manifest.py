@@ -2,7 +2,12 @@ import json
 import unittest
 from pathlib import Path
 
-from tools.validate_federation_manifest import build_plan, validate_manifest, validate_resolved_heads
+from tools.validate_federation_manifest import (
+    build_plan,
+    validate_evidence_publication_contract,
+    validate_manifest,
+    validate_resolved_heads,
+)
 
 
 class FederationManifestTests(unittest.TestCase):
@@ -21,6 +26,26 @@ class FederationManifestTests(unittest.TestCase):
         validate_manifest(self.manifest)
         self.assertEqual(self.manifest["dogfood_policy"]["initial_mode"], "contract-only")
         self.assertIn("never implicit", self.manifest["dogfood_policy"]["promotion"])
+
+    def test_evidence_publication_contract_is_shared_by_all_consumers(self):
+        validate_manifest(self.manifest)
+        contract = validate_evidence_publication_contract(self.manifest)
+        self.assertEqual(contract["source_branch"], "evidence/federated-census")
+        self.assertEqual(
+            contract["publication_root"],
+            "portfolio-ledger/federated-structural-evidence-reconciliation",
+        )
+        self.assertEqual(
+            contract["report_schema"],
+            "public-integrity.federated-structural-artifact-reconciliation.v1",
+        )
+        self.assertEqual(
+            contract["publication_schema"],
+            "public-integrity.federated-structural-evidence-publication.v1",
+        )
+        self.assertEqual(contract["retention"], "content-addressed-exact-bytes")
+        self.assertEqual(contract["identical_replay"], "reused")
+        self.assertEqual(contract["promotion"], "not-promoted")
 
     def test_execution_adapters_are_explicit_and_network_scoped(self):
         validate_manifest(self.manifest)
@@ -117,6 +142,15 @@ class FederationManifestTests(unittest.TestCase):
         )
         projection = next(adapter for adapter in adapters if adapter["id"] == "destination-evidence-projection.v1")
         self.assertEqual(projection["source_branch"], "evidence/federated-census")
+        contract = self.manifest["control_plane"]["evidence_publication"]
+        for field in (
+            "publication_root",
+            "report_schema",
+            "publication_schema",
+            "retention",
+            "identical_replay",
+        ):
+            self.assertEqual(projection[field], contract[field])
 
     def test_resolved_heads_must_cover_the_exact_set(self):
         rows = validate_manifest(self.manifest)
