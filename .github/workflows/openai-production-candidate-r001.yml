@@ -18,6 +18,8 @@ on:
         required: true
         default: "661e29a627cb497fab6238be68374b97d0ce0253"
         type: string
+  schedule:
+    - cron: "0 7 * * *"
 
 permissions:
   contents: write
@@ -28,19 +30,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    outputs:
+      run_candidate: ${{ steps.guard.outputs.run_candidate }}
+      publication_branch: ${{ steps.guard.outputs.publication_branch }}
+      evidence_key: ${{ steps.guard.outputs.evidence_key }}
+    steps:
+      - name: Check out the repository for branch-existence checks
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Enforce one scheduled request per UTC date
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            date_key="$(date -u +%F)"
+            publication_branch="automation/openai-production/daily-$date_key"
+            evidence_key="daily-$date_key"
+          else
+            publication_branch="automation/openai-production/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            evidence_key="manual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fi
+          existing_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$publication_branch" --state all --json number --jq length)"
+          if [ "$existing_prs" -gt 0 ] || git ls-remote --exit-code origin "refs/heads/$publication_branch" >/dev/null 2>&1; then
+            echo "A branch or PR already exists for this idempotence key; no inference request will be sent."
+            echo "run_candidate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_candidate=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "publication_branch=$publication_branch" >> "$GITHUB_OUTPUT"
+          echo "evidence_key=$evidence_key" >> "$GITHUB_OUTPUT"
+
   candidate:
+    needs: guard
+    if: needs.guard.outputs.run_candidate == "true"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      OPENAI_MODEL: ${{ inputs.model }}
-      BASE_REF: ${{ inputs.base_ref }}
-      SCIENTIA_REVISION: ${{ inputs.scientia_revision }}
+      OPENAI_MODEL: ${{ inputs.model || 'gpt-5.6-luna' }}
+      BASE_REF: ${{ inputs.base_ref || 'main' }}
+      SCIENTIA_REVISION: ${{ inputs.scientia_revision || '661e29a627cb497fab6238be68374b97d0ce0253' }}
       SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
+      PUBLICATION_BRANCH: ${{ needs.guard.outputs.publication_branch }}
+      EVIDENCE_KEY: ${{ needs.guard.outputs.evidence_key }}
     steps:
       - name: Check out the requested protected base
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.base_ref }}
+          ref: ${{ inputs.base_ref || 'main' }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -49,7 +92,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Require explicit Luna authorization
+      - name: Require explicit or owner-authorized Luna grant use
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -86,7 +129,13 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          python tools/run_openai_cloud_structural_r001.py             --challenge scientia-source/challenges/federated-structural-r002.json             --scientia-revision "$SCIENTIA_REVISION"             --model "$OPENAI_MODEL"             --reasoning-effort high             --run-id "openai-production-candidate-r001-${GITHUB_RUN_ID}"             --output artifacts/openai-production-candidate-r001
+          python tools/run_openai_cloud_structural_r001.py \
+            --challenge scientia-source/challenges/federated-structural-r002.json \
+            --scientia-revision "$SCIENTIA_REVISION" \
+            --model "$OPENAI_MODEL" \
+            --reasoning-effort high \
+            --run-id "openai-production-candidate-r001-${GITHUB_RUN_ID}" \
+            --output artifacts/openai-production-candidate-r001
 
       - name: Apply deterministic gates
         run: |
@@ -118,7 +167,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export EVIDENCE_DIR="evidence/openai-production/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export EVIDENCE_DIR="evidence/openai-production/${EVIDENCE_KEY}"
           mkdir -p "$EVIDENCE_DIR"
           for name in cloud-candidate.json cloud-evaluation.json negative-evaluation.json restored-evaluation.json model-metadata.json run-result.json trace-event.json; do
             cp "artifacts/openai-production-candidate-r001/$name" "$EVIDENCE_DIR/$name"
@@ -139,8 +188,10 @@ jobs:
               "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "model": os.environ["OPENAI_MODEL"],
               "reasoning_effort": "high",
+              "route": "openai-platform-grant",
               "base_ref": os.environ["BASE_REF"],
               "base_sha": os.environ["BASE_SHA"],
+              "idempotence_key": os.environ["EVIDENCE_KEY"],
               "allowed_root": "evidence/openai-production/",
               "model_direct_mutation": False,
               "protected_main_direct_write": False,
@@ -148,7 +199,7 @@ jobs:
               "files": files
           }, indent=2, sort_keys=True) + "\n")
           PY
-          git switch -c "automation/openai-production/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$PUBLICATION_BRANCH"
           git add "$EVIDENCE_DIR"
           files="$(git diff --cached --name-only)"
           test -n "$files"
@@ -159,7 +210,7 @@ jobs:
             esac
           done <<< "$files"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish Luna production candidate evidence"
-          git push --set-upstream origin "automation/openai-production/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push --set-upstream origin "$PUBLICATION_BRANCH"
 
       - name: Open and read back the candidate PR
         env:
@@ -167,7 +218,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BRANCH="automation/openai-production/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          BRANCH="$PUBLICATION_BRANCH"
           BODY="${RUNNER_TEMP}/openai-production-pr.md"
           cat > "$BODY" <<EOF
           ## Luna production candidate
@@ -183,6 +234,6 @@ jobs:
 
           Human or repository-owned deterministic review remains required before any integration.
           EOF
-          PR_URL="$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_REF" --head "$BRANCH" --title "Luna production candidate evidence ${GITHUB_RUN_ID}" --body-file "$BODY")"
+          PR_URL="$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_REF" --head "$BRANCH" --title "Luna production candidate evidence ${EVIDENCE_KEY}" --body-file "$BODY")"
           test -n "$PR_URL"
-          gh pr view "$PR_URL" --repo "$GITHUB_REPOSITORY" --json baseRefName,headRefName,state,url             --jq 'select(.baseRefName == "'"$BASE_REF"'" and .headRefName == "'"$BRANCH"'" and .state == "OPEN") | .url'
+          gh pr view "$PR_URL" --repo "$GITHUB_REPOSITORY" --json baseRefName,headRefName,state,url --jq 'select(.baseRefName == "'"$BASE_REF"'" and .headRefName == "'"$PUBLICATION_BRANCH"'" and .state == "OPEN") | .url'
