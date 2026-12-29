@@ -53,6 +53,14 @@ FAMILY_EXPECTATIONS = {
                 "bilinear-coordinate-invariance",
         },
     },
+    "docs/data/graph_relabeling_family_r002.json": {
+        "family_id": "scientia.graph-relabeling.r002",
+        "counts": [8424],
+        "parent_paths": ["docs/data/graph_relabeling_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/graph_relabeling_falsifiers.json": "graph-relabeling",
+        },
+    },
 }
 
 
