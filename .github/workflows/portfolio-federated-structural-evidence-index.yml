@@ -1,0 +1,36 @@
+name: Validate federated structural evidence index
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
+      - "tools/verify_federated_structural_evidence_index.py"
+      - "tests/test_federated_structural_evidence_index.py"
+      - ".github/workflows/portfolio-federated-structural-evidence-index.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "portfolio-ledger/federated-structural-evidence-index-20261229.json"
+      - "tools/verify_federated_structural_evidence_index.py"
+      - "tests/test_federated_structural_evidence_index.py"
+      - ".github/workflows/portfolio-federated-structural-evidence-index.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate federated structural evidence index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Validate durable index
+        run: python3 tools/verify_federated_structural_evidence_index.py
+
+      - name: Run index mutation tests
+        run: python3 -m unittest tests/test_federated_structural_evidence_index.py -v
