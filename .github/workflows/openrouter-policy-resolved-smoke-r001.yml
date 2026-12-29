@@ -2,6 +2,14 @@ name: OpenRouter policy-resolved smoke R001
 on:
   workflow_dispatch:
     inputs:
+      route_purpose:
+        description: Registered route to exercise
+        required: false
+        default: manual_paid_inference
+        type: choice
+        options:
+          - manual_paid_inference
+          - manual_comparison_inference
       repetitions:
         description: Repetitions per synthetic case
         required: false
@@ -26,12 +34,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate registered routing policy
         run: python3 tools/validate_openrouter_routing_policy.py
-      - name: Resolve registered preferred route
+      - name: Resolve registered route
         id: route
+        env:
+          ROUTE_PURPOSE: ${{ inputs.route_purpose || 'manual_paid_inference' }}
         run: |
           set -euo pipefail
-          python3 tools/resolve_openrouter_route.py --purpose manual_paid_inference > route-resolution.json
-          model="$(python3 tools/resolve_openrouter_route.py --purpose manual_paid_inference --model-only)"
+          python3 tools/resolve_openrouter_route.py --purpose "$ROUTE_PURPOSE" > route-resolution.json
+          model="$(python3 tools/resolve_openrouter_route.py --purpose "$ROUTE_PURPOSE" --model-only)"
           echo "model=$model" >> "$GITHUB_OUTPUT"
           cat route-resolution.json
       - name: Run policy-resolved bounded smoke
