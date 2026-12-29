@@ -105,7 +105,7 @@ def validate_entry(
     if result.get("run", {}).get("status") != "success":
         raise ValueError(f"{entry['entry_id']}: run result is not successful")
     if result.get("run", {}).get("run_id") != entry["entry_id"].replace(
-        "scientia.graph-completion.", "federated-structural-"
+        "scientia.graph-completion.federated-", "federated-structural-"
     ):
         raise ValueError(f"{entry['entry_id']}: run identity mismatch")
     if trace.get("trace", {}).get("run_id") != result["run"]["run_id"]:
