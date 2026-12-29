@@ -35,10 +35,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
+      "source_head": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "d7a208433ee8c83ff10104be49251be0c712cdeb8350ea70b4c2a520d98547ab"
+      "work_key": "bdf5ffa9d391775c4aac6f83653111680c686c15fba6d3b6ce853f849572c9d5"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "a647c036db7deae96942ac29a6f432593c691e4a",
+      "source_head": "e8bc5851578aa97e5fa460b3da441f73d0bc68a2",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "12436eb3b0ccfedb5ee202314b997e5286044e596be568bd6ccd3786ba7db6ee"
+      "work_key": "a13e83262206be8971eb7e8ac85bcc838dbf902c03a56890730dc95f3c24d6dc"
     }
   ]
 }
