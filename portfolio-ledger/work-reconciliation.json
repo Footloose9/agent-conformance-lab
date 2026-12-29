@@ -22,10 +22,10 @@
       "result_digests": [
         "92e513d65f9e55dc94ce054ccc74fc905f0910f6425cebe32fb748d119106b62"
       ],
-      "source_head": "76e0aeb10cf422d7ed98a3d021bb5c50a5183264",
+      "source_head": "8a81aede77eebfe9f19132980c8bf2361f2991b6",
       "state": "receipt_present",
       "title": "Post-submission RaRa: evidence-bound portfolio restoration and repository architecture",
-      "work_key": "fef80801eb12a7b5de577dbc559d775c574e72ab2c7b40e4b00316435a313a40"
+      "work_key": "597c08b6ff5c48d96fcd18414ee3f50b051c9f3358070351ca78f6246aecb136"
     },
     {
       "authority": "proposal",
@@ -35,10 +35,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "e8aecdbc5ad6d87c73ae6793c4403aab390e1120",
+      "source_head": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "596684098a4e374826cdd323631dc0186480fefb67dfe0713ad2f1cbd5f46cbd"
+      "work_key": "d7a208433ee8c83ff10104be49251be0c712cdeb8350ea70b4c2a520d98547ab"
     },
     {
       "authority": "proposal",
@@ -48,10 +48,10 @@
       "result_digests": [
         "4caa0bf4485af5844a17c7c6991605180573696d530589a9c74ca15739e08da5"
       ],
-      "source_head": "3ef68a8ef3b27fcec11532185eabbd6da093fe66",
+      "source_head": "392d2ba258e53e99b67f68da081953460fff3587",
       "state": "receipt_present",
       "title": "Design jurisdiction-neutral legal document, definition and authority identity model",
-      "work_key": "871b542f1d18515ffa7e932286224d9709ce25812a2b156811bd64770f6dcec3"
+      "work_key": "140ac968bc55a87cc02b8e9c60a1900bd043cb5db69b042c30a6a2f6b191a505"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "source_head": "d300eb91c742eef21f683f40b6cad76e68c569b4",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "73a4e76268d57ba13a3ae02ffd60784618e26b42257abb172920d879d33d96b9"
+      "work_key": "c60c57614cf7011a04b4504627c9916b38ee2f20b9abff1de834b3557fba0571"
     }
   ]
 }
