@@ -51,10 +51,9 @@ jobs:
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
           POLICY_REVISION: auto-merge-qualified-pr/v3
-          REQUIRED_WORKFLOWS: >-
-            [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
-             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"},
-             {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}]
+          REQUIRED_WORKFLOWS: ${{ steps.eligibility.outputs.required_workflows || '[]' }}
+          CONTROLLER_PROMOTION_WORKFLOW: >-
+            {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}
         run: |
           set -euo pipefail
           dependency_failure() {
@@ -162,7 +161,12 @@ jobs:
           # successful pull_request run for this exact head SHA. Missing,
           # action_required, skipped, cancelled, stale, or unrelated runs hold.
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$RUN_SHA&per_page=100")"
-          mapfile -t required_checks < <(jq -c '.[]' <<<"$REQUIRED_WORKFLOWS")
+          required_contract="$REQUIRED_WORKFLOWS"
+          if [[ "$controller_candidate" == true ]]; then
+            required_contract="$(jq -c --argjson base "$REQUIRED_WORKFLOWS" --argjson controller "$CONTROLLER_PROMOTION_WORKFLOW" '. + [$controller]' <<<"$base")"
+          fi
+          printf 'required_workflows=%s\n' "$required_contract" >> "$GITHUB_OUTPUT"
+          mapfile -t required_checks < <(jq -c '.[]' <<<"$required_contract")
           for check in "${required_checks[@]}"; do
             check_name="$(jq -r '.name' <<<"$check")"
             check_path="$(jq -r '.path' <<<"$check")"
