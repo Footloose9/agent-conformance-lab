@@ -114,8 +114,7 @@ jobs:
                   fi
                 else
                   state="held"
-                  reason=$(tr '
-' ' ' <"$error_file" | cut -c1-500)
+                  reason=$(tr -d '\r\n' <"$error_file" | cut -c1-500)
                 fi
                 rm -f "$error_file"
               fi
@@ -127,8 +126,7 @@ jobs:
           if ((${#records[@]} == 0)); then
             jq -n               --arg schema "public-integrity.branch-reconciliation.v1"               --arg repository "$REPOSITORY"               --arg trigger "$TRIGGER"               --arg current_main_sha "$main_sha"               '[{schema:$schema,repository:$repository,trigger:$trigger,pr:null,previous_head_sha:null,previous_base_sha:null,current_main_sha:$current_main_sha,state:"no_open_prs",reason:"no open main-targeting PRs",updated_head_sha:null}]'               > reconciliation-receipt/receipt.json
           else
-            printf '%s
-' "${records[@]}" | jq -s . > reconciliation-receipt/receipt.json
+            printf '%s\n' "${records[@]}" | jq -s . > reconciliation-receipt/receipt.json
           fi
 
           jq -e 'all(.[]; .schema == "public-integrity.branch-reconciliation.v1")' reconciliation-receipt/receipt.json
@@ -141,3 +139,5 @@ jobs:
           path: reconciliation-receipt/receipt.json
           if-no-files-found: error
           retention-days: 90
+
+
