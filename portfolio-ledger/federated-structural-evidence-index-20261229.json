@@ -1,0 +1,84 @@
+{
+  "schema_version": "public-integrity.federated-structural-evidence-index.v1",
+  "index_id": "scientia-structural-r003-cross-family",
+  "observed_at": "2026-12-29T11:00:00Z",
+  "authority": "observation",
+  "promotion_status": "not-promoted",
+  "source": {
+    "repository": "Footloose9/scientia-universalis",
+    "branch": "main",
+    "revision": "6a091c31d3b359204d70f24195179874f45de19c",
+    "corpus_path": "challenges/federated-structural-r003-corpus.json",
+    "corpus_digest": "sha256:f84a5b6c96cac9f6256b33f4ff6b81afc54f3b54ba78e3d51403345c304d2576",
+    "corpus_cases": 3
+  },
+  "destination": {
+    "repository": "Footloose9/agent-conformance-lab",
+    "branch": "main",
+    "integrated_revision": "b0940ba795c77fe9e4c4c9f3366ab9ccf3dddffa",
+    "evidence_index_path": "portfolio-ledger/federated-structural-evidence-index-20261229.json"
+  },
+  "entries": [
+    {
+      "entry_id": "scientia.graph-completion.federated-r003-corpus",
+      "kind": "typed-run-evidence",
+      "validation_head": "28bdc978642747343349f9717b0772a759562e14",
+      "workflow": {
+        "name": "Federated structural R003 corpus",
+        "run_id": 52503505101,
+        "url": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52503505101",
+        "conclusion": "success"
+      },
+      "result_schema": "agent-conformance-lab.run-result.v1",
+      "trace_schema": "agent-conformance-lab.trace-event.v1",
+      "metrics": {
+        "corpus_cases": 3,
+        "accepted_cases": 6,
+        "adversarial_rejections": 3,
+        "minimum_completion_count": 2,
+        "maximum_completion_count": 8
+      }
+    },
+    {
+      "entry_id": "scientia.graph-completion.federated-r003-negative-matrix",
+      "kind": "typed-negative-control-evidence",
+      "validation_head": "48c5020082ecfdfcf8859422d973b1c2339b62a0",
+      "workflow": {
+        "name": "Federated structural R003 negative matrix",
+        "run_id": 52505237362,
+        "url": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52505237362",
+        "conclusion": "success"
+      },
+      "result_schema": "agent-conformance-lab.run-result.v1",
+      "trace_schema": "agent-conformance-lab.trace-event.v1",
+      "metrics": {
+        "corpus_cases": 3,
+        "independent_fault_classes": 6,
+        "baseline_acceptances": 3,
+        "fault_variants": 18,
+        "fault_rejections": 18
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "Footloose9/scientia-universalis",
+      "source_revision": "6a091c31d3b359204d70f24195179874f45de19c",
+      "target": "Footloose9/agent-conformance-lab",
+      "target_revision": "b0940ba795c77fe9e4c4c9f3366ab9ccf3dddffa",
+      "relation": "pinned-challenge-consumed-by-federated-runner"
+    }
+  ],
+  "reconciliation": {
+    "status": "reconciled",
+    "method": "Exact source revision, corpus digest, validation head, workflow run, typed schemas, and observed metric invariants are recorded together.",
+    "existing_r003_evidence_preserved": true,
+    "existing_r002_family_counts_preserved": {
+      "family_count": 13,
+      "parent_ledger_count": 15,
+      "unique_refusal_controls": 52
+    },
+    "promotion_required": true,
+    "promotion_note": "This index records observed cross-family evidence; it does not authorize execution, publication, or scientific uniqueness."
+  }
+}
