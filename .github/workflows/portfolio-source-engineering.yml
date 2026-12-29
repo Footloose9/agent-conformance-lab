@@ -15,6 +15,10 @@ on:
         type: string
   repository_dispatch:
     types: [portfolio-engineering-recovery]
+  workflow_run:
+    workflows: [Portfolio inference R001]
+    types: [completed]
+    branches: [main]
 concurrency:
   group: portfolio-source-engineering-${{ github.run_id }}
   cancel-in-progress: false
