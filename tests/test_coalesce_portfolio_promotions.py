@@ -82,6 +82,37 @@ class PortfolioPromotionCoalescingTests(unittest.TestCase):
         selected = select_superseded(rows, current)
         self.assertEqual([row["number"] for row in selected], [1])
 
+    def test_accepts_rest_shaped_github_pull_request_payload(self):
+        current = "evidence/portfolio-inference-r001/52405861010/2"
+        rows = [
+            {
+                "number": 1,
+                "head": {
+                    "ref": "evidence/portfolio-inference-r001/52405861010/1",
+                    "repo": {"full_name": "Footloose9/agent-conformance-lab"},
+                },
+                "base": {
+                    "ref": "main",
+                    "repo": {"full_name": "Footloose9/agent-conformance-lab"},
+                },
+                "user": {"login": "github-actions[bot]"},
+            },
+            {
+                "number": 2,
+                "head": {
+                    "ref": "evidence/portfolio-inference-r001/52405861010/1",
+                    "repo": {"full_name": "other-owner/other-repo"},
+                },
+                "base": {
+                    "ref": "main",
+                    "repo": {"full_name": "Footloose9/agent-conformance-lab"},
+                },
+                "user": {"login": "github-actions[bot]"},
+            },
+        ]
+        selected = select_superseded(rows, current)
+        self.assertEqual([row["number"] for row in selected], [1])
+
     def test_invalid_or_non_evidence_refs_are_not_accepted(self):
         self.assertEqual(parse_evidence_ref("engineering/example"), None)
         with self.assertRaises(ValueError):
