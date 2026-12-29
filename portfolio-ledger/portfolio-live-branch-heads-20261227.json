@@ -35,7 +35,7 @@
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "1fb56f50c6ce7b02e74f5479c454b20350206e48",
+      "expected_head_sha": "392d2ba258e53e99b67f68da081953460fff3587",
       "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
     },
     {
