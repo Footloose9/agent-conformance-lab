@@ -46,6 +46,13 @@ FAMILIES = {
         "accepted_family": {"id": "GR-A", "fixture_count": 8424},
         "boundary_controls": [],
     },
+    "docs/data/hamiltonian_midpoint_family_r002.json": {
+        "family_id": "scientia.hamiltonian-midpoint.r002",
+        "source_connection": "hamiltonian-midpoint",
+        "parent_ledger": "docs/data/hamiltonian_midpoint_falsifiers.json",
+        "accepted_family": {"id": "HM-A", "fixture_count": 100},
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -60,6 +67,7 @@ PARENTS = {
         "bilinear-coordinate-invariance"
     ),
     "docs/data/graph_relabeling_falsifiers.json": "graph-relabeling",
+    "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
 }
 
 
@@ -118,7 +126,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 7)
+        self.assertEqual(result["parent_ledger_count"], 8)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])
