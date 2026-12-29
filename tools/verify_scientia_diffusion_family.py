@@ -69,6 +69,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/hamiltonian_midpoint_falsifiers.json": "hamiltonian-midpoint",
         },
     },
+    "docs/data/dirichlet_minimum_family_r002.json": {
+        "family_id": "scientia.dirichlet-minimum.r002",
+        "counts": [400],
+        "parent_paths": ["docs/data/dirichlet_minimum_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/dirichlet_minimum_falsifiers.json": "dirichlet-minimum",
+        },
+    },
 }
 
 
