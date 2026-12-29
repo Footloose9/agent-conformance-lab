@@ -1,0 +1,80 @@
+{
+  "schema": "public-integrity.federated-inference-routing-policy.v1",
+  "reviewed_on": "2026-12-29",
+  "status": "active_explicit_dispatch_policy",
+  "authority": "owner-explicit-routing-authorization",
+  "activation": {
+    "automatic_schedule": false,
+    "require_explicit_dispatch": true,
+    "repository_mutation_authority": false,
+    "side_effects": "inference_receipts_only"
+  },
+  "route_order": [
+    {
+      "id": "workspace-codex",
+      "priority": 1,
+      "provider": "chatgpt-codex-local",
+      "billing": "workspace_subscription",
+      "model": "gpt-5.6-luna",
+      "reasoning_effort": "high",
+      "credential_reference": "local_codex_session",
+      "status": "verified",
+      "fallback_when": ["unavailable", "transient_failure"]
+    },
+    {
+      "id": "openai-platform-grant",
+      "priority": 2,
+      "provider": "openai-platform-api",
+      "billing": "grant_credits",
+      "model_selection": "explicit_workflow_input",
+      "credential_reference": "OPENAI_API_KEY",
+      "status": "authorized_pending_runtime_secret_and_balance_check",
+      "fallback_when": ["unavailable", "transient_failure"]
+    },
+    {
+      "id": "openrouter-free",
+      "priority": 3,
+      "provider": "openrouter",
+      "billing": "free_route",
+      "model": "openrouter/free",
+      "credential_reference": "OPEN_ROUTER",
+      "status": "registered_free_route",
+      "provider_fallbacks": false,
+      "max_price_usd": "0"
+    },
+    {
+      "id": "openrouter-paid-deepseek",
+      "priority": 4,
+      "provider": "openrouter",
+      "billing": "paid_openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "credential_reference": "OPEN_ROUTER",
+      "status": "qualified",
+      "qualification_receipts": [
+        "benchmarks/openrouter-paid-qualification-r001/20261229-run-52463804726.json",
+        "benchmarks/openrouter-selected-repeatability-r002/20261229-run-52466932930.json"
+      ],
+      "qualification_observation": "R001 8/8; R002 16/16",
+      "hard_budget_per_model_usd": "0.25",
+      "provider_fallbacks": false,
+      "requires_explicit_paid_dispatch": true
+    }
+  ],
+  "controls": {
+    "route_fallbacks": "ordered_and_receipted",
+    "provider_fallbacks": false,
+    "free_price_cap_usd": "0",
+    "paid_route_requires_explicit_authorization": true,
+    "structured_outputs_required": true,
+    "deterministic_post_validation_required": true,
+    "truncation_is_failure": true,
+    "http_refusal_is_availability_state": true,
+    "repository_publication_or_mutation": "forbidden"
+  },
+  "boundaries": {
+    "workspace_codex_is_not_an_api_key": true,
+    "openai_platform_grant_is_separate_from_workspace_billing": true,
+    "codex_api_key_not_required": true,
+    "openrouter_secret_values_recorded": false
+  }
+}
