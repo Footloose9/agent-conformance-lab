@@ -1,0 +1,15 @@
+{
+  "effects": [
+    "native-publication",
+    "verified-effect-receipts"
+  ],
+  "handler": "native-engineering",
+  "identity": "f5ce20158d4aeb1042d003fe409c209f35fd62fdb424baa1f91b2cd5cca9e9b6",
+  "inputs": {
+    "closure": "8afdc216b5d1358157a9862be75d2fffe0545adb8e88cdabc3ef47398a93a632",
+    "destination_revision": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+    "engine_revision": "8660da3fce71eb8d5d3d0fa4fc09d74bdaa993ea"
+  },
+  "repository": "footloose9/scientia-universalis",
+  "schema": "portfolio-obligation.v1"
+}
