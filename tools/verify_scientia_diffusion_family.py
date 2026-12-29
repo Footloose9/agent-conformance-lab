@@ -113,6 +113,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/joint_information_falsifiers.json": "joint-information",
         },
     },
+    "docs/data/linear_resistive_family_r002.json": {
+        "family_id": "scientia.linear-resistive-network.r002",
+        "counts": [1225, 4900],
+        "parent_paths": ["docs/data/linear_resistive_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/linear_resistive_falsifiers.json": "linear-resistive-network",
+        },
+    },
 }
 
 

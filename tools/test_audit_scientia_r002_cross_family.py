@@ -103,6 +103,18 @@ FAMILIES = {
         "accepted_family": {"id": "JI-A", "fixture_count": 12},
         "boundary_controls": [],
     },
+    "docs/data/linear_resistive_family_r002.json": {
+        "family_id": "scientia.linear-resistive-network.r002",
+        "source_connection": "linear-resistive-network",
+        "parent_ledger": "docs/data/linear_resistive_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"id": "LRN-A", "fixture_count": 1225},
+                {"id": "LRN-B", "fixture_count": 4900},
+            ]
+        },
+        "boundary_controls": [],
+    },
 }
 
 PARENTS = {
@@ -123,6 +135,7 @@ PARENTS = {
     "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
     "docs/data/graph_falsifiers.json": "scientia-graph-falsifiers-r001",
     "docs/data/joint_information_falsifiers.json": "joint-information",
+    "docs/data/linear_resistive_falsifiers.json": "linear-resistive-network",
 }
 
 
@@ -196,7 +209,7 @@ class ScientiaCrossFamilyAuditTests(unittest.TestCase):
     def test_complete_cross_family_audit_passes(self):
         errors, result = audit(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["parent_ledger_count"], 13)
+        self.assertEqual(result["parent_ledger_count"], 14)
         self.assertTrue(result["unique_family_ids"])
         self.assertTrue(result["unique_source_connections"])
         self.assertTrue(result["unique_control_ids"])

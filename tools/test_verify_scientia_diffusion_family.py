@@ -205,6 +205,26 @@ def joint_information_family_fixture():
         ],
     }
 
+def linear_resistive_family_fixture():
+    return {
+        "family_id": "scientia.linear-resistive-network.r002",
+        "ledger_type": "parameterized_family_falsification",
+        "parent_ledger": "docs/data/linear_resistive_falsifiers.json",
+        "parameterization": {
+            "accepted_families": [
+                {"fixture_count": 1225},
+                {"fixture_count": 4900},
+            ]
+        },
+        "boundary_controls": [
+            {
+                "expected_classification": "outside_premises",
+                "expected_promotion": "refused",
+            }
+            for _ in range(4)
+        ],
+    }
+
 def parent_fixture(connection_id):
     return {
         "connection_id": connection_id,
@@ -251,6 +271,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/fourier_periodic_family_r002.json": fourier_family_fixture(),
             "docs/data/graph_profile_inference_family_r002.json": graph_inference_family_fixture(),
             "docs/data/joint_information_family_r002.json": joint_information_family_fixture(),
+            "docs/data/linear_resistive_family_r002.json": linear_resistive_family_fixture(),
             "docs/data/graph_diffusion_falsifiers.json": parent_fixture(
                 "graph-diffusion-consensus"
             ),
@@ -288,6 +309,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/joint_information_falsifiers.json": parent_fixture(
                 "joint-information"
             ),
+            "docs/data/linear_resistive_falsifiers.json": parent_fixture(
+                "linear-resistive-network"
+            ),
         }
 
     def resolve(self, repository, branch):
@@ -299,8 +323,8 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
     def test_verified_families_and_parents_pass(self):
         errors, result = validate(self.manifest, self.resolve, self.fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(result["family_count"], 11)
-        self.assertEqual(result["parent_ledger_count"], 13)
+        self.assertEqual(result["family_count"], 12)
+        self.assertEqual(result["parent_ledger_count"], 14)
         self.assertEqual(
             result["family_ids"],
             [
@@ -315,6 +339,7 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
                 "scientia.fourier-periodic.r002",
                 "scientia.graph-profile-inference.r002",
                 "scientia.joint-information.r002",
+                "scientia.linear-resistive-network.r002",
             ],
         )
 
