@@ -18,7 +18,7 @@ jobs:
   federated-structural-r003:
     runs-on: ubuntu-24.04
     env:
-      SCIENTIA_REVISION: 3be8a49193938bedd26a24c72869d8109d7f63d2
+      SCIENTIA_REVISION: 6a091c31d3b359204d70f24195179874f45de19c
       SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
     steps:
       - name: Check out Agent Conformance Lab
