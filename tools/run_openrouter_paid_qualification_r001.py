@@ -96,6 +96,7 @@ def structured_request(model: dict, case: dict, key: str, max_tokens: int) -> tu
             },
         },
         "max_tokens": max_tokens,
+        "reasoning": {"effort": "low", "exclude": True},
         "provider": {
             "allow_fallbacks": False,
             "require_parameters": True,
@@ -108,7 +109,10 @@ def structured_request(model: dict, case: dict, key: str, max_tokens: int) -> tu
     result = request_json("/chat/completions", key, body)
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
     choice = result["choices"][0]
-    content = choice["message"]["content"]
+    message = choice.get("message") or {}
+    content = message.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("missing structured content")
     parsed = json.loads(content)
     usage = result.get("usage") or {}
     return parsed, {
@@ -223,7 +227,7 @@ def main() -> int:
     parser.add_argument("--fixture", default="tests/fixtures/openrouter_paid_qualification_r001.json")
     parser.add_argument("--repetitions", type=int, default=2)
     parser.add_argument("--max-cases", type=int, default=4)
-    parser.add_argument("--max-tokens", type=int, default=384)
+    parser.add_argument("--max-tokens", type=int, default=768)
     parser.add_argument("--budget-usd", default="1.25")
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
