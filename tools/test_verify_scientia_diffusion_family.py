@@ -309,6 +309,9 @@ class ScientiaR002FamilyConsumerTests(unittest.TestCase):
             "docs/data/joint_information_falsifiers.json": parent_fixture(
                 "joint-information"
             ),
+            "docs/data/linear_resistive_falsifiers.json": parent_fixture(
+                "linear-resistive-network"
+            ),
         }
 
     def resolve(self, repository, branch):
