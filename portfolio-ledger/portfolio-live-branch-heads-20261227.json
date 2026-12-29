@@ -42,7 +42,7 @@
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "187c796c447ca302335da56471e72ea8aa89d27f",
+      "expected_head_sha": "3be8a49193938bedd26a24c72869d8109d7f63d2",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-29T10:16:00Z",
-  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 linear-resistive family merge."
+  "observation_timestamp_utc": "2026-12-29T10:22:00Z",
+  "refresh_reason": "Refresh the Scientia pinned snapshot after the verified R002 LP-duality family merge."
 }
