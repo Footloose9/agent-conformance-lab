@@ -312,16 +312,28 @@ jobs:
               *) echo "::error::Evidence ref contains an unauthorized path: $path"; exit 1 ;;
             esac
           done
+          run_id=$(jq -r .run_id <<< "$receipt")
+          attempt=$(jq -r .run_attempt <<< "$receipt")
           existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$EVIDENCE_REF" --base main --state open --json number --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             echo "::notice::Promotion PR #$existing already exists for $EVIDENCE_REF"
-            exit 0
+          else
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$EVIDENCE_REF" \
+              --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
+              --body "This PR promotes the immutable evidence ref $EVIDENCE_REF into protected main.\n\nThe evidence ref passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
           fi
-          run_id=$(jq -r .run_id <<< "$receipt")
-          attempt=$(jq -r .run_attempt <<< "$receipt")
-          gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --base main \
-            --head "$EVIDENCE_REF" \
-            --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
-            --body "This PR promotes the immutable evidence ref \`$EVIDENCE_REF\` into protected \`main\`.\n\nThe evidence ref passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
+
+          promotion_prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open --limit 100 --json number,headRefName,baseRefName,isCrossRepository,author)
+          python3 tools/coalesce_portfolio_promotions.py --new-ref "$EVIDENCE_REF" <<< "$promotion_prs" > "$RUNNER_TEMP/superseded-promotions.json"
+          while IFS= read -r row; do
+            [[ -n "$row" ]] || continue
+            old_pr=$(jq -r '.number' <<< "$row")
+            old_ref=$(jq -r '.headRefName' <<< "$row")
+            gh pr comment "$old_pr" --repo "$GITHUB_REPOSITORY" --body "Superseded by newer portfolio evidence ref $EVIDENCE_REF. This closes the review object only; the immutable ref and branch are preserved."
+            gh pr close "$old_pr" --repo "$GITHUB_REPOSITORY"
+          done < <(jq -c '.[]' "$RUNNER_TEMP/superseded-promotions.json")
+
+          echo "::notice::Promotion queue coalesced against $EVIDENCE_REF"
