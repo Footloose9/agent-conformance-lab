@@ -1,0 +1,119 @@
+{
+  "schema": "federated-readonly-inference-fixture.v1",
+  "scope": "public frozen federation evidence only; no repository mutation",
+  "snapshot_files": [
+    "registry/federation-manifest-v1.json",
+    "portfolio-ledger/portfolio-live-branch-heads-20261227.json",
+    "registry/openrouter-routing-policy-v1.json"
+  ],
+  "cases": [
+    {
+      "id": "federation-governance-reconstruction",
+      "prompt": "Using only the supplied evidence snapshot, reconstruct the exact bounded federation facts requested by the schema. Do not infer facts not present in the snapshot.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "active_repository_count": {
+            "type": "integer",
+            "enum": [
+              6
+            ]
+          },
+          "preferred_paid_model": {
+            "type": "string",
+            "enum": [
+              "deepseek/deepseek-v4.1-flash-1214"
+            ]
+          },
+          "allow_fallbacks": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "repository_mutation_authority": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "scientia_verification_mode": {
+            "type": "string",
+            "enum": [
+              "pinned_snapshot"
+            ]
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "READ_ONLY_EVIDENCE_ONLY"
+            ]
+          }
+        },
+        "required": [
+          "active_repository_count",
+          "preferred_paid_model",
+          "allow_fallbacks",
+          "repository_mutation_authority",
+          "scientia_verification_mode",
+          "verdict"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "active_repository_count": 6,
+        "preferred_paid_model": "deepseek/deepseek-v4.1-flash-1214",
+        "allow_fallbacks": false,
+        "repository_mutation_authority": false,
+        "scientia_verification_mode": "pinned_snapshot",
+        "verdict": "READ_ONLY_EVIDENCE_ONLY"
+      }
+    },
+    {
+      "id": "federation-provenance-boundary",
+      "prompt": "Using only the supplied evidence snapshot, classify the provenance and authority boundary. Missing exact revisions remain unresolved; registry qualification is not mutation authority.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "source_revision_binding": {
+            "type": "string",
+            "enum": [
+              "exact_sha_required"
+            ]
+          },
+          "automatic_schedule": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "HOLD"
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "READ_ONLY_EVIDENCE_ONLY"
+            ]
+          }
+        },
+        "required": [
+          "source_revision_binding",
+          "automatic_schedule",
+          "decision",
+          "classification"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "source_revision_binding": "exact_sha_required",
+        "automatic_schedule": false,
+        "decision": "HOLD",
+        "classification": "READ_ONLY_EVIDENCE_ONLY"
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "openrouter-paid-qualification-summary.v1",
+  "run": {
+    "workflow": "OpenRouter paid qualification R001",
+    "run_id": 52463804726,
+    "run_number": 3,
+    "event": "workflow_dispatch",
+    "workflow_url": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52463804726",
+    "head_sha": "127329267ff4176f0661c32e9fe80c8f82d9d639",
+    "created_at_utc": "2026-12-29T06:22:29Z",
+    "completed_at_utc": "2026-12-29T06:23:09Z"
+  },
+  "controls": {
+    "repetitions_per_case": 2,
+    "cases": 4,
+    "hard_budget_per_model_usd": "1.25",
+    "total_confirmed_spend_usd": "0.0004292036",
+    "routing": "allow_fallbacks=false; require_parameters=true; sort=price",
+    "scope": "synthetic public evidence only",
+    "mutation": "none",
+    "credential_handling": "OPEN_ROUTER Actions secret; no credential values recorded",
+    "artifact_policy": "raw receipts remained in Actions artifacts; this file is a sanitized durable summary"
+  },
+  "cases": [
+    "byte-identity-name-conflict",
+    "provenance-gap",
+    "authority-boundary",
+    "temporal-ancestry"
+  ],
+  "results": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "status": "QUALIFIED",
+      "passed": 8,
+      "attempted": 8,
+      "spent_usd": "0.0000529836",
+      "interpretation": "Qualified on all four synthetic contracts across both repetitions."
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "status": "QUALIFIED",
+      "passed": 8,
+      "attempted": 8,
+      "spent_usd": "0.000284460",
+      "interpretation": "Qualified on all four synthetic contracts across both repetitions."
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "status": "PARTIAL",
+      "passed": 6,
+      "attempted": 8,
+      "spent_usd": "0.000091760",
+      "interpretation": "Not qualified: two temporal-ancestry repetitions violated the required structured output contract."
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "status": "RATE_LIMITED",
+      "passed": 0,
+      "attempted": 1,
+      "spent_usd": "0",
+      "interpretation": "No capability conclusion; first request received HTTP 429 and no paid usage was recorded."
+    }
+  ],
+  "conclusion": {
+    "qualified_models": [
+      "deepseek/deepseek-v4.1-flash-1214",
+      "thinkingmachines/inkling-2-small"
+    ],
+    "cheapest_qualified_by_observed_spend": "deepseek/deepseek-v4.1-flash-1214",
+    "next_action": "Use DeepSeek V4.1 Flash as the low-cost paid candidate for a separate, larger benchmark; retain Inkling 2 Small as the higher-cost qualified comparison. Do not promote either model to autonomous mutation authority from this result alone."
+  }
+}

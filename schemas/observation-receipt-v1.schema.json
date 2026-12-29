@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/observation-receipt-v1.schema.json",
+  "title": "Neutral Source Observation Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "source_method",
+    "captured_at_utc",
+    "raw_response_sha256",
+    "pagination"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-conformance-lab.observation-receipt.v1"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^https://",
+      "minLength": 9
+    },
+    "source_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "captured_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "raw_response_sha256": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{64}$"
+    },
+    "pagination": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "COMPLETE",
+        "PARTIAL",
+        "UNKNOWN"
+      ]
+    },
+    "ledger_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ledger_hash": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{64}$"
+    },
+    "provider_reports_validated": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "ledger_index"
+        ]
+      },
+      "then": {
+        "required": [
+          "ledger_hash"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ledger_hash"
+        ]
+      },
+      "then": {
+        "required": [
+          "ledger_index"
+        ]
+      }
+    }
+  ]
+}

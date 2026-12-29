@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -19,6 +20,16 @@ SECRET_PATTERNS = (
 TERMINAL_FAILURES = {
     "failure", "timeout", "refusal", "cancelled", "infrastructure-error",
 }
+
+
+_RECEIPT_SPEC = importlib.util.spec_from_file_location(
+    "_observation_receipt_validator",
+    Path(__file__).with_name("validate_observation_receipt.py"),
+)
+if _RECEIPT_SPEC is None or _RECEIPT_SPEC.loader is None:
+    raise RuntimeError("observation receipt validator is unavailable")
+_RECEIPT_MODULE = importlib.util.module_from_spec(_RECEIPT_SPEC)
+_RECEIPT_SPEC.loader.exec_module(_RECEIPT_MODULE)
 
 
 class ResultError(Exception):
@@ -140,6 +151,17 @@ def validate_result(path: Path) -> None:
         "replayable", "partially-replayable", "not-replayable", "unknown",
     }:
         error("$.provenance.replay_status", "unsupported replay status")
+
+    receipts = provenance.get("observation_receipts", [])
+    if not isinstance(receipts, list):
+        error("$.provenance.observation_receipts", "must be an array")
+    for index, receipt in enumerate(receipts):
+        try:
+            _RECEIPT_MODULE.validate_receipt(
+                receipt, f"$.provenance.observation_receipts[{index}]"
+            )
+        except _RECEIPT_MODULE.ReceiptError as exc:
+            error(f"$.provenance.observation_receipts[{index}]", str(exc))
 
     for text_path, text in strings(root):
         if "\x00" in text or "REPLACE_WITH_" in text:

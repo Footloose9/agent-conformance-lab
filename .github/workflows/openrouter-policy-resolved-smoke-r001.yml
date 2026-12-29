@@ -1,0 +1,58 @@
+name: OpenRouter policy-resolved smoke R001
+on:
+  workflow_dispatch:
+    inputs:
+      route_purpose:
+        description: Registered route to exercise
+        required: false
+        default: manual_paid_inference
+        type: choice
+        options:
+          - manual_paid_inference
+          - manual_comparison_inference
+      repetitions:
+        description: Repetitions per synthetic case
+        required: false
+        default: "1"
+        type: string
+      max_cases:
+        description: Maximum synthetic cases
+        required: false
+        default: "4"
+        type: string
+      budget_usd:
+        description: Hard budget guard for this smoke run
+        required: false
+        default: "0.05"
+        type: string
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate registered routing policy
+        run: python3 tools/validate_openrouter_routing_policy.py
+      - name: Resolve registered route
+        id: route
+        env:
+          ROUTE_PURPOSE: ${{ inputs.route_purpose || 'manual_paid_inference' }}
+        run: |
+          set -euo pipefail
+          python3 tools/resolve_openrouter_route.py --purpose "$ROUTE_PURPOSE" > route-resolution.json
+          model="$(python3 tools/resolve_openrouter_route.py --purpose "$ROUTE_PURPOSE" --model-only)"
+          echo "model=$model" >> "$GITHUB_OUTPUT"
+          cat route-resolution.json
+      - name: Run policy-resolved bounded smoke
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
+        run: |
+          python3 tools/run_openrouter_paid_qualification_r001.py             --model "${{ steps.route.outputs.model }}"             --repetitions "${{ inputs.repetitions || '1' }}"             --max-cases "${{ inputs.max_cases || '4' }}"             --budget-usd "${{ inputs.budget_usd || '0.05' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openrouter-policy-resolved-smoke
+          path: |
+            route-resolution.json
+            paid-qualification-*.json

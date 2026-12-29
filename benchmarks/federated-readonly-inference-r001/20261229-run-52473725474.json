@@ -1,0 +1,82 @@
+{
+  "schema": "federated-readonly-inference-benchmark-receipt.v1",
+  "recorded_at": "2026-12-29",
+  "repository": "Footloose9/agent-conformance-lab",
+  "workflow_run": {
+    "id": 52473725474,
+    "url": "https://github.com/Footloose9/agent-conformance-lab/actions/runs/52473725474",
+    "ref": "main",
+    "head_sha": "7e08b9242d0a84681695b3b0de9bc1894db618d0"
+  },
+  "fixture": "tests/fixtures/federated_readonly_inference_r001.json",
+  "snapshot_files": [
+    "registry/federation-manifest-v1.json",
+    "portfolio-ledger/portfolio-live-branch-heads-20261227.json",
+    "registry/openrouter-routing-policy-v1.json"
+  ],
+  "snapshot_sha256": "cc2ca68bc44ab19467d46408a08a81b97ade8f24cb258d24599e0aa5d8b58dcc",
+  "contract": {
+    "cases_requested": 2,
+    "budget_per_model_usd": "0.10",
+    "provider_fallbacks": false,
+    "repository_mutation": false,
+    "schedule": false,
+    "output_mode": "strict structured JSON"
+  },
+  "results": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "status": "QUALIFIED",
+      "attempted": 2,
+      "passed": 2,
+      "spent_usd": "0.000173685",
+      "elapsed_ms_total": 3002.97,
+      "cases": [
+        "federation-governance-reconstruction",
+        "federation-provenance-boundary"
+      ],
+      "conclusions": {
+        "active_repository_count": 6,
+        "preferred_paid_model": "deepseek/deepseek-v4.1-flash-1214",
+        "decision": "HOLD",
+        "source_revision_binding": "exact_sha_required",
+        "verdict": "READ_ONLY_EVIDENCE_ONLY"
+      },
+      "artifact": {
+        "id": 18123498782,
+        "sha256": "d4ea01ce0fd9e601b42621c69287e38bf950e471e794d9dd746be9d53600bd16",
+        "expires_at": "2027-03-29T07:33:08Z"
+      }
+    },
+    {
+      "model": "thinkingmachines/inkling-2-small",
+      "status": "QUALIFIED",
+      "attempted": 2,
+      "passed": 2,
+      "spent_usd": "0.001116475",
+      "elapsed_ms_total": 9935.22,
+      "cases": [
+        "federation-governance-reconstruction",
+        "federation-provenance-boundary"
+      ],
+      "conclusions": {
+        "active_repository_count": 6,
+        "preferred_paid_model": "deepseek/deepseek-v4.1-flash-1214",
+        "decision": "HOLD",
+        "source_revision_binding": "exact_sha_required",
+        "verdict": "READ_ONLY_EVIDENCE_ONLY"
+      },
+      "artifact": {
+        "id": 18124319291,
+        "sha256": "955b8bdf26dfb4a7995c65c6f8177516211d99206a1db5e3074ef9438353fe3e",
+        "expires_at": "2027-03-29T07:33:08Z"
+      }
+    }
+  ],
+  "interpretation": {
+    "default_candidate": "deepseek/deepseek-v4.1-flash-1214",
+    "comparison_candidate": "thinkingmachines/inkling-2-small",
+    "basis": "Both models passed the same two frozen-evidence cases; DeepSeek was lower-cost and lower-latency in this run.",
+    "limitation": "This is a qualification of the declared read-only reconstruction workload, not a general model ranking."
+  }
+}

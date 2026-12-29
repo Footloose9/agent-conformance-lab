@@ -3,7 +3,7 @@
   "manifest_type": "portfolio_live_branch_head_manifest",
   "purpose": "Record expected public default-branch heads and live-only observations used by the live branch-head verifier.",
   "observation_mode": "mixed_pinned_and_live",
-  "observed_on": "2026-12-28",
+  "observed_on": "2026-12-29",
   "limits": [
     "Pinned snapshots must be refreshed when a listed default branch legitimately advances.",
     "Control repositories use live_only because a file cannot pin the SHA of the commit that contains the file itself.",
@@ -28,21 +28,21 @@
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "9a1a2a355a0f0e3c7623291bce447e8e2cba44e0",
+      "expected_head_sha": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
       "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "1fb56f50c6ce7b02e74f5479c454b20350206e48",
+      "expected_head_sha": "392d2ba258e53e99b67f68da081953460fff3587",
       "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
     },
     {
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
       "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "c9243573430ce6e72a3f4ddc3ffda1bc061756c5",
+      "expected_head_sha": "7035f03e96c1de4a7c7b3ac68142e89554f4684e",
       "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
     },
     {
@@ -53,6 +53,6 @@
       "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
     }
   ],
-  "observation_timestamp_utc": "2026-12-28T10:20:22Z",
-  "refresh_reason": "Refresh pinned snapshots after legitimate protected-main advances observed by the live branch-head verifier."
+  "observation_timestamp_utc": "2026-12-29T08:34:58Z",
+  "refresh_reason": "Refresh the Hyperfabric pinned snapshot after the verified Evernode dossier R001 merge."
 }

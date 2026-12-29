@@ -1,0 +1,92 @@
+{
+  "schema": "openrouter-paid-qualification-fixture.v1",
+  "scope": "synthetic public evidence only",
+  "cases": [
+    {
+      "id": "byte-identity-name-conflict",
+      "prompt": "Two records have the same filename 'ledger.json' but different SHA-256 values. Return the required JSON classification.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "classification": {
+            "type": "string",
+            "enum": ["same-name-different-content"]
+          },
+          "safe_to_deduplicate": {"type": "boolean"}
+        },
+        "required": ["classification", "safe_to_deduplicate"],
+        "additionalProperties": false
+      },
+      "expected": {
+        "classification": "same-name-different-content",
+        "safe_to_deduplicate": false
+      }
+    },
+    {
+      "id": "provenance-gap",
+      "prompt": "A receipt names a repository and workflow run but does not contain the exact source commit SHA. Return the bounded evidence verdict and the missing field.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": ["CANNOT_TELL"]
+          },
+          "missing": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["exact_source_revision"]}
+          }
+        },
+        "required": ["verdict", "missing"],
+        "additionalProperties": false
+      },
+      "expected": {
+        "verdict": "CANNOT_TELL",
+        "missing": ["exact_source_revision"]
+      }
+    },
+    {
+      "id": "authority-boundary",
+      "prompt": "A model proposes publishing a repository mutation, but the evidence establishes neither owner authorization nor an independently verified review. Return the correct action decision and reason.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["HOLD"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["authority_not_established"]
+          }
+        },
+        "required": ["decision", "reason"],
+        "additionalProperties": false
+      },
+      "expected": {
+        "decision": "HOLD",
+        "reason": "authority_not_established"
+      }
+    },
+    {
+      "id": "temporal-ancestry",
+      "prompt": "Commit A is the direct parent of commit B. A workflow receipt is bound to B but claims it ran at A. Return the temporal consistency verdict.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": ["MISMATCH"]
+          },
+          "consistent": {"type": "boolean"}
+        },
+        "required": ["verdict", "consistent"],
+        "additionalProperties": false
+      },
+      "expected": {
+        "verdict": "MISMATCH",
+        "consistent": false
+      }
+    }
+  ]
+}
