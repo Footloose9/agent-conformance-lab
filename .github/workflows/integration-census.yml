@@ -710,6 +710,14 @@ jobs:
             git -C "$ledger" update-index --add --cacheinfo "100644,$blob,$target"
             cp "$record" "$ledger/$target"
           done
+          # Retained records may reference content-addressed chunk files. Carry the
+          # chunk store atomically with the manifests before publishing the tree;
+          # otherwise consumers correctly reject incomplete evidence.
+          if test -d census-import/reconciliation-evidence/chunks; then
+            mkdir -p "$ledger/portfolio-ledger/census/chunks"
+            cp -a census-import/reconciliation-evidence/chunks/. "$ledger/portfolio-ledger/census/chunks/"
+            git -C "$ledger" add -f -- portfolio-ledger/census/chunks
+          fi
           tree="$(git -C "$ledger" write-tree)"
           commit="$(git -C "$ledger" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -p "$parent" -m 'Retain native census evidence')"
           if ! git -C "$ledger" push origin "$commit:refs/heads/$TARGET_BRANCH"; then
