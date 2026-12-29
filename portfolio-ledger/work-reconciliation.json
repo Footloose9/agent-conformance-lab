@@ -9,10 +9,10 @@
       "result_digests": [
         "0000005c897a2417730de92052f010dc2f5e9fc8b2732086f99c961f1b84c782"
       ],
-      "source_head": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
+      "source_head": "2378115eabe0666090618d81b626e65f127dda31",
       "state": "receipt_present",
       "title": "Reconcile upstream ACPX execution reliability and regression coverage",
-      "work_key": "2d6d1455d24267badfaf63e161a7919e5ceffe5c2e01159d23ddadb1bbde0495"
+      "work_key": "52bef6521ef43d707da6b671a28df6f56a0251d763e9fd56cd34c2303c0609ac"
     },
     {
       "authority": "proposal",
@@ -35,10 +35,10 @@
       "result_digests": [
         "3ff1dc629a42c5c6bbaec2e58e7dcb2599042a1f74d17c293ff2c136e7cf0f02"
       ],
-      "source_head": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
+      "source_head": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
       "state": "receipt_present",
       "title": "Research proposal: issuer-exact transaction-index replay and cross-venue liquidity qualification",
-      "work_key": "d7a208433ee8c83ff10104be49251be0c712cdeb8350ea70b4c2a520d98547ab"
+      "work_key": "bdf5ffa9d391775c4aac6f83653111680c686c15fba6d3b6ce853f849572c9d5"
     },
     {
       "authority": "proposal",
@@ -61,10 +61,10 @@
       "result_digests": [
         "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823"
       ],
-      "source_head": "a647c036db7deae96942ac29a6f432593c691e4a",
+      "source_head": "6a091c31d3b359204d70f24195179874f45de19c",
       "state": "receipt_present",
       "title": "Adopt the agnostic evidence-led open-source conformance declaration",
-      "work_key": "12436eb3b0ccfedb5ee202314b997e5286044e596be568bd6ccd3786ba7db6ee"
+      "work_key": "649b476ed5025300249a9026e6a9f7cf7101986a20714c13c2e8e26cbb1b2c65"
     }
   ]
 }
