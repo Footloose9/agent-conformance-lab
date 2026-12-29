@@ -14,7 +14,7 @@ jobs:
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           permission-actions: write
           owner: Footloose9
-          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
       - name: Inspect installation scope
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          for entry in acpx:461631856 hyperfabric-evolution:461636214 pro-se-legal-assistant:461631899 scientia-universalis:461631938 clawmas-repository-archaeologist:461631857; do
+          for entry in acpx:461631856 hyperfabric-evolution:461636214 pro-se-legal-assistant:461631899 scientia-universalis:461631938 clawmas-repository-archaeologist:461631857 hermes-agent:473090215 hermes-agent-self-evolution:473090162 hermes-paperclip-adapter:473090021 openclaw:473090297; do
             repo=${entry%:*}
             workflow=${entry#*:}
             gh api "repos/Footloose9/$repo/actions/workflows/$workflow" --jq '{name,state,path}'

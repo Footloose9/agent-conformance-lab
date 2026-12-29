@@ -199,6 +199,10 @@ jobs:
           - pro-se-legal-assistant
           - scientia-universalis
           - clawmas-repository-archaeologist
+          - hermes-agent
+          - hermes-agent-self-evolution
+          - hermes-paperclip-adapter
+          - openclaw
     permissions:
       contents: read
       actions: read
@@ -375,6 +379,10 @@ jobs:
           - pro-se-legal-assistant
           - scientia-universalis
           - clawmas-repository-archaeologist
+          - hermes-agent
+          - hermes-agent-self-evolution
+          - hermes-paperclip-adapter
+          - openclaw
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

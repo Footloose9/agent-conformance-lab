@@ -36,7 +36,7 @@ permissions:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
 jobs:
   event-ingress:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'portfolio-destination-completed'
@@ -51,7 +51,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-actions: read
           permission-contents: read
       - uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
           identity=$(jq -r '.identity // empty' "$event")
           conclusion=$(jq -r '.conclusion // empty' "$event")
           case "$repo" in
-            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist) ;;
+            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist|footloose9/hermes-agent|footloose9/hermes-agent-self-evolution|footloose9/hermes-paperclip-adapter|footloose9/openclaw) ;;
             *) echo "::error::completion repository outside federation"; exit 1 ;;
           esac
           [[ "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]]
@@ -150,7 +150,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api --paginate --slurp 'installation/repositories?per_page=100' | jq -S '[.[].repositories[] | .full_name | ascii_downcase] | unique' > installation-scope.json
-          jq -e '. == ["footloose9/acpx","footloose9/agent-conformance-lab","footloose9/clawmas-repository-archaeologist","footloose9/hyperfabric-evolution","footloose9/pro-se-legal-assistant","footloose9/scientia-universalis"]' installation-scope.json
+          jq -e '. == ["footloose9/acpx","footloose9/agent-conformance-lab","footloose9/clawmas-repository-archaeologist","footloose9/hermes-agent","footloose9/hermes-agent-self-evolution","footloose9/hermes-paperclip-adapter","footloose9/hyperfabric-evolution","footloose9/openclaw","footloose9/pro-se-legal-assistant","footloose9/scientia-universalis"]' installation-scope.json
       - uses: actions/upload-artifact@v4
         with:
           name: public-integrity-installation-scope
@@ -172,7 +172,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis
+          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-actions: write
           permission-contents: read
       - uses: actions/checkout@v4
@@ -204,7 +204,7 @@ jobs:
             exit 0
           fi
           case "$SOURCE" in
-            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;;
+            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|hermes-agent|hermes-agent-self-evolution|hermes-paperclip-adapter|openclaw) ;;
             *) exit 1 ;;
           esac
           git fetch --depth 1 origin refs/heads/evidence/federated-census
@@ -242,7 +242,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SOURCE" in
-            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;;
+            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|hermes-agent|hermes-agent-self-evolution|hermes-paperclip-adapter|openclaw) ;;
             *) exit 1 ;;
           esac
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
