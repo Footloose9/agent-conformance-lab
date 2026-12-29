@@ -85,6 +85,14 @@ FAMILY_EXPECTATIONS = {
             "docs/data/entropy_mixing_falsifiers.json": "entropy-mixing",
         },
     },
+    "docs/data/fourier_periodic_family_r002.json": {
+        "family_id": "scientia.fourier-periodic.r002",
+        "counts": [625, 256],
+        "parent_paths": ["docs/data/fourier_periodic_falsifiers.json"],
+        "parent_ids": {
+            "docs/data/fourier_periodic_falsifiers.json": "fourier-periodic-systems",
+        },
+    },
 }
 
 
