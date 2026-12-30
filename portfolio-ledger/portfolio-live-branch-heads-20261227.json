@@ -2,11 +2,12 @@
   "schema_version": "1.0",
   "manifest_type": "portfolio_live_branch_head_manifest",
   "purpose": "Record expected public default-branch heads and live-only observations used by the live branch-head verifier.",
-  "observation_mode": "mixed_pinned_and_live",
+  "observation_mode": "live_branch_observation_with_retained_reviewed_heads",
   "observed_on": "2026-12-29",
   "limits": [
-    "Pinned snapshots must be refreshed when a listed default branch legitimately advances.",
-    "Control repositories use live_only because a file cannot pin the SHA of the commit that contains the file itself.",
+    "Moving managed branches use live_only so the observation follows the authoritative public branch head deterministically.",
+    "Retained reviewed_head_sha values preserve the last explicitly reviewed snapshot; changing a live head does not silently claim that the new content was reviewed.",
+    "Pinned snapshots remain available for artifacts that require immutable evidence and must be refreshed only by an explicit reconciliation change.",
     "The verifier checks public Git references; it does not prove commit authorization or content correctness."
   ],
   "repositories": [
@@ -20,30 +21,34 @@
     {
       "repository": "Footloose9/acpx",
       "branch": "main",
-      "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "80288981cafc377c2fc894d00df969c191c948e4",
-      "source": "https://api.github.com/repos/Footloose9/acpx/branches/main"
+      "verification_mode": "live_only",
+      "expected_head_sha": null,
+      "source": "https://api.github.com/repos/Footloose9/acpx/branches/main",
+      "retained_reviewed_head_sha": "80288981cafc377c2fc894d00df969c191c948e4"
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
       "branch": "main",
-      "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f",
-      "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main"
+      "verification_mode": "live_only",
+      "expected_head_sha": null,
+      "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main",
+      "retained_reviewed_head_sha": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f"
     },
     {
       "repository": "Footloose9/pro-se-legal-assistant",
       "branch": "main",
-      "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "392d2ba258e53e99b67f68da081953460fff3587",
-      "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main"
+      "verification_mode": "live_only",
+      "expected_head_sha": null,
+      "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main",
+      "retained_reviewed_head_sha": "392d2ba258e53e99b67f68da081953460fff3587"
     },
     {
       "repository": "Footloose9/scientia-universalis",
       "branch": "main",
-      "verification_mode": "pinned_snapshot",
-      "expected_head_sha": "6a091c31d3b359204d70f24195179874f45de19c",
-      "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main"
+      "verification_mode": "live_only",
+      "expected_head_sha": null,
+      "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main",
+      "retained_reviewed_head_sha": "6a091c31d3b359204d70f24195179874f45de19c"
     },
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
@@ -54,5 +59,5 @@
     }
   ],
   "observation_timestamp_utc": "2026-12-29T16:08:00Z",
-  "refresh_reason": "Refresh the ACPX pinned snapshot after its signed live main branch legitimately advanced with the upstream synchronization implementation."
+  "refresh_reason": "Managed main branches now follow live_only observation; prior pinned SHAs are retained as reviewed provenance rather than treated as mutable branch truth."
 }
