@@ -13,7 +13,7 @@
   "repositories": [],
   "observation_timestamp_utc": "2026-12-29T16:08:00Z",
   "refresh_reason": "Repository scope is generated from registry/federation-manifest-v1.json at verification time.",
-  "scope_manifest": "registry/federation-manifest-v1.json",
+  "scope_manifest": "../registry/federation-manifest-v1.json",
   "branch": "main",
   "retained_reviewed_heads": {
     "Footloose9/acpx": "80288981cafc377c2fc894d00df969c191c948e4",
