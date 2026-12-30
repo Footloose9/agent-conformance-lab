@@ -12,7 +12,6 @@ concurrency:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
   observe:
     runs-on: ubuntu-latest
@@ -23,7 +22,6 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: ${{ env.FEDERATION_REPOSITORIES }}
           permission-contents: write
           permission-actions: write
 
@@ -36,7 +34,9 @@ jobs:
           current="$RUNNER_TEMP/current-heads.json"
           rows="$RUNNER_TEMP/current-heads.tsv"
           : > "$rows"
-          for repository in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' <<< "$manifest")
+          for repository in "${repositories[@]}"; do
             revision=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq .object.sha)
             [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
             printf '%s\t%s\n' "$repository" "$revision" >> "$rows"
