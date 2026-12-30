@@ -1,6 +1,6 @@
 {
   "schema_version": "public-integrity.federation-dependencies.v1",
-  "reviewed_on": "2026-12-26",
+  "reviewed_on": "2026-12-30",
   "owner": "Footloose9",
   "policy": {
     "native_boundary": "Record only dependencies visible in the public repositories and their public CI declarations.",
@@ -202,6 +202,85 @@
           "required": true
         }
       ]
+    },
+    {
+      "repository": "Footloose9/hermes-agent",
+      "last_reviewed_head": "469bbc1676505cf74d775044727f67225691648c",
+      "dependency_surfaces": [
+        {
+          "id": "hermes-agent-node",
+          "kind": "pnpm",
+          "runtime": "node>=26",
+          "scope": "Hermes Agent Node workspace and CI package surface",
+          "manifest": "package.json",
+          "lockfile": "pnpm-lock.yaml",
+          "package_manager": "pnpm@12.15.0",
+          "install_command": "pnpm install --frozen-lockfile",
+          "network": "package-registry-only",
+          "dependencies": "manifest-and-lockfile"
+        }
+      ],
+      "cross_repository_dependencies": []
+    },
+    {
+      "repository": "Footloose9/hermes-agent-self-evolution",
+      "last_reviewed_head": "b5ad8e293342fee1ed5ce781b1bc0efd93340f82",
+      "dependency_surfaces": [
+        {
+          "id": "hermes-self-evolution-python",
+          "kind": "python-build",
+          "runtime": "python>=3.10",
+          "scope": "Hermes Agent self-evolution research toolkit",
+          "manifest": "pyproject.toml",
+          "build_dependencies": [
+            "setuptools>=68.0",
+            "wheel"
+          ],
+          "package_manager": "pip",
+          "install_command": "python -m pip install .",
+          "network": "package-registry-only",
+          "dependencies": "pyproject-build-system"
+        }
+      ],
+      "cross_repository_dependencies": []
+    },
+    {
+      "repository": "Footloose9/hermes-paperclip-adapter",
+      "last_reviewed_head": "df598753245e60421761970f8dbdc6662c8a2aa0",
+      "dependency_surfaces": [
+        {
+          "id": "hermes-paperclip-node",
+          "kind": "npm",
+          "runtime": "node>=20",
+          "scope": "Hermes/Paperclip adapter package and tests",
+          "manifest": "package.json",
+          "lockfile": "package-lock.json",
+          "package_manager": "npm",
+          "install_command": "npm ci",
+          "network": "package-registry-only",
+          "dependencies": "manifest-and-lockfile"
+        }
+      ],
+      "cross_repository_dependencies": []
+    },
+    {
+      "repository": "Footloose9/openclaw",
+      "last_reviewed_head": "42ff398d02e838ab83604aac4d52a9007244bfbe",
+      "dependency_surfaces": [
+        {
+          "id": "openclaw-node-workspace",
+          "kind": "pnpm",
+          "runtime": "node",
+          "scope": "OpenClaw workspace, packages, extensions, and tests",
+          "manifest": "package.json",
+          "lockfile": "pnpm-lock.yaml",
+          "package_manager": "pnpm@12.15.0",
+          "install_command": "pnpm install --frozen-lockfile",
+          "network": "package-registry-only",
+          "dependencies": "manifest-and-lockfile"
+        }
+      ],
+      "cross_repository_dependencies": []
     }
   ]
 }
