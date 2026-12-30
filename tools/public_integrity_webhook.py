@@ -10,19 +10,15 @@ import re
 import urllib.request
 from pathlib import Path
 
-DESTINATIONS = {
-    "footloose9/acpx", "footloose9/hyperfabric-evolution",
-    "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis",
-    "footloose9/clawmas-repository-archaeologist",
-    "footloose9/hermes-agent", "footloose9/hermes-agent-self-evolution",
-    "footloose9/hermes-paperclip-adapter", "footloose9/openclaw",
-}
 CENTRAL = "Footloose9/agent-conformance-lab"
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
+_LOCAL_MANIFEST = Path(__file__).resolve().parent.parent / "registry" / "federation-manifest-v1.json"
 FEDERATION_MANIFEST_URL = os.environ.get(
     "PUBLIC_INTEGRITY_FEDERATION_MANIFEST_URL",
-    "https://raw.githubusercontent.com/Footloose9/agent-conformance-lab/main/registry/federation-manifest-v1.json",
+    str(_LOCAL_MANIFEST)
+    if _LOCAL_MANIFEST.exists()
+    else "https://raw.githubusercontent.com/Footloose9/agent-conformance-lab/main/registry/federation-manifest-v1.json",
 )
 
 
@@ -59,7 +55,7 @@ def completion(body, signature, event, secret, destinations=None):
         return None
     repo = payload["repository"]["full_name"].casefold()
     run = payload["workflow_run"]
-    allowed_destinations = DESTINATIONS if destinations is None else destinations
+    allowed_destinations = load_federation_destinations() if destinations is None else destinations
     if (repo not in allowed_destinations or run.get("head_branch") != "main"
         or run.get("head_repository", {}).get("full_name", "").casefold() != repo
         or run.get("path") != ".github/workflows/portfolio-publication.yml"
@@ -84,7 +80,7 @@ def dispatch(record, token):
             raise RuntimeError("dispatch not accepted")
 
 
-def make_app(secret, token_provider, deliver=dispatch, destinations_provider=lambda: DESTINATIONS):
+def make_app(secret, token_provider, deliver=dispatch, destinations_provider=load_federation_destinations):
     if not secret:
         raise ValueError("webhook secret required")
     def app(environ, start_response):
