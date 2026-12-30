@@ -136,7 +136,7 @@ jobs:
               .github/workflows/auto-merge-qualified-pr.yml)
                 controller_candidate=true
                 ;;
-              registry/federation-manifest-v1.json|portfolio-ledger/portfolio-live-branch-heads-20261227.json|.github/workflows/portfolio-app-dispatch.yml|.github/workflows/integration-census.yml|.github/workflows/public-integrity-merge-executor.yml|tools/public_integrity_webhook.py|tools/verify_live_branch_heads.py|.github/workflows/portfolio-source-engineering.yml|docs/federated-engineering-operating-policy.md)
+              registry/federation-manifest-v1.json|portfolio-ledger/portfolio-live-branch-heads-20261227.json|.github/workflows/portfolio-app-dispatch.yml|.github/workflows/integration-census.yml|.github/workflows/public-integrity-merge-executor.yml|tools/public_integrity_webhook.py|tools/verify_live_branch_heads.py|.github/workflows/portfolio-source-engineering.yml|.github/workflows/federated-capability-contract.yml|.github/workflows/federated-capability-execution.yml|.github/workflows/portfolio-app-capability.yml|.github/workflows/public-integrity-observer.yml|docs/federated-engineering-operating-policy.md)
                 federation_candidate=true
                 ;;
               *) hold "high-risk path requires human review: $path" ;;
