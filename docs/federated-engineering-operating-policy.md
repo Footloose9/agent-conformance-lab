@@ -1,6 +1,6 @@
 # Federated engineering operating policy
 
-Scope: Agent Conformance Lab, ACPX, Hyperfabric Evolution, Pro Se Legal Assistant, Scientia Universalis and RaRa (post-submission development). Private operating-system authority and attestation requirements do not apply. Preserve competition submission branches.
+Scope: repositories listed in the active federation manifest, including their federated dogfood and evidence paths. Private operating-system authority and attestation requirements do not apply. Preserve competition submission branches.
 
 ## Operating cycle
 
