@@ -1,0 +1,24 @@
+{
+  "allowed_root": "evidence/openai-production/",
+  "attempt": "1",
+  "automatic_merge": false,
+  "base_ref": "main",
+  "base_sha": "c346a6ece782b5169254f9f0717632d8d664d881",
+  "files": {
+    "cloud-candidate.json": "sha256:a760c9df191f09e8802cfb1fc60523ffd81865bf423b758b0b526b63e16f950f",
+    "cloud-evaluation.json": "sha256:f7c187e02ae42d57871558ab43e599946163077d8cce13024d2dc196d614a571",
+    "model-metadata.json": "sha256:65154582218841802e3723c91fc20961cc010b542fa07e6af14636b82addcfa1",
+    "negative-evaluation.json": "sha256:5f6afbf0332f8ed15bd49c873000f3e49aacc6e3e1c7832fb2dd70ce6a4ffbca",
+    "restored-evaluation.json": "sha256:f7c187e02ae42d57871558ab43e599946163077d8cce13024d2dc196d614a571",
+    "run-result.json": "sha256:a68a86fc86b8b9b4398a31111df972c715868b52b7079d70ac0ba37e1aa7c887",
+    "trace-event.json": "sha256:3ae99e0e1e0c0892c4afb14102c769daaddb07a3a600615f3fb7a037cec6f429"
+  },
+  "idempotence_key": "daily-2026-12-30",
+  "model": "gpt-5.6-luna",
+  "model_direct_mutation": false,
+  "protected_main_direct_write": false,
+  "reasoning_effort": "high",
+  "route": "openai-platform-grant",
+  "run_id": "52774912650",
+  "schema": "agent-conformance-lab.openai-production-publication.v1"
+}
