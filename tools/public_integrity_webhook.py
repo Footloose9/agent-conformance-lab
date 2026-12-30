@@ -8,6 +8,7 @@ import sqlite3
 import os
 import re
 import urllib.request
+from pathlib import Path
 
 DESTINATIONS = {
     "footloose9/acpx", "footloose9/hyperfabric-evolution",
@@ -19,9 +20,35 @@ DESTINATIONS = {
 CENTRAL = "Footloose9/agent-conformance-lab"
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
+FEDERATION_MANIFEST_URL = os.environ.get(
+    "PUBLIC_INTEGRITY_FEDERATION_MANIFEST_URL",
+    "https://raw.githubusercontent.com/Footloose9/agent-conformance-lab/main/registry/federation-manifest-v1.json",
+)
 
 
-def completion(body, signature, event, secret):
+def load_federation_destinations(source=FEDERATION_MANIFEST_URL):
+    """Load the current managed scope from the central manifest and fail closed."""
+    if source.startswith("file://"):
+        manifest = json.loads(Path(source[7:]).read_text(encoding="utf-8"))
+    elif Path(source).exists():
+        manifest = json.loads(Path(source).read_text(encoding="utf-8"))
+    else:
+        with urllib.request.urlopen(source, timeout=20) as response:
+            manifest = json.load(response)
+    if manifest.get("schema_version") != "public-integrity.federation-manifest.v1":
+        raise ValueError("unexpected federation manifest schema")
+    if manifest.get("owner") != "Footloose9":
+        raise ValueError("unexpected federation manifest owner")
+    rows = manifest.get("active_repositories")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("federation manifest has no active repositories")
+    repositories = {row["repository"].casefold() for row in rows}
+    if CENTRAL.casefold() not in repositories:
+        raise ValueError("central repository is absent from federation manifest")
+    return repositories - {CENTRAL.casefold()}
+
+
+def completion(body, signature, event, secret, destinations=None):
     expected = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, signature):
         raise PermissionError("invalid signature")
@@ -32,7 +59,8 @@ def completion(body, signature, event, secret):
         return None
     repo = payload["repository"]["full_name"].casefold()
     run = payload["workflow_run"]
-    if (repo not in DESTINATIONS or run.get("head_branch") != "main"
+    allowed_destinations = DESTINATIONS if destinations is None else destinations
+    if (repo not in allowed_destinations or run.get("head_branch") != "main"
         or run.get("head_repository", {}).get("full_name", "").casefold() != repo
         or run.get("path") != ".github/workflows/portfolio-publication.yml"
         or run.get("status") != "completed"):
@@ -56,7 +84,7 @@ def dispatch(record, token):
             raise RuntimeError("dispatch not accepted")
 
 
-def make_app(secret, token_provider, deliver=dispatch):
+def make_app(secret, token_provider, deliver=dispatch, destinations_provider=lambda: DESTINATIONS):
     if not secret:
         raise ValueError("webhook secret required")
     def app(environ, start_response):
@@ -72,7 +100,8 @@ def make_app(secret, token_provider, deliver=dispatch):
                 if len(body) != length:
                     raise ValueError("truncated body")
                 record = completion(body, environ.get("HTTP_X_HUB_SIGNATURE_256", ""),
-                                    environ.get("HTTP_X_GITHUB_EVENT", ""), secret)
+                                    environ.get("HTTP_X_GITHUB_EVENT", ""), secret,
+                                    destinations_provider())
                 if record:
                     deliver(record, token_provider())
         except PermissionError:
@@ -437,7 +466,7 @@ def serve():
                 continue
     threading.Thread(target=consumer, daemon=True).start()
     wake.set()
-    github_app = make_app(secret, lambda: None, admit)
+    github_app = make_app(secret, lambda: None, admit, load_federation_destinations)
     handoff_secret = os.environ.get("PUBLIC_INTEGRITY_HANDOFF_SECRET")
     if handoff_secret:
         local_app = durable_local_handoff_app(handoff_secret.encode(), local_inbox)
