@@ -50,10 +50,11 @@ jobs:
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
-          POLICY_REVISION: auto-merge-qualified-pr/v4
+          POLICY_REVISION: auto-merge-qualified-pr/v5
           REQUIRED_WORKFLOWS: >-
             [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
              {"name":"Integration census","path":".github/workflows/integration-census.yml"},
+             {"name":"Federated capability contract","path":".github/workflows/federated-capability-contract.yml"},
              {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
           CONTROLLER_PROMOTION_WORKFLOW: >-
             {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}
