@@ -42,7 +42,6 @@ permissions:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
 jobs:
   event-ingress:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'portfolio-destination-completed'
@@ -57,7 +56,6 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-actions: read
           permission-contents: read
       - uses: actions/checkout@v4
@@ -138,6 +136,29 @@ jobs:
           name: event-ingress
           path: ${{ runner.temp }}/event-ingress
 
+  federation-scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      repositories: ${{ steps.scope.outputs.repositories }}
+      destinations: ${{ steps.scope.outputs.destinations }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Derive repository scope from the federation manifest
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          repositories=$(jq -c '[.active_repositories[].repository | split("/")[-1]]' registry/federation-manifest-v1.json)
+          destinations=$(jq -c '[.active_repositories[].repository | select(. != "Footloose9/agent-conformance-lab") | split("/")[-1]]' registry/federation-manifest-v1.json)
+          test "$(jq 'length' <<< "$repositories")" -gt 0
+          test "$(jq 'length' <<< "$destinations")" -gt 0
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+          printf 'destinations=%s\n' "$destinations" >> "$GITHUB_OUTPUT"
   installation-scope:
     runs-on: ubuntu-latest
     steps:
@@ -147,7 +168,6 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: ${{ env.FEDERATION_REPOSITORIES }}
           permission-contents: read
           permission-actions: read
       - name: Retain actual installation repository scope
@@ -156,12 +176,14 @@ jobs:
         run: |
           set -euo pipefail
           gh api --paginate --slurp 'installation/repositories?per_page=100' | jq -S '[.[].repositories[] | .full_name | ascii_downcase] | unique' > installation-scope.json
-          jq -e '. == ["footloose9/acpx","footloose9/agent-conformance-lab","footloose9/clawmas-repository-archaeologist","footloose9/hermes-agent","footloose9/hermes-agent-self-evolution","footloose9/hermes-paperclip-adapter","footloose9/hyperfabric-evolution","footloose9/openclaw","footloose9/pro-se-legal-assistant","footloose9/scientia-universalis"]' installation-scope.json
+          gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d | jq -S '[.active_repositories[].repository | ascii_downcase] | sort' > manifest-scope.json
+          jq -e --slurpfile expected manifest-scope.json '. == $expected[0]' installation-scope.json
       - uses: actions/upload-artifact@v4
         with:
           name: public-integrity-installation-scope
           path: installation-scope.json
   branch-reconciliation:
+    needs: federation-scope
     if: >-
       (github.event_name == 'repository_dispatch' && github.event.action == 'public-integrity-pr-event') ||
       github.event_name == 'schedule' ||
@@ -170,17 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        repository:
-          - agent-conformance-lab
-          - acpx
-          - hyperfabric-evolution
-          - pro-se-legal-assistant
-          - scientia-universalis
-          - clawmas-repository-archaeologist
-          - hermes-agent
-          - hermes-agent-self-evolution
-          - hermes-paperclip-adapter
-          - openclaw
+        repository: ${{ fromJSON(needs.federation-scope.outputs.repositories) }}
     permissions:
       contents: read
       pull-requests: write
@@ -741,13 +753,13 @@ jobs:
           python3 -m unittest discover -s tests
           git diff --exit-code
   propagate:
-    needs: qualify-release
+    needs: [qualify-release, federation-scope]
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        repository: [acpx, hyperfabric-evolution, pro-se-legal-assistant, scientia-universalis]
+        repository: ${{ fromJSON(needs.federation-scope.outputs.destinations) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -846,7 +858,7 @@ jobs:
           echo "Candidate retained for reconciliation: $branch"
 
   reconcile-promotions:
-    needs: [propagate]
+    needs: [propagate, federation-scope]
     if: always() && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.release != '' && needs.propagate.result == 'success'))
     runs-on: ubuntu-latest
     strategy:
