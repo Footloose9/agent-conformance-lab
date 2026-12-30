@@ -75,10 +75,12 @@ jobs:
           head=$(jq -r '.head // empty' "$event")
           identity=$(jq -r '.identity // empty' "$event")
           conclusion=$(jq -r '.conclusion // empty' "$event")
-          case "$repo" in
-            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist|footloose9/hermes-agent|footloose9/hermes-agent-self-evolution|footloose9/hermes-paperclip-adapter|footloose9/openclaw) ;;
-            *) echo "::error::completion repository outside federation"; exit 1 ;;
-          esac
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          repo_lower=$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')
+          jq -e --arg repo "$repo_lower" 'any(.active_repositories[]; (.repository | ascii_downcase) == $repo)' <<< "$manifest" >/dev/null || {
+            echo "::error::completion repository outside the active federation manifest"
+            exit 1
+          }
           [[ "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]]
           [[ "$head" =~ ^[0-9a-f]{40}$ && "$identity" =~ ^[0-9a-f]{64}$ ]]
           expected=$(printf '%s:%s:%s:%s' "$repo" "$run" "$attempt" "$head" | sha256sum | cut -d' ' -f1)
