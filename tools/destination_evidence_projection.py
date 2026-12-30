@@ -39,6 +39,19 @@ def classify(row):
     return {"repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
             "links": sorted(set(references(row)))}
 
+
+
+def _load_or_quarantine(root, key, quarantine):
+    """Load verified evidence; quarantine unavailable chunks deterministically."""
+    try:
+        return load_retained(root, key)
+    except FileNotFoundError as error:
+        quarantine[key] = {
+            "reason": "missing-evidence-chunk",
+            "detail": str(error),
+        }
+        return None
+
 def revision_index(source, git_root, revision, prefix, previous=None):
     """Build a portable index from a trusted prior index and exact Git tree.
 
@@ -121,11 +134,12 @@ def revision_index(source, git_root, revision, prefix, previous=None):
             entries[key] = classify(load_retained(source, key))
     return {"version":1, "classifier_version":CLASSIFIER_VERSION, "revision":exact, "prefix":prefix, "inventory":inventory, "entries":entries}
 
-def build_index(source):
+def build_index(source, quarantine=None):
     candidates = {}
+    quarantine = quarantine if quarantine is not None else {}
     for path in sorted(Path(source).glob("*.json")):
-        row = load_retained(source, path.stem)
-        if row.get("schema") in SCHEMAS:
+        row = _load_or_quarantine(source, path.stem, quarantine)
+        if row is not None and row.get("schema") in SCHEMAS:
             candidates[path.stem] = {
                 "repository": row.get("repository") or row.get("dispatch", {}).get("repository", ""),
                 "links": sorted(set(references(row))),
@@ -141,8 +155,9 @@ def project(source, destination, repository, index=None):
     repository = repository.casefold()
     if not re.fullmatch(r"footloose9/[a-z0-9_.-]+", repository):
         raise ValueError("invalid destination")
+    quarantine = {}
     if index is None:
-        candidates = build_index(source)
+        candidates = build_index(source, quarantine)
     else:
         expected = {p.stem for p in source.glob('*.json')}
         if index.get('version') != 1 or set(index['entries']) != expected:
@@ -164,7 +179,9 @@ def project(source, destination, repository, index=None):
         key = pending.pop()
         if key in copied:
             continue
-        row = load_retained(source, key)
+        row = _load_or_quarantine(source, key, quarantine)
+        if row is None:
+            continue
         if retain(destination, row) != key:
             raise ValueError("projection identity mismatch")
         copied.add(key)
@@ -174,6 +191,7 @@ def project(source, destination, repository, index=None):
         "repository": repository,
         "roots": sorted(selected),
         "records": sorted(copied),
+        "quarantined": [{"key": key, **quarantine[key]} for key in sorted(quarantine)],
     }
 
 if __name__ == "__main__":
