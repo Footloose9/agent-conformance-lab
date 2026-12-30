@@ -42,7 +42,7 @@ permissions:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
+  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
   event-ingress:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'portfolio-destination-completed'
