@@ -365,7 +365,6 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-actions: write
           permission-contents: read
       - uses: actions/checkout@v4
