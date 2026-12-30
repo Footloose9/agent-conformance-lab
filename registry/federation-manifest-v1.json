@@ -6,6 +6,10 @@
     {
       "repository": "Footloose9/agent-conformance-lab",
       "role": "central conformance, evidence, and federation control plane",
+      "dispatch_route": "control_plane",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "5b0538544bbd2871103b5c1f583359e5b267a4e0"
@@ -13,6 +17,10 @@
     {
       "repository": "Footloose9/acpx",
       "role": "ACP client and agent-launch compatibility surface",
+      "dispatch_route": "native",
+      "shared_engine_checks": ["Format", "Typecheck", "Lint", "Build", "Test", "Conformance Smoke"],
+      "collect_destination_receipts": true,
+      "collect_state_events": true,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "fc28377d34ad10c7e194625036d7e1ea2d7a1781"
@@ -20,6 +28,10 @@
     {
       "repository": "Footloose9/hyperfabric-evolution",
       "role": "public research umbrella and interoperability dogfooding track",
+      "dispatch_route": "native",
+      "shared_engine_checks": ["unit-tests"],
+      "collect_destination_receipts": true,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "33e9805c29918cd19b69782100bb329d91a81059"
@@ -27,6 +39,10 @@
     {
       "repository": "Footloose9/pro-se-legal-assistant",
       "role": "jurisdiction-aware legal research domain track",
+      "dispatch_route": "native",
+      "shared_engine_checks": ["portfolio-candidate-verification"],
+      "collect_destination_receipts": true,
+      "collect_state_events": true,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "8970a57db1d52cd3d5704a12c5cdaf98192d5503"
@@ -34,6 +50,10 @@
     {
       "repository": "Footloose9/scientia-universalis",
       "role": "scientific evidence and knowledge-atlas track",
+      "dispatch_route": "native",
+      "shared_engine_checks": ["Validate atlas"],
+      "collect_destination_receipts": true,
+      "collect_state_events": true,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "42cc63183fc795356deecfb749c9b2e02d7c55c2"
@@ -41,6 +61,10 @@
     {
       "repository": "Footloose9/clawmas-repository-archaeologist",
       "role": "read-only repository archaeology benchmark and evidence producer",
+      "dispatch_route": "advisory",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "da2ac37e4d41011016a6cec675d63e02befe8788"
@@ -48,6 +72,10 @@
     {
       "repository": "Footloose9/hermes-agent",
       "role": "owned upstream fork and Hermes Agent dogfood source",
+      "dispatch_route": "native",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "469bbc1676505cf74d775044727f67225691648c"
@@ -55,6 +83,10 @@
     {
       "repository": "Footloose9/hermes-agent-self-evolution",
       "role": "owned Hermes Agent self-evolution dogfood track",
+      "dispatch_route": "native",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "b5ad8e293342fee1ed5ce781b1bc0efd93340f82"
@@ -62,6 +94,10 @@
     {
       "repository": "Footloose9/hermes-paperclip-adapter",
       "role": "owned Hermes/Paperclip interoperability dogfood adapter",
+      "dispatch_route": "native",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "df598753245e60421761970f8dbdc6662c8a2aa0"
@@ -69,6 +105,10 @@
     {
       "repository": "Footloose9/openclaw",
       "role": "owned OpenClaw upstream fork and OpenClaw dogfood source",
+      "dispatch_route": "native",
+      "shared_engine_checks": [],
+      "collect_destination_receipts": false,
+      "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "42ff398d02e838ab83604aac4d52a9007244bfbe"
@@ -88,6 +128,151 @@
       "retention": "content-addressed-exact-bytes",
       "identical_replay": "reused",
       "promotion": "not-promoted"
+    }
+  },
+  "output_policy": {
+    "schema_version": "public-integrity.output-policy.v1",
+    "decision": "reject-and-quarantine",
+    "normalization": "UTF-8-NFC-LF",
+    "reject_control_characters": true,
+    "limits": {
+      "max_depth": 16,
+      "max_string_bytes": 8192,
+      "max_array_items": 2048,
+      "max_object_keys": 64
+    },
+    "profiles": {
+      "federated-capability-executions": {
+        "schema": "public-integrity.federated-capability-executions.v1",
+        "max_bytes": 4194304,
+        "max_lines": 20000,
+        "required_fields": [
+          "schema",
+          "mode",
+          "execution_authority",
+          "network",
+          "adapter_count",
+          "repository_count",
+          "execution_count",
+          "passed",
+          "failed",
+          "timing",
+          "unadapted_capabilities",
+          "orchestrated_capabilities",
+          "repository_heads",
+          "source_heads",
+          "executions"
+        ],
+        "allowed_fields": [
+          "schema",
+          "mode",
+          "execution_authority",
+          "network",
+          "adapter_count",
+          "repository_count",
+          "execution_count",
+          "passed",
+          "failed",
+          "timing",
+          "unadapted_capabilities",
+          "orchestrated_capabilities",
+          "repository_heads",
+          "source_heads",
+          "executions"
+        ],
+        "field_types": {
+          "schema": "string",
+          "mode": "string",
+          "execution_authority": "string",
+          "network": "string",
+          "adapter_count": "integer",
+          "repository_count": "integer",
+          "execution_count": "integer",
+          "passed": "integer",
+          "failed": "integer",
+          "timing": "object",
+          "unadapted_capabilities": "object",
+          "orchestrated_capabilities": "array",
+          "repository_heads": "object",
+          "source_heads": "object",
+          "executions": "array"
+        },
+        "untrusted_fields": [
+          "command",
+          "cwd",
+          "declared_command",
+          "isolated_install_root",
+          "untrusted_diagnostic_excerpt"
+        ]
+      },
+      "portfolio-native-dispatch": {
+        "schema": "portfolio-native-dispatch.v2",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": [
+          "package_revision",
+          "dispatch_id",
+          "schema",
+          "repository",
+          "observed_revision",
+          "origin_run",
+          "state",
+          "execution_verified"
+        ],
+        "allowed_fields": [
+          "package_revision",
+          "dispatch_id",
+          "schema",
+          "repository",
+          "observed_revision",
+          "origin_run",
+          "state",
+          "execution_verified"
+        ],
+        "field_types": {
+          "package_revision": "string",
+          "dispatch_id": "string",
+          "schema": "string",
+          "repository": "string",
+          "observed_revision": "string",
+          "origin_run": "string",
+          "state": "string",
+          "execution_verified": "boolean"
+        },
+        "untrusted_fields": []
+      },
+      "portfolio-native-completion": {
+        "schema": "portfolio-native-completion.v1",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": ["schema", "id", "run_attempt", "head_sha", "status", "conclusion"],
+        "allowed_fields": ["schema", "id", "run_attempt", "head_sha", "status", "conclusion"],
+        "field_types": {
+          "schema": "string",
+          "id": "integer",
+          "run_attempt": "integer",
+          "head_sha": "string",
+          "status": "string",
+          "conclusion": ["string", "null"]
+        },
+        "untrusted_fields": []
+      },
+      "portfolio-rara-advisory-dispatch": {
+        "schema": "portfolio-rara-advisory-dispatch.v1",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": ["schema", "repository", "revision", "observed_ledger", "dispatch_id", "state"],
+        "allowed_fields": ["schema", "repository", "revision", "observed_ledger", "dispatch_id", "state"],
+        "field_types": {
+          "schema": "string",
+          "repository": "string",
+          "revision": "string",
+          "observed_ledger": "string",
+          "dispatch_id": "string",
+          "state": "string"
+        },
+        "untrusted_fields": []
+      }
     }
   },
   "dogfood_policy": {

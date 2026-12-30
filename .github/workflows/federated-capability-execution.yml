@@ -17,7 +17,6 @@ concurrency:
 
 env:
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 
 jobs:
   execute:
@@ -64,7 +63,7 @@ jobs:
           set -euo pipefail
           mkdir -p federation-capabilities
           : > resolved-heads.jsonl
-          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' registry/federation-manifest-v1.json)
           for repository in "${repositories[@]}"; do
             head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
@@ -91,7 +90,9 @@ jobs:
             --capability-dir federation-capabilities \
             --resolved-heads resolved-heads.json \
             --output federation-dogfood-plan.json
-          test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
+          repository_count=$(jq '.active_repositories | length' registry/federation-manifest-v1.json)
+          expected_pair_count=$((repository_count * repository_count))
+          test "$(jq -r .pair_count federation-dogfood-plan.json)" = "$expected_pair_count"
           test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
 
       - name: Materialize exact federation checkouts with local branch tips
@@ -164,11 +165,21 @@ jobs:
             --work-dir "$RUNNER_TEMP/federation-adapter-work" \
             --output federated-capability-executions.json
 
+      - name: Enforce deterministic output contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_output_contract.py \
+            registry/federation-manifest-v1.json \
+            --profile federated-capability-executions \
+            --input federated-capability-executions.json \
+            --verdict-output federated-capability-executions.validation.json
+
       - name: Assert complete enabled-adapter execution
         run: |
           set -euo pipefail
-          test "$(jq -r .adapter_count federated-capability-executions.json)" = 16
-          test "$(jq -r .execution_count federated-capability-executions.json)" = 31
+          enabled_adapters=$(jq '[.execution_adapters[] | select(.status == "enabled")] | length' registry/federation-manifest-v1.json)
+          test "$(jq -r .adapter_count federated-capability-executions.json)" = "$enabled_adapters"
+          test "$(jq -r .execution_count federated-capability-executions.json)" -ge "$enabled_adapters"
           test "$(jq -r .failed federated-capability-executions.json)" = 0
           test "$(jq -r '.executions | map(select(.status != "passed")) | length' federated-capability-executions.json)" = 0
 
@@ -191,7 +202,7 @@ jobs:
           fi
           path="portfolio-ledger/execution/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$state/$path"
-          for file in resolved-heads.json evidence-head.json federation-dogfood-plan.json federated-capability-executions.json; do
+          for file in resolved-heads.json evidence-head.json federation-dogfood-plan.json federated-capability-executions.json federated-capability-executions.validation.json; do
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           if [ -d "$RUNNER_TEMP/federation-adapter-work/rara-reports" ]; then
@@ -233,6 +244,7 @@ jobs:
             evidence-head.json
             federation-dogfood-plan.json
             federated-capability-executions.json
+            federated-capability-executions.validation.json
             federation-capabilities/
             ${{ runner.temp }}/federation-adapter-work/
           if-no-files-found: warn

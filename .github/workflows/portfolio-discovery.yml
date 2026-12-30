@@ -15,6 +15,7 @@ on:
       - "tools/portfolio_goal_selector.py"
       - "tests/test_portfolio_goal_selector.py"
       - "registry/federation-goal-registry-v1.json"
+      - "registry/federation-manifest-v1.json"
       - "portfolio-ledger/goal-state.json"
       - ".github/workflows/portfolio-discovery.yml"
   pull_request:
@@ -52,7 +53,51 @@ jobs:
         if: github.event_name != 'pull_request'
       - run: python3 tools/portfolio_dispatch_plan.py discovery.json portfolio-review-queue portfolio-ledger/results > dispatch-plan.json
         if: github.event_name != 'pull_request'
-      - run: python3 tools/portfolio_goal_selector.py dispatch-plan.json registry/federation-goal-registry-v1.json portfolio-ledger/goal-state.json > goal-selection.json
+      - name: Materialize manifest-scoped goal registry
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("registry/federation-manifest-v1.json").read_text(encoding="utf-8"))
+          registry = json.loads(Path("registry/federation-goal-registry-v1.json").read_text(encoding="utf-8"))
+          active = manifest["active_repositories"]
+          control_plane = manifest["control_plane"]["repository"].casefold()
+          overrides = {
+              row["repository"].casefold(): row
+              for row in registry.get("goals", [])
+          }
+          goals = []
+          for row in active:
+              repository = row["repository"]
+              key = repository.casefold()
+              override = overrides.get(key)
+              if override is not None:
+                  goals.append(override)
+                  continue
+              name = repository.split("/", 1)[1]
+              goals.append({
+                  "goal_id": f"{name}/managed-federation",
+                  "repository": repository,
+                  "priority": 0 if key == control_plane else 1,
+                  "objective": row.get("role", "Managed federation repository"),
+                  "activation_route": (
+                      "durable-selection-only"
+                      if key == control_plane
+                      else "portfolio-app-dispatch"
+                  ),
+              })
+          effective = dict(registry)
+          effective["goals"] = goals
+          effective["scope_manifest"] = "registry/federation-manifest-v1.json"
+          Path("effective-goal-registry.json").write_text(
+              json.dumps(effective, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          PY
+      - run: python3 tools/portfolio_goal_selector.py dispatch-plan.json effective-goal-registry.json portfolio-ledger/goal-state.json > goal-selection.json
         if: github.event_name != 'pull_request'
       - name: Retain deterministic goal selection
         if: github.event_name != 'pull_request'

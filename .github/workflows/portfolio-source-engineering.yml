@@ -94,7 +94,6 @@ jobs:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: Footloose9
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis
           permission-actions: read
       - name: Recover destination-native execution receipts
         env:
@@ -103,6 +102,8 @@ jobs:
           COMPLETION_EVENT: ${{ toJSON(github.event.client_payload) }}
         run: |
           set -euo pipefail
+          rara_repository=$(jq -r '.active_repositories[] | select(.dispatch_route == "advisory") | .repository' registry/federation-manifest-v1.json)
+          export RARA_REPOSITORY="$rara_repository"
           git fetch origin refs/heads/evidence/federated-census
           git worktree add --detach "$RUNNER_TEMP/destination-ledger" FETCH_HEAD
           root="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-executions"
@@ -125,13 +126,13 @@ jobs:
             tmp=$(mktemp -d)
             GH_TOKEN="$CENTRAL_TOKEN" gh run download "$origin" --repo "$GITHUB_REPOSITORY" --name rara-advisory-dispatch --dir "$tmp" || continue
             python3 - "$tmp" "$rara_root" <<'PY'
-          import hashlib, json, sys
+          import hashlib, json, os, sys
           from pathlib import Path
           src, dest = map(Path, sys.argv[1:])
           receipt = json.loads((src/'rara-dispatch.json').read_text())
           run = json.loads((src/'rara-native-run.json').read_text())
           binding = json.loads((src/'rara-binding/native-binding.json').read_text())
-          repo = 'Footloose9/clawmas-repository-archaeologist'
+          repo = os.environ['RARA_REPOSITORY']
           identity = hashlib.sha256(('\n'.join(['portfolio-rara-advisory.v1', repo, receipt['revision'], receipt['observed_ledger']])+'\n').encode()).hexdigest()
           if not (receipt['repository'] == repo and receipt['dispatch_id'] == binding['dispatch_id'] == identity and receipt['revision'] == binding['revision'] == run['head_sha'] and receipt['observed_ledger'] == binding['ledger_revision'] and binding['run'] == str(run['id']) and binding['attempt'] == str(run['run_attempt']) and run['status'] == 'completed' and run['path'] == '.github/workflows/portfolio-publication.yml'):
               raise ValueError('RaRa evidence identity mismatch')
@@ -143,8 +144,8 @@ jobs:
           target.write_bytes(payload)
           PY
           done < <(jq -r '.[].workflow_runs[] | .id' <<< "$dispatch_runs")
-          for name in acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis; do
-            repo="Footloose9/$name"
+          while IFS= read -r repo; do
+            name="${repo##*/}"
             if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && "$(jq -r '.identity // empty' <<< "$COMPLETION_EVENT")" != "" ]]; then
               [[ "$(jq -r .repository <<< "$COMPLETION_EVENT")" == "${repo,,}" ]] || continue
               target=$(jq -r .run <<< "$COMPLETION_EVENT")
@@ -169,7 +170,7 @@ jobs:
               gh run download "$run" --repo "$repo" --name native-execution-binding --dir "$binding" || true
               mkdir -p "$dest"
               python3 - "$tmp" "$dest" "$repo" "$run" "$attempt" "$head" "$binding" <<'PY'
-          import hashlib, json, sys
+          import hashlib, json, os, sys
           from pathlib import Path
           from tools.reconciliation_store import load_retained, retain
           src, dst = map(Path, sys.argv[1:3])
@@ -187,7 +188,7 @@ jobs:
               for receipt_path in sorted((dst.parents[3] / 'native-dispatches').glob('*.json')):
                   receipt = json.loads(receipt_path.read_text())
                   origin = receipt['origin_run']
-                  identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', origin, sys.argv[3].split('/')[1], sys.argv[6]]) + '\n').encode()).hexdigest()
+                  identity = hashlib.sha256(('\n'.join([os.environ['GITHUB_REPOSITORY'], origin, sys.argv[3].split('/')[1], sys.argv[6]]) + '\n').encode()).hexdigest()
                   if receipt.get('schema') == 'portfolio-native-dispatch.v2':
                       identity = hashlib.sha256(('\n'.join(['portfolio-native-dispatch.v2', receipt['repository'].split('/')[1], receipt['observed_revision'], receipt['package_revision']]) + '\n').encode()).hexdigest()
                   if receipt.get('dispatch_id') == binding['dispatch_id'] == identity and receipt.get('repository','').casefold() == sys.argv[3].casefold() and receipt.get('observed_revision') == sys.argv[6]:
@@ -209,10 +210,10 @@ jobs:
           (dst/'observation.json').write_text(json.dumps({'schema':'portfolio-native-execution-observation.v1','repository':sys.argv[3],'run':sys.argv[4],'attempt':sys.argv[5],'head':sys.argv[6],'authority':'observation','engineering_complete':False,'record_origin':'retained_snapshot_not_causal_execution','native_binding':binding,'causal_binding':causal,'records':records},sort_keys=True,indent=2)+'\n')
           PY
             done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
-          done
+          done < <(jq -r '.active_repositories[] | select(.collect_destination_receipts) | .repository' registry/federation-manifest-v1.json)
           eventroot="$RUNNER_TEMP/destination-ledger/portfolio-ledger/destination-events"
-          for name in acpx pro-se-legal-assistant scientia-universalis; do
-            repo="Footloose9/$name"
+          while IFS= read -r repo; do
+            name="${repo##*/}"
             runs=$(gh api --paginate --slurp "repos/$repo/actions/workflows/portfolio-state-event.yml/runs?status=completed&per_page=100") || continue
             while IFS= read -r row; do
               run=$(jq -r .id <<< "$row")
@@ -226,16 +227,16 @@ jobs:
               mkdir -p "$(dirname "$dest")"
               cp "$tmp/portfolio-state-event.json" "$dest"
             done < <(jq -c '.[].workflow_runs[]' <<< "$runs")
-          done
+          done < <(jq -r '.active_repositories[] | select(.collect_state_events) | .repository' registry/federation-manifest-v1.json)
           python3 - "$RUNNER_TEMP/destination-ledger/portfolio-ledger" <<'PY'
-          import hashlib, json, sys
+          import hashlib, json, os, sys
           from pathlib import Path
           root = Path(sys.argv[1])
           receipts = {}
           for path in sorted((root/'native-dispatches').glob('*.json')):
               row = json.loads(path.read_text())
               repo = row['repository']
-              identity = hashlib.sha256(('\n'.join(['Footloose9/agent-conformance-lab', row['origin_run'], repo.split('/')[1], row['observed_revision']]) + '\n').encode()).hexdigest()
+              identity = hashlib.sha256(('\n'.join([os.environ['GITHUB_REPOSITORY'], row['origin_run'], repo.split('/')[1], row['observed_revision']]) + '\n').encode()).hexdigest()
               if row.get('schema') == 'portfolio-native-dispatch.v2':
                   identity = hashlib.sha256(('\n'.join(['portfolio-native-dispatch.v2', row['repository'].split('/')[1], row['observed_revision'], row['package_revision']]) + '\n').encode()).hexdigest()
               if row.get('state') == 'accepted' and row.get('dispatch_id') == identity:

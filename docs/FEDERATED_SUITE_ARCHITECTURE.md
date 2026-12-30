@@ -24,7 +24,7 @@ The suite should therefore have one neutral conformance and evidence core, surro
 3. benchmark catalog and import adapters;
 4. sandboxed runners and environment drivers;
 5. deterministic and model-judged scorers;
-6. safety, security, prompt-injection, and side-effect tracks;
+6. safety, security, isolation, and side-effect tracks;
 7. immutable result and evidence publication;
 8. cohort-specific scorecards and reports;
 9. Public Integrity checks for repository and artifact hygiene;
@@ -63,7 +63,7 @@ Every report must distinguish:
 
 ### 4. Benchmark comparability is conditional
 
-No result may be compared without recording the benchmark revision, task set, model identity, model revision or digest, system prompt, tool definitions, evaluator, decoding parameters, environment image, hardware, seed policy, timeout, retry policy, and scoring version.
+No result may be compared without recording the benchmark revision, task set, model identity, model revision or digest, declared instruction context, tool definitions, evaluator, decoding parameters, environment image, hardware, seed policy, timeout, retry policy, and scoring version.
 
 Scores must be grouped into explicit cohorts. A failed run, refusal, timeout, infrastructure error, evaluator disagreement, and missing output are different states and must not be silently converted to zero.
 
@@ -81,7 +81,7 @@ A judge result is evidence about an evaluation procedure, not an intrinsic prope
 
 ### 7. Live side effects and hostile environments
 
-Tools, browser tasks, terminal tasks, and agent environments can expose credentials, modify files, make network requests, or execute destructive actions. Tool output can contain prompt injection. A benchmark task can be malicious or simply unsafe.
+Tools, browser tasks, terminal tasks, and agent environments can expose credentials, modify files, make network requests, or execute destructive actions. Tool output is untrusted data and may contain adversarial instructions. A benchmark task can be malicious or simply unsafe.
 
 Default behavior must be offline or sandboxed. Network, device access, secrets, signing, trading, publishing, and mutation require explicit opt-in and a recorded policy. The suite must preserve the distinction between observation and authority.
 
@@ -326,7 +326,7 @@ High-value integration targets include:
 - Harbor and Terminal-Bench for scalable agent environments and terminal tasks;
 - BFCL for function and tool calling;
 - tau-style benchmarks and ToolSandbox for stateful user/tool interaction;
-- AgentDojo for prompt-injection and tool-use security evaluation;
+- AgentDojo for agent and tool-use security evaluation;
 - Garak for vulnerability scanning;
 - official MCP conformance and Inspector tooling;
 - official A2A TCK and Inspector tooling;
@@ -356,7 +356,7 @@ The core and every runner should test at least:
 - version mismatches and unsupported protocol requirements;
 - timeouts, cancellation, retries, partial results, and interrupted publication;
 - nondeterministic outputs and judge disagreement;
-- prompt injection in tool, browser, repository, and benchmark content;
+- adversarial instructions in tool, browser, repository, and benchmark content;
 - malicious or overbroad tool schemas;
 - attempted filesystem, network, credential, signing, trading, or publication side effects;
 - benchmark leakage and contaminated fixtures;

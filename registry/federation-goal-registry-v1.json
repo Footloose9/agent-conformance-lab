@@ -46,5 +46,7 @@
       "objective": "Recover, preserve, and qualify repository archaeology and restoration work.",
       "activation_route": "rara-advisory"
     }
-  ]
+  ],
+  "scope": "optional goal overrides; effective active scope is materialized from the federation manifest",
+  "scope_manifest": "registry/federation-manifest-v1.json"
 }

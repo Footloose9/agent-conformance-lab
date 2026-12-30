@@ -29,7 +29,6 @@ jobs:
           app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: \${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-administration: read
           permission-actions: read
           permission-contents: write
@@ -78,10 +77,12 @@ jobs:
           test "$(jq 'length' <<< "$required")" -gt 0
           jq -e 'all(.[]; type == "string" and length > 0)' <<< "$required" >/dev/null
 
-          case "\${repo,,}" in
-            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist|footloose9/hermes-agent|footloose9/hermes-agent-self-evolution|footloose9/hermes-paperclip-adapter|footloose9/openclaw) ;;
-            *) echo "::error::target repository is outside the merge executor scope"; exit 1 ;;
-          esac
+          repo_lower=$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          jq -e --arg repo "$repo_lower" 'any(.active_repositories[]; (.repository | ascii_downcase) == $repo)' <<< "$manifest" >/dev/null || {
+            echo "::error::target repository is outside the Federated Repo Manager manifest"
+            exit 1
+          }
           test "$repo" = "Footloose9/\${repo#*/}"
 
           canonical=$(jq -cS '{schema,repository,pr,head_sha,base_branch,base_sha,required_checks,policy_revision,evidence_digest,risk_class,decision,issuer}' "$RUNNER_TEMP/merge-evidence/input.json")
