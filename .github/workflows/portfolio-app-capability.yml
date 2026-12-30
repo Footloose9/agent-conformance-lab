@@ -13,6 +13,7 @@ jobs:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           permission-actions: write
+          permission-contents: read
           owner: Footloose9
       - name: Inspect installation scope
         env:
