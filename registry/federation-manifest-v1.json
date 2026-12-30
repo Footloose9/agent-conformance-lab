@@ -1,6 +1,6 @@
 {
   "schema_version": "public-integrity.federation-manifest.v1",
-  "reviewed_on": "2026-12-26",
+  "reviewed_on": "2026-12-30",
   "owner": "Footloose9",
   "active_repositories": [
     {
@@ -44,6 +44,34 @@
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
       "reviewed_head": "da2ac37e4d41011016a6cec675d63e02befe8788"
+    },
+    {
+      "repository": "Footloose9/hermes-agent",
+      "role": "owned upstream fork and Hermes Agent dogfood source",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "469bbc1676505cf74d775044727f67225691648c"
+    },
+    {
+      "repository": "Footloose9/hermes-agent-self-evolution",
+      "role": "owned Hermes Agent self-evolution dogfood track",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "b5ad8e293342fee1ed5ce781b1bc0efd93340f82"
+    },
+    {
+      "repository": "Footloose9/hermes-paperclip-adapter",
+      "role": "owned Hermes/Paperclip interoperability dogfood adapter",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "df598753245e60421761970f8dbdc6662c8a2aa0"
+    },
+    {
+      "repository": "Footloose9/openclaw",
+      "role": "owned OpenClaw upstream fork and OpenClaw dogfood source",
+      "capability_manifest": "federation-capabilities.json",
+      "profile": "conformance-profile.json",
+      "reviewed_head": "42ff398d02e838ab83604aac4d52a9007244bfbe"
     }
   ],
   "control_plane": {

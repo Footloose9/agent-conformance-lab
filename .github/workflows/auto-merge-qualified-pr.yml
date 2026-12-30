@@ -50,9 +50,10 @@ jobs:
           RUN_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || github.run_id }}
           TRIGGER_RUN_ATTEMPT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_attempt || '1' }}
-          POLICY_REVISION: auto-merge-qualified-pr/v3
+          POLICY_REVISION: auto-merge-qualified-pr/v4
           REQUIRED_WORKFLOWS: >-
             [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
+             {"name":"Integration census","path":".github/workflows/integration-census.yml"},
              {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
           CONTROLLER_PROMOTION_WORKFLOW: >-
             {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}
@@ -116,15 +117,16 @@ jobs:
             hold "PR author is outside the controlled publisher identities."
           fi
 
-          # Automatic merging is limited to low-risk documentation changes and
-          # identity-bound R001 evidence promotions. Workflow, source, test,
-          # dependency, publication, rights, and all other evidence changes
-          # remain human-gated. An expected human gate is a successful hold,
+          # Automatic merging is limited to low-risk documentation, identity-bound
+          # R001 evidence, and the exact Federated Repo Manager control-plane lane.
+          # Other workflow, source, dependency, publication, rights, and evidence
+          # changes remain human-gated. A policy hold is an explicit safe result,
           # not a failed workflow.
           changed="$(gh api --paginate "repos/$REPOSITORY/pulls/$pr_number/files?per_page=100" --jq '.[].filename')"
           [[ -n "$changed" ]] || hold "PR has no resolved changed paths."
           evidence_candidate=false
           controller_candidate=false
+          federation_candidate=false
           while IFS= read -r path; do
             case "$path" in
               README.md|CHANGELOG.md|docs/*) ;;
@@ -133,6 +135,9 @@ jobs:
                 ;;
               .github/workflows/auto-merge-qualified-pr.yml)
                 controller_candidate=true
+                ;;
+              registry/federation-manifest-v1.json|portfolio-ledger/portfolio-live-branch-heads-20261227.json|.github/workflows/portfolio-app-dispatch.yml|.github/workflows/integration-census.yml|.github/workflows/public-integrity-merge-executor.yml|tools/public_integrity_webhook.py|tools/verify_live_branch_heads.py|docs/federated-engineering-operating-policy.md)
+                federation_candidate=true
                 ;;
               *) hold "high-risk path requires human review: $path" ;;
             esac
@@ -156,6 +161,15 @@ jobs:
               hold "controller promotion title is outside the deterministic contract."
             [[ "$head_ref" =~ ^codex/auto-merge-branch-refresh-[0-9]{8}(-r[0-9]+)?$ ]] ||
               hold "controller promotion branch is outside the deterministic contract."
+          fi
+
+          if [[ "$federation_candidate" == true ]]; then
+            [[ "$evidence_candidate" == false && "$controller_candidate" == false ]] ||
+              hold "federation control-plane changes cannot mix with evidence or controller promotion paths."
+            [[ "$title" == "Make Federated Repo Manager routing deterministic "* ]] ||
+              hold "federation control-plane title is outside the deterministic contract."
+            [[ "$head_ref" =~ ^fix/reconcile-federation-scope-[0-9]{8}$ ]] ||
+              hold "federation control-plane branch is outside the deterministic contract."
           fi
 
           # The required-check contract is explicit. Only the latest rerun of

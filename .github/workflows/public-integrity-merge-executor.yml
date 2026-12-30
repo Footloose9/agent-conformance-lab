@@ -29,7 +29,7 @@ jobs:
           app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: \${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
+          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-administration: read
           permission-actions: read
           permission-contents: write
@@ -79,7 +79,7 @@ jobs:
           jq -e 'all(.[]; type == "string" and length > 0)' <<< "$required" >/dev/null
 
           case "\${repo,,}" in
-            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist) ;;
+            footloose9/acpx|footloose9/hyperfabric-evolution|footloose9/pro-se-legal-assistant|footloose9/scientia-universalis|footloose9/clawmas-repository-archaeologist|footloose9/hermes-agent|footloose9/hermes-agent-self-evolution|footloose9/hermes-paperclip-adapter|footloose9/openclaw) ;;
             *) echo "::error::target repository is outside the merge executor scope"; exit 1 ;;
           esac
           test "$repo" = "Footloose9/\${repo#*/}"

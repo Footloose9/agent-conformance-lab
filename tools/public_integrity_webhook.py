@@ -9,9 +9,13 @@ import os
 import re
 import urllib.request
 
-DESTINATIONS = {"footloose9/acpx", "footloose9/hyperfabric-evolution",
-                "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis",
-                "footloose9/clawmas-repository-archaeologist"}
+DESTINATIONS = {
+    "footloose9/acpx", "footloose9/hyperfabric-evolution",
+    "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis",
+    "footloose9/clawmas-repository-archaeologist",
+    "footloose9/hermes-agent", "footloose9/hermes-agent-self-evolution",
+    "footloose9/hermes-paperclip-adapter", "footloose9/openclaw",
+}
 CENTRAL = "Footloose9/agent-conformance-lab"
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
