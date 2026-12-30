@@ -12,8 +12,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "03bd671f03ac6cc49d0164b4cbde488becfa4b85f97b2cf93be732cbfba94423",
-      "execution_binding": "2dcffaf1deb0cb9f347c4b7a416eaf3cd28b5487290b5b0653a9cfb39e49b85f",
+      "engineering_key": "05b2dbfd3d652436375c56fab65133c9e7e7df174cd617c0f260d3ce4621bb84",
+      "execution_binding": "69cc2fe96ccffe85509d566e9bce8c0f3369f269d065caa6e0088456443ae8d4",
       "federation_context": [],
       "historical_restoration_context": [
         {
@@ -79,9 +79,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
+      "source_head": "80288981cafc377c2fc894d00df969c191c948e4",
       "state": "source_discovery_required",
-      "work_key": "2d6d1455d24267badfaf63e161a7919e5ceffe5c2e01159d23ddadb1bbde0495"
+      "work_key": "8d9b41706f242795fb8d6874fa86c89d01fc9b2029aa7d54f219942b26a7a6b1"
     },
     {
       "advisory_receipts": [
@@ -94,8 +94,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "716ee6c167299a76b64cc17cb61a24b3b924b01f3bbd2b5549f88071609fd4d6",
-      "execution_binding": "d5b943c8bf69b2161afb1a53d0dea6103633c450d6f29f9ab45acbf13914e34a",
+      "engineering_key": "c856142bbd8656a3b8357db4683a5bbdec85d774ef331d2ffe488dcaf2767db5",
+      "execution_binding": "4b6430f6d2975e3f9bfba5a381736078d7d9192cbb7b5425d261bbc9bab390ab",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 12,
@@ -108,9 +108,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "8a81aede77eebfe9f19132980c8bf2361f2991b6",
+      "source_head": "6e7c74eb152553eb879211cb53db2525cb7131fb",
       "state": "source_discovery_required",
-      "work_key": "597c08b6ff5c48d96fcd18414ee3f50b051c9f3358070351ca78f6246aecb136"
+      "work_key": "4af379ac6fcb475cd1c5d21dabee2ed8bbbcb94cba36764b8fd49a3e60805413"
     },
     {
       "advisory_receipts": [
@@ -123,8 +123,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "d3e3b6f2327cd933c4af545a15dd1ae59d310d9ea00735a0e33597fd22e0a763",
-      "execution_binding": "e83acb9a7582edc0169602887c6bdff84d0a1d8066b4798d9835ba5ad62aa076",
+      "engineering_key": "cb3e747f8e571bcbb3cffa3340b63070823141dc5d5ecd00faeaba69cd5be449",
+      "execution_binding": "f589726f8adb21ebe8ce9a53fcb2a1f36289b4722a7fb267df7a9d8206dbcd00",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 144,
@@ -137,9 +137,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "a03a218a7f85c1bb447a6f175c95ce19db8ab0d6",
+      "source_head": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f",
       "state": "source_discovery_required",
-      "work_key": "d7a208433ee8c83ff10104be49251be0c712cdeb8350ea70b4c2a520d98547ab"
+      "work_key": "5f7b457d3dddf8669143f42786c3e9ca4b177bd56a066b98b24027ccd35967f2"
     },
     {
       "advisory_receipts": [
@@ -194,8 +194,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "317b507bbe788e24c3be5448292112742f1a9a857fc4281c62142ebc6cb82e65",
-      "execution_binding": "397681e5dfee7e2992f283531b09fdb4ba2aabf4da14b69c0562fd304b61eeaf",
+      "engineering_key": "5df8260a4cba92d54cf566a30c131f000789190d7eaa17453c5df85c576bcd77",
+      "execution_binding": "b80e658d1b5f0cff783d66aab1a13162d65d635ffec0377960018752b4e33fda",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
@@ -208,9 +208,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "a647c036db7deae96942ac29a6f432593c691e4a",
+      "source_head": "6a091c31d3b359204d70f24195179874f45de19c",
       "state": "source_discovery_required",
-      "work_key": "12436eb3b0ccfedb5ee202314b997e5286044e596be568bd6ccd3786ba7db6ee"
+      "work_key": "649b476ed5025300249a9026e6a9f7cf7101986a20714c13c2e8e26cbb1b2c65"
     }
   ]
 }
