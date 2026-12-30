@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify pinned public branch heads against live Git references."""
+"""Verify pinned snapshots and deterministic live branch observations."""
 
 from __future__ import annotations
 
@@ -67,6 +67,7 @@ def validate(
         branch = item.get("branch")
         mode = item.get("verification_mode", "pinned_snapshot")
         expected = item.get("expected_head_sha")
+        retained = item.get("retained_reviewed_head_sha")
         if not isinstance(repository, str) or not repository:
             errors.append(f"{prefix}.repository must be non-empty")
             continue
@@ -94,6 +95,11 @@ def validate(
                 f"{prefix}.expected_head_sha must be null or absent for live_only"
             )
             continue
+        if retained is not None and (
+            not isinstance(retained, str) or not SHA_RE.fullmatch(retained)
+        ):
+            errors.append(f"{prefix}.retained_reviewed_head_sha is malformed")
+            continue
 
         try:
             live = resolver(repository, branch)
@@ -106,6 +112,7 @@ def validate(
             "branch": branch,
             "verification_mode": mode,
             "expected_head_sha": expected,
+            "retained_reviewed_head_sha": retained,
             "live_head_sha": live,
             "matches": "true" if mode == "live_only" else str(live == expected).lower(),
         }
@@ -141,7 +148,7 @@ def main() -> int:
     errors, observations = validate(manifest)
     result = {
         "verifier_id": "portfolio-live-branch-head-verifier",
-        "verifier_revision": "1.1",
+        "verifier_revision": "1.2",
         "valid": not errors,
         "observation_count": len(observations),
         "observations": observations,
