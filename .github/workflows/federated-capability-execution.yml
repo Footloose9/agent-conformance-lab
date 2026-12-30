@@ -17,7 +17,6 @@ concurrency:
 
 env:
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 
 jobs:
   execute:
@@ -64,7 +63,7 @@ jobs:
           set -euo pipefail
           mkdir -p federation-capabilities
           : > resolved-heads.jsonl
-          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' registry/federation-manifest-v1.json)
           for repository in "${repositories[@]}"; do
             head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
@@ -91,7 +90,9 @@ jobs:
             --capability-dir federation-capabilities \
             --resolved-heads resolved-heads.json \
             --output federation-dogfood-plan.json
-          test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
+          repository_count=$(jq '.active_repositories | length' registry/federation-manifest-v1.json)
+          expected_pair_count=$((repository_count * repository_count))
+          test "$(jq -r .pair_count federation-dogfood-plan.json)" = "$expected_pair_count"
           test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
 
       - name: Materialize exact federation checkouts with local branch tips
