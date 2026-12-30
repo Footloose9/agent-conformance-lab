@@ -8,6 +8,7 @@ import sqlite3
 import os
 import re
 import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
@@ -32,8 +33,8 @@ def load_federation_manifest(source=FEDERATION_MANIFEST_URL):
             manifest = json.load(response)
     if manifest.get("schema_version") != "public-integrity.federation-manifest.v1":
         raise ValueError("unexpected federation manifest schema")
-    if manifest.get("owner") != "Footloose9":
-        raise ValueError("unexpected federation manifest owner")
+    if not isinstance(manifest.get("owner"), str) or not manifest["owner"]:
+        raise ValueError("federation manifest owner is missing")
     rows = manifest.get("active_repositories")
     if not isinstance(rows, list) or not rows:
         raise ValueError("federation manifest has no active repositories")
@@ -166,12 +167,25 @@ def validate_ingress_evidence(record, evidence, evidence_ref):
     return True
 
 
+@contextmanager
+def database(path):
+    connection = sqlite3.connect(path)
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 class Inbox:
     """Persistent admission with a fail-closed ambiguous-delivery hold."""
 
     def __init__(self, path):
         self.path = path
-        with sqlite3.connect(path) as db:
+        with database(path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS events ("
                 "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
@@ -198,7 +212,7 @@ class Inbox:
 
     def admit(self, record):
         payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "INSERT OR IGNORE INTO events(identity,payload) VALUES (?,?)",
                 (record["identity"], payload),
@@ -211,7 +225,7 @@ class Inbox:
                 raise ValueError("conflicting semantic event")
 
     def pending(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 json.loads(row[0])
                 for row in db.execute(
@@ -221,7 +235,7 @@ class Inbox:
 
     def claim_pending(self):
         """Atomically move one pending event into the non-replayable delivery hold."""
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT identity, payload FROM events "
@@ -237,7 +251,7 @@ class Inbox:
             return json.loads(row[1])
 
     def accepted(self, identity):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "UPDATE events SET state='dispatch_accepted', "
                 "last_error=NULL, resolution_ref=NULL "
@@ -246,7 +260,7 @@ class Inbox:
             )
 
     def uncertain(self, identity, error):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "UPDATE events SET state='delivery_unknown', last_error=?, "
                 "resolution_ref=NULL WHERE identity=? AND state='dispatch_started'",
@@ -254,7 +268,7 @@ class Inbox:
             )
 
     def unknown(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 {
                     "identity": row[0],
@@ -271,7 +285,7 @@ class Inbox:
 
     def accept_reconciled(self, identity, evidence, evidence_ref):
         """Resolve only from exact identity-bound central ingress proof."""
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT payload, state FROM events WHERE identity=?",
@@ -295,7 +309,7 @@ class LocalHandoffInbox:
 
     def __init__(self, path):
         self.path = path
-        with sqlite3.connect(path) as db:
+        with database(path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS local_handoffs ("
                 "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
@@ -304,7 +318,7 @@ class LocalHandoffInbox:
 
     def admit(self, record):
         payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "INSERT OR IGNORE INTO local_handoffs(identity,payload) VALUES (?,?)",
                 (record["identity"], payload),
@@ -317,7 +331,7 @@ class LocalHandoffInbox:
                 raise ValueError("conflicting local handoff")
 
     def pending(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 json.loads(row[0])
                 for row in db.execute(

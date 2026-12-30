@@ -55,7 +55,7 @@ jobs:
             else
               printf '%s rejected\n' "$repo" >> destination-delivery.txt
             fi
-          done < <(jq -r '.active_repositories[] | select(.repository != "Footloose9/agent-conformance-lab") | .repository | split("/")[-1]' <<< "$manifest")
+          done < <(jq -r '.active_repositories[] | select(.dispatch_route == "native") | .repository | split("/")[-1]' <<< "$manifest")
           cat destination-delivery.txt
           ! grep -q rejected destination-delivery.txt
       - name: Reconcile observed destination executions

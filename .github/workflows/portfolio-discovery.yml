@@ -99,8 +99,6 @@ jobs:
           PY
       - run: python3 tools/portfolio_goal_selector.py dispatch-plan.json effective-goal-registry.json portfolio-ledger/goal-state.json > goal-selection.json
         if: github.event_name != 'pull_request'
-      - run: python3 tools/portfolio_goal_selector.py dispatch-plan.json registry/federation-goal-registry-v1.json portfolio-ledger/goal-state.json > goal-selection.json
-        if: github.event_name != 'pull_request'
       - name: Retain deterministic goal selection
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4

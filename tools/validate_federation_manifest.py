@@ -18,6 +18,7 @@ SHA40 = re.compile(r"^[0-9a-f]{40}$")
 ALLOWED_SIDE_EFFECTS = {"none", "local-output-only", "isolated-install-only", "manual-opt-in"}
 SCHEMA = "public-integrity.federation-manifest.v1"
 CAP_SCHEMA = "public-integrity.federation-capabilities.v1"
+DISPATCH_ROUTES = {"control_plane", "native", "advisory"}
 
 
 def fail(message: str) -> None:
@@ -59,6 +60,19 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             fail(f"{repo}: unexpected profile path")
         if not SHA40.fullmatch(str(row.get("reviewed_head", ""))):
             fail(f"{repo}: reviewed_head must be a 40-hex SHA")
+        route = row.get("dispatch_route")
+        if route not in DISPATCH_ROUTES:
+            fail(f"{repo}: dispatch_route is unsupported")
+        checks = row.get("shared_engine_checks")
+        if not isinstance(checks, list) or any(
+            not isinstance(check, str) or not check for check in checks
+        ):
+            fail(f"{repo}: shared_engine_checks must be a list of non-empty strings")
+        if len(checks) != len(set(checks)):
+            fail(f"{repo}: shared_engine_checks must not contain duplicates")
+        for field in ("collect_destination_receipts", "collect_state_events"):
+            if not isinstance(row.get(field), bool):
+                fail(f"{repo}: {field} must be boolean")
 
     control_plane = manifest.get("control_plane")
     if not isinstance(control_plane, dict):
@@ -68,6 +82,31 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         fail("control_plane.repository must be an active repository")
     if not control_repository.startswith(owner + "/"):
         fail("control_plane.repository must remain inside the declared owner")
+    control_rows = [row for row in rows if row["dispatch_route"] == "control_plane"]
+    if control_rows != [row for row in rows if row["repository"] == control_repository]:
+        fail("exactly the control-plane repository must use dispatch_route control_plane")
+    if any(
+        row["dispatch_route"] == "control_plane"
+        and (
+            row["shared_engine_checks"]
+            or row["collect_destination_receipts"]
+            or row["collect_state_events"]
+        )
+        for row in rows
+    ):
+        fail("control-plane routing must not declare destination work")
+    if sum(row["dispatch_route"] == "advisory" for row in rows) != 1:
+        fail("exactly one advisory repository must be declared")
+    if any(
+        row["shared_engine_checks"] and row["dispatch_route"] != "native"
+        for row in rows
+    ):
+        fail("shared-engine checks must be declared only for native promotion routes")
+    if any(
+        row["collect_state_events"] and not row["collect_destination_receipts"]
+        for row in rows
+    ):
+        fail("state-event collection requires destination-receipt collection")
 
     policy = manifest.get("dogfood_policy")
     if not isinstance(policy, dict) or policy.get("matrix") != "directed":

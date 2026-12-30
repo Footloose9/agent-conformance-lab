@@ -145,6 +145,9 @@ jobs:
     outputs:
       repositories: ${{ steps.scope.outputs.repositories }}
       destinations: ${{ steps.scope.outputs.destinations }}
+      central_repository: ${{ steps.scope.outputs.central_repository }}
+      advisory_repository: ${{ steps.scope.outputs.advisory_repository }}
+      promotions: ${{ steps.scope.outputs.promotions }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -156,11 +159,20 @@ jobs:
         run: |
           set -euo pipefail
           repositories=$(jq -c '[.active_repositories[].repository | split("/")[-1]]' registry/federation-manifest-v1.json)
-          destinations=$(jq -c '[.active_repositories[].repository | select(. != "Footloose9/agent-conformance-lab") | split("/")[-1]]' registry/federation-manifest-v1.json)
+          destinations=$(jq -c '[.active_repositories[] | select(.dispatch_route == "native") | .repository | split("/")[-1]]' registry/federation-manifest-v1.json)
+          central_repository=$(jq -r '.control_plane.repository | split("/")[-1]' registry/federation-manifest-v1.json)
+          advisory_repository=$(jq -r '[.active_repositories[] | select(.dispatch_route == "advisory") | .repository | split("/")[-1]] | if length == 1 then .[0] else empty end' registry/federation-manifest-v1.json)
+          promotions=$(jq -c '[.active_repositories[] | select((.shared_engine_checks | length) > 0) | {repository:(.repository | split("/")[-1]),required_checks:.shared_engine_checks}]' registry/federation-manifest-v1.json)
           test "$(jq 'length' <<< "$repositories")" -gt 0
           test "$(jq 'length' <<< "$destinations")" -gt 0
+          test -n "$central_repository"
+          test -n "$advisory_repository"
+          test "$(jq 'length' <<< "$promotions")" -gt 0
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
           printf 'destinations=%s\n' "$destinations" >> "$GITHUB_OUTPUT"
+          printf 'central_repository=%s\n' "$central_repository" >> "$GITHUB_OUTPUT"
+          printf 'advisory_repository=%s\n' "$advisory_repository" >> "$GITHUB_OUTPUT"
+          printf 'promotions=%s\n' "$promotions" >> "$GITHUB_OUTPUT"
   installation-scope:
     runs-on: ubuntu-latest
     steps:
@@ -292,8 +304,8 @@ jobs:
           retention-days: 90
 
   branch-reconciliation-aggregate:
-    if: always() && needs.branch-reconciliation.result != 'skipped'
-    needs: branch-reconciliation
+    if: always() && needs.federation-scope.result == 'success' && needs.branch-reconciliation.result != 'skipped'
+    needs: [branch-reconciliation, federation-scope]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -310,7 +322,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab
+          repositories: ${{ needs.federation-scope.outputs.central_repository }}
           permission-contents: write
 
       - name: Aggregate and retain central route receipt
@@ -350,10 +362,12 @@ jobs:
           retention-days: 90
 
   dispatch:
+    needs: federation-scope
     if: >
-      (github.event_name == 'workflow_dispatch' && inputs.release == '' &&
+      (needs.federation-scope.result == 'success' &&
+       github.event_name == 'workflow_dispatch' && inputs.release == '' &&
        !inputs.reconcile && !inputs.branch_reconcile &&
-       inputs.repository != 'clawmas-repository-archaeologist') ||
+       inputs.repository != needs.federation-scope.outputs.advisory_repository) ||
       (github.event_name == 'repository_dispatch' &&
        github.event.action == 'portfolio-native-request')
     runs-on: ubuntu-latest
@@ -397,10 +411,9 @@ jobs:
             echo "package=$(jq -r .package_revision "$RUNNER_TEMP/recovery.json")" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          case "$SOURCE" in
-            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|hermes-agent|hermes-agent-self-evolution|hermes-paperclip-adapter|openclaw) ;;
-            *) exit 1 ;;
-          esac
+          jq -e --arg source "$FEDERATION_OWNER/$SOURCE" \
+            'any(.active_repositories[]; .repository == $source and .dispatch_route == "native")' \
+            registry/federation-manifest-v1.json >/dev/null
           git fetch --depth 1 origin refs/heads/evidence/federated-census
           revision=$(git rev-parse FETCH_HEAD)
           engine=$(git log -1 --format=%H HEAD -- tools/destination_evidence_projection.py tools/reconciliation_store.py tools/rara_publication.py tools/upstream_publication.py tests/test_destination_evidence_projection.py)
@@ -435,12 +448,11 @@ jobs:
           REVISION: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.revision || inputs.revision }}
         run: |
           set -euo pipefail
-          case "$SOURCE" in
-            acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis|hermes-agent|hermes-agent-self-evolution|hermes-paperclip-adapter|openclaw) ;;
-            *) exit 1 ;;
-          esac
+          jq -e --arg source "$FEDERATION_OWNER/$SOURCE" \
+            'any(.active_repositories[]; .repository == $source and .dispatch_route == "native")' \
+            registry/federation-manifest-v1.json >/dev/null
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-          actual=$(git ls-remote "https://github.com/Footloose9/$SOURCE.git" refs/heads/main | cut -f1)
+          actual=$(git ls-remote "https://github.com/$FEDERATION_OWNER/$SOURCE.git" refs/heads/main | cut -f1)
           if [[ "$actual" != "$REVISION" ]]; then
             echo "::notice::Superseded destination revision; no dispatch issued"
             exit 1
@@ -702,7 +714,8 @@ jobs:
           path: native-completion.json
 
   activate:
-    if: github.event_name == 'push'
+    needs: federation-scope
+    if: needs.federation-scope.result == 'success' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -723,7 +736,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab
+          repositories: ${{ needs.federation-scope.outputs.central_repository }}
           permission-actions: write
       - name: Activate exact shared release through incumbent receiver
         if: steps.current.outputs.eligible == 'true'
@@ -731,8 +744,8 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          jq -n --arg revision "$GITHUB_SHA" '{ref:"main",inputs:{repository:"agent-conformance-lab",revision:$revision,release:$revision}}' |
-            gh api --method POST repos/Footloose9/agent-conformance-lab/actions/workflows/portfolio-app-dispatch.yml/dispatches --input -
+          jq -n --arg revision "$GITHUB_SHA" --arg repository "${{ needs.federation-scope.outputs.central_repository }}" '{ref:"main",inputs:{repository:$repository,revision:$revision,release:$revision}}' |
+            gh api --method POST "repos/$FEDERATION_OWNER/${{ needs.federation-scope.outputs.central_repository }}/actions/workflows/portfolio-app-dispatch.yml/dispatches" --input -
 
   qualify-release:
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
@@ -860,12 +873,12 @@ jobs:
 
   reconcile-promotions:
     needs: [propagate, federation-scope]
-    if: always() && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.release != '' && needs.propagate.result == 'success'))
+    if: always() && needs.federation-scope.result == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.release != '' && needs.propagate.result == 'success'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        repository: [acpx, hyperfabric-evolution, pro-se-legal-assistant, scientia-universalis]
+        include: ${{ fromJSON(needs.federation-scope.outputs.promotions) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -888,7 +901,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab
+          repositories: ${{ needs.federation-scope.outputs.central_repository }}
           permission-actions: write
           permission-contents: write
       - name: Recover exact outstanding promotion
@@ -896,6 +909,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           CENTRAL_TOKEN: ${{ steps.central.outputs.token }}
           DESTINATION: ${{ matrix.repository }}
+          REQUIRED_CHECKS: ${{ toJSON(matrix.required_checks) }}
         run: |
           set -euo pipefail
           repo="Footloose9/$DESTINATION"
@@ -907,12 +921,7 @@ jobs:
           pr=$(jq -r .number candidate.json)
           head=$(jq -r .head.sha candidate.json)
           checks=$(gh pr checks "$pr" --repo "$repo" --json bucket,name,workflow) || true
-          case "$DESTINATION" in
-            acpx) required='["Format","Typecheck","Lint","Build","Test","Conformance Smoke"]' ;;
-            hyperfabric-evolution) required='["unit-tests"]' ;;
-            scientia-universalis) required='["Validate atlas"]' ;;
-            pro-se-legal-assistant) required='["portfolio-candidate-verification"]' ;;
-          esac
+          required=$(jq -c . <<< "$REQUIRED_CHECKS")
           if ! jq -e --argjson required "$required" '. as $checks | all($required[]; . as $name | any($checks[]; .name == $name and .bucket == "pass"))' <<< "$checks" >/dev/null; then
             echo "::notice::Repository-specific qualification outstanding"
             exit 0
@@ -926,7 +935,7 @@ jobs:
           decision_payload=$(jq -n --arg schema "public-integrity.merge-decision.v1" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base" --arg evidence_digest "$evidence_digest" --arg policy_revision "public-integrity-merge-policy.v1" --arg issuer "public-integrity-central" --arg risk_class "low" --arg decision "approve" --argjson required_checks "$required" '{schema:$schema,decision:$decision,policy_revision:$policy_revision,issuer:$issuer,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_branch:"main",base_sha:$base_sha,evidence_digest:$evidence_digest,risk_class:$risk_class,required_checks:$required_checks}')
           decision_id=$(printf '%s' "$decision_payload" | jq -cS . | sha256sum | cut -d' ' -f1)
           decision_payload=$(jq -c --arg decision_id "$decision_id" '. + {decision_id:$decision_id}' <<< "$decision_payload")
-          jq -n --arg event_type "public-integrity-merge-decision" --argjson payload "$decision_payload" '{event_type:$event_type,client_payload:$payload}' | GH_TOKEN="$CENTRAL_TOKEN" gh api --method POST repos/Footloose9/agent-conformance-lab/dispatches --input -
+          jq -n --arg event_type "public-integrity-merge-decision" --argjson payload "$decision_payload" '{event_type:$event_type,client_payload:$payload}' | GH_TOKEN="$CENTRAL_TOKEN" gh api --method POST "repos/$FEDERATION_OWNER/${{ needs.federation-scope.outputs.central_repository }}/dispatches" --input -
           merged=false
           for attempt in $(seq 1 60); do
             observed=$(gh api "repos/$repo/pulls/$pr" 2>/dev/null || true)
@@ -956,7 +965,7 @@ jobs:
           jq -nc --arg repository "$DESTINATION" --arg revision "$revision" '
             {event_type:"portfolio-native-request",
              client_payload:{schema:"portfolio-native-request.v1",repository:$repository,revision:$revision}}
-          ' | gh api --method POST repos/Footloose9/agent-conformance-lab/dispatches --input -
+          ' | gh api --method POST "repos/$FEDERATION_OWNER/${{ needs.federation-scope.outputs.central_repository }}/dispatches" --input -
           jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"admission_requested"}' > promotion-activation.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -969,7 +978,8 @@ jobs:
           if-no-files-found: ignore
 
   rara-advisory:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.reconcile || inputs.repository == 'clawmas-repository-archaeologist')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    needs: federation-scope
+    if: needs.federation-scope.result == 'success' && ((github.event_name == 'workflow_dispatch' && (inputs.reconcile || inputs.repository == needs.federation-scope.outputs.advisory_repository)) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -984,7 +994,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: clawmas-repository-archaeologist
+          repositories: ${{ needs.federation-scope.outputs.advisory_repository }}
           permission-actions: write
           permission-contents: read
           permission-issues: read
@@ -992,14 +1002,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.rara.outputs.token }}
           CENTRAL_TOKEN: ${{ github.token }}
+          CENTRAL_REPOSITORY: ${{ needs.federation-scope.outputs.central_repository }}
           REQUESTED: ${{ inputs.revision }}
           SOURCE: ${{ inputs.repository }}
         run: |
           set -euo pipefail
-          repo=Footloose9/clawmas-repository-archaeologist
+          repo="$FEDERATION_OWNER/${{ needs.federation-scope.outputs.advisory_repository }}"
           revision=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
-          if [[ "$SOURCE" == clawmas-repository-archaeologist ]]; then test "$REQUESTED" = "$revision"; fi
-          ledger=$(git ls-remote https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census | cut -f1)
+          if [[ "$SOURCE" == "${repo##*/}" ]]; then test "$REQUESTED" = "$revision"; fi
+          ledger=$(git ls-remote "https://github.com/$FEDERATION_OWNER/$CENTRAL_REPOSITORY.git" refs/heads/evidence/federated-census | cut -f1)
           [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
           git fetch origin "$ledger"
           git show FETCH_HEAD:portfolio-ledger/routes.json > "$RUNNER_TEMP/rara-routes.json"
@@ -1116,7 +1127,8 @@ jobs:
             rara-effects/advisory-receipts.json
 
   recover-intents:
-    if: (github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    needs: federation-scope
+    if: needs.federation-scope.result == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1126,7 +1138,7 @@ jobs:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: agent-conformance-lab
+          repositories: ${{ needs.federation-scope.outputs.central_repository }}
           permission-actions: write
       - name: Recover unresolved original packages
         env:
