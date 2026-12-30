@@ -40,9 +40,10 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          for entry in acpx:461631856 hyperfabric-evolution:461636214 pro-se-legal-assistant:461631899 scientia-universalis:461631938 clawmas-repository-archaeologist:461631857 hermes-agent:473090215 hermes-agent-self-evolution:473090162 hermes-paperclip-adapter:473090021 openclaw:473090297; do
-            repo=${entry%:*}
-            workflow=${entry#*:}
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          while IFS= read -r repo; do
+            workflow=$(gh api "repos/Footloose9/$repo/actions/workflows?per_page=100" --jq '[.workflows[] | select(.path == ".github/workflows/profile-validation.yml" or .path == ".github/workflows/portfolio-publication.yml") | .id] | .[0] // empty')
+            test -n "$workflow"
             gh api "repos/Footloose9/$repo/actions/workflows/$workflow" --jq '{name,state,path}'
             revision=$(git ls-remote "https://github.com/Footloose9/$repo.git" refs/heads/main | cut -f1)
             [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
@@ -53,7 +54,7 @@ jobs:
             else
               printf '%s rejected\n' "$repo" >> destination-delivery.txt
             fi
-          done
+          done < <(jq -r '.active_repositories[] | select(.repository != "Footloose9/agent-conformance-lab") | .repository | split("/")[-1]' <<< "$manifest")
           cat destination-delivery.txt
           ! grep -q rejected destination-delivery.txt
       - name: Reconcile observed destination executions
