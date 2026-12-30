@@ -60,6 +60,15 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         if not SHA40.fullmatch(str(row.get("reviewed_head", ""))):
             fail(f"{repo}: reviewed_head must be a 40-hex SHA")
 
+    control_plane = manifest.get("control_plane")
+    if not isinstance(control_plane, dict):
+        fail("control_plane must be an object")
+    control_repository = control_plane.get("repository")
+    if not isinstance(control_repository, str) or control_repository not in seen:
+        fail("control_plane.repository must be an active repository")
+    if not control_repository.startswith(owner + "/"):
+        fail("control_plane.repository must remain inside the declared owner")
+
     policy = manifest.get("dogfood_policy")
     if not isinstance(policy, dict) or policy.get("matrix") != "directed":
         fail("dogfood_policy must declare a directed matrix")
