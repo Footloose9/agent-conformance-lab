@@ -165,6 +165,15 @@ jobs:
             --work-dir "$RUNNER_TEMP/federation-adapter-work" \
             --output federated-capability-executions.json
 
+      - name: Enforce deterministic output contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_output_contract.py \
+            registry/federation-manifest-v1.json \
+            --profile federated-capability-executions \
+            --input federated-capability-executions.json \
+            --verdict-output federated-capability-executions.validation.json
+
       - name: Assert complete enabled-adapter execution
         run: |
           set -euo pipefail
@@ -193,7 +202,7 @@ jobs:
           fi
           path="portfolio-ledger/execution/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
           mkdir -p "$state/$path"
-          for file in resolved-heads.json evidence-head.json federation-dogfood-plan.json federated-capability-executions.json; do
+          for file in resolved-heads.json evidence-head.json federation-dogfood-plan.json federated-capability-executions.json federated-capability-executions.validation.json; do
             test -f "$file" && cp "$file" "$state/$path/$file"
           done
           if [ -d "$RUNNER_TEMP/federation-adapter-work/rara-reports" ]; then
@@ -235,6 +244,7 @@ jobs:
             evidence-head.json
             federation-dogfood-plan.json
             federated-capability-executions.json
+            federated-capability-executions.validation.json
             federation-capabilities/
             ${{ runner.temp }}/federation-adapter-work/
           if-no-files-found: warn

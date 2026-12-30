@@ -130,6 +130,151 @@
       "promotion": "not-promoted"
     }
   },
+  "output_policy": {
+    "schema_version": "public-integrity.output-policy.v1",
+    "decision": "reject-and-quarantine",
+    "normalization": "UTF-8-NFC-LF",
+    "reject_control_characters": true,
+    "limits": {
+      "max_depth": 16,
+      "max_string_bytes": 8192,
+      "max_array_items": 2048,
+      "max_object_keys": 64
+    },
+    "profiles": {
+      "federated-capability-executions": {
+        "schema": "public-integrity.federated-capability-executions.v1",
+        "max_bytes": 4194304,
+        "max_lines": 20000,
+        "required_fields": [
+          "schema",
+          "mode",
+          "execution_authority",
+          "network",
+          "adapter_count",
+          "repository_count",
+          "execution_count",
+          "passed",
+          "failed",
+          "timing",
+          "unadapted_capabilities",
+          "orchestrated_capabilities",
+          "repository_heads",
+          "source_heads",
+          "executions"
+        ],
+        "allowed_fields": [
+          "schema",
+          "mode",
+          "execution_authority",
+          "network",
+          "adapter_count",
+          "repository_count",
+          "execution_count",
+          "passed",
+          "failed",
+          "timing",
+          "unadapted_capabilities",
+          "orchestrated_capabilities",
+          "repository_heads",
+          "source_heads",
+          "executions"
+        ],
+        "field_types": {
+          "schema": "string",
+          "mode": "string",
+          "execution_authority": "string",
+          "network": "string",
+          "adapter_count": "integer",
+          "repository_count": "integer",
+          "execution_count": "integer",
+          "passed": "integer",
+          "failed": "integer",
+          "timing": "object",
+          "unadapted_capabilities": "object",
+          "orchestrated_capabilities": "array",
+          "repository_heads": "object",
+          "source_heads": "object",
+          "executions": "array"
+        },
+        "untrusted_fields": [
+          "command",
+          "cwd",
+          "declared_command",
+          "isolated_install_root",
+          "untrusted_diagnostic_excerpt"
+        ]
+      },
+      "portfolio-native-dispatch": {
+        "schema": "portfolio-native-dispatch.v2",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": [
+          "package_revision",
+          "dispatch_id",
+          "schema",
+          "repository",
+          "observed_revision",
+          "origin_run",
+          "state",
+          "execution_verified"
+        ],
+        "allowed_fields": [
+          "package_revision",
+          "dispatch_id",
+          "schema",
+          "repository",
+          "observed_revision",
+          "origin_run",
+          "state",
+          "execution_verified"
+        ],
+        "field_types": {
+          "package_revision": "string",
+          "dispatch_id": "string",
+          "schema": "string",
+          "repository": "string",
+          "observed_revision": "string",
+          "origin_run": "string",
+          "state": "string",
+          "execution_verified": "boolean"
+        },
+        "untrusted_fields": []
+      },
+      "portfolio-native-completion": {
+        "schema": "portfolio-native-completion.v1",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": ["schema", "id", "run_attempt", "head_sha", "status", "conclusion"],
+        "allowed_fields": ["schema", "id", "run_attempt", "head_sha", "status", "conclusion"],
+        "field_types": {
+          "schema": "string",
+          "id": "integer",
+          "run_attempt": "integer",
+          "head_sha": "string",
+          "status": "string",
+          "conclusion": ["string", "null"]
+        },
+        "untrusted_fields": []
+      },
+      "portfolio-rara-advisory-dispatch": {
+        "schema": "portfolio-rara-advisory-dispatch.v1",
+        "max_bytes": 4096,
+        "max_lines": 32,
+        "required_fields": ["schema", "repository", "revision", "observed_ledger", "dispatch_id", "state"],
+        "allowed_fields": ["schema", "repository", "revision", "observed_ledger", "dispatch_id", "state"],
+        "field_types": {
+          "schema": "string",
+          "repository": "string",
+          "revision": "string",
+          "observed_ledger": "string",
+          "dispatch_id": "string",
+          "state": "string"
+        },
+        "untrusted_fields": []
+      }
+    }
+  },
   "dogfood_policy": {
     "matrix": "directed",
     "include_self_tests": true,

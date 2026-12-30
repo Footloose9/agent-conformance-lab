@@ -593,11 +593,22 @@ jobs:
             gh api --method POST "repos/Footloose9/$SOURCE/actions/runs/$existing/rerun"
           fi
           jq -n --arg repository "Footloose9/$SOURCE" --arg revision "$REVISION" --arg origin "$GITHUB_RUN_ID" --arg dispatch "$dispatch" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,schema:"portfolio-native-dispatch.v2",repository:$repository,observed_revision:$revision,origin_run:$origin,state:"accepted",execution_verified:false}' > native-dispatch.json
+      - name: Enforce native dispatch output contract
+        if: steps.delivery.outputs.owned == 'true'
+        run: |
+          set -euo pipefail
+          python3 tools/validate_output_contract.py \
+            registry/federation-manifest-v1.json \
+            --profile portfolio-native-dispatch \
+            --input native-dispatch.json \
+            --verdict-output native-dispatch.validation.json
       - uses: actions/upload-artifact@v4
         if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-dispatch
-          path: native-dispatch.json
+          path: |
+            native-dispatch.json
+            native-dispatch.validation.json
       - name: Reconcile exact dispatched native execution
         if: steps.delivery.outputs.owned == 'true'
         env:
@@ -616,8 +627,17 @@ jobs:
             sleep 10
           done
           gh run watch "$run" --repo "$repo" --interval 10
-          gh api "repos/$repo/actions/runs/$run" --jq '{id,run_attempt,head_sha,status,conclusion}' > native-completion.json
+          gh api "repos/$repo/actions/runs/$run" --jq '{schema:"portfolio-native-completion.v1",id,run_attempt,head_sha,status,conclusion}' > native-completion.json
           jq -e --arg revision "$REVISION" '.head_sha == $revision and .status == "completed"' native-completion.json
+      - name: Enforce native completion output contract
+        if: steps.delivery.outputs.owned == 'true'
+        run: |
+          set -euo pipefail
+          python3 tools/validate_output_contract.py \
+            registry/federation-manifest-v1.json \
+            --profile portfolio-native-completion \
+            --input native-completion.json \
+            --verdict-output native-completion.validation.json
       - name: Persist exact native completion
         if: steps.delivery.outputs.owned == 'true'
         env:
@@ -711,7 +731,9 @@ jobs:
         if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-completion
-          path: native-completion.json
+          path: |
+            native-completion.json
+            native-completion.validation.json
 
   activate:
     needs: federation-scope
@@ -1117,11 +1139,20 @@ jobs:
           git fetch origin "$ref"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
           jq -n --arg repo "$repo" --arg revision "$revision" --arg ledger "$ledger" --arg dispatch "$dispatch" '{schema:"portfolio-rara-advisory-dispatch.v1",repository:$repo,revision:$revision,observed_ledger:$ledger,dispatch_id:$dispatch,state:"accepted"}' > rara-dispatch.json
+      - name: Enforce RaRa dispatch output contract
+        run: |
+          set -euo pipefail
+          python3 tools/validate_output_contract.py \
+            registry/federation-manifest-v1.json \
+            --profile portfolio-rara-advisory-dispatch \
+            --input rara-dispatch.json \
+            --verdict-output rara-dispatch.validation.json
       - uses: actions/upload-artifact@v4
         with:
           name: rara-advisory-dispatch
           path: |
             rara-dispatch.json
+            rara-dispatch.validation.json
             rara-native-run.json
             rara-binding/native-binding.json
             rara-effects/advisory-receipts.json

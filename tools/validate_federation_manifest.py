@@ -19,6 +19,8 @@ ALLOWED_SIDE_EFFECTS = {"none", "local-output-only", "isolated-install-only", "m
 SCHEMA = "public-integrity.federation-manifest.v1"
 CAP_SCHEMA = "public-integrity.federation-capabilities.v1"
 DISPATCH_ROUTES = {"control_plane", "native", "advisory"}
+OUTPUT_POLICY_SCHEMA = "public-integrity.output-policy.v1"
+OUTPUT_POLICY_TYPES = {"string", "integer", "number", "boolean", "object", "array", "null"}
 
 
 def fail(message: str) -> None:
@@ -107,6 +109,7 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         for row in rows
     ):
         fail("state-event collection requires destination-receipt collection")
+    validate_output_policy(manifest)
 
     policy = manifest.get("dogfood_policy")
     if not isinstance(policy, dict) or policy.get("matrix") != "directed":
@@ -119,6 +122,65 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     validate_execution_adapters(manifest, {row["repository"] for row in rows})
     validate_orchestrated_capabilities(manifest, {row["repository"] for row in rows})
     return rows
+
+
+def validate_output_policy(manifest: dict[str, Any]) -> dict[str, Any]:
+    policy = manifest.get("output_policy")
+    if not isinstance(policy, dict) or policy.get("schema_version") != OUTPUT_POLICY_SCHEMA:
+        fail("output_policy must declare the deterministic output-policy schema")
+    if policy.get("decision") != "reject-and-quarantine":
+        fail("output_policy must reject and quarantine violations")
+    if policy.get("normalization") != "UTF-8-NFC-LF":
+        fail("output_policy normalization must be UTF-8-NFC-LF")
+    if policy.get("reject_control_characters") is not True:
+        fail("output_policy must reject control characters")
+    limits = policy.get("limits")
+    if not isinstance(limits, dict):
+        fail("output_policy limits must be an object")
+    for field in ("max_depth", "max_string_bytes", "max_array_items", "max_object_keys"):
+        value = limits.get(field)
+        if type(value) is not int or value <= 0:
+            fail(f"output_policy {field} must be a positive integer")
+    profiles = policy.get("profiles")
+    if not isinstance(profiles, dict) or not profiles:
+        fail("output_policy profiles must be a non-empty object")
+    for name, profile in profiles.items():
+        if not isinstance(name, str) or not name or not isinstance(profile, dict):
+            fail("output_policy profiles must map names to objects")
+        if not isinstance(profile.get("schema"), str) or not profile["schema"]:
+            fail(f"output policy profile {name}: schema is required")
+        for field in ("max_bytes", "max_lines"):
+            value = profile.get(field)
+            if type(value) is not int or value <= 0:
+                fail(f"output policy profile {name}: {field} must be a positive integer")
+        required = profile.get("required_fields")
+        allowed = profile.get("allowed_fields")
+        if not isinstance(required, list) or not isinstance(allowed, list):
+            fail(f"output policy profile {name}: field declarations are required")
+        if any(not isinstance(field, str) or not field for field in required + allowed):
+            fail(f"output policy profile {name}: fields must be non-empty strings")
+        if len(allowed) != len(set(allowed)) or len(required) != len(set(required)):
+            fail(f"output policy profile {name}: fields must be unique")
+        if not set(required).issubset(allowed):
+            fail(f"output policy profile {name}: required fields must be allowed")
+        field_types = profile.get("field_types")
+        if not isinstance(field_types, dict):
+            fail(f"output policy profile {name}: field_types are required")
+        for field, expected in field_types.items():
+            expected_names = expected if isinstance(expected, list) else [expected]
+            if field not in allowed or not expected_names or any(
+                not isinstance(item, str) or item not in OUTPUT_POLICY_TYPES
+                for item in expected_names
+            ):
+                fail(f"output policy profile {name}: invalid type declaration for {field}")
+        untrusted = profile.get("untrusted_fields")
+        if not isinstance(untrusted, list) or any(
+            not isinstance(field, str) or not field for field in untrusted
+        ):
+            fail(f"output policy profile {name}: untrusted_fields must be non-empty strings")
+        if len(untrusted) != len(set(untrusted)):
+            fail(f"output policy profile {name}: untrusted_fields must be unique")
+    return policy
 
 
 def validate_evidence_publication_contract(manifest: dict[str, Any]) -> dict[str, Any]:

@@ -28,6 +28,7 @@ from tools.validate_federation_manifest import (
     validate_orchestrated_capabilities,
     validate_resolved_heads,
 )
+from tools.validate_output_contract import validate_output
 
 EXECUTION_SCHEMA = "public-integrity.federated-capability-execution.v1"
 RECEIPT_SCHEMA = "public-integrity.federated-capability-executions.v1"
@@ -577,7 +578,7 @@ exit "$check_status"
         record["package_store_cache_hit"] = cache_hit == "true"
     record["registry_scope"] = "https://registry.npmjs.org/"
     if returncode != 0 or timed_out:
-        record["diagnostic_excerpt"] = (
+        record["untrusted_diagnostic_excerpt"] = (
             (stdout + b"\n" + stderr).decode("utf-8", "replace")[-4000:]
         )
     return [record]
@@ -663,7 +664,7 @@ python3 -m venv --system-site-packages "{install_root}"
     record["declared_command"] = command_text
     record["isolated_install_root"] = str(install_root)
     if returncode != 0 or timed_out:
-        record["diagnostic_excerpt"] = (
+        record["untrusted_diagnostic_excerpt"] = (
             (stdout + b"\n" + stderr).decode("utf-8", "replace")[-4000:]
         )
     return [record]
@@ -856,6 +857,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
         "executions": executions,
     }
+    validate_output(manifest, "federated-capability-executions", receipt)
     args.output.write_text(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
