@@ -10,7 +10,6 @@ import re
 import urllib.request
 from pathlib import Path
 
-CENTRAL = "Footloose9/agent-conformance-lab"
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
 _LOCAL_MANIFEST = Path(__file__).resolve().parent.parent / "registry" / "federation-manifest-v1.json"
@@ -22,8 +21,8 @@ FEDERATION_MANIFEST_URL = os.environ.get(
 )
 
 
-def load_federation_destinations(source=FEDERATION_MANIFEST_URL):
-    """Load the current managed scope from the central manifest and fail closed."""
+def load_federation_manifest(source=FEDERATION_MANIFEST_URL):
+    """Load and validate the current federation manifest."""
     if source.startswith("file://"):
         manifest = json.loads(Path(source[7:]).read_text(encoding="utf-8"))
     elif Path(source).exists():
@@ -38,10 +37,26 @@ def load_federation_destinations(source=FEDERATION_MANIFEST_URL):
     rows = manifest.get("active_repositories")
     if not isinstance(rows, list) or not rows:
         raise ValueError("federation manifest has no active repositories")
-    repositories = {row["repository"].casefold() for row in rows}
-    if CENTRAL.casefold() not in repositories:
-        raise ValueError("central repository is absent from federation manifest")
-    return repositories - {CENTRAL.casefold()}
+    if any(not isinstance(row, dict) or not isinstance(row.get("repository"), str) for row in rows):
+        raise ValueError("federation manifest contains an invalid repository record")
+    return manifest
+
+
+def federation_control_plane(manifest):
+    control_plane = manifest.get("control_plane")
+    central = control_plane.get("repository") if isinstance(control_plane, dict) else None
+    repositories = {row["repository"].casefold() for row in manifest["active_repositories"]}
+    if not isinstance(central, str) or central.casefold() not in repositories:
+        raise ValueError("control-plane repository is absent from federation manifest")
+    return central
+
+
+def load_federation_destinations(source=FEDERATION_MANIFEST_URL):
+    """Load the current managed scope from the central manifest and fail closed."""
+    manifest = load_federation_manifest(source)
+    central = federation_control_plane(manifest)
+    repositories = {row["repository"].casefold() for row in manifest["active_repositories"]}
+    return repositories - {central.casefold()}
 
 
 def completion(body, signature, event, secret, destinations=None):
@@ -70,7 +85,7 @@ def completion(body, signature, event, secret, destinations=None):
 
 def dispatch(record, token):
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{CENTRAL}/dispatches",
+        f"https://api.github.com/repos/{federation_control_plane(load_federation_manifest())}/dispatches",
         data=json.dumps({"event_type": "portfolio-destination-completed", "client_payload": record}).encode(),
         headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                  "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28",
@@ -426,11 +441,11 @@ def installation_token():
     headers = {"Authorization": "Bearer "+assertion, "Accept":"application/vnd.github+json",
                "X-GitHub-Api-Version":"2022-11-28", "User-Agent":"public-integrity"}
     with urllib.request.urlopen(urllib.request.Request(
-            f"https://api.github.com/repos/{CENTRAL}/installation", headers=headers), timeout=20) as response:
+            f"https://api.github.com/repos/{federation_control_plane(load_federation_manifest())}/installation", headers=headers), timeout=20) as response:
         installation = json.load(response)["id"]
     request = urllib.request.Request(
         f"https://api.github.com/app/installations/{installation}/access_tokens",
-        data=json.dumps({"repositories":["agent-conformance-lab"],"permissions":{"contents":"write"}}).encode(),
+        data=json.dumps({"repositories":[federation_control_plane(load_federation_manifest()).split("/", 1)[1]],"permissions":{"contents":"write"}}).encode(),
         headers=dict(headers, **{"Content-Type":"application/json"}), method="POST")
     with urllib.request.urlopen(request, timeout=20) as response:
         return json.load(response)["token"]
