@@ -94,7 +94,6 @@ jobs:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: Footloose9
-          repositories: acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
           permission-actions: read
       - name: Recover destination-native execution receipts
         env:
