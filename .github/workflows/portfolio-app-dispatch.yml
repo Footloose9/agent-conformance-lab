@@ -1141,8 +1141,16 @@ jobs:
             git show FETCH_HEAD:intent.json > intent.json
             repo=$(jq -r .repository intent.json)
             revision=$(jq -r .revision intent.json)
-            source=${repo#Footloose9/}
-            case "$source" in acpx|hyperfabric-evolution|pro-se-legal-assistant|scientia-universalis) ;; *) exit 1 ;; esac
+            manifest=$(cat registry/federation-manifest-v1.json)
+            control_plane=$(jq -r '.control_plane.repository' <<< "$manifest")
+            jq -e --arg repo "$repo" --arg control "$control_plane" '
+              any(.active_repositories[]; (.repository | ascii_downcase) == ($repo | ascii_downcase))
+              and ($repo | ascii_downcase) != ($control | ascii_downcase)
+            ' <<< "$manifest" >/dev/null || {
+              echo "::error::Intent repository is outside the active manifest destination scope: $repo"
+              exit 1
+            }
+            source=${repo#*/}
             package=$(jq -r .package_revision intent.json)
             fulfilled=false
             while read -r csha cref; do
