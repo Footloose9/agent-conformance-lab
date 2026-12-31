@@ -145,6 +145,10 @@ workflows:
     '.github/workflows/openrouter-selected-repeatability-r002.yml':
         - 'actions/checkout@v4.4.0'
         - 'actions/upload-artifact@v4.6.2'
+    '.github/workflows/owner-promote-qualified-pr.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v2.2.2'
+        - 'actions/upload-artifact@v4.6.2'
     '.github/workflows/paid-protocol-c013.yml':
         - 'actions/upload-artifact@v4.6.2'
     '.github/workflows/portfolio-app-capability.yml':

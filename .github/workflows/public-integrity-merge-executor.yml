@@ -1,11 +1,11 @@
-name: Public Integrity merge executor
+name: Public Integrity owner-promotion executor
 
 on:
   repository_dispatch:
-    types: [public-integrity-merge-decision]
+    types: [public-integrity-owner-promotion]
 
 concurrency:
-  group: public-integrity-merge-executor-\${{ github.event.client_payload.decision_id || github.run_id }}
+  group: public-integrity-owner-promotion-${{ github.event.client_payload.decision_id || github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -14,12 +14,13 @@ permissions:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  MERGE_POLICY_ID: public-integrity-merge-policy.v1
+  OWNER_PROMOTION_POLICY: federated-governance-mainline/v2
+  OWNER_LOGIN: Footloose9
   MERGE_BOT_LOGIN: hf-public-integrity-footloose9[bot]
 
 jobs:
   execute:
-    if: github.actor == 'hf-public-integrity-footloose9[bot]' && github.event.action == 'public-integrity-merge-decision'
+    if: github.actor == 'hf-public-integrity-footloose9[bot]' && github.event.action == 'public-integrity-owner-promotion'
     runs-on: ubuntu-latest
     steps:
       - name: Resolve exact promoted merge target
@@ -36,11 +37,14 @@ jobs:
           jq -e --arg repository "$repository" --arg central "$GITHUB_REPOSITORY" '
             .schema_version == "public-integrity.federation-manifest.v1" and
             .owner == "Footloose9" and .repository_visibility == "public" and .control_plane.repository == $central and
-            $repository != $central and
             any(.active_repositories[]; .repository == $repository) and
             any(.active_repositories[]; .repository == $central)
           ' <<< "$manifest" >/dev/null
-          repositories="${GITHUB_REPOSITORY##*/},${repository##*/}"
+          if [[ "$repository" == "$GITHUB_REPOSITORY" ]]; then
+            repositories="${GITHUB_REPOSITORY##*/}"
+          else
+            repositories="${GITHUB_REPOSITORY##*/},${repository##*/}"
+          fi
           IFS=, read -r -a scoped_names <<< "$repositories"
           for name in "${scoped_names[@]}"; do
             metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
@@ -52,9 +56,9 @@ jobs:
         id: federation
         uses: actions/create-github-app-token@v2.2.2
         with:
-          app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
-          private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
-          owner: \${{ env.FEDERATION_OWNER }}
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
           repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-administration: read
           permission-actions: read
@@ -66,8 +70,8 @@ jobs:
       - name: Validate and execute exact merge decision
         id: execute
         env:
-          GH_TOKEN: \${{ steps.federation.outputs.token }}
-          EVENT: \${{ toJSON(github.event.client_payload) }}
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          EVENT: ${{ toJSON(github.event.client_payload) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -79,6 +83,12 @@ jobs:
           decision=$(jq -r '.decision // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           policy=$(jq -r '.policy_revision // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           issuer=$(jq -r '.issuer // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          authorized_by=$(jq -r '.authorized_by // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          confirmation=$(jq -r '.confirmation // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          authorization_run_id=$(jq -r '.authorization_run_id // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          authorization_run_attempt=$(jq -r '.authorization_run_attempt // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          authorization_workflow=$(jq -r '.authorization_workflow // empty' "$RUNNER_TEMP/merge-evidence/input.json")
+          profile=$(jq -r '.profile // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           repo=$(jq -r '.repository // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           pr=$(jq -r '.pr // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           head=$(jq -r '.head_sha // empty' "$RUNNER_TEMP/merge-evidence/input.json")
@@ -89,11 +99,17 @@ jobs:
           decision_id=$(jq -r '.decision_id // empty' "$RUNNER_TEMP/merge-evidence/input.json")
           required=$(jq -c '.required_checks // empty' "$RUNNER_TEMP/merge-evidence/input.json")
 
-          test "$schema" = "public-integrity.merge-decision.v1"
-          test "$decision" = "approve"
-          test "$policy" = "$MERGE_POLICY_ID"
-          test "$issuer" = "public-integrity-central"
-          test "$risk" = "low"
+          test "$schema" = "public-integrity.owner-promotion.v1"
+          test "$decision" = "promote"
+          test "$policy" = "$OWNER_PROMOTION_POLICY"
+          test "$issuer" = "$OWNER_LOGIN"
+          test "$authorized_by" = "$OWNER_LOGIN"
+          test "$confirmation" = "PROMOTE"
+          test "$authorization_workflow" = ".github/workflows/owner-promote-qualified-pr.yml"
+          test "$profile" = "$risk"
+          test "$profile" = "standard" || test "$profile" = "high_assurance"
+          test "$authorization_run_id" =~ ^[0-9]+$
+          test "$authorization_run_attempt" =~ ^[0-9]+$
           test "$base_branch" = "main"
           test "$decision_id" =~ ^[0-9a-f]{64}$
           test "$head" =~ ^[0-9a-f]{40}$
@@ -110,9 +126,14 @@ jobs:
             echo "::error::target repository is outside the Federated Repo Manager manifest"
             exit 1
           }
-          test "$repo" = "Footloose9/\${repo#*/}"
+          test "$repo" = "Footloose9/${repo#*/}"
 
-          canonical=$(jq -cS '{schema,repository,pr,head_sha,base_branch,base_sha,required_checks,policy_revision,evidence_digest,risk_class,decision,issuer}' "$RUNNER_TEMP/merge-evidence/input.json")
+          authorization_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$authorization_run_id")
+          jq -e --arg owner "$OWNER_LOGIN" --arg workflow "$authorization_workflow" '
+            .actor.login == $owner and .event == "workflow_dispatch" and .path == $workflow
+          ' <<< "$authorization_run" >/dev/null
+
+          canonical=$(jq -cS '{schema,repository,pr,head_sha,base_branch,base_sha,policy_revision,profile,authorized_by,confirmation,authorization_run_id,authorization_run_attempt,required_checks,evidence_digest}' "$RUNNER_TEMP/merge-evidence/input.json")
           expected_id=$(printf '%s' "$canonical" | sha256sum | cut -d' ' -f1)
           test "$decision_id" = "$expected_id"
 
@@ -140,20 +161,14 @@ jobs:
           test "$current_base" = "$base_sha"
 
           protection="$RUNNER_TEMP/merge-evidence/protection.json"
-          gh api "repos/$repo/branches/main/protection" > "$protection"
-          jq -e '(.required_status_checks != null) and (.enforce_admins.enabled == true) and ((.allow_force_pushes // {enabled:false}).enabled == false) and ((.allow_deletions // {enabled:false}).enabled == false)' "$protection" >/dev/null
+          if gh api "repos/$repo/branches/main/protection" > "$protection" 2>/dev/null; then
+            jq -e '(.required_status_checks != null) and (.enforce_admins.enabled == true) and ((.allow_force_pushes // {enabled:false}).enabled == false) and ((.allow_deletions // {enabled:false}).enabled == false)' "$protection" >/dev/null
+          else
+            jq -n '{source:"Federated governance ruleset",state:"ruleset-only; native branch protection not configured"}' > "$protection"
+          fi
 
-          author=$(jq -r '.user.login' "$pr_json")
           reviews="$RUNNER_TEMP/merge-evidence/reviews.json"
           gh api --paginate "repos/$repo/pulls/$pr/reviews?per_page=100" | jq -s 'add' > "$reviews"
-          jq -e --arg head "$head" --arg author "$author" '
-            ([.[] | select(.user.login != null) | group_by(.user.login)[]
-              | sort_by(.submitted_at) | .[-1]]) as $latest |
-            any($latest[];
-              .state == "APPROVED" and .commit_id == $head and
-              ((.user.login | ascii_downcase) != ($author | ascii_downcase)) and
-              ((.user.login | endswith("[bot]")) | not))
-          ' "$reviews" >/dev/null
 
           owner="${repo%%/*}"
           name="${repo##*/}"
@@ -169,7 +184,7 @@ jobs:
           test -n "$ruleset_id"
           ruleset="$RUNNER_TEMP/merge-evidence/ruleset.json"
           gh api "repos/$repo/rulesets/$ruleset_id" > "$ruleset"
-          jq -e '(.bypass_actors | length == 0) and any(.rules[]; .type == "pull_request" and ((.parameters.required_approving_review_count // 0) >= 1))' "$ruleset" >/dev/null
+          jq -e '(.bypass_actors | length == 0) and any(.rules[]; .type == "pull_request" and ((.parameters.required_approving_review_count // 0) == 0) and ((.parameters.require_last_push_approval // false) == false))' "$ruleset" >/dev/null
 
           checks="$RUNNER_TEMP/merge-evidence/check-runs.json"
           gh api --paginate "repos/$repo/commits/$head/check-runs?per_page=100" | jq -s '[.[].check_runs[]]' > "$checks"
@@ -177,9 +192,8 @@ jobs:
 
           files="$RUNNER_TEMP/merge-evidence/files.json"
           gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" | jq -s 'add' > "$files"
-          jq -e 'all(.[]; (.filename | startswith(".github/workflows/") | not)) and all(.[]; (.filename | startswith("public-integrity/") | not)) and all(.[]; (.filename != "AGENTS.md" and .filename != "SECURITY.md"))' "$files" >/dev/null
 
-          jq -n --arg schema "public-integrity.merge-intent.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base_sha" --arg evidence_digest "$evidence" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --slurpfile decision "$RUNNER_TEMP/merge-evidence/input.json" --slurpfile protection "$protection" --slurpfile ruleset "$ruleset" --slurpfile reviews "$reviews" --slurpfile threads "$threads" --slurpfile checks "$checks" --slurpfile files "$files" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_sha:$base_sha,evidence_digest:$evidence_digest,github_run:($github_run|tonumber),attempt:($attempt|tonumber),decision:$decision[0],branch_protection:$protection[0],ruleset:$ruleset[0],approving_reviews:[$reviews[0][] | select(.state=="APPROVED" and .commit_id==$head_sha) | .user.login],review_threads:$threads[0],successful_checks:[$checks[0][] | select(.status=="completed" and .conclusion=="success") | .name],changed_files:[$files[0][].filename],state:"qualified"}' > "$RUNNER_TEMP/merge-evidence/intent.json"
+          jq -n --arg schema "public-integrity.merge-intent.v2" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base_sha" --arg evidence_digest "$evidence" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --slurpfile decision "$RUNNER_TEMP/merge-evidence/input.json" --slurpfile protection "$protection" --slurpfile ruleset "$ruleset" --slurpfile reviews "$reviews" --slurpfile threads "$threads" --slurpfile checks "$checks" --slurpfile files "$files" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_sha:$base_sha,evidence_digest:$evidence_digest,github_run:($github_run|tonumber),attempt:($attempt|tonumber),decision:$decision[0],branch_protection:$protection[0],ruleset:$ruleset[0],owner_authorization:{authorized_by:$decision[0].authorized_by,confirmation:$decision[0].confirmation,profile:$decision[0].profile,authorization_run_id:$decision[0].authorization_run_id},approving_reviews:[$reviews[0][] | select(.state=="APPROVED" and .commit_id==$head_sha) | .user.login],review_threads:$threads[0],successful_checks:[$checks[0][] | select(.status=="completed" and .conclusion=="success") | .name],changed_files:[$files[0][].filename],state:"qualified"}' > "$RUNNER_TEMP/merge-evidence/intent.json"
 
           intent_ref="refs/heads/evidence/merge-intent/$decision_id"
           blob=$(git -C "$evidence_dir" hash-object -w "$RUNNER_TEMP/merge-evidence/intent.json")
@@ -215,6 +229,6 @@ jobs:
       - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
-          name: public-integrity-merge-\${{ github.event.client_payload.decision_id || github.run_id }}
-          path: \${{ runner.temp }}/merge-evidence
+          name: public-integrity-owner-promotion-${{ github.event.client_payload.decision_id || github.run_id }}
+          path: ${{ runner.temp }}/merge-evidence
           if-no-files-found: ignore

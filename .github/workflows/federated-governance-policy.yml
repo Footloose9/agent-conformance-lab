@@ -36,17 +36,24 @@ jobs:
               ("public immutable action pin audit", ".github/workflows/public-action-pin-audit.yml"),
               ("Federated governance policy", ".github/workflows/federated-governance-policy.yml"),
           }
-          assert target["required_approvals"] == 1
+          assert target["approval_mode"] == "explicit_solo_owner_promotion"
+          assert target["owner_login"] == "Footloose9"
+          assert target["owner_promotion_workflow"] == ".github/workflows/owner-promote-qualified-pr.yml"
+          assert target["merge_mode"] == "owner_commanded_squash"
+          assert target["required_approvals"] == 0
           assert target["pull_request_required"] is True
           assert target["dismiss_stale_reviews"] is True
-          assert target["require_last_push_approval"] is True
+          assert target["require_last_push_approval"] is False
           assert target["require_conversation_resolution"] is True
           assert target["enforce_admins"] is True
           assert target["allow_force_pushes"] is False
           assert target["allow_deletions"] is False
           assert target["bypass_actors"] == []
           review = policy["review_integrity"]
-          assert review["independent_approval_required"] is True
+          assert review["independent_approval_required"] is False
+          assert review["explicit_owner_authorization_required"] is True
+          assert review["owner_authorization_counts_as_promotion"] is True
+          assert review["collaborative_review_profile"] == "available-on-explicit-adoption"
           assert review["owner_self_review_counts"] is False
           assert review["automation_approval_counts"] is False
           assert len(policy["scope"]) == 10 and len(set(policy["scope"])) == 10

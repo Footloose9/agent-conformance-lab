@@ -1,0 +1,309 @@
+name: Owner promote qualified PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Exact Footloose9 repository containing the PR
+        required: true
+        type: string
+      pull_request:
+        description: Open PR number to promote
+        required: true
+        type: string
+      profile:
+        description: Automated evidence profile to require
+        required: true
+        default: high_assurance
+        type: choice
+        options:
+          - standard
+          - high_assurance
+      confirmation:
+        description: Type PROMOTE to authorize the exact qualified PR
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+env:
+  FEDERATION_OWNER: Footloose9
+  PUBLIC_INTEGRITY_APP_ID: "5872933"
+  OWNER_LOGIN: Footloose9
+  OWNER_PROMOTION_POLICY: federated-governance-mainline/v2
+
+jobs:
+  guard:
+    name: Verify owner command
+    runs-on: ubuntu-24.04
+    outputs:
+      repository: ${{ steps.validate.outputs.repository }}
+      token_repositories: ${{ steps.validate.outputs.token_repositories }}
+    steps:
+      - name: Validate the owner command
+        id: validate
+        env:
+          ACTOR: ${{ github.actor }}
+          REQUESTED_REPOSITORY: ${{ inputs.repository }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          PROFILE: ${{ inputs.profile }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          CENTRAL_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "$OWNER_LOGIN" || {
+            echo "::error::Only $OWNER_LOGIN may invoke owner promotion."
+            exit 1
+          }
+          [[ "$REQUESTED_REPOSITORY" =~ ^Footloose9/[A-Za-z0-9_.-]+$ ]] || {
+            echo "::error::repository must be an exact Footloose9/* repository."
+            exit 1
+          }
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || {
+            echo "::error::pull_request must be a positive integer."
+            exit 1
+          }
+          [[ "$PROFILE" == "standard" || "$PROFILE" == "high_assurance" ]] || {
+            echo "::error::unsupported promotion profile."
+            exit 1
+          }
+          test "$CONFIRMATION" = "PROMOTE" || {
+            echo "::error::The confirmation input must be exactly PROMOTE."
+            exit 1
+          }
+          central_name="${CENTRAL_REPOSITORY##*/}"
+          target_name="${REQUESTED_REPOSITORY##*/}"
+          if [[ "$central_name" == "$target_name" ]]; then
+            token_repositories="$central_name"
+          else
+            token_repositories="$central_name,$target_name"
+          fi
+          printf 'repository=%s\n' "$REQUESTED_REPOSITORY" >> "$GITHUB_OUTPUT"
+          printf 'token_repositories=%s\n' "$token_repositories" >> "$GITHUB_OUTPUT"
+
+  promote:
+    name: Execute owner promotion
+    needs: guard
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the policy revision selected for this command
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Create a scoped federation token
+        id: federation
+        uses: actions/create-github-app-token@v2.2.2
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: ${{ needs.guard.outputs.token_repositories }}
+          permission-administration: read
+          permission-actions: read
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
+
+      - name: Qualify the exact PR and execute its owner authorization
+        env:
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          REPOSITORY: ${{ needs.guard.outputs.repository }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          PROFILE: ${{ inputs.profile }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          AUTHORIZED_BY: ${{ github.actor }}
+          AUTHORIZATION_RUN_ID: ${{ github.run_id }}
+          AUTHORIZATION_RUN_ATTEMPT: ${{ github.run_attempt }}
+          CENTRAL_REPOSITORY: ${{ github.repository }}
+          OWNER_PROMOTION_POLICY: ${{ env.OWNER_PROMOTION_POLICY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          mkdir -p owner-promotion-receipt
+
+          manifest_json=$(jq -c . registry/federation-manifest-v1.json)
+          jq -e --arg repo "$REPOSITORY" '
+            .schema_version == "public-integrity.federation-manifest.v1" and
+            .owner == "Footloose9" and
+            .repository_visibility == "public" and
+            any(.active_repositories[]; .repository == $repo)
+          ' <<<"$manifest_json" >/dev/null || {
+            echo "::error::Target repository is not in the active federation manifest."
+            exit 1
+          }
+
+          pr=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")
+          state=$(jq -r '.state' <<<"$pr")
+          draft=$(jq -r '.draft' <<<"$pr")
+          head_sha=$(jq -r '.head.sha' <<<"$pr")
+          head_repo=$(jq -r '.head.repo.full_name' <<<"$pr")
+          base_branch=$(jq -r '.base.ref' <<<"$pr")
+          base_sha=$(jq -r '.base.sha' <<<"$pr")
+          mergeable=$(jq -r '.mergeable' <<<"$pr")
+          mergeable_state=$(jq -r '.mergeable_state' <<<"$pr")
+          test "$state" = open
+          test "$draft" = false
+          test "$head_repo" = "$REPOSITORY"
+          test "$base_branch" = main
+          [[ "$head_sha" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]]
+          test "$mergeable" = true
+          test "$mergeable_state" = clean
+
+          current_base_sha=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          test "$current_base_sha" = "$base_sha"
+
+          ruleset_ids=$(gh api "repos/$REPOSITORY/rulesets?includes_parents=true" --jq '
+            .[] | select(.name == "Federated governance main" and .enforcement == "active") | .id
+          ')
+          ruleset_id=$(printf '%s\n' "$ruleset_ids" | sed -n '1p')
+          test -n "$ruleset_id"
+          ruleset=$(gh api "repos/$REPOSITORY/rulesets/$ruleset_id")
+          jq -e '
+            (.bypass_actors | length == 0) and
+            any(.rules[]; .type == "pull_request" and
+              (.parameters.required_approving_review_count // 0) == 0 and
+              (.parameters.require_last_push_approval // false) == false)
+          ' <<<"$ruleset" >/dev/null
+          ruleset_required_checks=$(jq -c '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]?.context] | unique' <<<"$ruleset")
+
+          owner="${REPOSITORY%%/*}"
+          name="${REPOSITORY##*/}"
+          threads=$(gh api graphql \
+            -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved}}}}}' \
+            -F owner="$owner" -F name="$name" -F number="$PR_NUMBER" \
+            --jq '.data.repository.pullRequest.reviewThreads.nodes')
+          jq -e 'all(.[]; .isResolved == true)' <<<"$threads" >/dev/null
+
+          checks=$(gh api --paginate "repos/$REPOSITORY/commits/$head_sha/check-runs?per_page=100" \
+            | jq -s '[.[].check_runs[]] | sort_by([.name, (.id // 0)])')
+          test "$(jq 'length' <<<"$checks")" -gt 0
+          test "$(jq '[.[] | select(.status != "completed")] | length' <<<"$checks")" -eq 0 || {
+            echo "::error::At least one check is still in progress for the exact head."
+            exit 1
+          }
+          test "$(jq '[.[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out" or .conclusion == "action_required" or .conclusion == "startup_failure" or .conclusion == "stale")] | length' <<<"$checks")" -eq 0 || {
+            echo "::error::A completed check failed or was cancelled for the exact head."
+            exit 1
+          }
+
+          if [[ "$REPOSITORY" == "$CENTRAL_REPOSITORY" ]]; then
+            required_checks=$(jq -c '.target.required_checks | map(.name)' registry/federated-governance-policy-v1.json)
+          else
+            required_checks=$(jq -c --arg repo "$REPOSITORY" '
+              first(.active_repositories[] | select(.repository == $repo) | .shared_engine_checks) // []
+            ' <<<"$manifest_json")
+            if [[ "$(jq 'length' <<<"$required_checks")" -eq 0 ]]; then
+              required_checks=$(jq -c '[.[] | select((.name | ascii_downcase | contains("portfolio")) and (.name | ascii_downcase | contains("governance"))) | .name] | unique' <<<"$checks")
+            fi
+          fi
+          required_checks=$(jq -c --argjson declared "$required_checks" --argjson ruleset "$ruleset_required_checks" '$declared + $ruleset | unique' <<<"null")
+          test "$(jq 'length' <<<"$required_checks")" -gt 0 || {
+            echo "::error::The selected repository has no declared governance checks."
+            exit 1
+          }
+          jq -e --argjson required "$required_checks" '
+            all($required[]; . as $name |
+              any(.[]; .name == $name and .status == "completed" and .conclusion == "success"))
+          ' <<<"$checks" >/dev/null
+
+          if [[ "$PROFILE" == "high_assurance" ]]; then
+            jq -e 'all(.[]; .status == "completed" and .conclusion == "success")' <<<"$checks" >/dev/null || {
+              echo "::error::High-assurance promotion requires every check run to conclude success."
+              exit 1
+            }
+          fi
+
+          check_summary=$(jq -cS '[.[] | {id,name,status,conclusion,head_sha,completed_at}]' <<<"$checks")
+          evidence_digest=$(printf '%s' "$check_summary" | sha256sum | cut -d' ' -f1)
+          canonical=$(jq -cS -n \
+            --arg schema "public-integrity.owner-promotion.v1" \
+            --arg repository "$REPOSITORY" \
+            --arg pr "$PR_NUMBER" \
+            --arg head_sha "$head_sha" \
+            --arg base_branch "$base_branch" \
+            --arg base_sha "$base_sha" \
+            --arg policy "$OWNER_PROMOTION_POLICY" \
+            --arg profile "$PROFILE" \
+            --arg owner "$AUTHORIZED_BY" \
+            --arg confirmation "$CONFIRMATION" \
+            --arg run_id "$AUTHORIZATION_RUN_ID" \
+            --arg run_attempt "$AUTHORIZATION_RUN_ATTEMPT" \
+            --argjson required_checks "$required_checks" \
+            --arg evidence_digest "$evidence_digest" \
+            '{schema:$schema,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_branch:$base_branch,base_sha:$base_sha,policy_revision:$policy,profile:$profile,authorized_by:$owner,confirmation:$confirmation,authorization_run_id:($run_id|tonumber),authorization_run_attempt:($run_attempt|tonumber),required_checks:$required_checks,evidence_digest:$evidence_digest}')
+          decision_id=$(printf '%s' "$canonical" | sha256sum | cut -d' ' -f1)
+          payload=$(jq -c -n \
+            --arg schema "public-integrity.owner-promotion.v1" \
+            --arg decision_id "$decision_id" \
+            --arg repository "$REPOSITORY" \
+            --arg pr "$PR_NUMBER" \
+            --arg head_sha "$head_sha" \
+            --arg base_branch "$base_branch" \
+            --arg base_sha "$base_sha" \
+            --arg policy "$OWNER_PROMOTION_POLICY" \
+            --arg profile "$PROFILE" \
+            --arg owner "$AUTHORIZED_BY" \
+            --arg confirmation "$CONFIRMATION" \
+            --arg run_id "$AUTHORIZATION_RUN_ID" \
+            --arg run_attempt "$AUTHORIZATION_RUN_ATTEMPT" \
+            --arg evidence_digest "$evidence_digest" \
+            --argjson required_checks "$required_checks" \
+            --argjson check_summary "$check_summary" \
+            '{schema:$schema,decision_id:$decision_id,decision:"promote",issuer:$owner,authorized_by:$owner,confirmation:$confirmation,authorization_run_id:($run_id|tonumber),authorization_run_attempt:($run_attempt|tonumber),authorization_workflow:".github/workflows/owner-promote-qualified-pr.yml",repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_branch:$base_branch,base_sha:$base_sha,required_checks:$required_checks,profile:$profile,risk_class:$profile,policy_revision:$policy,evidence_digest:$evidence_digest,checks:$check_summary}')
+
+          printf '%s\n' "$payload" > owner-promotion-receipt/request.json
+          fresh_pr=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg repo "$REPOSITORY" --arg head "$head_sha" --arg base "$base_sha" '
+            .state == "open" and .draft == false and .head.repo.full_name == $repo and
+            .head.sha == $head and .base.ref == "main" and .base.sha == $base and
+            .mergeable == true and .mergeable_state == "clean"
+          ' <<<"$fresh_pr" >/dev/null
+          test "$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$base_sha"
+
+          set +e
+          gh pr merge "$PR_NUMBER" --repo "$REPOSITORY" --squash --match-head-commit "$head_sha"
+          merge_status=$?
+          set -e
+          if (( merge_status != 0 )); then
+            jq -n --arg state "hold" --arg decision_id "$decision_id" --arg repository "$REPOSITORY" \
+              --arg pr "$PR_NUMBER" --arg head_sha "$head_sha" --arg profile "$PROFILE" \
+              --arg authorized_by "$AUTHORIZED_BY" --arg run_id "$AUTHORIZATION_RUN_ID" \
+              --arg reason "owner promotion was authorized but the final merge command did not complete" \
+              '{schema:"public-integrity.owner-promotion-receipt.v1",state:$state,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,profile:$profile,authorized_by:$authorized_by,authorization_run_id:($run_id|tonumber),reason:$reason}' \
+              > owner-promotion-receipt/receipt.json
+            exit "$merge_status"
+          fi
+          after=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg head "$head_sha" '.state == "closed" and .merged == true and .head.sha == $head and .merge_commit_sha != null' <<<"$after" >/dev/null
+          merge_commit=$(jq -r '.merge_commit_sha' <<<"$after")
+          jq -n --arg state "merged" --arg decision_id "$decision_id" --arg repository "$REPOSITORY" \
+            --arg pr "$PR_NUMBER" --arg head_sha "$head_sha" --arg merge_commit "$merge_commit" \
+            --arg profile "$PROFILE" --arg authorized_by "$AUTHORIZED_BY" --arg run_id "$AUTHORIZATION_RUN_ID" \
+            '{schema:"public-integrity.owner-promotion-receipt.v1",state:$state,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,merge_commit:$merge_commit,profile:$profile,authorized_by:$authorized_by,authorization_run_id:($run_id|tonumber)}' \
+            > owner-promotion-receipt/receipt.json
+          {
+            echo "### Owner promotion completed"
+            echo
+            echo "- Repository: \`$REPOSITORY\`"
+            echo "- PR: \#$PR_NUMBER"
+            echo "- Head: \`$head_sha\`"
+            echo "- Profile: \`$PROFILE\`"
+            echo "- Decision ID: \`$decision_id\`"
+            echo "- Merge commit: \`$merge_commit\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain owner-promotion receipt
+        uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: owner-promotion-receipt-${{ github.run_id }}
+          path: owner-promotion-receipt
+          if-no-files-found: ignore
+          retention-days: 90

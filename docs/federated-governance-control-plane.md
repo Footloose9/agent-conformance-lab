@@ -12,11 +12,22 @@ The control plane governs the ten active repositories in registry/federation-man
 2. Onboard and verify each repository's native .github/workflows/actions.lock.
 3. Create main rulesets in Evaluate mode.
 4. Activate the rulesets after one observed verification cycle.
-5. Require one genuinely independent approval before promotion.
+5. Require an explicit promotion command from the sole repository owner after
+   the automated profile has qualified the exact PR head.
 
 ## Review integrity
 
-The PR author cannot satisfy the independent-review predicate. An owner-controlled workflow, bot, or self-review is not an independent approval. CODEOWNERS is not treated as enforcement until the named owner has verified write access.
+For this federation, Footloose9 is the sole owner and the final decision-maker.
+GitHub's review object cannot represent the PR author's own review as an
+independent review, so the policy does not manufacture a second reviewer or a
+review bot. Instead, automated checks qualify the exact PR head and a manual
+`workflow_dispatch` by `Footloose9`, with an explicit `PROMOTE` confirmation,
+is the authorization event. The GitHub App may execute that already-authorized
+command, but it is not the approver.
+
+The profile remains extensible: a repository may explicitly adopt a
+collaborative profile later, in which case an independent review can be made a
+separate required predicate.
 
 ## Workflow integrity
 
@@ -26,7 +37,11 @@ Remote action references in the governance gate use 40-character commit SHAs. Th
 
 .github/workflows/federated-governance-dispatch.yml is the app-facing control surface. It accepts an explicit operation and exact ref, scopes an installation token to one destination at a time, dispatches either the governance gate or lockfile onboarding workflow, and retains a receipt.
 
-The dispatch workflow does not merge, approve, or bypass review. It only requests destination-native execution. Promotion remains subject to the versioned predicate and central post-merge audit.
+The dispatch workflow does not approve or bypass review. The owner-promotion
+workflow is the only merge command: it binds the owner action to the exact
+repository, PR number, head SHA, base SHA, required checks, and resolved-thread
+state before invoking the scoped App-backed merge executor. Promotion remains subject to
+the versioned predicate and central post-merge audit.
 
 ## Current state
 

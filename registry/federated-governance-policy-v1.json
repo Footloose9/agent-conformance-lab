@@ -25,9 +25,13 @@
     ],
     "ruleset_mode": "evaluate-then-active",
     "pull_request_required": true,
-    "required_approvals": 1,
+    "approval_mode": "explicit_solo_owner_promotion",
+    "owner_login": "Footloose9",
+    "owner_promotion_workflow": ".github/workflows/owner-promote-qualified-pr.yml",
+    "merge_mode": "owner_commanded_squash",
+    "required_approvals": 0,
     "dismiss_stale_reviews": true,
-    "require_last_push_approval": true,
+    "require_last_push_approval": false,
     "require_conversation_resolution": true,
     "enforce_admins": true,
     "allow_force_pushes": false,
@@ -35,9 +39,12 @@
     "bypass_actors": []
   },
   "review_integrity": {
-    "independent_approval_required": true,
+    "independent_approval_required": false,
+    "explicit_owner_authorization_required": true,
+    "owner_authorization_counts_as_promotion": true,
     "owner_self_review_counts": false,
     "automation_approval_counts": false,
+    "collaborative_review_profile": "available-on-explicit-adoption",
     "codeowner_review_required": false,
     "codeowner_review_policy": "enable only after write access is verified"
   },
@@ -53,7 +60,8 @@
     "all in-scope default branches satisfy the governance gate",
     "native workflow lockfile is present and verified",
     "ruleset is active with no bypass actors",
-    "one independent approval exists on every promoted PR",
+    "an explicit owner promotion exists for the exact PR head",
+    "all profile-required checks succeed and all review threads are resolved",
     "central post-merge audit reports zero mutable workflow action references"
   ]
 }

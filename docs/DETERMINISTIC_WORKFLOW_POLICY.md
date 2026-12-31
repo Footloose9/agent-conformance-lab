@@ -17,5 +17,5 @@ failure, not a warning.
 
 When an action is intentionally upgraded, resolve the release tag to its
 official commit SHA, update the reference, run the audit and the normal
-repository checks, and obtain independent review before merge. The audit
+repository checks, and obtain explicit owner promotion before merge. The audit
 does not grant merge authority and does not change downstream repositories.
