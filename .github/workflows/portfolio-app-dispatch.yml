@@ -75,7 +75,7 @@ jobs:
             jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: federation
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -84,7 +84,7 @@ jobs:
           repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-actions: read
           permission-contents: read
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
       - name: Validate and retain completion ingress
@@ -159,7 +159,7 @@ jobs:
           jq -n --arg ref "$ref" --arg identity "$identity" --arg digest "$digest" --arg repository "$repo" --arg run "$run" --arg attempt "$attempt" --arg head "$head" --arg dispatch "$dispatch" '
             {schema:"portfolio-event-ingress-receipt.v1",ref:$ref,identity:$identity,digest:$digest,repository:$repository,run:($run|tonumber),attempt:($attempt|tonumber),head:$head,dispatch_id:$dispatch}
           ' > "$RUNNER_TEMP/event-ingress/receipt.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: event-ingress
           path: ${{ runner.temp }}/event-ingress
@@ -175,7 +175,7 @@ jobs:
       advisory_repository: ${{ steps.scope.outputs.advisory_repository }}
       promotions: ${{ steps.scope.outputs.promotions }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           persist-credentials: false
@@ -227,7 +227,7 @@ jobs:
             jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: federation
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -244,7 +244,7 @@ jobs:
           gh api --paginate --slurp 'installation/repositories?per_page=100' | jq -S '[.[].repositories[] | .full_name | ascii_downcase] | unique' > installation-scope.json
           gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d | jq -S '[.active_repositories[].repository | ascii_downcase] | sort' > manifest-scope.json
           jq -e --slurpfile expected manifest-scope.json '. == $expected[0]' installation-scope.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: public-integrity-installation-scope
           path: installation-scope.json
@@ -264,7 +264,7 @@ jobs:
       pull-requests: write
       actions: read
     steps:
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: federation
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -347,7 +347,7 @@ jobs:
           jq -e 'all(.[]; .schema == "public-integrity.branch-reconciliation.v1")' route-receipt/receipt.json
           jq -e --arg repository "$REPOSITORY" 'all(.[]; .repository == $repository)' route-receipt/receipt.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: public-integrity-branch-reconciliation-${{ matrix.repository }}-${{ github.run_id }}
@@ -362,13 +362,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: public-integrity-branch-reconciliation-*-${{ github.run_id }}
           path: route-receipts
           merge-multiple: false
 
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: federation
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -405,7 +405,7 @@ jobs:
             cmp aggregate.json existing-aggregate.json
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: public-integrity-branch-reconciliation-aggregate-${{ github.run_id }}
@@ -452,7 +452,7 @@ jobs:
             jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: destination
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -461,7 +461,7 @@ jobs:
           repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-actions: write
           permission-contents: read
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -680,7 +680,7 @@ jobs:
             --profile portfolio-native-dispatch \
             --input native-dispatch.json \
             --verdict-output native-dispatch.validation.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-dispatch
@@ -805,7 +805,7 @@ jobs:
           if ! git ls-remote --exit-code origin "$original" >/dev/null; then
             git push origin "FETCH_HEAD:$original" || git ls-remote --exit-code origin "$original" >/dev/null
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.delivery.outputs.owned == 'true'
         with:
           name: native-completion
@@ -818,7 +818,7 @@ jobs:
     if: needs.federation-scope.result == 'success' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           fetch-depth: 0
@@ -829,7 +829,7 @@ jobs:
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
           latest=$(git log -1 --format=%H HEAD -- tools/destination_evidence_projection.py tools/reconciliation_store.py tools/rara_publication.py tools/upstream_publication.py tests/test_destination_evidence_projection.py)
           echo "eligible=$([[ "$latest" == "$GITHUB_SHA" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         if: steps.current.outputs.eligible == 'true'
         id: app
         with:
@@ -851,7 +851,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           fetch-depth: 0
@@ -875,11 +875,11 @@ jobs:
       matrix:
         repository: ${{ fromJSON(needs.federation-scope.outputs.destinations) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: release_app
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -933,7 +933,7 @@ jobs:
               if marker not in source:
                   raise ValueError("native retrieval step missing")
               source = source.replace(marker, guard + marker)
-              source += "      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: native-execution-binding\n          path: @TEMP@/native-binding.json\n"
+              source += "      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        if: always()\n        with:\n          name: native-execution-binding\n          path: @TEMP@/native-binding.json\n"
           source = source.replace('@EXPECTED@', chr(36) + '{{ inputs.expected_revision }}').replace('@DISPATCH@', chr(36) + '{{ inputs.dispatch_id }}').replace('@TEMP@', chr(36) + '{{ runner.temp }}').replace('@PACKAGE@', chr(36) + '{{ inputs.package_revision }}')
           if '      package_revision:' not in source:
               source = source.replace('      expected_revision:\n', '      package_revision:\n        required: false\n        type: string\n      expected_revision:\n')
@@ -980,11 +980,11 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.federation-scope.outputs.promotions) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: app
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -995,7 +995,7 @@ jobs:
           permission-pull-requests: write
           permission-checks: read
           permission-statuses: read
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: central
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -1067,7 +1067,7 @@ jobs:
              client_payload:{schema:"portfolio-native-request.v1",repository:$repository,revision:$revision}}
           ' | gh api --method POST "repos/$FEDERATION_OWNER/${{ needs.federation-scope.outputs.central_repository }}/dispatches" --input -
           jq -n --arg revision "$revision" --arg repository "$DESTINATION" '{revision:$revision,repository:$repository,state:"admission_requested"}' > promotion-activation.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: promotion-${{ matrix.repository }}
@@ -1085,10 +1085,10 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: rara
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -1225,7 +1225,7 @@ jobs:
             --profile portfolio-rara-advisory-dispatch \
             --input rara-dispatch.json \
             --verdict-output rara-dispatch.validation.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rara-advisory-dispatch
           path: |
@@ -1240,8 +1240,8 @@ jobs:
     if: needs.federation-scope.result == 'success' && ((github.event_name == 'workflow_dispatch' && inputs.reconcile) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: app
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}

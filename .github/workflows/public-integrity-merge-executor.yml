@@ -50,7 +50,7 @@ jobs:
 
       - name: Create scoped federation token
         id: federation
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
           app-id: \${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: \${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
@@ -184,7 +184,7 @@ jobs:
           effect_commit=$(git -C "$evidence_dir" commit-tree "$effect_tree" -m "Record Public Integrity merge $decision_id")
           git -C "$evidence_dir" push -q origin "$effect_commit:$effect_ref"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: public-integrity-merge-\${{ github.event.client_payload.decision_id || github.run_id }}

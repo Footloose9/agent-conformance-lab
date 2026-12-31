@@ -32,7 +32,7 @@ jobs:
             jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: app
         with:
           app-id: '5872933'
@@ -132,7 +132,7 @@ jobs:
             git -C "$root" commit -m "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
             git -C "$root" push origin HEAD:refs/heads/evidence/source-engineering
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: installation-scope

@@ -236,7 +236,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: integration-tooling
           path: tooling
@@ -314,20 +314,20 @@ jobs:
           persist-credentials: false
       - name: Recover base census artifact from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: census-base
           path: base
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover base census artifact from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: census-base
           path: base
@@ -336,7 +336,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -435,7 +435,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-base
           path: base
@@ -503,12 +503,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-base
           path: base
       - name: Recover isolated repository evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-native-restoration-*
           path: native-import
@@ -567,13 +567,13 @@ jobs:
     steps:
       - name: Recover reusable orchestration tools from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: integration-tooling
           path: tooling
       - name: Recover reusable orchestration tools from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: integration-tooling
           path: tooling
@@ -584,13 +584,13 @@ jobs:
         run: tar -xzf tooling/integration-tooling.tar.gz
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-assembled
           path: base
@@ -642,13 +642,13 @@ jobs:
           persist-credentials: false
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: reconciliation-assembled
           path: base
@@ -657,14 +657,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped qualification artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-qualification-*
           path: qualification-import
           merge-multiple: false
       - name: Recover repository-scoped qualification artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-qualification-*
           path: qualification-import
@@ -675,14 +675,14 @@ jobs:
 
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -837,7 +837,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: integration-census
           path: census-import
