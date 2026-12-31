@@ -164,19 +164,48 @@ jobs:
           current_base_sha=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           test "$current_base_sha" = "$base_sha"
 
-          ruleset_ids=$(gh api "repos/$REPOSITORY/rulesets?includes_parents=true" --jq '
-            .[] | select(.name == "Federated governance main" and .enforcement == "active") | .id
-          ')
-          ruleset_id=$(printf '%s\n' "$ruleset_ids" | sed -n '1p')
-          test -n "$ruleset_id"
-          ruleset=$(gh api "repos/$REPOSITORY/rulesets/$ruleset_id")
-          jq -e '
-            (.bypass_actors | length == 0) and
-            any(.rules[]; .type == "pull_request" and
-              (.parameters.required_approving_review_count // 0) == 0 and
-              (.parameters.require_last_push_approval // false) == false)
-          ' <<<"$ruleset" >/dev/null
-          ruleset_required_checks=$(jq -c '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]?.context] | unique' <<<"$ruleset")
+          # Accept either the federated ruleset or an equivalent classic
+          # branch-protection rule. The owner policy is explicit promotion, not
+          # self-review: approvals remain zero, while pull requests, admin
+          # enforcement, deletion protection, and force-push protection remain
+          # mandatory.
+          ruleset_required_checks='[]'
+          ruleset_status="unavailable"
+          if rulesets_json=$(gh api "repos/$REPOSITORY/rulesets?includes_parents=true" 2>/dev/null); then
+            ruleset_id=$(jq -r '
+              .[] | select(.name == "Federated governance main" and .enforcement == "active") | .id
+            ' <<<"$rulesets_json" | sed -n '1p')
+            if [[ -n "$ruleset_id" ]]; then
+              ruleset=$(gh api "repos/$REPOSITORY/rulesets/$ruleset_id")
+              jq -e '
+                (.bypass_actors | length == 0) and
+                any(.rules[]; .type == "pull_request" and
+                  (.parameters.required_approving_review_count // 0) == 0 and
+                  (.parameters.require_last_push_approval // false) == false)
+              ' <<<"$ruleset" >/dev/null
+              ruleset_required_checks=$(jq -c '
+                [.rules[] | select(.type == "required_status_checks")
+                | .parameters.required_status_checks[]?.context] | unique
+              ' <<<"$ruleset")
+              ruleset_status="active"
+            fi
+          fi
+
+          if [[ "$ruleset_status" != "active" ]]; then
+            protection=$(gh api "repos/$REPOSITORY/branches/main/protection")
+            jq -e '
+              .required_pull_request_reviews != null and
+              (.required_pull_request_reviews.required_approving_review_count // -1) == 0 and
+              (.required_pull_request_reviews.require_last_push_approval // false) == false and
+              (.enforce_admins.enabled // false) == true and
+              (.allow_force_pushes.enabled // true) == false and
+              (.allow_deletions.enabled // true) == false
+            ' <<<"$protection" >/dev/null || {
+              echo "::error::The target has neither an active federated ruleset nor an equivalent enforced classic branch-protection policy."
+              exit 1
+            }
+            ruleset_required_checks=$(jq -c '[.required_status_checks.contexts[]?] | unique' <<<"$protection")
+          fi
 
           owner="${REPOSITORY%%/*}"
           name="${REPOSITORY##*/}"
