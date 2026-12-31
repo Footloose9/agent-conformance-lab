@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import urllib.request
 from pathlib import Path
@@ -50,8 +51,13 @@ def public_metadata(name):
         return json.load(response)
 
 
-def verify_public(names, fetch=public_metadata):
+def verify_public(names, fetch=None):
     """Fail closed before admitting any scope if any row is not publicly visible."""
+    if fetch is None:
+        observed = read_public_inventory()
+        if any(name.casefold() not in observed for name in names):
+            raise ValueError("repository scope contains a name not verified public")
+        return names
     for name in names:
         metadata = fetch(name)
         if (not isinstance(metadata, dict)
@@ -63,29 +69,19 @@ def verify_public(names, fetch=public_metadata):
 
 
 def public_inventory(page):
-    """Anonymous public owner inventory, never the authenticated user repository list."""
+    """Public owner inventory only; never query the authenticated user repository list."""
     url = f"https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100&page={page}"
-    request = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    )
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    # The /users/{owner}/repos endpoint lists only public repositories even with auth.
+    # Use the existing read-only workflow token to avoid shared anonymous rate limits.
+    if token := os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
         return json.load(response)
 
 
-def verify_inventory(manifest, fetch=public_inventory):
-    active = repository_names(manifest)
-    auxiliary = manifest.get("public_auxiliary_repositories")
-    if not isinstance(auxiliary, list):
-        raise ValueError("public auxiliary inventory must be explicitly classified")
-    declared = list(active)
-    for row in auxiliary:
-        name = row.get("repository") if isinstance(row, dict) else None
-        if not isinstance(name, str) or not NAME.fullmatch(name):
-            raise ValueError("invalid auxiliary repository identity")
-        declared.append(name)
-    expected = {name.casefold() for name in declared}
-    if len(expected) != len(declared):
-        raise ValueError("duplicate or overlapping public repository classification")
+def read_public_inventory(fetch=public_inventory):
     observed = set()
     page = 1
     while True:
@@ -104,6 +100,24 @@ def verify_inventory(manifest, fetch=public_inventory):
         if len(rows) < 100:
             break
         page += 1
+    return observed
+
+
+def verify_inventory(manifest, fetch=public_inventory):
+    active = repository_names(manifest)
+    auxiliary = manifest.get("public_auxiliary_repositories")
+    if not isinstance(auxiliary, list):
+        raise ValueError("public auxiliary inventory must be explicitly classified")
+    declared = list(active)
+    for row in auxiliary:
+        name = row.get("repository") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise ValueError("invalid auxiliary repository identity")
+        declared.append(name)
+    expected = {name.casefold() for name in declared}
+    if len(expected) != len(declared):
+        raise ValueError("duplicate or overlapping public repository classification")
+    observed = read_public_inventory(fetch)
     if observed != expected:
         raise ValueError("public inventory drift: unclassified="
                          + ",".join(sorted(observed - expected))
