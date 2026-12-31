@@ -290,34 +290,58 @@ def validate(
         ),
         None,
     )
-    if item is None:
-        return ["Scientia main pin is missing"], result
-    if item.get("verification_mode") != "pinned_snapshot":
-        errors.append("Scientia main must use pinned_snapshot")
-    expected_sha = item.get("expected_head_sha")
+    # Historical scientific qualification is not a mutable branch-head pin.
+    # Keep the existing reviewed revision and separately observe current main.
+    historical = manifest.get("observation_mode") == "manifest_scoped_live_observation"
+    if historical:
+        retained = manifest.get("retained_reviewed_heads", {})
+        if not isinstance(retained, dict):
+            return ["retained_reviewed_heads must be an object"], result
+        expected_sha = retained.get(SCIENTIA)
+    elif item is not None and item.get("verification_mode") == "pinned_snapshot":
+        expected_sha = item.get("expected_head_sha")
+    else:
+        return ["Scientia reviewed pin is missing"], result
     result["expected_head_sha"] = expected_sha
     if not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha):
         return errors + ["Scientia expected_head_sha is malformed"], result
     try:
         live = resolver(SCIENTIA, "main")
         result["live_head_sha"] = live
+        if not isinstance(live, str) or not SHA_RE.fullmatch(live):
+            return errors + ["Scientia live head is malformed"], result
     except Exception as exc:
         return errors + [f"Scientia live lookup failed: {exc}"], result
-    if live != expected_sha:
+    if not historical and live != expected_sha:
         return [
             *errors,
             f"Scientia main expected {expected_sha}, live head is {live}",
         ], result
 
+    # If main advanced, qualify continued equivalence of every reviewed
+    # scientific artifact. Never silently promote a changed ledger.
+    cache = {}
+    def verified_fetch(repository, ref, path):
+        key = (repository, ref, path)
+        if key not in cache:
+            value = fetcher(repository, ref, path)
+            if historical and live != expected_sha:
+                current = fetcher(repository, live, path)
+                canonical = lambda obj: json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+                if canonical(value) != canonical(current):
+                    raise ValueError("current scientific artifact differs from reviewed pin")
+            cache[key] = value
+        return cache[key]
+
     for family_path, family_expectation in FAMILY_EXPECTATIONS.items():
         try:
-            family = fetcher(SCIENTIA, expected_sha, family_path)
+            family = verified_fetch(SCIENTIA, expected_sha, family_path)
         except Exception as exc:
             errors.append(f"{family_path}: fetch failed: {exc}")
             continue
         errors.extend(
             _validate_family(
-                family_path, family, family_expectation, fetcher, expected_sha
+                family_path, family, family_expectation, verified_fetch, expected_sha
             )
         )
         result["family_ids"].append(
@@ -348,7 +372,7 @@ def main() -> int:
         json.dumps(
             {
                 "verifier_id": "scientia-r002-family-consumer",
-                "verifier_revision": "2.0",
+                "verifier_revision": "2.1",
                 "valid": not errors,
                 "observation": observation,
                 "errors": errors,
