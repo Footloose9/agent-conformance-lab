@@ -94,6 +94,21 @@ dependencies:
             [],
         )
 
+    def test_scans_composite_actions_and_accepts_global_lockfile_tag(self):
+        lockfile = """dependencies:
+    'actions/cache@v6.1.0':
+        ref: 'v6.1.0'
+        commit: 'sha1-0123456789abcdef0123456789abcdef01234567'
+"""
+        self.assertEqual(
+            validate_workflow_text(
+                ".github/actions/cache/action.yml",
+                "      - uses: actions/cache/restore@v6.1.0\n",
+                lockfile,
+            ),
+            [],
+        )
+
     def test_rejects_unpinned_docker_image(self):
         errors = validate_workflow_text(".github/workflows/test.yml", "      - uses: docker://alpine:3.20\n")
         self.assertEqual(len(errors), 1)

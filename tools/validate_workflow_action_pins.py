@@ -126,6 +126,14 @@ def validate_workflow_text(
             errors.append(_error(path, line_number, reference,
                                  "action reference is not covered by a verified lockfile"))
             continue
+        if lockfile and not is_workflow and (
+            dependencies_normalized.get(reference.lower())
+            or dependencies_normalized.get(normalized_reference.lower())
+        ):
+            # Composite actions have no per-file lockfile section. Their
+            # transitive dependencies are recorded in the native lockfile's
+            # global dependency map instead.
+            continue
         if lockfile and is_workflow:
             errors.append(_error(path, line_number, reference,
                                  "workflow is not onboarded in the native lockfile"))
