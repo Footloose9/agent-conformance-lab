@@ -1,0 +1,53 @@
+{
+  "schema_version": "public-integrity.federated-governance-policy.v1",
+  "policy_id": "federated-governance-mainline",
+  "adoption_state": "implementation-in-progress",
+  "reviewed_on": "2026-12-31",
+  "scope": [
+    "Footloose9/acpx",
+    "Footloose9/hyperfabric-evolution",
+    "Footloose9/pro-se-legal-assistant",
+    "Footloose9/scientia-universalis",
+    "Footloose9/clawmas-repository-archaeologist",
+    "Footloose9/hermes-agent",
+    "Footloose9/hermes-agent-self-evolution",
+    "Footloose9/hermes-paperclip-adapter",
+    "Footloose9/openclaw"
+  ],
+  "target": {
+    "branch": "main",
+    "required_check": "portfolio-governance",
+    "ruleset_mode": "evaluate-then-active",
+    "pull_request_required": true,
+    "required_approvals": 1,
+    "dismiss_stale_reviews": true,
+    "require_last_push_approval": true,
+    "require_conversation_resolution": true,
+    "enforce_admins": true,
+    "allow_force_pushes": false,
+    "allow_deletions": false,
+    "bypass_actors": []
+  },
+  "review_integrity": {
+    "independent_approval_required": true,
+    "owner_self_review_counts": false,
+    "automation_approval_counts": false,
+    "codeowner_review_required": false,
+    "codeowner_review_policy": "enable only after write access is verified"
+  },
+  "workflow_integrity": {
+    "direct_action_refs": "full-40-hex-commit-sha",
+    "native_lockfile": ".github/workflows/actions.lock",
+    "lockfile_policy": "onboard-and-verify",
+    "reusable_workflow_calls": "qualify separately",
+    "local_actions": "scan separately"
+  },
+  "promotion_predicate": [
+    "policy JSON validates",
+    "all in-scope default branches satisfy the governance gate",
+    "native workflow lockfile is present and verified",
+    "ruleset is active with no bypass actors",
+    "one independent approval exists on every promoted PR",
+    "central post-merge audit reports zero mutable workflow action references"
+  ]
+}
