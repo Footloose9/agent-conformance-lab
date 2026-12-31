@@ -47,6 +47,28 @@ dependencies:
             [],
         )
 
+    def test_native_lockfile_normalizes_action_subpaths(self):
+        lockfile = """version: 'v0.0.3'
+workflows:
+    '.github/workflows/test.yml':
+        - 'actions/cache@v6.1.0'
+        - 'openclaw/openclaw@0123456789abcdef0123456789abcdef01234567'
+dependencies:
+    'actions/cache@v6.1.0':
+        ref: 'v6.1.0'
+        commit: 'sha1-0123456789abcdef0123456789abcdef01234567'
+    'openclaw/openclaw@0123456789abcdef0123456789abcdef01234567':
+        ref: '0123456789abcdef0123456789abcdef01234567'
+        commit: 'sha1-0123456789abcdef0123456789abcdef01234567'
+"""
+        text = """steps:
+      - uses: actions/cache/restore@v6.1.0
+      - uses: openclaw/openclaw/.github/actions/git-owner@0123456789abcdef0123456789abcdef01234567
+"""
+        self.assertEqual(
+            validate_workflow_text(".github/workflows/test.yml", text, lockfile), []
+        )
+
     def test_rejects_reference_absent_from_lockfile(self):
         lockfile = """workflows:
     '.github/workflows/test.yml':

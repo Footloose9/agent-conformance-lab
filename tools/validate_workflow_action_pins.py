@@ -53,6 +53,15 @@ def _error(path: str, line: int, reference: str, reason: str) -> dict[str, objec
     return {"path": path, "line": line, "reference": reference, "reason": reason}
 
 
+def lock_reference(reference: str) -> str:
+    """Normalize an action subpath to the repository key used by actions.lock."""
+    action, separator, revision = reference.rpartition("@")
+    if not separator or "/" not in action:
+        return reference
+    owner, repository, *_ = action.split("/")
+    return f"{owner.lower()}/{repository.lower()}@{revision}"
+
+
 def validate_workflow_text(
     path: str,
     text: str,
@@ -63,6 +72,10 @@ def validate_workflow_text(
     locked_workflows, locked_dependencies = parse_lockfile(lockfile) if lockfile else ({}, {})
     is_workflow = path.startswith(".github/workflows/")
     lock_entries = locked_workflows.get(path)
+    lock_entries_normalized = {entry.lower() for entry in lock_entries} if lock_entries else set()
+    dependencies_normalized = {
+        key.lower(): value for key, value in locked_dependencies.items()
+    }
     lines = text.splitlines()
     for line_number, line in enumerate(lines, 1):
         match = USES.match(line)
@@ -91,17 +104,24 @@ def validate_workflow_text(
         if not action:
             errors.append(_error(path, line_number, reference, "action name is empty"))
             continue
+        normalized_reference = lock_reference(reference)
         if ".github/workflows/" in action and not SHA.fullmatch(revision):
             errors.append(_error(path, line_number, reference,
                                  "reusable workflow must use a 40-character commit SHA"))
             continue
         if SHA.fullmatch(revision):
-            if is_workflow and lock_entries is not None and reference not in lock_entries:
+            if (is_workflow and ".github/workflows/" not in action
+                    and lock_entries is not None
+                    and reference.lower() not in lock_entries_normalized
+                    and normalized_reference.lower() not in lock_entries_normalized):
                 errors.append(_error(path, line_number, reference,
                                      "action reference is absent from the workflow lockfile"))
             continue
         if lock_entries is not None:
-            if reference in lock_entries and locked_dependencies.get(reference):
+            if ((reference.lower() in lock_entries_normalized
+                 or normalized_reference.lower() in lock_entries_normalized)
+                    and (dependencies_normalized.get(reference.lower())
+                         or dependencies_normalized.get(normalized_reference.lower()))):
                 continue
             errors.append(_error(path, line_number, reference,
                                  "action reference is not covered by a verified lockfile"))
