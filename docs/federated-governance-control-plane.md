@@ -10,8 +10,8 @@ The control plane governs the ten active repositories in registry/federation-man
 
 1. Establish the same deterministic portfolio-governance check in every destination.
 2. Onboard and verify each repository's native .github/workflows/actions.lock.
-3. Create main rulesets in Evaluate mode.
-4. Activate the rulesets after one observed verification cycle.
+3. Create main governance rulesets, or equivalent enforced classic branch-protection rules, in Evaluate mode where supported.
+4. Activate the rulesets or enforce the equivalent classic protection after one observed verification cycle.
 5. Require an explicit promotion command from the sole repository owner after
    the automated profile has qualified the exact PR head.
 
@@ -29,8 +29,8 @@ The owner-promotion workflow is dispatchable only from the protected `main`
 policy revision, so a PR cannot supply its own unmerged merge authority.
 
 The profile remains extensible: a repository may explicitly adopt a
-collaborative profile later, in which case an independent review can be made a
-separate required predicate.
+collaborative profile later, in which case independent review can be added as a
+separate required predicate. It is not part of the solo-owner profile.
 
 ## Workflow integrity
 
@@ -40,7 +40,7 @@ Remote action references in the governance gate use 40-character commit SHAs. Th
 
 .github/workflows/federated-governance-dispatch.yml is the app-facing control surface. It accepts an explicit operation and exact ref, scopes an installation token to one destination at a time, dispatches either the governance gate or lockfile onboarding workflow, and retains a receipt.
 
-The dispatch workflow does not approve or bypass review. The owner-promotion
+The dispatch workflow does not approve or bypass the owner-authorization policy. The owner-promotion
 workflow is the only merge command: it binds the owner action to the exact
 repository, PR number, head SHA, base SHA, required checks, and resolved-thread
 state before invoking the scoped App-backed merge executor. Promotion remains subject to
@@ -48,4 +48,4 @@ the versioned predicate and central post-merge audit.
 
 ## Current state
 
-The policy is committed to the central candidate and destination governance workflows are being added to the nine existing action-pin PRs. No default branch is changed by this implementation pass.
+The nine downstream action-pin PRs have merged, but the central policy candidate remains unmerged. The candidate must be re-read against current default-branch heads and current native checks before any convergence claim. Owner authorization, not an invented independent reviewer, is the approval event for this solo-owner federation.
