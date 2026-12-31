@@ -9,16 +9,27 @@ from pathlib import Path
 from typing import Iterable
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
-USES = re.compile(r"\buses:\s*([^\s#]+)")
+USES = re.compile(r"\buses:\s*(?:(?P<anchor>&[A-Za-z0-9_.-]+)\s+)?(?P<reference>[^\s#]+)")
 
 
 def validate_workflow_text(path: str, text: str) -> list[dict[str, object]]:
     errors: list[dict[str, object]] = []
-    for line_number, line in enumerate(text.splitlines(), 1):
+    anchors: dict[str, str] = {}
+    lines = text.splitlines()
+    for line_number, line in enumerate(lines, 1):
         match = USES.search(line)
         if not match:
             continue
-        reference = match.group(1).rstrip(",")
+        anchor = match.group("anchor")
+        reference = match.group("reference").rstrip(",").replace("\\n", "")
+        if anchor:
+            anchors[anchor[1:]] = reference
+        if reference.startswith("*"):
+            target = anchors.get(reference[1:])
+            if target is None:
+                errors.append({"path": path, "line": line_number, "reference": reference, "reason": "workflow action alias is undefined"})
+                continue
+            reference = target
         if reference.startswith("./"):
             continue
         if reference.startswith("docker://"):
