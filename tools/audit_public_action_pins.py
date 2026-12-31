@@ -57,14 +57,14 @@ def load_scope(path: Path) -> list[str]:
 
 
 def audit_repository(repository: str, token: str, ref: str | None) -> dict[str, object]:
-    metadata = api_json(f"/repos/{repository}")
+    metadata = api_json(f"/repos/{repository}", token)
     if metadata.get("private") is not False or metadata.get("visibility") != "public":
         raise AuditError(f"{repository}: repository is not public")
     branch = ref if ref else metadata.get("default_branch", "main")
     encoded = urllib.parse.quote(".github/workflows", safe="")
     try:
-        listing = api_json(f"/repos/{repository}/contents/{encoded}?ref={urllib.parse.quote(branch, safe='')}")
-    except urllib.error.HTTPError as error:
+        listing = api_json(f"/repos/{repository}/contents/{encoded}?ref={urllib.parse.quote(branch, safe='')}", token)
+    except HTTPError as error:
         if error.code == 404:
             return {"repository": repository, "ref": branch, "workflow_count": 0, "errors": []}
         raise
