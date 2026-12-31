@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from tools.destination_evidence_projection import project
 from tools.reconciliation_store import retain, load_retained
 
@@ -55,6 +57,34 @@ class ProjectionTests(unittest.TestCase):
                 "repository":"footloose9/acpx", "patch_digest":"0"*64})
             with self.assertRaises(FileNotFoundError):
                 project(root/"source",root/"out","footloose9/acpx")
+
+    def test_missing_selected_chunk_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            with patch("tools.reconciliation_store.CHUNK_BYTES", 256):
+                dependency = retain(source, {"schema": "patch", "content": "x" * 1024})
+                retain(source, {"schema": "portfolio-upstream-review-work.v1",
+                    "repository": "footloose9/acpx", "patch_digest": dependency})
+                manifest = json.loads((source / (dependency + ".json")).read_text())
+                (source / "chunks" / manifest["chunks"][0]).unlink()
+                with self.assertRaises(FileNotFoundError):
+                    project(source, root / "out", "footloose9/acpx")
+
+    def test_unrelated_unreadable_record_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            with patch("tools.reconciliation_store.CHUNK_BYTES", 256):
+                unrelated = retain(source, {"schema": "portfolio-upstream-review-work.v1",
+                    "repository": "footloose9/scientia-universalis", "content": "x" * 1024})
+                selected = retain(source, {"schema": "portfolio-upstream-review-work.v1",
+                    "repository": "footloose9/acpx"})
+                manifest = json.loads((source / (unrelated + ".json")).read_text())
+                (source / "chunks" / manifest["chunks"][0]).unlink()
+                result = project(source, root / "out", "footloose9/acpx")
+                self.assertEqual(result["records"], [selected])
+                self.assertEqual([row["key"] for row in result["quarantined"]], [unrelated])
 
     def test_corruption_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
