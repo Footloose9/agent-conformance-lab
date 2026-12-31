@@ -62,6 +62,55 @@ def verify_public(names, fetch=public_metadata):
     return names
 
 
+def public_inventory(page):
+    """Anonymous public owner inventory, never the authenticated user repository list."""
+    url = f"https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100&page={page}"
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    )
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
+        return json.load(response)
+
+
+def verify_inventory(manifest, fetch=public_inventory):
+    active = repository_names(manifest)
+    auxiliary = manifest.get("public_auxiliary_repositories")
+    if not isinstance(auxiliary, list):
+        raise ValueError("public auxiliary inventory must be explicitly classified")
+    declared = list(active)
+    for row in auxiliary:
+        name = row.get("repository") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise ValueError("invalid auxiliary repository identity")
+        declared.append(name)
+    expected = {name.casefold() for name in declared}
+    if len(expected) != len(declared):
+        raise ValueError("duplicate or overlapping public repository classification")
+    observed = set()
+    page = 1
+    while True:
+        rows = fetch(page)
+        if not isinstance(rows, list):
+            raise ValueError("invalid public repository inventory")
+        for row in rows:
+            name = row.get("full_name") if isinstance(row, dict) else None
+            if (not isinstance(name, str) or not NAME.fullmatch(name)
+                    or row.get("private") is not False or row.get("visibility") != "public"):
+                raise ValueError("unexpected non-public repository inventory entry")
+            normalized = name.casefold()
+            if normalized in observed:
+                raise ValueError("duplicate public repository observation")
+            observed.add(normalized)
+        if len(rows) < 100:
+            break
+        page += 1
+    if observed != expected:
+        raise ValueError("public inventory drift: unclassified="
+                         + ",".join(sorted(observed - expected))
+                         + "; missing=" + ",".join(sorted(expected - observed)))
+    return active
+
+
 def load_names(path=MANIFEST):
     return repository_names(json.loads(Path(path).read_text(encoding="utf-8")))
 
@@ -70,7 +119,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     args = parser.parse_args()
-    names = verify_public(load_names(args.manifest))
+    names = verify_inventory(json.loads(args.manifest.read_text(encoding="utf-8")))
     print(json.dumps([name.split("/", 1)[1] for name in names], separators=(",", ":")))
 
 
