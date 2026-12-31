@@ -128,4 +128,4 @@ jobs:
             --title "Promote Portfolio inference R001 evidence $run_id/$attempt" \
             --body "This PR promotes the immutable evidence ref `$EVIDENCE_REF` into protected `main`.
 
-The evidence ref has passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
+          The evidence ref has passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
