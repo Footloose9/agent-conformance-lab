@@ -10,18 +10,9 @@ from tools.public_integrity_observer import observe
 from tools.lifecycle_reconciler import digest
 from tools.reconciliation_store import canonical
 
-REPOS=(
-    "agent-conformance-lab",
-    "acpx",
-    "clawmas-repository-archaeologist",
-    "scientia-universalis",
-    "hyperfabric-evolution",
-    "pro-se-legal-assistant",
-    "hermes-agent",
-    "hermes-agent-self-evolution",
-    "hermes-paperclip-adapter",
-    "openclaw",
-)
+from tools.public_federation_scope import load_names, verify_public
+
+REPOS = tuple(name.split("/", 1)[1] for name in load_names())
 BASE="https://api.github.com/repos/Footloose9/"
 
 def get(path):
@@ -114,6 +105,7 @@ def census(fetch=get, integrity_fetch=None):
     return {"schema":"integration-census-v1","repositories":result,"complete":all(r["complete"] for r in result),"integrity_complete":all(r.get("integrity_complete",False) for r in result),"authority":"observation-only"}
 
 if __name__=="__main__":
+    verify_public(load_names())
     result=census()
     Path(sys.argv[1]).write_text(json.dumps(result,indent=2))
     raise SystemExit(int(not result["complete"]))
