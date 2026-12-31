@@ -1,0 +1,49 @@
+name: Federated governance policy
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    name: federated-governance-policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Validate versioned governance contract
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          policy = json.loads(Path("registry/federated-governance-policy-v1.json").read_text())
+          assert policy["schema_version"] == "public-integrity.federated-governance-policy.v1"
+          assert policy["policy_id"] == "federated-governance-mainline"
+          target = policy["target"]
+          assert target["branch"] == "main"
+          assert target["required_check"] == "portfolio-governance"
+          assert target["required_approvals"] == 1
+          assert target["pull_request_required"] is True
+          assert target["dismiss_stale_reviews"] is True
+          assert target["require_last_push_approval"] is True
+          assert target["require_conversation_resolution"] is True
+          assert target["enforce_admins"] is True
+          assert target["allow_force_pushes"] is False
+          assert target["allow_deletions"] is False
+          assert target["bypass_actors"] == []
+          review = policy["review_integrity"]
+          assert review["independent_approval_required"] is True
+          assert review["owner_self_review_counts"] is False
+          assert review["automation_approval_counts"] is False
+          assert len(policy["scope"]) == 10 and len(set(policy["scope"])) == 10
+          assert all(item.startswith("Footloose9/") for item in policy["scope"])
+          print("federated governance policy: valid")
+          PY
