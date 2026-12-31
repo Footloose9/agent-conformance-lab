@@ -25,6 +25,9 @@ review bot. Instead, automated checks qualify the exact PR head and a manual
 is the authorization event. The GitHub App may execute that already-authorized
 command, but it is not the approver.
 
+The owner-promotion workflow is dispatchable only from the protected `main`
+policy revision, so a PR cannot supply its own unmerged merge authority.
+
 The profile remains extensible: a repository may explicitly adopt a
 collaborative profile later, in which case an independent review can be made a
 separate required predicate.

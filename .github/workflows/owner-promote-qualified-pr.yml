@@ -52,8 +52,13 @@ jobs:
           PROFILE: ${{ inputs.profile }}
           CONFIRMATION: ${{ inputs.confirmation }}
           CENTRAL_REPOSITORY: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
+          test "$WORKFLOW_REF" = "refs/heads/main" || {
+            echo "::error::Owner promotion must be invoked from the protected main policy revision."
+            exit 1
+          }
           test "$ACTOR" = "$OWNER_LOGIN" || {
             echo "::error::Only $OWNER_LOGIN may invoke owner promotion."
             exit 1
