@@ -39,8 +39,10 @@ def load_json(path: Path) -> Any:
 def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     if manifest.get("schema_version") != SCHEMA:
         fail("unexpected federation manifest schema")
+    if manifest.get("repository_visibility") != "public":
+        fail("federation repository visibility must be public")
     owner = manifest.get("owner")
-    if not isinstance(owner, str) or not owner:
+    if owner != "Footloose9":
         fail("manifest owner is required")
     rows = manifest.get("active_repositories")
     if not isinstance(rows, list) or not rows:
@@ -51,9 +53,9 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             fail("repository records must be objects")
         repo = row.get("repository")
-        if not isinstance(repo, str) or not repo.startswith(owner + "/"):
+        if not isinstance(repo, str) or not re.fullmatch(re.escape(owner) + r"/[A-Za-z0-9_.-]+", repo):
             fail(f"repository is outside the declared owner: {repo!r}")
-        if repo in seen:
+        if repo.casefold() in {value.casefold() for value in seen}:
             fail(f"duplicate repository: {repo}")
         seen.add(repo)
         if row.get("capability_manifest") != "federation-capabilities.json":
