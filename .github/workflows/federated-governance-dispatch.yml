@@ -1,0 +1,72 @@
+name: Federated governance dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Destination operation
+        required: true
+        type: choice
+        options:
+          - governance
+          - lockfile
+      ref:
+        description: Exact destination branch or ref
+        required: true
+        default: main
+        type: string
+permissions:
+  contents: read
+env:
+  FEDERATION_OWNER: Footloose9
+  PUBLIC_INTEGRITY_APP_ID: "5872933"
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - acpx
+          - hyperfabric-evolution
+          - pro-se-legal-assistant
+          - scientia-universalis
+          - clawmas-repository-archaeologist
+          - hermes-agent
+          - hermes-agent-self-evolution
+          - hermes-paperclip-adapter
+          - openclaw
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Create scoped federation token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: federation
+        with:
+          app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
+          owner: ${{ env.FEDERATION_OWNER }}
+          repositories: ${{ matrix.repository }}
+          permission-actions: write
+          permission-contents: read
+      - name: Dispatch exact destination operation
+        env:
+          GH_TOKEN: ${{ steps.federation.outputs.token }}
+          REPOSITORY: ${{ matrix.repository }}
+          OPERATION: ${{ inputs.operation }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$OPERATION" == "governance" ]]; then
+            workflow="portfolio-governance-gate.yml"
+          else
+            workflow="workflow-lockfile-onboarding.yml"
+          fi
+          gh api --method POST "repos/${{ env.FEDERATION_OWNER }}/$REPOSITORY/actions/workflows/$workflow/dispatches" -f ref="$REF"
+          printf '{"schema":"public-integrity.federated-governance-dispatch.v1","repository":"%s/%s","workflow":"%s","ref":"%s","state":"accepted"}\n' "${{ env.FEDERATION_OWNER }}" "$REPOSITORY" "$workflow" "$REF" > dispatch-receipt.json
+      - name: Retain dispatch receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: governance-dispatch-${{ matrix.repository }}
+          path: dispatch-receipt.json
+          if-no-files-found: error
