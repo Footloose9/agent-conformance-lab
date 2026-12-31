@@ -17,7 +17,7 @@ jobs:
           manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
           repositories=$(jq -er '
             .control_plane.repository as $central |
-            if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" then error("invalid federation identity") else . end |
+            if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
             if (.active_repositories | type) != "array" or (.active_repositories | length) == 0 then error("empty federation") else . end |
             if any(.active_repositories[]; (.repository | type) != "string" or (.repository | test("^Footloose9/[A-Za-z0-9_.-]+$") | not)) then error("invalid repository identity") else . end |
             if ([.active_repositories[].repository | ascii_downcase] | unique | length) != (.active_repositories | length) then error("duplicate repository") else . end |
@@ -26,6 +26,11 @@ jobs:
             if length == 0 then error("empty token scope") else join(",") end
           ' <<< "$manifest")
           test -n "$repositories"
+          IFS=, read -r -a scoped_names <<< "$repositories"
+          for name in "${scoped_names[@]}"; do
+            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
+            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+          done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2
         id: app
