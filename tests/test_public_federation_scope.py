@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from tools.public_federation_scope import load_names, repository_names, verify_public
+from tools.public_federation_scope import load_names, repository_names, verify_public, verify_inventory
 from tools.integration_census import REPOS
 
 
@@ -13,6 +13,7 @@ class PublicFederationScopeTests(unittest.TestCase):
             "schema_version": "public-integrity.federation-manifest.v1",
             "owner": "Footloose9",
             "repository_visibility": "public",
+            "public_auxiliary_repositories": [{"repository": "Footloose9/demo"}],
             "control_plane": {"repository": "Footloose9/central"},
             "active_repositories": [
                 {"repository": "Footloose9/central"},
@@ -59,6 +60,22 @@ class PublicFederationScopeTests(unittest.TestCase):
             raise OSError("public metadata unavailable")
         with self.assertRaises(OSError):
             verify_public(repository_names(self.manifest), unavailable)
+
+    def test_auxiliary_inventory_is_observed_not_admitted(self):
+        def public(name):
+            return {"full_name": name, "private": False, "visibility": "public"}
+        rows = [public("Footloose9/central"), public("Footloose9/zeta"), public("Footloose9/demo")]
+        self.assertEqual(verify_inventory(self.manifest, lambda page: rows),
+                         ("Footloose9/central", "Footloose9/zeta"))
+        with self.assertRaisesRegex(ValueError, "unclassified"):
+            verify_inventory(self.manifest, lambda page: rows + [public("Footloose9/new")])
+        with self.assertRaisesRegex(ValueError, "missing"):
+            verify_inventory(self.manifest, lambda page: rows[:-1])
+
+    def test_duplicate_active_auxiliary_is_refused(self):
+        self.manifest["public_auxiliary_repositories"] = [{"repository": "Footloose9/CENTRAL"}]
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            verify_inventory(self.manifest, lambda page: [])
 
     def test_census_scope_is_identical_to_manifest(self):
         self.assertEqual(REPOS, tuple(name.split("/", 1)[1] for name in load_names()))
