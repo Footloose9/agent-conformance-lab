@@ -179,9 +179,10 @@ def project(source, destination, repository, index=None):
         key = pending.pop()
         if key in copied:
             continue
-        row = _load_or_quarantine(source, key, quarantine)
-        if row is None:
-            continue
+        # Discovery may quarantine an unreadable record of unknown scope,
+        # but a selected root or dependency is part of this exact closure.
+        # Missing selected evidence must abort before a package is published.
+        row = load_retained(source, key)
         if retain(destination, row) != key:
             raise ValueError("projection identity mismatch")
         copied.add(key)
