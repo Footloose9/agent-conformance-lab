@@ -1,9 +1,11 @@
 import copy
 import json
+import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch, MagicMock
 
-from tools.public_federation_scope import load_names, repository_names, verify_public, verify_inventory
+from tools.public_federation_scope import load_names, repository_names, verify_public, verify_inventory, public_inventory
 from tools.integration_census import REPOS
 
 
@@ -76,6 +78,21 @@ class PublicFederationScopeTests(unittest.TestCase):
         self.manifest["public_auxiliary_repositories"] = [{"repository": "Footloose9/CENTRAL"}]
         with self.assertRaisesRegex(ValueError, "overlapping"):
             verify_inventory(self.manifest, lambda page: [])
+
+    def test_public_inventory_token_never_targets_private_listing(self):
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value.read.return_value = b'[]'
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}), \
+                patch("tools.public_federation_scope.urllib.request.build_opener", return_value=opener):
+            self.assertEqual(public_inventory(1), [])
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.github.com/users/Footloose9/repos?type=owner&per_page=100&page=1")
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
+
+    def test_public_membership_rejects_missing_repository(self):
+        with patch("tools.public_federation_scope.read_public_inventory", return_value={"footloose9/central"}):
+            with self.assertRaisesRegex(ValueError, "not verified public"):
+                verify_public(repository_names(self.manifest))
 
     def test_census_scope_is_identical_to_manifest(self):
         self.assertEqual(REPOS, tuple(name.split("/", 1)[1] for name in load_names()))
