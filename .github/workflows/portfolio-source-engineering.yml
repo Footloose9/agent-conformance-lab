@@ -88,12 +88,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Resolve promoted manifest token scope
+        id: token_scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          repositories=$(jq -er '
+            .control_plane.repository as $central |
+            if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" then error("invalid federation identity") else . end |
+            if (.active_repositories | type) != "array" or (.active_repositories | length) == 0 then error("empty federation") else . end |
+            if any(.active_repositories[]; (.repository | type) != "string" or (.repository | test("^Footloose9/[A-Za-z0-9_.-]+$") | not)) then error("invalid repository identity") else . end |
+            if ([.active_repositories[].repository | ascii_downcase] | unique | length) != (.active_repositories | length) then error("duplicate repository") else . end |
+            if (any(.active_repositories[]; .repository == $central) | not) then error("missing control plane") else . end |
+            (.active_repositories | map(select(.collect_destination_receipts == true))) | map(.repository | split("/")[-1]) |
+            if length == 0 then error("empty token scope") else join(",") end
+          ' <<< "$manifest")
+          test -n "$repositories"
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2
         id: destinations
         with:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: Footloose9
+          repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-actions: read
       - name: Recover destination-native execution receipts
         env:
