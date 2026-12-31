@@ -35,12 +35,18 @@ jobs:
           manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
           jq -e --arg repository "$repository" --arg central "$GITHUB_REPOSITORY" '
             .schema_version == "public-integrity.federation-manifest.v1" and
-            .owner == "Footloose9" and .control_plane.repository == $central and
+            .owner == "Footloose9" and .repository_visibility == "public" and .control_plane.repository == $central and
             $repository != $central and
             any(.active_repositories[]; .repository == $repository) and
             any(.active_repositories[]; .repository == $central)
           ' <<< "$manifest" >/dev/null
-          printf 'repositories=%s,%s\n' "${GITHUB_REPOSITORY##*/}" "${repository##*/}" >> "$GITHUB_OUTPUT"
+          repositories="${GITHUB_REPOSITORY##*/},${repository##*/}"
+          IFS=, read -r -a scoped_names <<< "$repositories"
+          for name in "${scoped_names[@]}"; do
+            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
+            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+          done
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
 
       - name: Create scoped federation token
         id: federation
