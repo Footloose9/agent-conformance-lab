@@ -114,6 +114,8 @@ jobs:
           persist-credentials: false
       - name: Resolve revision-bound public federation scope
         id: scope
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repositories=$(python3 -m tools.public_federation_scope)
