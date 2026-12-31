@@ -440,9 +440,9 @@ jobs:
           if test -d base/reconciliation-evidence; then
             cp -a base/reconciliation-evidence/. reconciliation-evidence/
           fi
-          if test -d base/rara-restoration-artifacts; then
-            cp -a base/rara-restoration-artifacts/. rara-restoration-artifacts/
-          fi
+          # Historical artifacts are imported separately by the aggregate job.
+          # Do not seed this attempt's output with old receipts: a failed or
+          # interrupted restoration must not appear to have produced a receipt.
       - name: Recover pinned RaRa source
         shell: bash
         run: |
