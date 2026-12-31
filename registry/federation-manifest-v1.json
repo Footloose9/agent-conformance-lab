@@ -3,6 +3,16 @@
   "reviewed_on": "2026-12-30",
   "owner": "Footloose9",
   "repository_visibility": "public",
+  "public_auxiliary_repositories": [
+    {
+      "repository": "Footloose9/clawmas-repository-archaeologist-demo",
+      "role": "public demonstration publication; observation only"
+    },
+    {
+      "repository": "Footloose9/federated-repo-manager",
+      "role": "public application landing page; observation only"
+    }
+  ],
   "active_repositories": [
     {
       "repository": "Footloose9/agent-conformance-lab",
