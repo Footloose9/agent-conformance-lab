@@ -32,7 +32,10 @@ def aggregate(base, native_root, evidence, artifacts, summary):
     failed = []
     imported = []
     for repo in REPOS:
-        outputs = sorted(native_root.glob(f"rara-native-restoration-{repo}/native-output"))
+        # upload-artifact strips the uploaded directory's common root;
+        # retain compatibility with the older, explicitly nested layout.
+        artifact_root = native_root / f"rara-native-restoration-{repo}"
+        outputs = (artifact_root, artifact_root / "native-output")
         receipts = [
             output / "rara-restoration-artifacts" / repo / "receipt.json"
             for output in outputs
@@ -41,12 +44,18 @@ def aggregate(base, native_root, evidence, artifacts, summary):
         if not receipts:
             missing.append(repo)
             continue
+        if len(receipts) != 1:
+            failed.append({"repository": repo, "error": "ambiguous_receipt_layout"})
+            continue
 
-        receipt = json.loads(receipts[-1].read_text())
+        receipt = json.loads(receipts[0].read_text())
+        if receipt.get("repository") != f"footloose9/{repo}":
+            failed.append({"repository": repo, "error": "receipt_repository_mismatch"})
+            continue
         if receipt.get("status") != "success":
             failed.append({"repository": repo, "receipt": receipt})
 
-        output = receipts[-1].parent.parent.parent
+        output = receipts[0].parent.parent.parent
         source_evidence = output / "reconciliation-evidence"
         if source_evidence.is_dir():
             imported.append(import_retained(source_evidence, evidence))
