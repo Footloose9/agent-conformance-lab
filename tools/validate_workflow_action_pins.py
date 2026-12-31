@@ -21,7 +21,7 @@ def validate_workflow_text(path: str, text: str) -> list[dict[str, object]]:
         if not match:
             continue
         anchor = match.group("anchor")
-        reference = match.group("reference").strip("'\\\"").rstrip(",").replace("\\\\n", "").strip("'\\\"")
+        reference = match.group("reference").strip("'\\\"").rstrip(",").replace(chr(92) + "n", "").strip("'\\\"")
         if anchor:
             anchors[anchor[1:]] = reference
         if reference.startswith("*"):
