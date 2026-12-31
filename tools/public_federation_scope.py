@@ -8,7 +8,12 @@ import re
 import urllib.request
 from pathlib import Path
 
-from tools.public_integrity_observer import NoRedirect
+try:
+    from tools.public_integrity_observer import NoRedirect
+except ModuleNotFoundError:  # dynamic repository-local module loading
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
 
 MANIFEST = Path(__file__).resolve().parents[1] / "registry" / "federation-manifest-v1.json"
 OWNER = "Footloose9"
