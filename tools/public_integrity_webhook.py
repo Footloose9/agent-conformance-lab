@@ -11,7 +11,10 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-from tools.public_federation_scope import repository_names
+try:
+    from tools.public_federation_scope import repository_names
+except ModuleNotFoundError:  # dynamic repository-local module loading
+    from public_federation_scope import repository_names
 
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
