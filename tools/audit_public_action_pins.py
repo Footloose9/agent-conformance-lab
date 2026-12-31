@@ -43,6 +43,39 @@ def raw_text(url: str) -> str:
         return response.read().decode("utf-8")
 
 
+def content_text(repository: str, path: str, ref: str, token: str) -> str:
+    encoded = urllib.parse.quote(path, safe="")
+    payload = api_json(f"/repos/{repository}/contents/{encoded}?ref={urllib.parse.quote(ref, safe='')}", token)
+    if not isinstance(payload, dict) or payload.get("encoding") != "base64":
+        raise AuditError(f"{repository}: content response for {path} is not base64")
+    return base64.b64decode("".join(str(payload.get("content", "")).split())).decode("utf-8")
+
+
+def action_files(repository: str, directory: str, ref: str, token: str) -> list[tuple[str, str]]:
+    encoded = urllib.parse.quote(directory, safe="")
+    try:
+        listing = api_json(f"/repos/{repository}/contents/{encoded}?ref={urllib.parse.quote(ref, safe='')}", token)
+    except HTTPError as error:
+        if error.code == 404:
+            return []
+        raise
+    if not isinstance(listing, list):
+        raise AuditError(f"{repository}: {directory} response is not a directory list")
+    files: list[tuple[str, str]] = []
+    for item in listing:
+        path = item.get("path", "")
+        if item.get("type") == "dir":
+            files.extend(action_files(repository, path, ref, token))
+        elif item.get("type") == "file":
+            name = str(item.get("name", ""))
+            if directory.startswith(".github/workflows") and name.rsplit(".", 1)[-1] not in {"yml", "yaml"}:
+                continue
+            if directory.startswith(".github/actions") and name not in {"action.yml", "action.yaml"}:
+                continue
+            files.append((path, content_text(repository, path, ref, token)))
+    return files
+
+
 def load_scope(path: Path) -> list[str]:
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if manifest.get("schema_version") != SCHEMA:
@@ -61,22 +94,20 @@ def audit_repository(repository: str, token: str, ref: str | None) -> dict[str, 
     if metadata.get("private") is not False or metadata.get("visibility") != "public":
         raise AuditError(f"{repository}: repository is not public")
     branch = ref if ref else metadata.get("default_branch", "main")
-    encoded = urllib.parse.quote(".github/workflows", safe="")
+    files = action_files(repository, ".github/workflows", branch, token)
+    files.extend(action_files(repository, ".github/actions", branch, token))
     try:
-        listing = api_json(f"/repos/{repository}/contents/{encoded}?ref={urllib.parse.quote(branch, safe='')}", token)
+        lockfile = content_text(repository, ".github/workflows/actions.lock", branch, token)
     except HTTPError as error:
         if error.code == 404:
-            return {"repository": repository, "ref": branch, "workflow_count": 0, "errors": []}
-        raise
-    if not isinstance(listing, list):
-        raise AuditError(f"{repository}: workflow directory response is not a list")
-    files: list[tuple[str, str]] = []
-    for item in listing:
-        if item.get("type") != "file" or item.get("name", "").rsplit(".", 1)[-1] not in {"yml", "yaml"}:
-            continue
-        files.append((item["path"], raw_text(item["download_url"])))
-    errors = validate_workflow_texts(files)
-    return {"repository": repository, "ref": branch, "workflow_count": len(files), "errors": errors}
+            lockfile = None
+        else:
+            raise
+    errors = validate_workflow_texts(files, lockfile)
+    if lockfile is None and any(path.startswith(".github/workflows/") and "uses:" in text for path, text in files):
+        errors.append({"path": ".github/workflows/actions.lock", "line": 0,
+                       "reference": "actions.lock", "reason": "workflow action lockfile is missing"})
+    return {"repository": repository, "ref": branch, "action_file_count": len(files), "errors": errors}
 
 
 def main() -> int:

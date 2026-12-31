@@ -11,6 +11,8 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
+from tools.public_federation_scope import repository_names
+
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
 _LOCAL_MANIFEST = Path(__file__).resolve().parent.parent / "registry" / "federation-manifest-v1.json"
@@ -31,15 +33,7 @@ def load_federation_manifest(source=FEDERATION_MANIFEST_URL):
     else:
         with urllib.request.urlopen(source, timeout=20) as response:
             manifest = json.load(response)
-    if manifest.get("schema_version") != "public-integrity.federation-manifest.v1":
-        raise ValueError("unexpected federation manifest schema")
-    if not isinstance(manifest.get("owner"), str) or not manifest["owner"]:
-        raise ValueError("federation manifest owner is missing")
-    rows = manifest.get("active_repositories")
-    if not isinstance(rows, list) or not rows:
-        raise ValueError("federation manifest has no active repositories")
-    if any(not isinstance(row, dict) or not isinstance(row.get("repository"), str) for row in rows):
-        raise ValueError("federation manifest contains an invalid repository record")
+    repository_names(manifest)
     return manifest
 
 

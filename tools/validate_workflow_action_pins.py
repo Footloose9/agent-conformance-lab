@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject mutable GitHub Action references in workflow files."""
+"""Validate GitHub Action references and their native lockfile coverage."""
 from __future__ import annotations
 
 import argparse
@@ -9,15 +9,63 @@ from pathlib import Path
 from typing import Iterable
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
-USES = re.compile(r"\buses:\s*(?:(?P<anchor>&[A-Za-z0-9_.-]+)\s+)?(?P<reference>[^\s#]+)")
+# Match YAML action keys, not strings embedded inside `run:` scripts.
+USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(?:(?P<anchor>&[A-Za-z0-9_.-]+)\s+)?(?P<reference>[^\s#]+)")
 
 
-def validate_workflow_text(path: str, text: str) -> list[dict[str, object]]:
+def parse_lockfile(text: str) -> tuple[dict[str, set[str]], dict[str, str]]:
+    """Parse the stable, machine-generated subset of actions.lock we enforce."""
+    workflows: dict[str, set[str]] = {}
+    dependencies: dict[str, str] = {}
+    section = None
+    current = None
+    for raw in text.splitlines():
+        if raw == "workflows:":
+            section = "workflows"
+            current = None
+            continue
+        if raw == "dependencies:":
+            section = "dependencies"
+            current = None
+            continue
+        if section == "workflows":
+            match = re.match(r"^    ['\"]([^'\"]+)['\"]:$", raw)
+            if match:
+                current = match.group(1)
+                workflows[current] = set()
+                continue
+            match = re.match(r"^        - ['\"]([^'\"]+)['\"]$", raw)
+            if match and current is not None:
+                workflows[current].add(match.group(1))
+                continue
+        if section == "dependencies":
+            match = re.match(r"^    ['\"]([^'\"]+)['\"]:$", raw)
+            if match:
+                current = match.group(1)
+                continue
+            match = re.match(r"^        commit:\s*['\"]?(?:sha1-)?([0-9a-f]{40})['\"]?$", raw)
+            if match and current is not None:
+                dependencies[current] = match.group(1)
+    return workflows, dependencies
+
+
+def _error(path: str, line: int, reference: str, reason: str) -> dict[str, object]:
+    return {"path": path, "line": line, "reference": reference, "reason": reason}
+
+
+def validate_workflow_text(
+    path: str,
+    text: str,
+    lockfile: str | None = None,
+) -> list[dict[str, object]]:
     errors: list[dict[str, object]] = []
     anchors: dict[str, str] = {}
+    locked_workflows, locked_dependencies = parse_lockfile(lockfile) if lockfile else ({}, {})
+    is_workflow = path.startswith(".github/workflows/")
+    lock_entries = locked_workflows.get(path)
     lines = text.splitlines()
     for line_number, line in enumerate(lines, 1):
-        match = USES.search(line)
+        match = USES.match(line)
         if not match:
             continue
         anchor = match.group("anchor")
@@ -27,45 +75,81 @@ def validate_workflow_text(path: str, text: str) -> list[dict[str, object]]:
         if reference.startswith("*"):
             target = anchors.get(reference[1:])
             if target is None:
-                errors.append({"path": path, "line": line_number, "reference": reference, "reason": "workflow action alias is undefined"})
+                errors.append(_error(path, line_number, reference, "workflow action alias is undefined"))
                 continue
             reference = target
-        if reference.startswith("./"):
+        if reference.startswith(("./", "$/")):
             continue
         if reference.startswith("docker://"):
             if "@sha256:" not in reference:
-                errors.append({"path": path, "line": line_number, "reference": reference, "reason": "docker image is not digest-pinned"})
+                errors.append(_error(path, line_number, reference, "docker image is not digest-pinned"))
             continue
         if "@" not in reference:
-            errors.append({"path": path, "line": line_number, "reference": reference, "reason": "action has no immutable revision"})
+            errors.append(_error(path, line_number, reference, "action has no immutable revision"))
             continue
         action, revision = reference.rsplit("@", 1)
-        if not action or not SHA.fullmatch(revision):
-            errors.append({"path": path, "line": line_number, "reference": reference, "reason": "action revision is not a 40-character commit SHA"})
+        if not action:
+            errors.append(_error(path, line_number, reference, "action name is empty"))
+            continue
+        if ".github/workflows/" in action and not SHA.fullmatch(revision):
+            errors.append(_error(path, line_number, reference,
+                                 "reusable workflow must use a 40-character commit SHA"))
+            continue
+        if SHA.fullmatch(revision):
+            if is_workflow and lock_entries is not None and reference not in lock_entries:
+                errors.append(_error(path, line_number, reference,
+                                     "action reference is absent from the workflow lockfile"))
+            continue
+        if lock_entries is not None:
+            if reference in lock_entries and locked_dependencies.get(reference):
+                continue
+            errors.append(_error(path, line_number, reference,
+                                 "action reference is not covered by a verified lockfile"))
+            continue
+        if lockfile and is_workflow:
+            errors.append(_error(path, line_number, reference,
+                                 "workflow is not onboarded in the native lockfile"))
+            continue
+        errors.append(_error(path, line_number, reference,
+                             "action revision is neither a 40-character commit SHA nor a verified lockfile reference"))
     return errors
 
 
-def validate_workflow_texts(files: Iterable[tuple[str, str]]) -> list[dict[str, object]]:
+def validate_workflow_texts(
+    files: Iterable[tuple[str, str]],
+    lockfile: str | None = None,
+) -> list[dict[str, object]]:
     errors: list[dict[str, object]] = []
     for path, text in files:
-        errors.extend(validate_workflow_text(path, text))
+        errors.extend(validate_workflow_text(path, text, lockfile))
     return sorted(errors, key=lambda item: (str(item["path"]), int(item["line"])))
 
 
 def workflow_files(root: Path) -> list[Path]:
-    directory = root / ".github" / "workflows"
-    if not directory.is_dir():
-        return []
-    return sorted(path for path in directory.iterdir() if path.suffix in {".yml", ".yaml"})
+    directories = [root / ".github" / "workflows", root / ".github" / "actions"]
+    files: list[Path] = []
+    for directory in directories:
+        if not directory.is_dir():
+            continue
+        for path in directory.rglob("*"):
+            if not path.is_file() or path.suffix not in {".yml", ".yaml"}:
+                continue
+            if directory.name == "actions" and path.name not in {"action.yml", "action.yaml"}:
+                continue
+            files.append(path)
+    return sorted(files)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--lockfile", type=Path, default=None)
     args = parser.parse_args()
     files = [(str(path.relative_to(args.root)), path.read_text(encoding="utf-8")) for path in workflow_files(args.root)]
-    errors = validate_workflow_texts(files)
-    print(json.dumps({"schema": "public-integrity.workflow-action-pins.v1", "workflow_count": len(files), "errors": errors}, sort_keys=True))
+    lock_path = args.lockfile or args.root / ".github" / "workflows" / "actions.lock"
+    lockfile = lock_path.read_text(encoding="utf-8") if lock_path.is_file() else None
+    errors = validate_workflow_texts(files, lockfile)
+    print(json.dumps({"schema": "public-integrity.workflow-action-pins.v2", "action_file_count": len(files), "lockfile": str(lock_path) if lockfile else None, "errors": errors}, sort_keys=True))
     return 1 if errors else 0
 
 

@@ -33,7 +33,8 @@ def repository_names(manifest):
         names.append(name)
     if len({name.casefold() for name in names}) != len(names):
         raise ValueError("duplicate repository identity")
-    central = manifest.get("control_plane", {}).get("repository")
+    control_plane = manifest.get("control_plane")
+    central = control_plane.get("repository") if isinstance(control_plane, dict) else None
     if central not in names:
         raise ValueError("missing control-plane repository")
     return tuple(sorted(names, key=str.casefold))

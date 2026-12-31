@@ -143,6 +143,34 @@ jobs:
           gh api "repos/$repo/branches/main/protection" > "$protection"
           jq -e '(.required_status_checks != null) and (.enforce_admins.enabled == true) and ((.allow_force_pushes // {enabled:false}).enabled == false) and ((.allow_deletions // {enabled:false}).enabled == false)' "$protection" >/dev/null
 
+          author=$(jq -r '.user.login' "$pr_json")
+          reviews="$RUNNER_TEMP/merge-evidence/reviews.json"
+          gh api --paginate "repos/$repo/pulls/$pr/reviews?per_page=100" | jq -s 'add' > "$reviews"
+          jq -e --arg head "$head" --arg author "$author" '
+            ([.[] | select(.user.login != null) | group_by(.user.login)[]
+              | sort_by(.submitted_at) | .[-1]]) as $latest |
+            any($latest[];
+              .state == "APPROVED" and .commit_id == $head and
+              ((.user.login | ascii_downcase) != ($author | ascii_downcase)) and
+              ((.user.login | endswith("[bot]")) | not))
+          ' "$reviews" >/dev/null
+
+          owner="${repo%%/*}"
+          name="${repo##*/}"
+          threads="$RUNNER_TEMP/merge-evidence/review-threads.json"
+          gh api graphql \
+            -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved}}}}}' \
+            -F owner="$owner" -F name="$name" -F number="$pr" \
+            --jq '.data.repository.pullRequest.reviewThreads.nodes' > "$threads"
+          jq -e 'all(.[]; .isResolved == true)' "$threads" >/dev/null
+
+          ruleset_ids=$(gh api "repos/$repo/rulesets?includes_parents=true" --jq '.[] | select(.name == "Federated governance main" and .enforcement == "active") | .id')
+          ruleset_id=$(printf '%s\n' "$ruleset_ids" | sed -n '1p')
+          test -n "$ruleset_id"
+          ruleset="$RUNNER_TEMP/merge-evidence/ruleset.json"
+          gh api "repos/$repo/rulesets/$ruleset_id" > "$ruleset"
+          jq -e '(.bypass_actors | length == 0) and any(.rules[]; .type == "pull_request" and ((.parameters.required_approving_review_count // 0) >= 1))' "$ruleset" >/dev/null
+
           checks="$RUNNER_TEMP/merge-evidence/check-runs.json"
           gh api --paginate "repos/$repo/commits/$head/check-runs?per_page=100" | jq -s '[.[].check_runs[]]' > "$checks"
           jq -e --argjson required "$required" --slurpfile runs "$checks" 'all($required[]; . as $name | any($runs[0][]; .name == $name and .status == "completed" and .conclusion == "success"))' "$checks" >/dev/null
@@ -151,7 +179,7 @@ jobs:
           gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" | jq -s 'add' > "$files"
           jq -e 'all(.[]; (.filename | startswith(".github/workflows/") | not)) and all(.[]; (.filename | startswith("public-integrity/") | not)) and all(.[]; (.filename != "AGENTS.md" and .filename != "SECURITY.md"))' "$files" >/dev/null
 
-          jq -n --arg schema "public-integrity.merge-intent.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base_sha" --arg evidence_digest "$evidence" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --slurpfile decision "$RUNNER_TEMP/merge-evidence/input.json" --slurpfile protection "$protection" --slurpfile checks "$checks" --slurpfile files "$files" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_sha:$base_sha,evidence_digest:$evidence_digest,github_run:($github_run|tonumber),attempt:($attempt|tonumber),decision:$decision[0],branch_protection:$protection[0],successful_checks:[$checks[0][] | select(.status=="completed" and .conclusion=="success") | .name],changed_files:[$files[0][].filename],state:"qualified"}' > "$RUNNER_TEMP/merge-evidence/intent.json"
+          jq -n --arg schema "public-integrity.merge-intent.v1" --arg decision_id "$decision_id" --arg repository "$repo" --arg pr "$pr" --arg head_sha "$head" --arg base_sha "$base_sha" --arg evidence_digest "$evidence" --arg github_run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --slurpfile decision "$RUNNER_TEMP/merge-evidence/input.json" --slurpfile protection "$protection" --slurpfile ruleset "$ruleset" --slurpfile reviews "$reviews" --slurpfile threads "$threads" --slurpfile checks "$checks" --slurpfile files "$files" '{schema:$schema,decision_id:$decision_id,repository:$repository,pr:($pr|tonumber),head_sha:$head_sha,base_sha:$base_sha,evidence_digest:$evidence_digest,github_run:($github_run|tonumber),attempt:($attempt|tonumber),decision:$decision[0],branch_protection:$protection[0],ruleset:$ruleset[0],approving_reviews:[$reviews[0][] | select(.state=="APPROVED" and .commit_id==$head_sha) | .user.login],review_threads:$threads[0],successful_checks:[$checks[0][] | select(.status=="completed" and .conclusion=="success") | .name],changed_files:[$files[0][].filename],state:"qualified"}' > "$RUNNER_TEMP/merge-evidence/intent.json"
 
           intent_ref="refs/heads/evidence/merge-intent/$decision_id"
           blob=$(git -C "$evidence_dir" hash-object -w "$RUNNER_TEMP/merge-evidence/intent.json")

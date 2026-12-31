@@ -18,6 +18,11 @@
   "target": {
     "branch": "main",
     "required_check": "portfolio-governance",
+    "required_checks": [
+      {"name": "portfolio-governance", "path": ".github/workflows/portfolio-governance-gate.yml"},
+      {"name": "public immutable action pin audit", "path": ".github/workflows/public-action-pin-audit.yml"},
+      {"name": "Federated governance policy", "path": ".github/workflows/federated-governance-policy.yml"}
+    ],
     "ruleset_mode": "evaluate-then-active",
     "pull_request_required": true,
     "required_approvals": 1,
@@ -37,9 +42,9 @@
     "codeowner_review_policy": "enable only after write access is verified"
   },
   "workflow_integrity": {
-    "direct_action_refs": "full-40-hex-commit-sha",
+    "direct_action_refs": "full-40-hex-commit-sha-or-verified-lockfile",
     "native_lockfile": ".github/workflows/actions.lock",
-    "lockfile_policy": "onboard-and-verify",
+    "lockfile_policy": "onboard-and-verify-including-transitive-actions",
     "reusable_workflow_calls": "qualify separately",
     "local_actions": "scan separately"
   },

@@ -13,6 +13,7 @@ from tools.public_integrity_webhook import (
     durable_app,
     durable_local_handoff_app,
     local_handoff,
+    load_federation_manifest,
 )
 
 SECRET = b"synthetic-test-secret"
@@ -94,6 +95,20 @@ def local_handoff_fixture():
 
 
 class WebhookTests(unittest.TestCase):
+    def test_manifest_loader_uses_strict_public_scope_contract(self):
+        manifest = {
+            "schema_version": "public-integrity.federation-manifest.v1",
+            "owner": "Other",
+            "repository_visibility": "public",
+            "control_plane": {"repository": "Other/central"},
+            "active_repositories": [{"repository": "Other/central"}],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            path.write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):
+                load_federation_manifest(str(path))
+
     def test_authentication_and_scope(self):
         body, sig = signed(fixture())
         self.assertEqual(completion(body, sig, "workflow_run", SECRET)["conclusion"], "failure")

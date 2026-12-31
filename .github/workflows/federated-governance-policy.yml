@@ -30,6 +30,12 @@ jobs:
           target = policy["target"]
           assert target["branch"] == "main"
           assert target["required_check"] == "portfolio-governance"
+          required_checks = {(item["name"], item["path"]) for item in target["required_checks"]}
+          assert required_checks == {
+              ("portfolio-governance", ".github/workflows/portfolio-governance-gate.yml"),
+              ("public immutable action pin audit", ".github/workflows/public-action-pin-audit.yml"),
+              ("Federated governance policy", ".github/workflows/federated-governance-policy.yml"),
+          }
           assert target["required_approvals"] == 1
           assert target["pull_request_required"] is True
           assert target["dismiss_stale_reviews"] is True

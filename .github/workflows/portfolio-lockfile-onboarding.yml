@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pull-requests: write
 jobs:
   lock:
     name: actions-lock-onboarding
@@ -14,7 +15,16 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
+      - name: Refuse direct protected-branch mutation
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$TARGET_BRANCH" != main || {
+            echo "::error::lockfile onboarding must create a pull request; it cannot target main directly"
+            exit 1
+          }
       - name: Install pinned lockfile tool
         run: |
           set -euo pipefail
@@ -22,17 +32,26 @@ jobs:
       - name: Generate and verify native lockfile
         run: |
           set -euo pipefail
-          gh actions-lock --ignore-local-actions
+          gh actions-lock --migrate-local-actions --ignore-local-actions
           gh actions-lock --verify-local --ignore-local-actions
-      - name: Commit lockfile to selected branch
+      - name: Create pull request with lockfile changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/actions.lock
+          git add .github/workflows .github/actions
           if git diff --cached --quiet; then
             echo "lockfile already current"
             exit 0
           fi
           git commit -m "chore: onboard native workflow dependency lockfile"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          branch="automation/lockfile-onboarding/${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          gh auth setup-git
+          git push origin "HEAD:$branch"
+          gh pr create --base "$TARGET_BRANCH" --head "$branch" \
+            --title "chore: onboard native workflow dependency lockfile" \
+            --body "Generated and verified by the lockfile onboarding workflow. This workflow never writes directly to the target branch."

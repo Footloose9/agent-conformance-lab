@@ -2,15 +2,13 @@ name: public immutable action pin audit
 
 on:
   pull_request:
-    paths:
-      - ".github/workflows/**"
-      - "registry/federation-manifest-v1.json"
-      - "tools/audit_public_action_pins.py"
-      - "tools/validate_workflow_action_pins.py"
+    # This is a required promotion check. It must run for every PR so that a
+    # path filter cannot leave a required status permanently absent.
   push:
     branches: [main]
     paths:
       - ".github/workflows/**"
+      - ".github/actions/**"
       - "registry/federation-manifest-v1.json"
       - "tools/audit_public_action_pins.py"
       - "tools/validate_workflow_action_pins.py"
@@ -23,6 +21,7 @@ permissions:
 
 jobs:
   audit:
+    name: public immutable action pin audit
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ github.token }}

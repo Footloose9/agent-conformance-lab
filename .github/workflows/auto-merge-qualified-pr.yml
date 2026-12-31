@@ -55,7 +55,9 @@ jobs:
             [{"name":"Typed temporal dogfood","path":".github/workflows/typed-temporal-dogfood.yml"},
              {"name":"Integration census","path":".github/workflows/integration-census.yml"},
              {"name":"Federated capability contract","path":".github/workflows/federated-capability-contract.yml"},
-             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"}]
+             {"name":"Portfolio governance gate","path":".github/workflows/portfolio-governance-gate.yml"},
+             {"name":"public immutable action pin audit","path":".github/workflows/public-action-pin-audit.yml"},
+             {"name":"Federated governance policy","path":".github/workflows/federated-governance-policy.yml"}]
           CONTROLLER_PROMOTION_WORKFLOW: >-
             {"name":"Controller promotion gate","path":".github/workflows/controller-promotion-gate.yml"}
         run: |
