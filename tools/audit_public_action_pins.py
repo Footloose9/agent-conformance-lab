@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from tools.validate_workflow_action_pins import validate_workflow_texts
+try:\n    from tools.validate_workflow_action_pins import validate_workflow_texts\nexcept ModuleNotFoundError:  # direct script execution from the tools directory\n    from validate_workflow_action_pins import validate_workflow_texts
 
 OWNER = "Footloose9"
 SCHEMA = "public-integrity.federation-manifest.v1"
