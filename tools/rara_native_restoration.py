@@ -24,8 +24,6 @@ def execute(source, packet, ledger, artifacts, repository=None):
     for repo in repositories:
         name = "footloose9/" + repo
         head = data["current_heads"].get(name)
-        if not head:
-            continue
         out = artifacts / repo
         out.mkdir(parents=True, exist_ok=True)
         receipt = {"schema": "portfolio-rara-native-restoration.v1", "repository": name,
