@@ -1,0 +1,78 @@
+"""Resolve the public-only federation scope from its revision-bound manifest."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import urllib.request
+from pathlib import Path
+
+from tools.public_integrity_observer import NoRedirect
+
+MANIFEST = Path(__file__).resolve().parents[1] / "registry" / "federation-manifest-v1.json"
+OWNER = "Footloose9"
+SCHEMA = "public-integrity.federation-manifest.v1"
+NAME = re.compile(r"Footloose9/[A-Za-z0-9_.-]+")
+
+
+def repository_names(manifest):
+    """Validate the scope without using credentials or contacting repositories."""
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != SCHEMA:
+        raise ValueError("invalid federation schema")
+    if manifest.get("owner") != OWNER or manifest.get("repository_visibility") != "public":
+        raise ValueError("federation must be explicitly public-only and owner-scoped")
+    rows = manifest.get("active_repositories")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("empty federation scope")
+    names = []
+    for row in rows:
+        name = row.get("repository") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise ValueError("invalid repository identity")
+        names.append(name)
+    if len({name.casefold() for name in names}) != len(names):
+        raise ValueError("duplicate repository identity")
+    central = manifest.get("control_plane", {}).get("repository")
+    if central not in names:
+        raise ValueError("missing control-plane repository")
+    return tuple(sorted(names, key=str.casefold))
+
+
+def public_metadata(name):
+    """Use an anonymous, non-redirecting request; private repositories are inaccessible."""
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        raise ValueError("invalid repository identity")
+    request = urllib.request.Request(
+        "https://api.github.com/repos/" + name,
+        headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+    )
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
+        return json.load(response)
+
+
+def verify_public(names, fetch=public_metadata):
+    """Fail closed before admitting any scope if any row is not publicly visible."""
+    for name in names:
+        metadata = fetch(name)
+        if (not isinstance(metadata, dict)
+                or metadata.get("full_name", "").casefold() != name.casefold()
+                or metadata.get("private") is not False
+                or metadata.get("visibility") != "public"):
+            raise ValueError("repository is not verified public: " + name)
+    return names
+
+
+def load_names(path=MANIFEST):
+    return repository_names(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    args = parser.parse_args()
+    names = verify_public(load_names(args.manifest))
+    print(json.dumps([name.split("/", 1)[1] for name in names], separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()
