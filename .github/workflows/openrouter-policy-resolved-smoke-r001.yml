@@ -31,7 +31,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
       - name: Validate registered routing policy
         run: python3 tools/validate_openrouter_routing_policy.py
       - name: Resolve registered route
@@ -49,7 +49,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
         run: |
           python3 tools/run_openrouter_paid_qualification_r001.py             --model "${{ steps.route.outputs.model }}"             --repetitions "${{ inputs.repetitions || '1' }}"             --max-cases "${{ inputs.max_cases || '4' }}"             --budget-usd "${{ inputs.budget_usd || '0.05' }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: openrouter-policy-resolved-smoke

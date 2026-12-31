@@ -109,7 +109,7 @@ jobs:
     outputs:
       repositories: ${{ steps.scope.outputs.repositories }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Resolve revision-bound public federation scope
@@ -157,7 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         id: checkout
         with:
           persist-credentials: false
@@ -203,7 +203,7 @@ jobs:
         if: always() && steps.checkout.outcome == 'success'
         run: tar -czf integration-tooling.tar.gz tools registry/federation-manifest-v1.json
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: census-base
@@ -214,7 +214,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: integration-tooling
@@ -236,7 +236,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
@@ -247,7 +247,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.rara_candidate_discovery --repository "${{ matrix.repository }}" "discovery-${{ matrix.repository }}.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: rara-discovery-${{ matrix.repository }}
@@ -268,7 +268,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Reconcile managed pull requests
@@ -282,7 +282,7 @@ jobs:
           else
             python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json
           fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: pr-supersession-reconciliation
@@ -309,25 +309,25 @@ jobs:
     # Pinned reconciliation and evidence assembly; native restoration is isolated below.
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover base census artifact from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: census-base
           path: base
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover base census artifact from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: census-base
           path: base
@@ -336,7 +336,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -399,7 +399,7 @@ jobs:
       - name: Retain reconciliation evidence before qualification
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: reconciliation-base
@@ -431,11 +431,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-base
           path: base
@@ -478,7 +478,7 @@ jobs:
           fi
       - name: Upload repository evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: rara-native-restoration-${{ matrix.repository }}
           path: native-output/
@@ -499,16 +499,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-base
           path: base
       - name: Recover isolated repository evidence
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-native-restoration-*
           path: native-import
@@ -529,7 +529,7 @@ jobs:
           mkdir -p reconciliation-evidence rara-restoration-artifacts
       - name: Upload assembled reconciliation evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: reconciliation-assembled
           path: |
@@ -567,13 +567,13 @@ jobs:
     steps:
       - name: Recover reusable orchestration tools from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
       - name: Recover reusable orchestration tools from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
@@ -584,13 +584,13 @@ jobs:
         run: tar -xzf tooling/integration-tooling.tar.gz
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
@@ -610,7 +610,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.rara_review_qualification reconciliation-evidence --repository "${{ matrix.repository }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: rara-qualification-${{ matrix.repository }}
@@ -637,18 +637,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
@@ -657,14 +657,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped qualification artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-qualification-*
           path: qualification-import
           merge-multiple: false
       - name: Recover repository-scoped qualification artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-qualification-*
           path: qualification-import
@@ -675,14 +675,14 @@ jobs:
 
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -798,7 +798,7 @@ jobs:
             git -C "$state" rebase FETCH_HEAD
           done
           exit 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: integration-census
@@ -834,10 +834,10 @@ jobs:
       group: census-ledger-independent
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: integration-census
           path: census-import

@@ -41,7 +41,7 @@ jobs:
             jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
-      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+      - uses: actions/create-github-app-token@v2.2.2
         id: public-integrity
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}

@@ -24,10 +24,10 @@ jobs:
       CI: "true"
       GIT_TERMINAL_PROMPT: "0"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: "24.24.0"
           check-latest: false
@@ -67,7 +67,7 @@ jobs:
           pnpm -C candidate test:extension acpx 2>&1 | tee -a openclaw-agy-error-dogfood.log
       - name: Preserve dogfood evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: openclaw-agy-error-dogfood
           path: openclaw-agy-error-dogfood.log

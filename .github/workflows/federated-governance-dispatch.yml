@@ -40,7 +40,7 @@ jobs:
       actions: write
     steps:
       - name: Create scoped federation token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        uses: actions/create-github-app-token@v2.2.2
         id: federation
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
@@ -65,7 +65,7 @@ jobs:
           gh api --method POST "repos/${{ env.FEDERATION_OWNER }}/$REPOSITORY/actions/workflows/$workflow/dispatches" -f ref="$REF"
           printf '{"schema":"public-integrity.federated-governance-dispatch.v1","repository":"%s/%s","workflow":"%s","ref":"%s","state":"accepted"}\n' "${{ env.FEDERATION_OWNER }}" "$REPOSITORY" "$workflow" "$REF" > dispatch-receipt.json
       - name: Retain dispatch receipt
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: governance-dispatch-${{ matrix.repository }}
           path: dispatch-receipt.json

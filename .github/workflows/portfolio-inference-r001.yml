@@ -33,10 +33,10 @@ jobs:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: true
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@v5.6.0
         with:
           python-version: "3.12"
       - name: Fetch pinned public inference implementation
@@ -46,7 +46,7 @@ jobs:
           git -C rara-client fetch --depth 1 origin ecb93ff7f96c608f64c1dcc8a467637fb20b832b
           git -C rara-client checkout --detach FETCH_HEAD
           test "$(git -C rara-client rev-parse HEAD)" = ecb93ff7f96c608f64c1dcc8a467637fb20b832b
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      - uses: actions/cache@v4.3.0
         with:
           path: portfolio-review-results
           key: portfolio-review-${{ github.run_id }}-${{ github.run_attempt }}
@@ -95,7 +95,7 @@ jobs:
       - name: Authorize retained ACPX event recovery
         if: github.ref == 'refs/heads/main'
         id: event-app
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        uses: actions/create-github-app-token@v2.2.2
         with:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
@@ -263,7 +263,7 @@ jobs:
           echo "evidence_ref=$evidence_ref" >> "$GITHUB_OUTPUT"
           echo "evidence_created=true" >> "$GITHUB_OUTPUT"
           echo "::notice::Public inference evidence retained at refs/heads/$evidence_ref; inline promotion job will validate and create the reviewable PR"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: portfolio-review-results
@@ -285,7 +285,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
       - name: Validate and create promotion PR
