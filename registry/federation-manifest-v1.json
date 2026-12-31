@@ -2,6 +2,7 @@
   "schema_version": "public-integrity.federation-manifest.v1",
   "reviewed_on": "2026-12-30",
   "owner": "Footloose9",
+  "repository_visibility": "public",
   "active_repositories": [
     {
       "repository": "Footloose9/agent-conformance-lab",
