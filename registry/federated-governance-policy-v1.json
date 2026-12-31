@@ -19,11 +19,20 @@
     "branch": "main",
     "required_check": "portfolio-governance",
     "required_checks": [
-      {"name": "portfolio-governance", "path": ".github/workflows/portfolio-governance-gate.yml"},
-      {"name": "public immutable action pin audit", "path": ".github/workflows/public-action-pin-audit.yml"},
-      {"name": "Federated governance policy", "path": ".github/workflows/federated-governance-policy.yml"}
+      {
+        "name": "portfolio-governance",
+        "path": ".github/workflows/portfolio-governance-gate.yml"
+      },
+      {
+        "name": "public immutable action pin audit",
+        "path": ".github/workflows/public-action-pin-audit.yml"
+      },
+      {
+        "name": "Federated governance policy",
+        "path": ".github/workflows/federated-governance-policy.yml"
+      }
     ],
-    "ruleset_mode": "evaluate-then-active",
+    "ruleset_mode": "active-or-classic-enforced",
     "pull_request_required": true,
     "approval_mode": "explicit_solo_owner_promotion",
     "owner_login": "Footloose9",
@@ -36,7 +45,8 @@
     "enforce_admins": true,
     "allow_force_pushes": false,
     "allow_deletions": false,
-    "bypass_actors": []
+    "bypass_actors": [],
+    "protection_policy": "active federated ruleset or enforced classic branch protection"
   },
   "review_integrity": {
     "independent_approval_required": false,
@@ -59,7 +69,7 @@
     "policy JSON validates",
     "all in-scope default branches satisfy the governance gate",
     "native workflow lockfile is present and verified",
-    "ruleset is active with no bypass actors",
+    "an active federated ruleset or equivalent enforced classic branch-protection rule is present with no bypass path",
     "an explicit owner promotion exists for the exact PR head",
     "all profile-required checks succeed and all review threads are resolved",
     "central post-merge audit reports zero mutable workflow action references"
