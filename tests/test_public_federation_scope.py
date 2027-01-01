@@ -92,8 +92,10 @@ class PublicFederationScopeTests(unittest.TestCase):
     def test_public_inventory_accepts_gh_token_alias(self):
         opener = MagicMock()
         opener.open.return_value.__enter__.return_value.read.return_value = b'[]'
-        with patch.dict(os.environ, {"GITHUB_TOKEN": "", "GH_TOKEN": "gh-token"}), \\
-                patch("tools.public_federation_scope.urllib.request.build_opener", return_value=opener):
+        with (
+            patch.dict(os.environ, {"GITHUB_TOKEN": "", "GH_TOKEN": "gh-token"}),
+            patch("tools.public_federation_scope.urllib.request.build_opener", return_value=opener),
+        ):
             self.assertEqual(public_inventory(1), [])
         request = opener.open.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer gh-token")
