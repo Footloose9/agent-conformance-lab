@@ -1,0 +1,62 @@
+name: Federated governance policy
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    name: federated-governance-policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Validate versioned governance contract
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          policy = json.loads(Path("registry/federated-governance-policy-v1.json").read_text())
+          assert policy["schema_version"] == "public-integrity.federated-governance-policy.v1"
+          assert policy["policy_id"] == "federated-governance-mainline"
+          target = policy["target"]
+          assert target["branch"] == "main"
+          assert target["required_check"] == "portfolio-governance"
+          required_checks = {(item["name"], item["path"]) for item in target["required_checks"]}
+          assert required_checks == {
+              ("portfolio-governance", ".github/workflows/portfolio-governance-gate.yml"),
+              ("public immutable action pin audit", ".github/workflows/public-action-pin-audit.yml"),
+              ("Federated governance policy", ".github/workflows/federated-governance-policy.yml"),
+          }
+          assert target["approval_mode"] == "explicit_solo_owner_promotion"
+          assert target["owner_login"] == "Footloose9"
+          assert target["owner_promotion_workflow"] == ".github/workflows/owner-promote-qualified-pr.yml"
+          assert target["merge_mode"] == "owner_commanded_squash"
+          assert target["required_approvals"] == 0
+          assert target["pull_request_required"] is True
+          assert target["dismiss_stale_reviews"] is True
+          assert target["require_last_push_approval"] is False
+          assert target["require_conversation_resolution"] is True
+          assert target["enforce_admins"] is True
+          assert target["allow_force_pushes"] is False
+          assert target["allow_deletions"] is False
+          assert target["bypass_actors"] == []
+          review = policy["review_integrity"]
+          assert review["independent_approval_required"] is False
+          assert review["explicit_owner_authorization_required"] is True
+          assert review["owner_authorization_counts_as_promotion"] is True
+          assert review["collaborative_review_profile"] == "available-on-explicit-adoption"
+          assert review["owner_self_review_counts"] is False
+          assert review["automation_approval_counts"] is False
+          assert len(policy["scope"]) == 10 and len(set(policy["scope"])) == 10
+          assert all(item.startswith("Footloose9/") for item in policy["scope"])
+          print("federated governance policy: valid")
+          PY

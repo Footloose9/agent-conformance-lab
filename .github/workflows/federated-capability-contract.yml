@@ -43,7 +43,6 @@ concurrency:
 
 env:
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 
 jobs:
   dependency-contract-pull-request:
@@ -52,11 +51,11 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5.6.0
         with:
           python-version: '3.12'
       - name: Run dependency-contract unit tests
@@ -66,7 +65,7 @@ jobs:
           set -euo pipefail
           mkdir -p checkouts
           : > resolved-heads.jsonl
-          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' registry/federation-manifest-v1.json)
           for repository in "${repositories[@]}"; do
             head=$(git ls-remote "https://github.com/$FEDERATION_OWNER/$repository.git" refs/heads/main | awk '{print $1}')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
@@ -85,16 +84,16 @@ jobs:
           set -euo pipefail
           python3 tools/validate_federation_dependencies.py             registry/federation-dependencies-v1.json             --federation-manifest registry/federation-manifest-v1.json             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federation-dependency-audit.json
           test "$(jq -r .status federation-dependency-audit.json)" = "verified"
-          test "$(jq -r .repository_count federation-dependency-audit.json)" = 6
+          test "$(jq -r .repository_count federation-dependency-audit.json)" = "$(jq -r '.active_repositories | length' registry/federation-manifest-v1.json)"
 
   contract:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5.6.0
         with:
           python-version: '3.12'
       - name: Validate central manifest
@@ -116,7 +115,7 @@ jobs:
           set -euo pipefail
           mkdir -p federation-capabilities
           : > resolved-heads.jsonl
-          IFS=',' read -r -a repositories <<< "$FEDERATION_REPOSITORIES"
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' registry/federation-manifest-v1.json)
           for repository in "${repositories[@]}"; do
             head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
@@ -130,7 +129,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/validate_federation_manifest.py registry/federation-manifest-v1.json --capability-dir federation-capabilities --resolved-heads resolved-heads.json --output federation-dogfood-plan.json
-          test "$(jq -r .pair_count federation-dogfood-plan.json)" = 36
+          repository_count=$(jq '.active_repositories | length' registry/federation-manifest-v1.json)
+          expected_pair_count=$((repository_count * repository_count))
+          test "$(jq -r .pair_count federation-dogfood-plan.json)" = "$expected_pair_count"
           test "$(jq -r '.pairs | map(select(.status != "ready")) | length' federation-dogfood-plan.json)" = 0
       - name: Materialize exact federation checkouts
         run: |
@@ -154,12 +155,14 @@ jobs:
             --resolved-heads resolved-heads.json \
             --output federation-dependency-audit.json
           test "$(jq -r .status federation-dependency-audit.json)" = "verified"
-          test "$(jq -r .repository_count federation-dependency-audit.json)" = 6
+          test "$(jq -r .repository_count federation-dependency-audit.json)" = "$(jq -r '.active_repositories | length' registry/federation-manifest-v1.json)"
       - name: Exercise all exact-head federation contracts
         run: |
           set -euo pipefail
           python3 -m tools.federated_dogfood_contract registry/federation-manifest-v1.json             --capability-dir federation-capabilities             --checkouts checkouts             --resolved-heads resolved-heads.json             --output federated-dogfood-receipts.json
-          test "$(jq -r .pair_count federated-dogfood-receipts.json)" = 36
+          repository_count=$(jq '.active_repositories | length' registry/federation-manifest-v1.json)
+          expected_pair_count=$((repository_count * repository_count))
+          test "$(jq -r .pair_count federated-dogfood-receipts.json)" = "$expected_pair_count"
           test "$(jq -r .failed federated-dogfood-receipts.json)" = 0
       - name: Retain durable dogfood evidence
         if: always()
@@ -192,7 +195,7 @@ jobs:
             git -C "$state" rebase FETCH_HEAD
           done
           exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: federated-capability-contract

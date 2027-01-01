@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'tools/integration_census.py'
+      - 'tools/public_federation_scope.py'
+      - 'tests/test_public_federation_scope.py'
       - 'tools/census_*.py'
       - 'tools/*observer*.py'
       - 'tools/*lifecycle*.py'
@@ -29,6 +31,8 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'tools/integration_census.py'
+      - 'tools/public_federation_scope.py'
+      - 'tests/test_public_federation_scope.py'
       - 'tools/census_*.py'
       - 'tools/*observer*.py'
       - 'tools/*lifecycle*.py'
@@ -97,7 +101,29 @@ concurrency:
   group: integration-census-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  scope:
+    if: github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      repositories: ${{ steps.scope.outputs.repositories }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Resolve revision-bound public federation scope
+        id: scope
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repositories=$(python3 -m tools.public_federation_scope)
+          test -n "$repositories"
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+
   resume_guard:
+    needs: scope
     if: github.event_name == 'workflow_dispatch' && inputs.resume_from != 'new'
     permissions:
       contents: read
@@ -119,8 +145,10 @@ jobs:
           test "$(jq -r '.repository.full_name' <<<"$run_json")" = "$GITHUB_REPOSITORY"
           test "$(jq -r '.head_branch' <<<"$run_json")" = "$SOURCE_REF"
           test "$GITHUB_REF_NAME" = "$SOURCE_REF"
+          test "$(jq -r '.head_sha' <<<"$run_json")" = "$GITHUB_SHA"
   # Every phase has a job-level bound; command-level timeouts remain authoritative inside the tools.
   census:
+    needs: scope
     if: >-
       ${{
         (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new') &&
@@ -129,7 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         id: checkout
         with:
           persist-credentials: false
@@ -173,9 +201,9 @@ jobs:
 
       - name: Package reusable orchestration tools
         if: always() && steps.checkout.outcome == 'success'
-        run: tar -czf integration-tooling.tar.gz tools
+        run: tar -czf integration-tooling.tar.gz tools registry/federation-manifest-v1.json
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: census-base
@@ -186,7 +214,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: integration-tooling
@@ -195,22 +223,12 @@ jobs:
           retention-days: 90
 
   rara-discovery:
-    needs: census
+    needs: [scope, census]
     if: needs.census.result == 'success' && github.repository == 'Footloose9/agent-conformance-lab' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new')
     strategy:
       fail-fast: false
       matrix:
-        repository:
-          - agent-conformance-lab
-          - acpx
-          - hyperfabric-evolution
-          - pro-se-legal-assistant
-          - scientia-universalis
-          - clawmas-repository-archaeologist
-          - hermes-agent
-          - hermes-agent-self-evolution
-          - hermes-paperclip-adapter
-          - openclaw
+        repository: ${{ fromJSON(needs.scope.outputs.repositories) }}
     permissions:
       contents: read
       actions: read
@@ -218,7 +236,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
@@ -229,7 +247,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.rara_candidate_discovery --repository "${{ matrix.repository }}" "discovery-${{ matrix.repository }}.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: rara-discovery-${{ matrix.repository }}
@@ -250,7 +268,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Reconcile managed pull requests
@@ -264,7 +282,7 @@ jobs:
           else
             python3 -m tools.pr_supersession_reconciler --output pr-supersession-reconciliation.json
           fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: pr-supersession-reconciliation
@@ -273,10 +291,10 @@ jobs:
           retention-days: 90
 
   rara-reconcile:
-    needs: [census, rara-discovery, resume_guard]
+    needs: [scope, census, rara-discovery, resume_guard]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
@@ -291,25 +309,25 @@ jobs:
     # Pinned reconciliation and evidence assembly; native restoration is isolated below.
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover base census artifact from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: census-base
           path: base
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover base census artifact from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: census-base
           path: base
@@ -318,7 +336,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -381,7 +399,7 @@ jobs:
       - name: Retain reconciliation evidence before qualification
         if: always()
         run: python3 -m tools.reconciliation_store reconciliation-evidence integration-census.json integration-work.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: reconciliation-base
@@ -396,10 +414,10 @@ jobs:
           retention-days: 90
 
   rara-native-restoration:
-    needs: [rara-reconcile, resume_guard]
+    needs: [scope, rara-reconcile, resume_guard]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
@@ -408,26 +426,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        repository:
-          - agent-conformance-lab
-          - acpx
-          - hyperfabric-evolution
-          - pro-se-legal-assistant
-          - scientia-universalis
-          - clawmas-repository-archaeologist
-          - hermes-agent
-          - hermes-agent-self-evolution
-          - hermes-paperclip-adapter
-          - openclaw
+        repository: ${{ fromJSON(needs.scope.outputs.repositories) }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-base
           path: base
@@ -440,9 +448,9 @@ jobs:
           if test -d base/reconciliation-evidence; then
             cp -a base/reconciliation-evidence/. reconciliation-evidence/
           fi
-          if test -d base/rara-restoration-artifacts; then
-            cp -a base/rara-restoration-artifacts/. rara-restoration-artifacts/
-          fi
+          # Historical artifacts are imported separately by the aggregate job.
+          # Do not seed this attempt's output with old receipts: a failed or
+          # interrupted restoration must not appear to have produced a receipt.
       - name: Recover pinned RaRa source
         shell: bash
         run: |
@@ -470,7 +478,7 @@ jobs:
           fi
       - name: Upload repository evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: rara-native-restoration-${{ matrix.repository }}
           path: native-output/
@@ -479,10 +487,10 @@ jobs:
           retention-days: 90
 
   rara-native-aggregate:
-    needs: [rara-reconcile, rara-native-restoration, resume_guard]
+    needs: [scope, rara-reconcile, rara-native-restoration, resume_guard]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
@@ -491,16 +499,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover reconciliation base
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-base
           path: base
       - name: Recover isolated repository evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-native-restoration-*
           path: native-import
@@ -521,7 +529,7 @@ jobs:
           mkdir -p reconciliation-evidence rara-restoration-artifacts
       - name: Upload assembled reconciliation evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: reconciliation-assembled
           path: |
@@ -536,10 +544,10 @@ jobs:
           retention-days: 90
 
   rara-qualification:
-    needs: [rara-reconcile, rara-native-aggregate, resume_guard]
+    needs: [scope, rara-reconcile, rara-native-aggregate, resume_guard]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
@@ -553,29 +561,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        repository:
-          - agent-conformance-lab
-          - acpx
-          - hyperfabric-evolution
-          - pro-se-legal-assistant
-          - scientia-universalis
-          - clawmas-repository-archaeologist
-          - hermes-agent
-          - hermes-agent-self-evolution
-          - hermes-paperclip-adapter
-          - openclaw
+        repository: ${{ fromJSON(needs.scope.outputs.repositories) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Recover reusable orchestration tools from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
       - name: Recover reusable orchestration tools from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: integration-tooling
           path: tooling
@@ -586,13 +584,13 @@ jobs:
         run: tar -xzf tooling/integration-tooling.tar.gz
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
@@ -612,7 +610,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.rara_review_qualification reconciliation-evidence --repository "${{ matrix.repository }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: rara-qualification-${{ matrix.repository }}
@@ -622,10 +620,10 @@ jobs:
           retention-days: 90
 
   rara-finalize:
-    needs: [rara-reconcile, rara-native-aggregate, rara-qualification, resume_guard]
+    needs: [scope, rara-reconcile, rara-native-aggregate, rara-qualification, resume_guard]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
@@ -639,18 +637,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
       - name: Recover pre-qualification evidence from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
@@ -659,14 +657,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: Recover repository-scoped qualification artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-qualification-*
           path: qualification-import
           merge-multiple: false
       - name: Recover repository-scoped qualification artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-qualification-*
           path: qualification-import
@@ -677,14 +675,14 @@ jobs:
 
       - name: Recover repository-scoped discovery artifacts from current run
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
           merge-multiple: false
       - name: Recover repository-scoped discovery artifacts from source run
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v4.3.0
         with:
           pattern: rara-discovery-*
           path: discovery-import
@@ -800,7 +798,7 @@ jobs:
             git -C "$state" rebase FETCH_HEAD
           done
           exit 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: integration-census
@@ -817,10 +815,10 @@ jobs:
           retention-days: 90
 
   publish:
-    needs: [census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
+    needs: [scope, census, rara-discovery, rara-reconcile, rara-qualification, rara-finalize]
     if: >-
       ${{
-        always() &&
+        always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'issues' || github.event_name == 'repository_dispatch') &&
         needs.rara-finalize.result == 'success' &&
@@ -836,10 +834,10 @@ jobs:
       group: census-ledger-independent
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: integration-census
           path: census-import

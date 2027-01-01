@@ -24,7 +24,7 @@ jobs:
   trial:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
       - name: Reconcile pinned revisions
@@ -34,7 +34,7 @@ jobs:
           BASE: ${{ inputs.base || 'b5acbffe813f28b4841dfa6f3d84187bd1b147ee' }}
           REVISION: ${{ inputs.revision || '8abf89b66e757bc1f7a89cfbbaed7e31c57d0a1b' }}
         run: python3 -m tools.upstream_assimilation "$DESTINATION" "$UPSTREAM" "$BASE" "$REVISION" assimilation
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: assimilation-evidence

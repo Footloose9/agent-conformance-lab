@@ -1,63 +1,24 @@
 {
   "schema_version": "1.0",
   "manifest_type": "portfolio_live_branch_head_manifest",
-  "purpose": "Record expected public default-branch heads and live-only observations used by the live branch-head verifier.",
-  "observation_mode": "live_branch_observation_with_retained_reviewed_heads",
+  "purpose": "Manifest-scoped live branch observation; the active federation manifest supplies the repository set.",
+  "observation_mode": "manifest_scoped_live_observation",
   "observed_on": "2026-12-29",
   "limits": [
-    "Moving managed branches use live_only so the observation follows the authoritative public branch head deterministically.",
-    "Retained reviewed_head_sha values preserve the last explicitly reviewed snapshot; changing a live head does not silently claim that the new content was reviewed.",
-    "Pinned snapshots remain available for artifacts that require immutable evidence and must be refreshed only by an explicit reconciliation change.",
+    "The active federation manifest is the sole repository-set authority; this file contains no duplicated repository list.",
+    "Managed main branches are observed live and automatically follow additions or removals from the active federation manifest.",
+    "Retained reviewed heads are provenance only; a live head change does not silently claim that the new content was reviewed.",
     "The verifier checks public Git references; it does not prove commit authorization or content correctness."
   ],
-  "repositories": [
-    {
-      "repository": "Footloose9/agent-conformance-lab",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/agent-conformance-lab/branches/main"
-    },
-    {
-      "repository": "Footloose9/acpx",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/acpx/branches/main",
-      "retained_reviewed_head_sha": "80288981cafc377c2fc894d00df969c191c948e4"
-    },
-    {
-      "repository": "Footloose9/hyperfabric-evolution",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/hyperfabric-evolution/branches/main",
-      "retained_reviewed_head_sha": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f"
-    },
-    {
-      "repository": "Footloose9/pro-se-legal-assistant",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/pro-se-legal-assistant/branches/main",
-      "retained_reviewed_head_sha": "392d2ba258e53e99b67f68da081953460fff3587"
-    },
-    {
-      "repository": "Footloose9/scientia-universalis",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/scientia-universalis/branches/main",
-      "retained_reviewed_head_sha": "6a091c31d3b359204d70f24195179874f45de19c"
-    },
-    {
-      "repository": "Footloose9/clawmas-repository-archaeologist",
-      "branch": "main",
-      "verification_mode": "live_only",
-      "expected_head_sha": null,
-      "source": "https://api.github.com/repos/Footloose9/clawmas-repository-archaeologist/branches/main"
-    }
-  ],
+  "repositories": [],
   "observation_timestamp_utc": "2026-12-29T16:08:00Z",
-  "refresh_reason": "Managed main branches now follow live_only observation; prior pinned SHAs are retained as reviewed provenance rather than treated as mutable branch truth."
+  "refresh_reason": "Repository scope is generated from registry/federation-manifest-v1.json at verification time.",
+  "scope_manifest": "../registry/federation-manifest-v1.json",
+  "branch": "main",
+  "retained_reviewed_heads": {
+    "Footloose9/acpx": "80288981cafc377c2fc894d00df969c191c948e4",
+    "Footloose9/hyperfabric-evolution": "c852e76abc7cda5438ba8d6f49d3d52c02b8158f",
+    "Footloose9/pro-se-legal-assistant": "392d2ba258e53e99b67f68da081953460fff3587",
+    "Footloose9/scientia-universalis": "6a091c31d3b359204d70f24195179874f45de19c"
+  }
 }

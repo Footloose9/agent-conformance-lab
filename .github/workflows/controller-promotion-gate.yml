@@ -16,7 +16,7 @@ jobs:
       github.event.pull_request.title == 'Automatically refresh eligible PRs before auto-merge'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4.2.2
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 1
@@ -44,7 +44,7 @@ jobs:
           mkdir -p controller-promotion-receipt
           jq -n             --arg schema "public-integrity.controller-promotion.v1"             --arg repository "$REPOSITORY"             --arg pr "$PR_NUMBER"             --arg head "$HEAD_SHA"             --arg base "$BASE_SHA"             '{schema:$schema,repository:$repository,pr:($pr|tonumber),head_sha:$head,base_sha:$base,decision:"qualified"}'             > controller-promotion-receipt/decision.json
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: controller-promotion-receipt

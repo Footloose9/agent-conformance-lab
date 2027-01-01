@@ -38,6 +38,46 @@ def resolve_live_head(repository: str, branch: str) -> str:
     return sha
 
 
+def expand_scope(manifest: Any, source_path: Path) -> dict[str, Any]:
+    """Expand an empty observation ledger from the central federation manifest."""
+    repositories = manifest.get("repositories")
+    if isinstance(repositories, list) and repositories:
+        return manifest
+    scope_ref = manifest.get("scope_manifest")
+    if not isinstance(scope_ref, str) or not scope_ref:
+        return manifest
+    scope_path = Path(scope_ref)
+    if not scope_path.is_absolute():
+        scope_path = source_path.parent / scope_path
+    scope = json.loads(scope_path.read_text(encoding="utf-8"))
+    if scope.get("schema_version") != "public-integrity.federation-manifest.v1":
+        raise ValueError("scope manifest has an unexpected schema")
+    active = scope.get("active_repositories")
+    if not isinstance(active, list) or not active:
+        raise ValueError("scope manifest has no active repositories")
+    branch = manifest.get("branch", "main")
+    retained = manifest.get("retained_reviewed_heads", {})
+    if not isinstance(retained, dict):
+        raise ValueError("retained_reviewed_heads must be an object")
+    generated = []
+    for row in active:
+        repository = row.get("repository")
+        if not isinstance(repository, str) or not repository:
+            raise ValueError("scope manifest contains an invalid repository")
+        item = {
+            "repository": repository,
+            "branch": branch,
+            "verification_mode": "live_only",
+            "expected_head_sha": None,
+        }
+        if repository in retained:
+            item["retained_reviewed_head_sha"] = retained[repository]
+        generated.append(item)
+    expanded = dict(manifest)
+    expanded["repositories"] = generated
+    return expanded
+
+
 def validate(
     manifest: Any,
     resolver: Callable[[str, str], str] = resolve_live_head,
@@ -145,10 +185,17 @@ def main() -> int:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 1
 
+    try:
+        manifest = expand_scope(manifest, Path(args.manifest))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        result = {"valid": False, "errors": [f"scope expansion failed: {exc}"], "observations": []}
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 1
+
     errors, observations = validate(manifest)
     result = {
         "verifier_id": "portfolio-live-branch-head-verifier",
-        "verifier_revision": "1.2",
+        "verifier_revision": "1.3",
         "valid": not errors,
         "observation_count": len(observations),
         "observations": observations,

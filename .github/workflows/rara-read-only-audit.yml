@@ -37,7 +37,7 @@ jobs:
       SUBJECT_REF: ${{ inputs.subject_ref }}
     steps:
       - name: Install Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v5.6.0
         with:
           python-version: "3.12"
 
@@ -97,7 +97,7 @@ jobs:
 
       - name: Upload dossier for human review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: rara-read-only-audit-dossier
           path: "${{ runner.temp }}/rara-audit/dossier"

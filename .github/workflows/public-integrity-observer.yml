@@ -12,18 +12,42 @@ concurrency:
 env:
   PUBLIC_INTEGRITY_APP_ID: '5872933'
   FEDERATION_OWNER: Footloose9
-  FEDERATION_REPOSITORIES: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist
 jobs:
   observe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@v2
+      - name: Resolve promoted manifest token scope
+        id: token_scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          repositories=$(jq -er '
+            .control_plane.repository as $central |
+            if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
+            if (.active_repositories | type) != "array" or (.active_repositories | length) == 0 then error("empty federation") else . end |
+            if any(.active_repositories[]; (.repository | type) != "string" or (.repository | test("^Footloose9/[A-Za-z0-9_.-]+$") | not)) then error("invalid repository identity") else . end |
+            if ([.active_repositories[].repository | ascii_downcase] | unique | length) != (.active_repositories | length) then error("duplicate repository") else . end |
+            if (any(.active_repositories[]; .repository == $central) | not) then error("missing control plane") else . end |
+            (.active_repositories) | map(.repository | split("/")[-1]) |
+            if length == 0 then error("empty token scope") else join(",") end
+          ' <<< "$manifest")
+          test -n "$repositories"
+          IFS=, read -r -a scoped_names <<< "$repositories"
+          for name in "${scoped_names[@]}"; do
+            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
+            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+          done
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+      - uses: actions/create-github-app-token@v2.2.2
         id: public-integrity
         with:
           app-id: ${{ env.PUBLIC_INTEGRITY_APP_ID }}
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           owner: ${{ env.FEDERATION_OWNER }}
-          repositories: ${{ env.FEDERATION_REPOSITORIES }}
+          repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-contents: write
           permission-actions: write
 
@@ -36,7 +60,11 @@ jobs:
           current="$RUNNER_TEMP/current-heads.json"
           rows="$RUNNER_TEMP/current-heads.tsv"
           : > "$rows"
-          for repository in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          central_repository=$(jq -r '.control_plane.repository' <<< "$manifest")
+          central_name="${central_repository##*/}"
+          mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' <<< "$manifest")
+          for repository in "${repositories[@]}"; do
             revision=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq .object.sha)
             [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
             printf '%s\t%s\n' "$repository" "$revision" >> "$rows"
@@ -77,32 +105,32 @@ jobs:
           # The central repository is the observer and event sink. Its own
           # inference receipts must not recursively trigger another census.
           watched_current="$RUNNER_TEMP/watched-current.json"
-          jq -S 'del(.heads["agent-conformance-lab"])' "$current" > "$watched_current"
+          jq -S --arg central "$central_name" 'del(.heads[$central])' "$current" > "$watched_current"
           external_changed=true
           if test -s "$previous"; then
             watched_previous="$RUNNER_TEMP/watched-previous.json"
-            jq -S 'del(.heads["agent-conformance-lab"])' "$previous" > "$watched_previous"
+            jq -S --arg central "$central_name" 'del(.heads[$central])' "$previous" > "$watched_previous"
             if cmp -s "$watched_current" "$watched_previous"; then
               external_changed=false
             fi
           fi
 
           digest=$(sha256sum "$current" | cut -d' ' -f1)
-          central_revision=$(jq -r '.heads["agent-conformance-lab"]' "$current")
+          central_revision=$(jq -r --arg central "$central_name" '.heads[$central]' "$current")
           observation=$(printf '%s\n%s\n%s' public-integrity-observer.v1 "$central_revision" "$digest" | sha256sum | cut -d' ' -f1)
           dispatch_status="not-needed"
           if [[ "$external_changed" == true ]]; then
-            jq -n                 --arg observation "$observation"                 --arg revision "$central_revision"                 --slurpfile heads "$current"                 '{
+            jq -n                 --arg observation "$observation"                 --arg revision "$central_revision" --arg repository "$central_repository"                 --slurpfile heads "$current"                 '{
                 event_type: "portfolio-state-change",
                 client_payload: {
                   schema: "public-integrity.state-observation.v1",
                   observation_id: $observation,
-                  repository: "Footloose9/agent-conformance-lab",
+                  repository: $repository,
                   revision: $revision,
                   observed_heads: $heads[0]
                 }
               }' > "$RUNNER_TEMP/state-event.json"
-            gh api --method POST "repos/$FEDERATION_OWNER/agent-conformance-lab/dispatches"               --input "$RUNNER_TEMP/state-event.json"
+            gh api --method POST "repos/$central_repository/dispatches"               --input "$RUNNER_TEMP/state-event.json"
             dispatch_status="accepted"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -111,10 +139,10 @@ jobs:
           fi
 
           cp "$current" "$state/heads.json"
-          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest"             --arg dispatch "$dispatch_status"             '{
+          jq -n             --arg observation "$observation"             --arg revision "$central_revision"             --arg digest "$digest" --arg repository "$central_repository"             --arg dispatch "$dispatch_status"             '{
               schema: "public-integrity.state-observation-receipt.v1",
               observation_id: $observation,
-              repository: "Footloose9/agent-conformance-lab",
+              repository: $repository,
               revision: $revision,
               heads_digest: $digest,
               dispatch: $dispatch

@@ -110,6 +110,10 @@ def main() -> int:
     reference = load_module(Path(args.reference), "reference_verifier")
     independent = load_module(Path(args.independent), "independent_verifier")
     live_head = load_module(Path("tools/verify_live_branch_heads.py"), "live_head_verifier")
+    # Mutation fixtures operate on the same expanded scope as the CLI verifier.
+    live_head_manifest = live_head.expand_scope(
+        live_head_manifest, Path(args.live_head_manifest)
+    )
     runtime_effect = load_module(
         Path("tools/m005_runtime_effect_observer.py"),
         "m005_runtime_effect_observer",

@@ -263,6 +263,43 @@ def _validate_family(
     return errors
 
 
+def resolve_reviewed_revision(manifest, resolver):
+    """Return the reviewed and observed revisions without promoting either."""
+    if not isinstance(manifest, dict):
+        raise ValueError("manifest must be an object")
+    historical = manifest.get("observation_mode") == "manifest_scoped_live_observation"
+    if historical:
+        retained = manifest.get("retained_reviewed_heads", {})
+        if not isinstance(retained, dict):
+            raise ValueError("retained_reviewed_heads must be an object")
+        expected = retained.get(SCIENTIA)
+    else:
+        item = next((
+            row for row in manifest.get("repositories", [])
+            if isinstance(row, dict) and row.get("repository") == SCIENTIA
+            and row.get("branch") == "main" and row.get("verification_mode") == "pinned_snapshot"
+        ), None)
+        expected = item.get("expected_head_sha") if item else None
+    if not isinstance(expected, str) or not SHA_RE.fullmatch(expected):
+        raise ValueError("Scientia expected_head_sha is missing or malformed")
+    live = resolver(SCIENTIA, "main")
+    if not isinstance(live, str) or not SHA_RE.fullmatch(live):
+        raise ValueError("Scientia live head is malformed")
+    if not historical and live != expected:
+        raise ValueError(f"Scientia main expected {expected}, live head is {live}")
+    return expected, live, historical
+
+
+def fetch_reviewed_artifact(fetcher, repository, ref, path, live, historical):
+    value = fetcher(repository, ref, path)
+    if historical and live != ref:
+        current = fetcher(repository, live, path)
+        canonical = lambda obj: json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        if canonical(value) != canonical(current):
+            raise ValueError("current scientific artifact differs from reviewed pin")
+    return value
+
+
 def validate(
     manifest: Any,
     resolver: Callable[[str, str], str] = resolve_live_head,
@@ -279,45 +316,28 @@ def validate(
         "family_count": len(FAMILY_EXPECTATIONS),
         "parent_ledger_count": 0,
     }
-    if not isinstance(manifest, dict):
-        return ["manifest must be an object"], result
-    item = next(
-        (
-            row for row in manifest.get("repositories", [])
-            if isinstance(row, dict)
-            and row.get("repository") == SCIENTIA
-            and row.get("branch") == "main"
-        ),
-        None,
-    )
-    if item is None:
-        return ["Scientia main pin is missing"], result
-    if item.get("verification_mode") != "pinned_snapshot":
-        errors.append("Scientia main must use pinned_snapshot")
-    expected_sha = item.get("expected_head_sha")
-    result["expected_head_sha"] = expected_sha
-    if not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha):
-        return errors + ["Scientia expected_head_sha is malformed"], result
     try:
-        live = resolver(SCIENTIA, "main")
-        result["live_head_sha"] = live
+        expected_sha, live, historical = resolve_reviewed_revision(manifest, resolver)
     except Exception as exc:
-        return errors + [f"Scientia live lookup failed: {exc}"], result
-    if live != expected_sha:
-        return [
-            *errors,
-            f"Scientia main expected {expected_sha}, live head is {live}",
-        ], result
+        return [str(exc)], result
+    result["expected_head_sha"] = expected_sha
+    result["live_head_sha"] = live
+    cache = {}
+    def verified_fetch(repository, ref, path):
+        key = (repository, ref, path)
+        if key not in cache:
+            cache[key] = fetch_reviewed_artifact(fetcher, repository, ref, path, live, historical)
+        return cache[key]
 
     for family_path, family_expectation in FAMILY_EXPECTATIONS.items():
         try:
-            family = fetcher(SCIENTIA, expected_sha, family_path)
+            family = verified_fetch(SCIENTIA, expected_sha, family_path)
         except Exception as exc:
             errors.append(f"{family_path}: fetch failed: {exc}")
             continue
         errors.extend(
             _validate_family(
-                family_path, family, family_expectation, fetcher, expected_sha
+                family_path, family, family_expectation, verified_fetch, expected_sha
             )
         )
         result["family_ids"].append(
@@ -348,7 +368,7 @@ def main() -> int:
         json.dumps(
             {
                 "verifier_id": "scientia-r002-family-consumer",
-                "verifier_revision": "2.0",
+                "verifier_revision": "2.1",
                 "valid": not errors,
                 "observation": observation,
                 "errors": errors,

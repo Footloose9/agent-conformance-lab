@@ -7,25 +7,52 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@v2
+      - name: Resolve promoted manifest token scope
+        id: token_scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          repositories=$(jq -er '
+            .control_plane.repository as $central |
+            if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
+            if (.active_repositories | type) != "array" or (.active_repositories | length) == 0 then error("empty federation") else . end |
+            if any(.active_repositories[]; (.repository | type) != "string" or (.repository | test("^Footloose9/[A-Za-z0-9_.-]+$") | not)) then error("invalid repository identity") else . end |
+            if ([.active_repositories[].repository | ascii_downcase] | unique | length) != (.active_repositories | length) then error("duplicate repository") else . end |
+            if (any(.active_repositories[]; .repository == $central) | not) then error("missing control plane") else . end |
+            (.active_repositories) | map(.repository | split("/")[-1]) |
+            if length == 0 then error("empty token scope") else join(",") end
+          ' <<< "$manifest")
+          test -n "$repositories"
+          IFS=, read -r -a scoped_names <<< "$repositories"
+          for name in "${scoped_names[@]}"; do
+            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
+            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+          done
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+      - uses: actions/create-github-app-token@v2.2.2
         id: app
         with:
           app-id: '5872933'
           private-key: ${{ secrets.PUBLIC_INTEGRITY_APP_PRIVATE_KEY }}
           permission-actions: write
+          permission-contents: read
           owner: Footloose9
-          repositories: agent-conformance-lab,acpx,hyperfabric-evolution,pro-se-legal-assistant,scientia-universalis,clawmas-repository-archaeologist,hermes-agent,hermes-agent-self-evolution,hermes-paperclip-adapter,openclaw
-      - name: Inspect installation scope
+          repositories: ${{ steps.token_scope.outputs.repositories }}
+      - name: Inspect effective scoped token access
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
           gh api installation/repositories --paginate --jq '.repositories[] | {full_name,permissions}' > installation-scope.jsonl
           cat installation-scope.jsonl
-          for repo in agent-conformance-lab acpx hyperfabric-evolution pro-se-legal-assistant scientia-universalis clawmas-repository-archaeologist; do
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          while IFS= read -r repo; do
             printf '%s\n' "$repo"
             gh api "repos/Footloose9/$repo/actions/workflows" --jq '.total_count' || true
-          done
+          done < <(jq -r '.active_repositories[].repository | split("/")[-1]' <<< "$manifest")
       - name: Deliver exact ACPX integration event
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -40,9 +67,10 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          for entry in acpx:461631856 hyperfabric-evolution:461636214 pro-se-legal-assistant:461631899 scientia-universalis:461631938 clawmas-repository-archaeologist:461631857 hermes-agent:473090215 hermes-agent-self-evolution:473090162 hermes-paperclip-adapter:473090021 openclaw:473090297; do
-            repo=${entry%:*}
-            workflow=${entry#*:}
+          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          while IFS= read -r repo; do
+            workflow=$(gh api "repos/Footloose9/$repo/actions/workflows?per_page=100" --jq '[.workflows[] | select(.path == ".github/workflows/profile-validation.yml" or .path == ".github/workflows/portfolio-publication.yml") | .id] | .[0] // empty')
+            test -n "$workflow"
             gh api "repos/Footloose9/$repo/actions/workflows/$workflow" --jq '{name,state,path}'
             revision=$(git ls-remote "https://github.com/Footloose9/$repo.git" refs/heads/main | cut -f1)
             [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
@@ -53,7 +81,7 @@ jobs:
             else
               printf '%s rejected\n' "$repo" >> destination-delivery.txt
             fi
-          done
+          done < <(jq -r '.active_repositories[] | select(.dispatch_route == "native") | .repository | split("/")[-1]' <<< "$manifest")
           cat destination-delivery.txt
           ! grep -q rejected destination-delivery.txt
       - name: Reconcile observed destination executions
@@ -104,7 +132,7 @@ jobs:
             git -C "$root" commit -m "Retain federation execution $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
             git -C "$root" push origin HEAD:refs/heads/evidence/source-engineering
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: installation-scope

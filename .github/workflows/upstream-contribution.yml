@@ -24,7 +24,7 @@ jobs:
   qualify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
       - name: Test deterministic planner
@@ -37,7 +37,7 @@ jobs:
             --allowlist registry/upstream-contribution-allowlist-v1.json \
             --candidate-path "$CANDIDATE_PATH" \
             --output upstream-contribution-report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: upstream-contribution-qualification
           path: upstream-contribution-report.json

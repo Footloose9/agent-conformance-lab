@@ -31,13 +31,13 @@ jobs:
           - thinkingmachines/inkling-2-small
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
       - name: Run bounded paid qualification
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPEN_ROUTER }}
         run: |
           python3 tools/run_openrouter_paid_qualification_r001.py             --model "${{ matrix.model }}"             --repetitions "${{ inputs.repetitions || '2' }}"             --max-cases "${{ inputs.max_cases || '4' }}"             --budget-usd "${{ inputs.budget_per_model_usd || '1.25' }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: paid-qualification-${{ strategy.job-index }}

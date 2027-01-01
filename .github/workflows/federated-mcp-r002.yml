@@ -15,10 +15,10 @@ jobs:
       MCP_WHEEL_SHA256: 172d0b4eca9ec477363d66482792d4f94fffed40d63983403bf4ed9d179f0681
     steps:
       - name: Check out Agent Conformance Lab
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v5.6.0
         with:
           python-version: "3.12"
 
@@ -54,7 +54,7 @@ jobs:
           python tools/validate_trace_event.py artifacts/federated-mcp-r002/trace-event.json
 
       - name: Upload federated evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: federated-mcp-r002-evidence
           path: artifacts/federated-mcp-r002

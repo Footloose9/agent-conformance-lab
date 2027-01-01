@@ -10,7 +10,7 @@ jobs:
   evaluate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
       - name: Fetch pinned challenge
@@ -23,7 +23,7 @@ jobs:
         env:
           OPEN_ROUTER: ${{ secrets.OPEN_ROUTER }}
         run: python3 tools/run_free_structural.py --challenge scientia-source/challenges/federated-structural-r002.json --output artifacts/free-structural
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: free-structural-evidence

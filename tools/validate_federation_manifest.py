@@ -18,6 +18,9 @@ SHA40 = re.compile(r"^[0-9a-f]{40}$")
 ALLOWED_SIDE_EFFECTS = {"none", "local-output-only", "isolated-install-only", "manual-opt-in"}
 SCHEMA = "public-integrity.federation-manifest.v1"
 CAP_SCHEMA = "public-integrity.federation-capabilities.v1"
+DISPATCH_ROUTES = {"control_plane", "native", "advisory"}
+OUTPUT_POLICY_SCHEMA = "public-integrity.output-policy.v1"
+OUTPUT_POLICY_TYPES = {"string", "integer", "number", "boolean", "object", "array", "null"}
 
 
 def fail(message: str) -> None:
@@ -36,8 +39,10 @@ def load_json(path: Path) -> Any:
 def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     if manifest.get("schema_version") != SCHEMA:
         fail("unexpected federation manifest schema")
+    if manifest.get("repository_visibility") != "public":
+        fail("federation repository visibility must be public")
     owner = manifest.get("owner")
-    if not isinstance(owner, str) or not owner:
+    if owner != "Footloose9":
         fail("manifest owner is required")
     rows = manifest.get("active_repositories")
     if not isinstance(rows, list) or not rows:
@@ -48,9 +53,9 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             fail("repository records must be objects")
         repo = row.get("repository")
-        if not isinstance(repo, str) or not repo.startswith(owner + "/"):
+        if not isinstance(repo, str) or not re.fullmatch(re.escape(owner) + r"/[A-Za-z0-9_.-]+", repo):
             fail(f"repository is outside the declared owner: {repo!r}")
-        if repo in seen:
+        if repo.casefold() in {value.casefold() for value in seen}:
             fail(f"duplicate repository: {repo}")
         seen.add(repo)
         if row.get("capability_manifest") != "federation-capabilities.json":
@@ -59,6 +64,54 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             fail(f"{repo}: unexpected profile path")
         if not SHA40.fullmatch(str(row.get("reviewed_head", ""))):
             fail(f"{repo}: reviewed_head must be a 40-hex SHA")
+        route = row.get("dispatch_route")
+        if route not in DISPATCH_ROUTES:
+            fail(f"{repo}: dispatch_route is unsupported")
+        checks = row.get("shared_engine_checks")
+        if not isinstance(checks, list) or any(
+            not isinstance(check, str) or not check for check in checks
+        ):
+            fail(f"{repo}: shared_engine_checks must be a list of non-empty strings")
+        if len(checks) != len(set(checks)):
+            fail(f"{repo}: shared_engine_checks must not contain duplicates")
+        for field in ("collect_destination_receipts", "collect_state_events"):
+            if not isinstance(row.get(field), bool):
+                fail(f"{repo}: {field} must be boolean")
+
+    control_plane = manifest.get("control_plane")
+    if not isinstance(control_plane, dict):
+        fail("control_plane must be an object")
+    control_repository = control_plane.get("repository")
+    if not isinstance(control_repository, str) or control_repository not in seen:
+        fail("control_plane.repository must be an active repository")
+    if not control_repository.startswith(owner + "/"):
+        fail("control_plane.repository must remain inside the declared owner")
+    control_rows = [row for row in rows if row["dispatch_route"] == "control_plane"]
+    if control_rows != [row for row in rows if row["repository"] == control_repository]:
+        fail("exactly the control-plane repository must use dispatch_route control_plane")
+    if any(
+        row["dispatch_route"] == "control_plane"
+        and (
+            row["shared_engine_checks"]
+            or row["collect_destination_receipts"]
+            or row["collect_state_events"]
+        )
+        for row in rows
+    ):
+        fail("control-plane routing must not declare destination work")
+    if sum(row["dispatch_route"] == "advisory" for row in rows) != 1:
+        fail("exactly one advisory repository must be declared")
+    if any(
+        row["shared_engine_checks"] and row["dispatch_route"] != "native"
+        for row in rows
+    ):
+        fail("shared-engine checks must be declared only for native promotion routes")
+    if any(
+        row["collect_state_events"] and not row["collect_destination_receipts"]
+        for row in rows
+    ):
+        fail("state-event collection requires destination-receipt collection")
+    validate_output_policy(manifest)
 
     policy = manifest.get("dogfood_policy")
     if not isinstance(policy, dict) or policy.get("matrix") != "directed":
@@ -71,6 +124,65 @@ def validate_manifest(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     validate_execution_adapters(manifest, {row["repository"] for row in rows})
     validate_orchestrated_capabilities(manifest, {row["repository"] for row in rows})
     return rows
+
+
+def validate_output_policy(manifest: dict[str, Any]) -> dict[str, Any]:
+    policy = manifest.get("output_policy")
+    if not isinstance(policy, dict) or policy.get("schema_version") != OUTPUT_POLICY_SCHEMA:
+        fail("output_policy must declare the deterministic output-policy schema")
+    if policy.get("decision") != "reject-and-quarantine":
+        fail("output_policy must reject and quarantine violations")
+    if policy.get("normalization") != "UTF-8-NFC-LF":
+        fail("output_policy normalization must be UTF-8-NFC-LF")
+    if policy.get("reject_control_characters") is not True:
+        fail("output_policy must reject control characters")
+    limits = policy.get("limits")
+    if not isinstance(limits, dict):
+        fail("output_policy limits must be an object")
+    for field in ("max_depth", "max_string_bytes", "max_array_items", "max_object_keys"):
+        value = limits.get(field)
+        if type(value) is not int or value <= 0:
+            fail(f"output_policy {field} must be a positive integer")
+    profiles = policy.get("profiles")
+    if not isinstance(profiles, dict) or not profiles:
+        fail("output_policy profiles must be a non-empty object")
+    for name, profile in profiles.items():
+        if not isinstance(name, str) or not name or not isinstance(profile, dict):
+            fail("output_policy profiles must map names to objects")
+        if not isinstance(profile.get("schema"), str) or not profile["schema"]:
+            fail(f"output policy profile {name}: schema is required")
+        for field in ("max_bytes", "max_lines"):
+            value = profile.get(field)
+            if type(value) is not int or value <= 0:
+                fail(f"output policy profile {name}: {field} must be a positive integer")
+        required = profile.get("required_fields")
+        allowed = profile.get("allowed_fields")
+        if not isinstance(required, list) or not isinstance(allowed, list):
+            fail(f"output policy profile {name}: field declarations are required")
+        if any(not isinstance(field, str) or not field for field in required + allowed):
+            fail(f"output policy profile {name}: fields must be non-empty strings")
+        if len(allowed) != len(set(allowed)) or len(required) != len(set(required)):
+            fail(f"output policy profile {name}: fields must be unique")
+        if not set(required).issubset(allowed):
+            fail(f"output policy profile {name}: required fields must be allowed")
+        field_types = profile.get("field_types")
+        if not isinstance(field_types, dict):
+            fail(f"output policy profile {name}: field_types are required")
+        for field, expected in field_types.items():
+            expected_names = expected if isinstance(expected, list) else [expected]
+            if field not in allowed or not expected_names or any(
+                not isinstance(item, str) or item not in OUTPUT_POLICY_TYPES
+                for item in expected_names
+            ):
+                fail(f"output policy profile {name}: invalid type declaration for {field}")
+        untrusted = profile.get("untrusted_fields")
+        if not isinstance(untrusted, list) or any(
+            not isinstance(field, str) or not field for field in untrusted
+        ):
+            fail(f"output policy profile {name}: untrusted_fields must be non-empty strings")
+        if len(untrusted) != len(set(untrusted)):
+            fail(f"output policy profile {name}: untrusted_fields must be unique")
+    return policy
 
 
 def validate_evidence_publication_contract(manifest: dict[str, Any]) -> dict[str, Any]:

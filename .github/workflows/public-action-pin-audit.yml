@@ -1,0 +1,34 @@
+name: public immutable action pin audit
+
+on:
+  pull_request:
+    # This is a required promotion check. It must run for every PR so that a
+    # path filter cannot leave a required status permanently absent.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "registry/federation-manifest-v1.json"
+      - "tools/audit_public_action_pins.py"
+      - "tools/validate_workflow_action_pins.py"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: public immutable action pin audit
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+      - name: Audit every public federation workflow
+        run: >-
+          python3 tools/audit_public_action_pins.py
+          --central-repository "${{ github.repository }}"
+          --central-ref "${{ github.sha }}"

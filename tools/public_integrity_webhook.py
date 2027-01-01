@@ -8,20 +8,56 @@ import sqlite3
 import os
 import re
 import urllib.request
+from contextlib import contextmanager
+from pathlib import Path
 
-DESTINATIONS = {
-    "footloose9/acpx", "footloose9/hyperfabric-evolution",
-    "footloose9/pro-se-legal-assistant", "footloose9/scientia-universalis",
-    "footloose9/clawmas-repository-archaeologist",
-    "footloose9/hermes-agent", "footloose9/hermes-agent-self-evolution",
-    "footloose9/hermes-paperclip-adapter", "footloose9/openclaw",
-}
-CENTRAL = "Footloose9/agent-conformance-lab"
+try:
+    from tools.public_federation_scope import repository_names
+except ModuleNotFoundError:  # dynamic repository-local module loading
+    from public_federation_scope import repository_names
+
 INGRESS_SCHEMA = "portfolio-event-ingress.v1"
 INGRESS_AUTHORITY = "authenticated-public-integrity-ingress"
+_LOCAL_MANIFEST = Path(__file__).resolve().parent.parent / "registry" / "federation-manifest-v1.json"
+FEDERATION_MANIFEST_URL = os.environ.get(
+    "PUBLIC_INTEGRITY_FEDERATION_MANIFEST_URL",
+    str(_LOCAL_MANIFEST)
+    if _LOCAL_MANIFEST.exists()
+    else "https://raw.githubusercontent.com/Footloose9/agent-conformance-lab/main/registry/federation-manifest-v1.json",
+)
 
 
-def completion(body, signature, event, secret):
+def load_federation_manifest(source=FEDERATION_MANIFEST_URL):
+    """Load and validate the current federation manifest."""
+    if source.startswith("file://"):
+        manifest = json.loads(Path(source[7:]).read_text(encoding="utf-8"))
+    elif Path(source).exists():
+        manifest = json.loads(Path(source).read_text(encoding="utf-8"))
+    else:
+        with urllib.request.urlopen(source, timeout=20) as response:
+            manifest = json.load(response)
+    repository_names(manifest)
+    return manifest
+
+
+def federation_control_plane(manifest):
+    control_plane = manifest.get("control_plane")
+    central = control_plane.get("repository") if isinstance(control_plane, dict) else None
+    repositories = {row["repository"].casefold() for row in manifest["active_repositories"]}
+    if not isinstance(central, str) or central.casefold() not in repositories:
+        raise ValueError("control-plane repository is absent from federation manifest")
+    return central
+
+
+def load_federation_destinations(source=FEDERATION_MANIFEST_URL):
+    """Load the current managed scope from the central manifest and fail closed."""
+    manifest = load_federation_manifest(source)
+    central = federation_control_plane(manifest)
+    repositories = {row["repository"].casefold() for row in manifest["active_repositories"]}
+    return repositories - {central.casefold()}
+
+
+def completion(body, signature, event, secret, destinations=None):
     expected = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, signature):
         raise PermissionError("invalid signature")
@@ -32,7 +68,8 @@ def completion(body, signature, event, secret):
         return None
     repo = payload["repository"]["full_name"].casefold()
     run = payload["workflow_run"]
-    if (repo not in DESTINATIONS or run.get("head_branch") != "main"
+    allowed_destinations = load_federation_destinations() if destinations is None else destinations
+    if (repo not in allowed_destinations or run.get("head_branch") != "main"
         or run.get("head_repository", {}).get("full_name", "").casefold() != repo
         or run.get("path") != ".github/workflows/portfolio-publication.yml"
         or run.get("status") != "completed"):
@@ -46,7 +83,7 @@ def completion(body, signature, event, secret):
 
 def dispatch(record, token):
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{CENTRAL}/dispatches",
+        f"https://api.github.com/repos/{federation_control_plane(load_federation_manifest())}/dispatches",
         data=json.dumps({"event_type": "portfolio-destination-completed", "client_payload": record}).encode(),
         headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                  "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28",
@@ -56,7 +93,7 @@ def dispatch(record, token):
             raise RuntimeError("dispatch not accepted")
 
 
-def make_app(secret, token_provider, deliver=dispatch):
+def make_app(secret, token_provider, deliver=dispatch, destinations_provider=load_federation_destinations):
     if not secret:
         raise ValueError("webhook secret required")
     def app(environ, start_response):
@@ -72,7 +109,8 @@ def make_app(secret, token_provider, deliver=dispatch):
                 if len(body) != length:
                     raise ValueError("truncated body")
                 record = completion(body, environ.get("HTTP_X_HUB_SIGNATURE_256", ""),
-                                    environ.get("HTTP_X_GITHUB_EVENT", ""), secret)
+                                    environ.get("HTTP_X_GITHUB_EVENT", ""), secret,
+                                    destinations_provider())
                 if record:
                     deliver(record, token_provider())
         except PermissionError:
@@ -126,12 +164,25 @@ def validate_ingress_evidence(record, evidence, evidence_ref):
     return True
 
 
+@contextmanager
+def database(path):
+    connection = sqlite3.connect(path)
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 class Inbox:
     """Persistent admission with a fail-closed ambiguous-delivery hold."""
 
     def __init__(self, path):
         self.path = path
-        with sqlite3.connect(path) as db:
+        with database(path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS events ("
                 "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
@@ -158,7 +209,7 @@ class Inbox:
 
     def admit(self, record):
         payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "INSERT OR IGNORE INTO events(identity,payload) VALUES (?,?)",
                 (record["identity"], payload),
@@ -171,7 +222,7 @@ class Inbox:
                 raise ValueError("conflicting semantic event")
 
     def pending(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 json.loads(row[0])
                 for row in db.execute(
@@ -181,7 +232,7 @@ class Inbox:
 
     def claim_pending(self):
         """Atomically move one pending event into the non-replayable delivery hold."""
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT identity, payload FROM events "
@@ -197,7 +248,7 @@ class Inbox:
             return json.loads(row[1])
 
     def accepted(self, identity):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "UPDATE events SET state='dispatch_accepted', "
                 "last_error=NULL, resolution_ref=NULL "
@@ -206,7 +257,7 @@ class Inbox:
             )
 
     def uncertain(self, identity, error):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "UPDATE events SET state='delivery_unknown', last_error=?, "
                 "resolution_ref=NULL WHERE identity=? AND state='dispatch_started'",
@@ -214,7 +265,7 @@ class Inbox:
             )
 
     def unknown(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 {
                     "identity": row[0],
@@ -231,7 +282,7 @@ class Inbox:
 
     def accept_reconciled(self, identity, evidence, evidence_ref):
         """Resolve only from exact identity-bound central ingress proof."""
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT payload, state FROM events WHERE identity=?",
@@ -255,7 +306,7 @@ class LocalHandoffInbox:
 
     def __init__(self, path):
         self.path = path
-        with sqlite3.connect(path) as db:
+        with database(path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS local_handoffs ("
                 "identity TEXT PRIMARY KEY, payload TEXT NOT NULL, "
@@ -264,7 +315,7 @@ class LocalHandoffInbox:
 
     def admit(self, record):
         payload = json.dumps(record, sort_keys=True, separators=(",", ":"))
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             db.execute(
                 "INSERT OR IGNORE INTO local_handoffs(identity,payload) VALUES (?,?)",
                 (record["identity"], payload),
@@ -277,7 +328,7 @@ class LocalHandoffInbox:
                 raise ValueError("conflicting local handoff")
 
     def pending(self):
-        with sqlite3.connect(self.path) as db:
+        with database(self.path) as db:
             return [
                 json.loads(row[0])
                 for row in db.execute(
@@ -401,11 +452,11 @@ def installation_token():
     headers = {"Authorization": "Bearer "+assertion, "Accept":"application/vnd.github+json",
                "X-GitHub-Api-Version":"2022-11-28", "User-Agent":"public-integrity"}
     with urllib.request.urlopen(urllib.request.Request(
-            f"https://api.github.com/repos/{CENTRAL}/installation", headers=headers), timeout=20) as response:
+            f"https://api.github.com/repos/{federation_control_plane(load_federation_manifest())}/installation", headers=headers), timeout=20) as response:
         installation = json.load(response)["id"]
     request = urllib.request.Request(
         f"https://api.github.com/app/installations/{installation}/access_tokens",
-        data=json.dumps({"repositories":["agent-conformance-lab"],"permissions":{"contents":"write"}}).encode(),
+        data=json.dumps({"repositories":[federation_control_plane(load_federation_manifest()).split("/", 1)[1]],"permissions":{"contents":"write"}}).encode(),
         headers=dict(headers, **{"Content-Type":"application/json"}), method="POST")
     with urllib.request.urlopen(request, timeout=20) as response:
         return json.load(response)["token"]
@@ -437,7 +488,7 @@ def serve():
                 continue
     threading.Thread(target=consumer, daemon=True).start()
     wake.set()
-    github_app = make_app(secret, lambda: None, admit)
+    github_app = make_app(secret, lambda: None, admit, load_federation_destinations)
     handoff_secret = os.environ.get("PUBLIC_INTEGRITY_HANDOFF_SECRET")
     if handoff_secret:
         local_app = durable_local_handoff_app(handoff_secret.encode(), local_inbox)

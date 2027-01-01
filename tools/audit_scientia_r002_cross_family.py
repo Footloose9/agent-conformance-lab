@@ -15,6 +15,8 @@ from tools.verify_scientia_diffusion_family import (
     FAMILY_EXPECTATIONS,
     fetch_json,
     resolve_live_head,
+    resolve_reviewed_revision,
+    fetch_reviewed_artifact,
 )
 
 SCIENTIA = "Footloose9/scientia-universalis"
@@ -121,37 +123,16 @@ def audit(
         "control_ids": [],
         "family_digests": {},
     }
-    if not isinstance(manifest, dict):
-        return ["manifest must be an object"], result
-
-    item = next(
-        (
-            row for row in manifest.get("repositories", [])
-            if isinstance(row, dict)
-            and row.get("repository") == SCIENTIA
-            and row.get("branch") == "main"
-        ),
-        None,
-    )
-    if item is None:
-        return ["Scientia main pin is missing"], result
-    expected_sha = item.get("expected_head_sha")
-    result["expected_head_sha"] = expected_sha
-    if item.get("verification_mode") != "pinned_snapshot":
-        errors.append("Scientia main must use pinned_snapshot")
-    if not isinstance(expected_sha, str) or len(expected_sha) != 40:
-        return errors + ["Scientia expected_head_sha is malformed"], result
-
     try:
-        live_sha = resolver(SCIENTIA, "main")
-        result["live_head_sha"] = live_sha
+        expected_sha, live_sha, historical = resolve_reviewed_revision(manifest, resolver)
     except Exception as exc:
-        return errors + [f"Scientia live lookup failed: {exc}"], result
-    if live_sha != expected_sha:
-        return [
-            *errors,
-            f"Scientia main expected {expected_sha}, live head is {live_sha}",
-        ], result
+        return [str(exc)], result
+    result["expected_head_sha"] = expected_sha
+    result["live_head_sha"] = live_sha
+
+    def read_artifact(path):
+        # Keep independent reads for the replay-digest check below.
+        return fetch_reviewed_artifact(fetcher, SCIENTIA, expected_sha, path, live_sha, historical)
 
     seen_family_ids: set[str] = set()
     seen_sources: set[str] = set()
@@ -160,8 +141,8 @@ def audit(
 
     for family_path, expectation in FAMILY_EXPECTATIONS.items():
         try:
-            first = fetcher(SCIENTIA, expected_sha, family_path)
-            second = fetcher(SCIENTIA, expected_sha, family_path)
+            first = read_artifact(family_path)
+            second = read_artifact(family_path)
         except Exception as exc:
             errors.append(f"{family_path}: fetch failed: {exc}")
             continue
@@ -258,8 +239,8 @@ def audit(
                 errors.append(f"{parent_path}: parent ledger is consumed more than once")
             seen_parent_paths.add(parent_path)
             try:
-                parent_first = fetcher(SCIENTIA, expected_sha, parent_path)
-                parent_second = fetcher(SCIENTIA, expected_sha, parent_path)
+                parent_first = read_artifact(parent_path)
+                parent_second = read_artifact(parent_path)
             except Exception as exc:
                 errors.append(f"{parent_path}: fetch failed: {exc}")
                 continue
@@ -310,7 +291,7 @@ def main() -> int:
         json.dumps(
             {
                 "verifier_id": "scientia-r002-cross-family-audit",
-                "verifier_revision": "1.0",
+                "verifier_revision": "1.1",
                 "valid": not errors,
                 "observation": observation,
                 "errors": errors,

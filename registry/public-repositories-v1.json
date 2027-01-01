@@ -122,5 +122,8 @@
     "A registry record does not establish conformance, correctness, authority, or readiness.",
     "No repository is renamed, merged, deleted, or made public by this registry."
   ],
-  "registry_commit_note": "Synchronized after reusable profile-validation adoption; ACPX general CI remains explicitly pending."
+  "registry_commit_note": "Synchronized after reusable profile-validation adoption; ACPX general CI remains explicitly pending.",
+  "authority": "non-authoritative-legacy-index",
+  "status": "retained-for-history-only",
+  "source_of_truth": "registry/federation-manifest-v1.json"
 }

@@ -26,10 +26,10 @@ jobs:
       GIT_TERMINAL_PROMPT: "0"
       REVISION: ${{ inputs.revision }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: "24.24.0"
           check-latest: false
@@ -68,7 +68,7 @@ jobs:
           pnpm -C candidate build 2>&1 | tee -a openclaw-memory-search-v2-build.log
       - name: Preserve build evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: openclaw-memory-search-v2-${{ github.run_id }}-build
           path: openclaw-memory-search-v2-build.log
@@ -83,10 +83,10 @@ jobs:
       GIT_TERMINAL_PROMPT: "0"
       REVISION: ${{ inputs.revision }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: "24.24.0"
           check-latest: false
@@ -118,7 +118,7 @@ jobs:
           pnpm -C candidate test:extension memory-core 2>&1 | tee -a openclaw-memory-search-v2-extension.log
       - name: Preserve extension evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: openclaw-memory-search-v2-${{ github.run_id }}-extension
           path: openclaw-memory-search-v2-extension.log
@@ -133,10 +133,10 @@ jobs:
       GIT_TERMINAL_PROMPT: "0"
       REVISION: ${{ inputs.revision }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: "24.24.0"
           check-latest: false
@@ -179,7 +179,7 @@ jobs:
             2>&1 | tee -a openclaw-memory-search-v2-ui.log
       - name: Preserve UI evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: openclaw-memory-search-v2-${{ github.run_id }}-ui
           path: openclaw-memory-search-v2-ui.log

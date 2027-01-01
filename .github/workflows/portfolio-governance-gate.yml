@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 1
           fetch-tags: false
@@ -52,3 +52,17 @@ jobs:
 
       - name: Execute supported mutation fixtures
         run: python3 tools/execute_portfolio_evidence_mutations.py
+
+      - name: Verify native workflow lockfile
+        if: ${{ hashFiles('.github/workflows/actions.lock') != '' }}
+        uses: github/gh-actions-lock@verify/v0.5.1
+        with:
+          args: --verify --ignore-local-actions
+
+      - name: Record lockfile onboarding state
+        run: |
+          if test -f .github/workflows/actions.lock; then
+            echo "native workflow lockfile: present"
+          else
+            echo "::notice::native workflow lockfile: onboarding pending"
+          fi

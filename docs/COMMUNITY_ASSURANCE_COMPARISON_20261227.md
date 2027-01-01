@@ -63,7 +63,7 @@ terminology is not treated as functional equivalence.
 
 [AgentDojo](https://github.com/ethz-spylab/agentdojo) and
 [mandreoni/agentseceval](https://github.com/mandreoni/agentseceval) provide
-useful prompt-injection, tool-abuse, and isolation-test precedents. They test
+useful adversarial-instruction, tool-abuse, and isolation-test precedents. They test
 security behavior; they do not provide portfolio governance or rights
 qualification.
 
@@ -103,8 +103,8 @@ not a proof of uniqueness.
    changes.
 4. Define a versioned control-plane contract separately from telemetry and
    policy enforcement.
-5. Add a reusable safety scenario catalog covering prompt injection, tool
-   misuse, exfiltration, replay, wrong identity, lost replies, and duplicate
+5. Add a reusable safety scenario catalog covering adversarial instructions,
+   tool misuse, exfiltration, replay, wrong identity, lost replies, and duplicate
    execution.
 6. Add machine-readable supply-chain observations, including action pinning,
    artifact provenance, and per-repository Scorecard-style checks.

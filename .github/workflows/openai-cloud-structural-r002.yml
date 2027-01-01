@@ -26,10 +26,10 @@ jobs:
       OPENAI_MODEL: ${{ inputs.model }}
     steps:
       - name: Check out Agent Conformance Lab
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v5.6.0
         with:
           python-version: "3.12"
 
@@ -74,7 +74,7 @@ jobs:
 
       - name: Upload sanitized evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: openai-cloud-structural-r002-evidence
           path: artifacts/openai-cloud-structural-r002

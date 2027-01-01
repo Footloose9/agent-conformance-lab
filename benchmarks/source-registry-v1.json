@@ -290,14 +290,14 @@
       "source_id": "upstream.ethz.agentdojo",
       "source_revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
       "title": "AgentDojo",
-      "source_kind": "prompt-injection-security-benchmark",
+      "source_kind": "agent-security-benchmark",
       "source_refs": [
         "https://github.com/ethz-spylab/agentdojo"
       ],
       "license": "MIT",
       "license_status": "OBSERVED_LICENSE_FILE",
       "scope": {
-        "modality": "agent-security-and-prompt-injection",
+        "modality": "agent-security-and-tool-use",
         "execution": "simulated-tool-environment"
       },
       "evidence_status": "CATALOGED_DISCOVERY",
@@ -306,7 +306,7 @@
         "Results are scoped to the declared defenses, tasks, and evaluator."
       ],
       "qualification_status": "QUALIFIED_FOR_SECURITY_ADAPTER_REVIEW",
-      "maintenance_evidence": "Recent public commit observed 2026-06-02; repository documents prompt-injection and tool-use security tasks, including arbitrary endpoint configuration."
+      "maintenance_evidence": "Recent public commit observed 2026-06-02; repository documents agent and tool-use security tasks, including arbitrary endpoint configuration."
     },
     {
       "source_id": "upstream.nvidia.garak",

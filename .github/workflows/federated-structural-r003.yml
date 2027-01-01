@@ -22,10 +22,10 @@ jobs:
       SCIENTIA_REPOSITORY: https://github.com/Footloose9/scientia-universalis.git
     steps:
       - name: Check out Agent Conformance Lab
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@v4.4.0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v5.6.0
         with:
           python-version: "3.12"
 
@@ -50,7 +50,7 @@ jobs:
           python tools/validate_trace_event.py artifacts/federated-structural-r003/trace-event.json
 
       - name: Upload federated evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: federated-structural-r003-evidence
           path: artifacts/federated-structural-r003
