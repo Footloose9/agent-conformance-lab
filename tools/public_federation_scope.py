@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -83,9 +84,23 @@ def public_inventory(page):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = "Bearer " + token
+    opener = urllib.request.build_opener(NoRedirect())
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with opener.open(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        # Public inventory is authorization-independent.  A workflow token is
+        # an optimization for rate limits, not an admission requirement.
+        if not token or error.code not in (401, 403):
+            raise
+        anonymous = urllib.request.Request(
+            url,
+            headers={"Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"},
+        )
+        with opener.open(anonymous, timeout=30) as response:
+            return json.load(response)
 
 
 def read_public_inventory(fetch=public_inventory):
