@@ -1,6 +1,6 @@
 {
   "schema_version": "public-integrity.federation-manifest.v1",
-  "reviewed_on": "2026-12-31",
+  "reviewed_on": "2027-01-01",
   "owner": "Footloose9",
   "repository_visibility": "public",
   "public_auxiliary_repositories": [
@@ -23,7 +23,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "2f0549d787eaea6cd8d8c9118a4150b8ef686ee1"
+      "reviewed_head": "31cbf3c541a58e8bce502e4a075dedb6b0a32065"
     },
     {
       "repository": "Footloose9/acpx",
@@ -102,7 +102,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "340eef0ae1d674dd6607f25c910ce6b34ee83d49"
+      "reviewed_head": "802ec21633912be088a8a28f0a2d299d0236a3af"
     },
     {
       "repository": "Footloose9/hermes-agent-self-evolution",
@@ -113,7 +113,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "cb425f3f722bcbab1b30607c2d03b1a3d3c94815"
+      "reviewed_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc"
     },
     {
       "repository": "Footloose9/hermes-paperclip-adapter",
@@ -124,7 +124,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "c1ad10b47f1c6f062bac6d88620466da8c664b73"
+      "reviewed_head": "aad49838a033a2683a17b641dfe01a19a5376fad"
     },
     {
       "repository": "Footloose9/openclaw",
@@ -135,7 +135,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "dace3ff718d55ccb9b465edd2bd341d668857e2f"
+      "reviewed_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb"
     }
   ],
   "control_plane": {
