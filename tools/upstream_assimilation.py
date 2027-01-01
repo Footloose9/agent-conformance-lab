@@ -8,6 +8,8 @@ from pathlib import Path
 
 from tools.integration_census import REPOS
 
+COMMAND_TIMEOUT_SECONDS = 30
+
 def trial(repository, upstream, base, revision, output):
     if repository.lower() not in {"footloose9/" + r for r in REPOS}:
         raise ValueError("destination outside portfolio")
@@ -19,8 +21,19 @@ def trial(repository, upstream, base, revision, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         def git(*args, check=True):
-            return subprocess.run(["git", "-C", tmp, *args], check=check,
-                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            try:
+                return subprocess.run(
+                    ["git", "-C", tmp, *args],
+                    check=check,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=COMMAND_TIMEOUT_SECONDS,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise TimeoutError(
+                    "bounded upstream git command exceeded "
+                    f"{COMMAND_TIMEOUT_SECONDS}s"
+                ) from exc
         git("init")
         git("fetch", "--no-tags", "https://github.com/" + repository + ".git", base)
         git("checkout", "--detach", base)
