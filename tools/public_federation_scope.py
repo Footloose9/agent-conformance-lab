@@ -80,7 +80,8 @@ def public_inventory(page):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     # The /users/{owner}/repos endpoint lists only public repositories even with auth.
     # Use the existing read-only workflow token to avoid shared anonymous rate limits.
-    if token := os.environ.get("GITHUB_TOKEN"):
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
         headers["Authorization"] = "Bearer " + token
     request = urllib.request.Request(url, headers=headers)
     with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
