@@ -2,9 +2,12 @@
 import hashlib
 import json
 import os
+import subprocess
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+
 from portfolio_request import PORTFOLIO
+
 
 def get(path):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "portfolio-discovery"}
@@ -25,10 +28,29 @@ def get(path):
         with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
             return json.load(response)
 
+
+def public_git_reachable(repo):
+    """Confirm that a deferred API observation still names a public Git repository."""
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    try:
+        subprocess.run(
+            ["git", "ls-remote", "--exit-code", f"https://github.com/{repo}.git", "HEAD"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            env=env,
+        )
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+    return True
+
+
 def rate_limited(error):
     detail = str(error).lower()
     return (
-        getattr(error, "code", None) == 429
+        getattr(error, "code", None) in (403, 429)
         or "rate limit" in detail
         or "too many requests" in detail
     )
@@ -60,12 +82,17 @@ def discover():
         except HTTPError as error:
             if not rate_limited(error):
                 raise
+            # A public API 403 can be a GitHub-side policy or quota response. Do
+            # not defer an unknown/private repository merely because it returned 403.
+            if getattr(error, "code", None) == 403 and not public_git_reachable(repo):
+                raise
             deferred.append(repo)
     result = {"schema": "portfolio-discovery.v1", "work": rows}
     if deferred:
         result["observation_status"] = "degraded_rate_limited"
         result["deferred_repositories"] = deferred
     return result
+
 
 if __name__ == "__main__":
     print(json.dumps(discover(), indent=2, sort_keys=True))
