@@ -413,14 +413,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # Native restoration is an opt-in, manually resumed phase. It is intentionally
+  # outside ordinary push/PR census status because queued matrix jobs do not
+  # consume job-level timeouts while waiting for a runner.
   rara-native-restoration:
     needs: [scope, rara-reconcile, resume_guard]
     if: >-
       ${{
         always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
-        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-        (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
+        github.event_name == 'workflow_dispatch' &&
+        (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
         needs.rara-reconcile.result == 'success'
       }}
     strategy:
@@ -492,9 +495,10 @@ jobs:
       ${{
         always() && needs.scope.result == 'success' &&
         github.repository == 'Footloose9/agent-conformance-lab' &&
-        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-        (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
-        needs.rara-reconcile.result == 'success'
+        github.event_name == 'workflow_dispatch' &&
+        (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') &&
+        needs.rara-reconcile.result == 'success' &&
+        needs.rara-native-restoration.result == 'success'
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -551,7 +555,8 @@ jobs:
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
-          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success' ||
+          (github.event_name != 'workflow_dispatch' && needs.rara-reconcile.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success') ||
           (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' && needs.resume_guard.result == 'success')
         )
       }}
@@ -582,8 +587,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: Extract reusable orchestration tools
         run: tar -xzf tooling/integration-tooling.tar.gz
-      - name: Recover pre-qualification evidence from current run
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' }}
+      - name: Recover pre-qualification evidence from the ordinary census
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Recover pre-qualification evidence from a manual native run
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') }}
         uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
@@ -627,7 +638,9 @@ jobs:
         github.repository == 'Footloose9/agent-conformance-lab' &&
         (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
         (
-          (github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success' && needs.rara-qualification.result == 'success' ||
+          (github.event_name != 'workflow_dispatch' && needs.rara-reconcile.result == 'success' && needs.rara-qualification.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') && needs.rara-reconcile.result == 'success' && needs.rara-native-aggregate.result == 'success' && needs.rara-qualification.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'qualification' && needs.resume_guard.result == 'success') ||
           (github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' && needs.resume_guard.result == 'success')
         )
       }}
@@ -640,14 +653,21 @@ jobs:
       - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
-      - name: Recover pre-qualification evidence from current run
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_from == 'new' || inputs.resume_from == 'reconcile' || inputs.resume_from == 'qualification' }}
+      - name: Recover pre-qualification evidence from the ordinary census
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: reconciliation-base
+          path: base
+      - name: Recover pre-qualification evidence from a manual native run
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'new' || inputs.resume_from == 'reconcile') }}
         uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
       - name: Recover pre-qualification evidence from source run
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_from == 'finalize' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'qualification' || inputs.resume_from == 'finalize') }}
+        uses: actions/download-artifact@v4.3.0
         uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
