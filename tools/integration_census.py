@@ -106,6 +106,27 @@ def census(fetch=get, integrity_fetch=None):
 
 if __name__=="__main__":
     verify_public(load_names())
-    result=census()
-    Path(sys.argv[1]).write_text(json.dumps(result,indent=2))
-    raise SystemExit(int(not result["complete"]))
+    result = census()
+    rate_limited = [
+        entry for entry in result["repositories"]
+        if not entry.get("complete")
+        and (
+            entry.get("http_status") == 429
+            or "rate limit" in str(entry.get("error_detail", "")).lower()
+            or "too many requests" in str(entry.get("error_detail", "")).lower()
+        )
+    ]
+    if not result["complete"] and rate_limited and len(rate_limited) == sum(
+        not entry.get("complete") for entry in result["repositories"]
+    ):
+        result["observation_status"] = "degraded_rate_limited"
+        print(
+            "::warning::integration census completed with deferred REST observations "
+            "because the GitHub API rate limit was exhausted",
+            file=sys.stderr,
+        )
+        exit_code = 0
+    else:
+        exit_code = int(not result["complete"])
+    Path(sys.argv[1]).write_text(json.dumps(result, indent=2))
+    raise SystemExit(exit_code)

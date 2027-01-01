@@ -4,7 +4,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
+import sys
 import re
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -83,9 +86,23 @@ def public_inventory(page):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = "Bearer " + token
+    opener = urllib.request.build_opener(NoRedirect())
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with opener.open(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        # Public inventory is authorization-independent.  A workflow token is
+        # an optimization for rate limits, not an admission requirement.
+        if not token or error.code not in (401, 403):
+            raise
+        anonymous = urllib.request.Request(
+            url,
+            headers={"Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"},
+        )
+        with opener.open(anonymous, timeout=30) as response:
+            return json.load(response)
 
 
 def read_public_inventory(fetch=public_inventory):
@@ -132,6 +149,34 @@ def verify_inventory(manifest, fetch=public_inventory):
     return active
 
 
+def verify_public_git(manifest):
+    """Verify manifest-listed repositories without depending on the REST quota."""
+    names = list(repository_names(manifest))
+    auxiliary = manifest.get("public_auxiliary_repositories")
+    if not isinstance(auxiliary, list):
+        raise ValueError("public auxiliary inventory must be explicitly classified")
+    for row in auxiliary:
+        name = row.get("repository") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise ValueError("invalid auxiliary repository identity")
+        names.append(name)
+    if len({name.casefold() for name in names}) != len(names):
+        raise ValueError("duplicate or overlapping public repository classification")
+    for name in names:
+        try:
+            subprocess.run(
+                ["git", "ls-remote", "--exit-code", "https://github.com/" + name + ".git", "HEAD"],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=30,
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            raise ValueError("public repository unavailable: " + name) from error
+
+
 def load_names(path=MANIFEST):
     return repository_names(json.loads(Path(path).read_text(encoding="utf-8")))
 
@@ -140,7 +185,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     args = parser.parse_args()
-    names = verify_inventory(json.loads(args.manifest.read_text(encoding="utf-8")))
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    try:
+        names = verify_inventory(manifest)
+    except urllib.error.HTTPError as error:
+        if error.code != 403 or "rate limit" not in str(error).lower():
+            raise
+        verify_public_git(manifest)
+        names = repository_names(manifest)
+        print(
+            "::warning::public inventory enumeration deferred because the GitHub REST quota is exhausted; "
+            "manifest-listed public repositories were verified over Git",
+            file=sys.stderr,
+        )
     print(json.dumps([name.split("/", 1)[1] for name in names], separators=(",", ":")))
 
 
