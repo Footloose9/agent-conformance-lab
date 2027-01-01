@@ -1,0 +1,1390 @@
+{
+  "ancestry_complete": false,
+  "ancestry_scope": "locally_available_history",
+  "baseline_branch": "main",
+  "baseline_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+  "branch_count_excluding_baseline": 5,
+  "branches": [
+    {
+      "branch": "chore/add-federation-contract-declarations-20270101",
+      "branch_unique_commit_ids": [
+        "133210d4ddd1d467c27aeabc1f8f23d4b76fed60"
+      ],
+      "classification": "same_tree_as_baseline",
+      "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+      "merge_base": null,
+      "merge_bases": [],
+      "missing_from_branch_tree": [],
+      "observed_file_changes": []
+    },
+    {
+      "branch": "chore/immutable-action-pins-20261231",
+      "branch_unique_commit_ids": [
+        "782026faf60c30e9c10f3dbc97130623fdbc3a1b"
+      ],
+      "classification": "distinct_from_baseline",
+      "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+      "merge_base": null,
+      "merge_bases": [],
+      "missing_from_branch_tree": [
+        "PUBLICATION_STATUS.md",
+        "conformance-profile.json",
+        "federation-capabilities.json"
+      ],
+      "observed_file_changes": []
+    },
+    {
+      "branch": "fix/configurable-timeout",
+      "branch_unique_commit_ids": [
+        "fd23c7e4b9ed3f907b01760b5755c10db341a8a2"
+      ],
+      "classification": "distinct_from_baseline",
+      "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+      "merge_base": null,
+      "merge_bases": [],
+      "missing_from_branch_tree": [
+        ".github/workflows/actions.lock",
+        ".github/workflows/portfolio-governance-gate.yml",
+        ".github/workflows/portfolio-publication.yml",
+        ".github/workflows/upstream-sync.yml",
+        ".github/workflows/workflow-lockfile-onboarding.yml",
+        "PUBLICATION_STATUS.md",
+        "conformance-profile.json",
+        "federation-capabilities.json"
+      ],
+      "observed_file_changes": [
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "c85f95680a956cd2890325ce48257754a258e698",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "c85f95680a956cd2890325ce48257754a258e698"
+          },
+          "path": "src/server/execute.ts",
+          "sha256": "125e31b3f22e2f28f1fe36fe9a33e2d19207d23d5b3e28658a032e027b789905",
+          "status": "modified_same_path"
+        }
+      ]
+    },
+    {
+      "branch": "fix/federation-contract-files-20270101",
+      "branch_unique_commit_ids": [
+        "2423ce20300572da63efa99638da1e4afec9e7bf"
+      ],
+      "classification": "distinct_from_baseline",
+      "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+      "merge_base": null,
+      "merge_bases": [],
+      "missing_from_branch_tree": [
+        "PUBLICATION_STATUS.md"
+      ],
+      "observed_file_changes": [
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "712e76a7e188bf7f2872933ccaeda5f2e82e128a"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "2dc1dd4b4cc760be37f9987d791ce3c5479a9592",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "2dc1dd4b4cc760be37f9987d791ce3c5479a9592"
+          },
+          "path": "conformance-profile.json",
+          "sha256": "d0af4ddb686b3fcbb313a02e8840ac6c9969c2179ecfd574a5cef8631e7d6f66",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "769c28fa3acc0e534eb93cac8abc15b4829c03ee"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "abdab2d8f9762158ea421ba9f5a46dcaa0708717",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "abdab2d8f9762158ea421ba9f5a46dcaa0708717"
+          },
+          "path": "federation-capabilities.json",
+          "sha256": "2df054045485b33f471ef51602bdfdb7d6874b832192db765aea324bad945acd",
+          "status": "modified_same_path"
+        }
+      ]
+    },
+    {
+      "branch": "fix/review-feedback",
+      "branch_unique_commit_ids": [
+        "05e519a642b90194bce8cafe6b593c70dabfe420"
+      ],
+      "classification": "distinct_from_baseline",
+      "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+      "merge_base": null,
+      "merge_bases": [],
+      "missing_from_branch_tree": [
+        ".github/workflows/actions.lock",
+        ".github/workflows/portfolio-governance-gate.yml",
+        ".github/workflows/portfolio-publication.yml",
+        ".github/workflows/upstream-sync.yml",
+        ".github/workflows/workflow-lockfile-onboarding.yml",
+        "PUBLICATION_STATUS.md",
+        "conformance-profile.json",
+        "federation-capabilities.json",
+        "src/server/detect-model.ts",
+        "src/server/skills.ts"
+      ],
+      "observed_file_changes": [
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "64ad2df8887ab38b4e70c6f40efb58392f31cc3a",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "64ad2df8887ab38b4e70c6f40efb58392f31cc3a"
+          },
+          "path": "README.md",
+          "sha256": "bb8871563b7273f61caaaf92ab310ad529e50510b23351f7c99c434f408a5001",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "b54080800400904146a47464cd3c1679c3d649c1"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "f08c3c9d2c7ad8780864b69002111975cb436b7f",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "f08c3c9d2c7ad8780864b69002111975cb436b7f"
+          },
+          "path": "package-lock.json",
+          "sha256": "601ccfe7dfd464126544e67185b08b8b29afe60ebcfd0d2a6b326956864c1fa7",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "1d21c34ccf26210960d5dd3ca7ca5d714c13aa1b",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "1d21c34ccf26210960d5dd3ca7ca5d714c13aa1b"
+          },
+          "path": "package.json",
+          "sha256": "f7996f90acc336554dad5a2da8bc3efc1a53e630877d62a69d3286f357780568",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "d102dd64e5ad1f4c44d1a4406ee500f3f86b42bb",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "d102dd64e5ad1f4c44d1a4406ee500f3f86b42bb"
+          },
+          "path": "src/index.ts",
+          "sha256": "2a0a6fd311ce43e9f769d8a1bf9e470f5d0b1793621d33ecd17b82658350872d",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "f4bf86e0c889896c2859b3effc48763b673d1d10",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "f4bf86e0c889896c2859b3effc48763b673d1d10"
+          },
+          "path": "src/server/execute.ts",
+          "sha256": "1df2cfaf5e912d23189eef2da5e57e076187bef71f0a7c72d9ac9e5adbd65c95",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100755",
+            "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "116efc5ef9f7d25b493a9fd8b65af295c1799a22",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "116efc5ef9f7d25b493a9fd8b65af295c1799a22"
+          },
+          "path": "src/server/index.ts",
+          "sha256": "ff86d89f9aa2ecf3016a10a442b20b88a079d901e91828aded153f1d1a51a3e4",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "9cb200afa0ad93c4fbd8b54064141e9d8e7cb255",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "9cb200afa0ad93c4fbd8b54064141e9d8e7cb255"
+          },
+          "path": "src/server/test.ts",
+          "sha256": "7bcc5b79f763a173561adaeed727e7698ab98cea3e9ee57e5c3b84c3a129a4da",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "3e0d1659ac7fded27bf21a4df750422415aa2f8a",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "3e0d1659ac7fded27bf21a4df750422415aa2f8a"
+          },
+          "path": "src/shared/constants.ts",
+          "sha256": "7a2f05ea0ae1a085a079b1b14f881a2e491be09aad8105a6c0b96623e1d5561b",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "3d201e419478b1f94891ae9600ef44151b0f6d45",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "3d201e419478b1f94891ae9600ef44151b0f6d45"
+          },
+          "path": "src/ui/build-config.ts",
+          "sha256": "cd3ab63c39c346e2ada150e14590f96555297bd8727e340645a9f19dd4f70500",
+          "status": "modified_same_path"
+        },
+        {
+          "baseline_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a"
+          },
+          "baseline_same_content_paths": [],
+          "git_blob": "0d699789cf34c2840693959f6b68e2a4d8506d7d",
+          "git_object": {
+            "kind": "blob",
+            "mode": "100644",
+            "oid": "0d699789cf34c2840693959f6b68e2a4d8506d7d"
+          },
+          "path": "src/ui/parse-stdout.ts",
+          "sha256": "e1115e8c48ade5e7c412f80fc1914bae9053eda08e2bc50ec5f569317b22d83d",
+          "status": "modified_same_path"
+        }
+      ]
+    }
+  ],
+  "constraints": {
+    "deletes_files": false,
+    "merges_branches": false,
+    "mutates_repository": false
+  },
+  "graph_boundary": {
+    "replacement_refs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "shallow_boundary_sha256": "4a4a5f946b2a35a3fb13bf076f45a0e0c291ad1372592afe59589dffb9761618"
+  },
+  "repository": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hermes-paperclip-adapter",
+  "repository_layout": {
+    "git_common_dir": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hermes-paperclip-adapter/.git",
+    "git_control_file_sha256": null,
+    "git_metadata": "/home/runner/work/agent-conformance-lab/agent-conformance-lab/checkouts/hermes-paperclip-adapter/.git",
+    "kind": "standalone"
+  },
+  "schema": "clawmas.archaeologist.census.v1",
+  "snapshot_content_equivalence": [
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "10e1df209ba3da8b318443f6e94451b61940e9eb",
+          "path": ".github/workflows/portfolio-governance-gate.yml"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "10e1df209ba3da8b318443f6e94451b61940e9eb",
+          "path": ".github/workflows/portfolio-governance-gate.yml"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "10e1df209ba3da8b318443f6e94451b61940e9eb",
+          "path": ".github/workflows/portfolio-governance-gate.yml"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "10e1df209ba3da8b318443f6e94451b61940e9eb",
+          "path": ".github/workflows/portfolio-governance-gate.yml"
+        }
+      ],
+      "sha256": "093ee175dcda87409bcfdef4419300a0d3ddaf733e76ff35bc1134a5fac90fd2"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "b2ac8e6e060e342f8bb0ced3d5f2b1339d808cea",
+          "path": "AGENTS.md"
+        }
+      ],
+      "sha256": "11a7aef46934e0bf0c015c176cdc38be9230b58897084273828e186dc91863be"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "5a646e10f82907bec7e24ee19d3935077bccc9e1",
+          "path": ".github/workflows/workflow-lockfile-onboarding.yml"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "5a646e10f82907bec7e24ee19d3935077bccc9e1",
+          "path": ".github/workflows/workflow-lockfile-onboarding.yml"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "5a646e10f82907bec7e24ee19d3935077bccc9e1",
+          "path": ".github/workflows/workflow-lockfile-onboarding.yml"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "5a646e10f82907bec7e24ee19d3935077bccc9e1",
+          "path": ".github/workflows/workflow-lockfile-onboarding.yml"
+        }
+      ],
+      "sha256": "142132a04149381a5121e1feee1e8d1bf53899f3a721edc18329b0249cab36e9"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "bdad001b99b84e66a2421c541e8c67a3c94e091a",
+          "path": "src/server/detect-model.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "bdad001b99b84e66a2421c541e8c67a3c94e091a",
+          "path": "src/server/detect-model.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "bdad001b99b84e66a2421c541e8c67a3c94e091a",
+          "path": "src/server/detect-model.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "bdad001b99b84e66a2421c541e8c67a3c94e091a",
+          "path": "src/server/detect-model.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "bdad001b99b84e66a2421c541e8c67a3c94e091a",
+          "path": "src/server/detect-model.ts"
+        }
+      ],
+      "sha256": "1812f2836f102ec6f019c3a0f91a915e235b778a77680c49d08980cddf83032c"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "b1bfd01a432c37eab971e4b41b5f1f252d85e440",
+          "path": ".gitignore"
+        }
+      ],
+      "sha256": "1b2515b8d2e1c719002a16ab535e822bd1544b358dc64f7993460b155102cb18"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100755",
+          "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704",
+          "path": "src/server/execute.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100755",
+          "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704",
+          "path": "src/server/execute.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100755",
+          "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704",
+          "path": "src/server/execute.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100755",
+          "oid": "e92576b79a0bf3d277ae1a403c164264a88fd704",
+          "path": "src/server/execute.ts"
+        }
+      ],
+      "sha256": "36650234eeba7056f90a7c7a47c6d3da73a179c1e3bcd27ec0bf5bd8290d3bda"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "90af61637e6989011751fea369aca0c96712bb12",
+          "path": ".github/workflows/portfolio-publication.yml"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "90af61637e6989011751fea369aca0c96712bb12",
+          "path": ".github/workflows/portfolio-publication.yml"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "90af61637e6989011751fea369aca0c96712bb12",
+          "path": ".github/workflows/portfolio-publication.yml"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "90af61637e6989011751fea369aca0c96712bb12",
+          "path": ".github/workflows/portfolio-publication.yml"
+        }
+      ],
+      "sha256": "42259d00ad5e3f3a8525341b6007b200ad4f2ebb9b38ed3c52de2736eebfb23c"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "2177ef66279071901f17bec5dd6b88a8af823064",
+          "path": "src/cli/index.ts"
+        }
+      ],
+      "sha256": "4605974bf3eb07766009dda0e2befb1aff6d0593da2295e5d077445bb42e966a"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f",
+          "path": "README.md"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f",
+          "path": "README.md"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f",
+          "path": "README.md"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f",
+          "path": "README.md"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "af06e3a560c6325ecdcd591f8f41cb8c32baa90f",
+          "path": "README.md"
+        }
+      ],
+      "sha256": "4c9894eb6c4262b531cc9589d53b6b04abbbb317f420a5dd2e2f09316d1172ce"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "d5c54ad33eb68ecb32a644552cff6a14c31dc408",
+          "path": "tsconfig.json"
+        }
+      ],
+      "sha256": "5a140d224164932f2cb9a81028547fb175f02d60f581e75bae11dbf57bf05491"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc",
+          "path": "src/ui/build-config.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc",
+          "path": "src/ui/build-config.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc",
+          "path": "src/ui/build-config.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc",
+          "path": "src/ui/build-config.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "ef9c5fb67a342b6dc77732968ee64c845c1253bc",
+          "path": "src/ui/build-config.ts"
+        }
+      ],
+      "sha256": "5b999d8bbcb2f76229e5e2fda592709fdfdbd45c8e185a7df285e1f1ab1e238d"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "path": "LICENSE"
+        }
+      ],
+      "sha256": "5f79d321c17de8ef6e5f34967dc5b484afebeeefd87180890d9741941f6b815f"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a",
+          "path": "src/ui/parse-stdout.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a",
+          "path": "src/ui/parse-stdout.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a",
+          "path": "src/ui/parse-stdout.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a",
+          "path": "src/ui/parse-stdout.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "f8b85d7532c3c9e2103960c559ec2e405eafdd6a",
+          "path": "src/ui/parse-stdout.ts"
+        }
+      ],
+      "sha256": "6fb5217b800ee56a8c167c8b2beae657239543db0ade3bb5d9ffe5074d976e98"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100755",
+          "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf",
+          "path": "src/server/index.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100755",
+          "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf",
+          "path": "src/server/index.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100755",
+          "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf",
+          "path": "src/server/index.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100755",
+          "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf",
+          "path": "src/server/index.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100755",
+          "oid": "1d48afb950fdc453fcf9298c9179f08edfcdbfdf",
+          "path": "src/server/index.ts"
+        }
+      ],
+      "sha256": "7f974422f750066c48a375ee33731dd3ead99b41b96491e8323d8e94a5ebf587"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "5f44bbeb4d89fe2f5f55e022367ca9b341fb76df",
+          "path": "src/cli/format-event.ts"
+        }
+      ],
+      "sha256": "83f4e3de699a0352a09f7c6d3824e6276766791185b8b2533293ebd9a17d86a2"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100755",
+          "oid": "b54080800400904146a47464cd3c1679c3d649c1",
+          "path": "package-lock.json"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100755",
+          "oid": "b54080800400904146a47464cd3c1679c3d649c1",
+          "path": "package-lock.json"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100755",
+          "oid": "b54080800400904146a47464cd3c1679c3d649c1",
+          "path": "package-lock.json"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100755",
+          "oid": "b54080800400904146a47464cd3c1679c3d649c1",
+          "path": "package-lock.json"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100755",
+          "oid": "b54080800400904146a47464cd3c1679c3d649c1",
+          "path": "package-lock.json"
+        }
+      ],
+      "sha256": "870cf3251bba2249b152245a50369e3c66f05884e22a061af4fe741c805bcc61"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "769c28fa3acc0e534eb93cac8abc15b4829c03ee",
+          "path": "federation-capabilities.json"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "769c28fa3acc0e534eb93cac8abc15b4829c03ee",
+          "path": "federation-capabilities.json"
+        }
+      ],
+      "sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        },
+        {
+          "branch": "fix/review-feedback",
+          "head": "05e519a642b90194bce8cafe6b593c70dabfe420",
+          "mode": "100644",
+          "oid": "3a49f112093b53cb97f9af82c8220d1a1c30f25e",
+          "path": "src/ui/index.ts"
+        }
+      ],
+      "sha256": "a30489ec25466320bb8e8b61fdea4e3ede7683a87e92faec3fb6f41e06b62407"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646",
+          "path": "src/server/test.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646",
+          "path": "src/server/test.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646",
+          "path": "src/server/test.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646",
+          "path": "src/server/test.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "fa8b0e7f88222ac0d84c1c94c73debb5e79d5646",
+          "path": "src/server/test.ts"
+        }
+      ],
+      "sha256": "a4fe56e64a391a18014139d26cb9452b4b86bb309ae2181d57116cbbffd317be"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100755",
+          "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6",
+          "path": "package.json"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100755",
+          "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6",
+          "path": "package.json"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100755",
+          "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6",
+          "path": "package.json"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100755",
+          "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6",
+          "path": "package.json"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100755",
+          "oid": "6212ee5d33a3359db6c58add0645ee3597de09e6",
+          "path": "package.json"
+        }
+      ],
+      "sha256": "a99b629faca46827f7049c60af5f3282672350960d8c7fb67039af1bd1f036dc"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "712e76a7e188bf7f2872933ccaeda5f2e82e128a",
+          "path": "conformance-profile.json"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "712e76a7e188bf7f2872933ccaeda5f2e82e128a",
+          "path": "conformance-profile.json"
+        }
+      ],
+      "sha256": "b1562daa1fd64651bce28340c59e30c586fc3cae4a5fafcb77890ccab80b0d47"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "985c7763990e13570e1c5af14e6bb6b9e2e23ba4",
+          "path": ".github/workflows/actions.lock"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "985c7763990e13570e1c5af14e6bb6b9e2e23ba4",
+          "path": ".github/workflows/actions.lock"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "985c7763990e13570e1c5af14e6bb6b9e2e23ba4",
+          "path": ".github/workflows/actions.lock"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "985c7763990e13570e1c5af14e6bb6b9e2e23ba4",
+          "path": ".github/workflows/actions.lock"
+        }
+      ],
+      "sha256": "b7e05f941a4f84521c15dc5ae4cb8843206fae94f2368f1258da6eeecd34d298"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100755",
+          "oid": "640b04432311741116e5cdb0e6e64714cf6ef37c",
+          "path": "src/server/skills.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100755",
+          "oid": "640b04432311741116e5cdb0e6e64714cf6ef37c",
+          "path": "src/server/skills.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100755",
+          "oid": "640b04432311741116e5cdb0e6e64714cf6ef37c",
+          "path": "src/server/skills.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100755",
+          "oid": "640b04432311741116e5cdb0e6e64714cf6ef37c",
+          "path": "src/server/skills.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100755",
+          "oid": "640b04432311741116e5cdb0e6e64714cf6ef37c",
+          "path": "src/server/skills.ts"
+        }
+      ],
+      "sha256": "c9806e724e96aeb71aeba9e309b114ce96bda4ef83e4bd81fd8809d6cc58b34d"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429",
+          "path": "src/index.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429",
+          "path": "src/index.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429",
+          "path": "src/index.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429",
+          "path": "src/index.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "870dbe5b39b2c5efb9df7f1879ff734e90257429",
+          "path": "src/index.ts"
+        }
+      ],
+      "sha256": "d173ec3cccf514ddce90789cb4b8d0d31242e9ca7309c9d9718e55625a3ae645"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "3e4ee0d646dea121f1b7290d90c7710d37b4b2e4",
+          "path": "PUBLICATION_STATUS.md"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "3e4ee0d646dea121f1b7290d90c7710d37b4b2e4",
+          "path": "PUBLICATION_STATUS.md"
+        }
+      ],
+      "sha256": "d264f9a633f9ca42c183877671229a4645c22d858b004de799961c9433862e50"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86",
+          "path": "src/shared/constants.ts"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86",
+          "path": "src/shared/constants.ts"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86",
+          "path": "src/shared/constants.ts"
+        },
+        {
+          "branch": "fix/configurable-timeout",
+          "head": "fd23c7e4b9ed3f907b01760b5755c10db341a8a2",
+          "mode": "100644",
+          "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86",
+          "path": "src/shared/constants.ts"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "c9577cf3d1d3f06c3663a0391fcd959756ac7e86",
+          "path": "src/shared/constants.ts"
+        }
+      ],
+      "sha256": "dbdd85f57d44390c321047da25c808f096000edfeec5eed3fac5b0ab6ad95ce7"
+    },
+    {
+      "historical_equivalence_proven": false,
+      "occurrences": [
+        {
+          "branch": "main",
+          "head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+          "mode": "100644",
+          "oid": "a18fd1797f181d0f6932700caf0d0005abb17456",
+          "path": ".github/workflows/upstream-sync.yml"
+        },
+        {
+          "branch": "chore/add-federation-contract-declarations-20270101",
+          "head": "133210d4ddd1d467c27aeabc1f8f23d4b76fed60",
+          "mode": "100644",
+          "oid": "a18fd1797f181d0f6932700caf0d0005abb17456",
+          "path": ".github/workflows/upstream-sync.yml"
+        },
+        {
+          "branch": "chore/immutable-action-pins-20261231",
+          "head": "782026faf60c30e9c10f3dbc97130623fdbc3a1b",
+          "mode": "100644",
+          "oid": "a18fd1797f181d0f6932700caf0d0005abb17456",
+          "path": ".github/workflows/upstream-sync.yml"
+        },
+        {
+          "branch": "fix/federation-contract-files-20270101",
+          "head": "2423ce20300572da63efa99638da1e4afec9e7bf",
+          "mode": "100644",
+          "oid": "a18fd1797f181d0f6932700caf0d0005abb17456",
+          "path": ".github/workflows/upstream-sync.yml"
+        }
+      ],
+      "sha256": "ef361d2ba2ee93568d298a8abb6d96e1027abbe358754c2a96364a1d15f5e42e"
+    }
+  ],
+  "working_tree_content_censused": false
+}

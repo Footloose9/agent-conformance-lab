@@ -1,0 +1,2 @@
+{"schema":"public-integrity.rara-report-retention.v1","name":"agent-conformance-lab.json","sha256":"da2ceebb80fe7e75f30926a712d86a2ba026846852a7002b6cb5e86e1331f491","size_bytes":558619322,"retention":"workflow-artifact","ledger_materialization":"omitted_single_file_limit"}
+{"schema":"public-integrity.rara-report-retention.v1","name":"openclaw.json","sha256":"8661a740db9c67d2a2e224f9ee92d1b3cc4fe8bf0efd3a92c30e23a918e5a5c3","size_bytes":207503081,"retention":"workflow-artifact","ledger_materialization":"omitted_single_file_limit"}
