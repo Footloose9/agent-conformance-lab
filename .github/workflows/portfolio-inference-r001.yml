@@ -329,7 +329,7 @@ jobs:
               --body "This PR promotes the immutable evidence ref $EVIDENCE_REF into protected main.\n\nThe evidence ref passed structural validation and contains only generated portfolio evidence paths. Normal required checks and branch protection remain authoritative for merge."
           fi
 
-          promotion_prs=$(
+          if ! promotion_prs=$(
             gh api --paginate --slurp \
               "repos/$GITHUB_REPOSITORY/pulls?base=main&state=open&per_page=100" |
             jq '[add[] | {
@@ -339,7 +339,10 @@ jobs:
               isCrossRepository: (.head.repo.full_name != .base.repo.full_name),
               author: .user
             }]'
-          )
+          ); then
+            echo "::warning::Promotion PR created, but optional coalescing was deferred because the GitHub API was rate-limited"
+            exit 0
+          fi
           python3 tools/coalesce_portfolio_promotions.py --new-ref "$EVIDENCE_REF" <<< "$promotion_prs" > "$RUNNER_TEMP/superseded-promotions.json"
           while IFS= read -r row; do
             [[ -n "$row" ]] || continue
