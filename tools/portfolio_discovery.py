@@ -25,28 +25,47 @@ def get(path):
         with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
             return json.load(response)
 
+def rate_limited(error):
+    detail = str(error).lower()
+    return (
+        getattr(error, "code", None) == 429
+        or "rate limit" in detail
+        or "too many requests" in detail
+    )
+
+
 def discover():
     rows = []
+    deferred = []
     for repo in sorted(PORTFOLIO):
-        meta = get("repos/" + repo)
-        if meta.get("private") is not False or meta.get("visibility") != "public":
-            raise ValueError("repository not public: " + repo)
-        head = get("repos/" + repo + "/commits/" + meta["default_branch"])["sha"]
-        page = 1
-        while True:
-            issues = get("repos/" + repo + "/issues?state=open&labels=federation-ready&per_page=100&page=" + str(page))
-            for issue in issues:
-                if "pull_request" in issue:
-                    continue
-                body = issue.get("body") or ""
-                identity = {"repository": repo, "issue": issue["number"], "source_head": head,
-                            "issue_body_sha256": hashlib.sha256(body.encode()).hexdigest()}
-                key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-                rows.append({**identity, "work_key": key, "title": issue["title"], "authority": "proposal"})
-            if len(issues) < 100:
-                break
-            page += 1
-    return {"schema": "portfolio-discovery.v1", "work": rows}
+        try:
+            meta = get("repos/" + repo)
+            if meta.get("private") is not False or meta.get("visibility") != "public":
+                raise ValueError("repository not public: " + repo)
+            head = get("repos/" + repo + "/commits/" + meta["default_branch"])["sha"]
+            page = 1
+            while True:
+                issues = get("repos/" + repo + "/issues?state=open&labels=federation-ready&per_page=100&page=" + str(page))
+                for issue in issues:
+                    if "pull_request" in issue:
+                        continue
+                    body = issue.get("body") or ""
+                    identity = {"repository": repo, "issue": issue["number"], "source_head": head,
+                                "issue_body_sha256": hashlib.sha256(body.encode()).hexdigest()}
+                    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+                    rows.append({**identity, "work_key": key, "title": issue["title"], "authority": "proposal"})
+                if len(issues) < 100:
+                    break
+                page += 1
+        except HTTPError as error:
+            if not rate_limited(error):
+                raise
+            deferred.append(repo)
+    result = {"schema": "portfolio-discovery.v1", "work": rows}
+    if deferred:
+        result["observation_status"] = "degraded_rate_limited"
+        result["deferred_repositories"] = deferred
+    return result
 
 if __name__ == "__main__":
     print(json.dumps(discover(), indent=2, sort_keys=True))
