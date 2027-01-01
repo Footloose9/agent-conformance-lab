@@ -1,0 +1,316 @@
+{
+  "schema": "public-integrity.federation-capability-matrix.v1",
+  "census_id": "federation-capability-census-r001-20261229",
+  "generated_on": "2026-12-29",
+  "evidence_class": "VERIFIED FACT",
+  "scope": [
+    "Footloose9/agent-conformance-lab",
+    "Footloose9/acpx",
+    "Footloose9/hyperfabric-evolution",
+    "Footloose9/pro-se-legal-assistant",
+    "Footloose9/scientia-universalis",
+    "Footloose9/clawmas-repository-archaeologist"
+  ],
+  "source": {
+    "system": "GitHub connector live repository and branch metadata",
+    "branch_heads": "not captured by this census; head-SHA reconciliation is the next deterministic phase",
+    "branch_deletion": false,
+    "branch_mutation": false,
+    "merge_or_close_action": false
+  },
+  "status_vocabulary": [
+    "verified",
+    "implemented_unverified",
+    "blocked",
+    "not_applicable",
+    "historical",
+    "unknown"
+  ],
+  "branch_policy": {
+    "main": "canonical integrated state",
+    "engineering": "implementation candidate",
+    "research": "domain investigation or experiment",
+    "docs": "contract, policy, or evidence documentation",
+    "feat": "feature candidate",
+    "fix": "bounded correction candidate",
+    "evidence": "append-only generated receipt",
+    "maintenance": "generated or reconciliation maintenance",
+    "codex": "automation or agent-generated candidate",
+    "other": "requires explicit classification",
+    "automatic_deletion": false,
+    "automatic_merge": false
+  },
+  "repositories": {
+    "Footloose9/agent-conformance-lab": {
+      "default_branch": "main",
+      "branch_count": 1100,
+      "branch_prefix_counts": {
+        "(root)": 1,
+        "automation": 1,
+        "bench": 2,
+        "chore": 19,
+        "ci": 2,
+        "codex": 17,
+        "docs": 41,
+        "engineering": 33,
+        "evidence": 984
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": false
+      },
+      "open_pull_requests": [
+        {
+          "number": 422,
+          "title": "Luna production candidate evidence manual-52509478347-1",
+          "url": "https://github.com/Footloose9/agent-conformance-lab/pull/422",
+          "author": "github-actions[bot]",
+          "observed_updated_at": "2026-12-29T11:21:01Z"
+        },
+        {
+          "number": 411,
+          "title": "Promote Portfolio inference R001 evidence 52496641263/1",
+          "url": "https://github.com/Footloose9/agent-conformance-lab/pull/411",
+          "author": "github-actions[bot]",
+          "observed_updated_at": "2026-12-29T10:02:02Z"
+        },
+        {
+          "number": 330,
+          "title": "Route federated cloud inference through Luna 5.6 at high effort",
+          "url": "https://github.com/Footloose9/agent-conformance-lab/pull/330",
+          "author": "Footloose9",
+          "observed_updated_at": "2026-12-29T08:45:41Z"
+        }
+      ],
+      "domain_role": "central conformance, evidence, and federation coordination"
+    },
+    "Footloose9/acpx": {
+      "default_branch": "main",
+      "branch_count": 55,
+      "branch_prefix_counts": {
+        "(root)": 5,
+        "chore": 2,
+        "ci": 3,
+        "codex": 4,
+        "compatibility": 1,
+        "dependabot": 6,
+        "docs": 7,
+        "engineering": 8,
+        "feat": 4,
+        "federation": 1,
+        "fix": 8,
+        "integration": 1,
+        "investigate": 1,
+        "maintenance": 2,
+        "policy": 1,
+        "vincentkoc-code": 1
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": true
+      },
+      "open_pull_requests": [],
+      "domain_role": "agent-client protocol interoperability and execution lifecycle"
+    },
+    "Footloose9/hyperfabric-evolution": {
+      "default_branch": "main",
+      "branch_count": 217,
+      "branch_prefix_counts": {
+        "(root)": 3,
+        "ci": 1,
+        "codex": 13,
+        "design": 2,
+        "docs": 58,
+        "engineering": 14,
+        "feat": 33,
+        "feature": 2,
+        "fix": 12,
+        "integration": 21,
+        "maint": 1,
+        "maintenance": 2,
+        "policy": 2,
+        "qa": 9,
+        "research": 27,
+        "review": 11,
+        "test": 6
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": false
+      },
+      "open_pull_requests": [],
+      "domain_role": "deterministic cross-chain identity, market, evidence, and security research"
+    },
+    "Footloose9/pro-se-legal-assistant": {
+      "default_branch": "main",
+      "branch_count": 50,
+      "branch_prefix_counts": {
+        "(root)": 1,
+        "ci": 2,
+        "docs": 7,
+        "engineering": 8,
+        "feat": 1,
+        "fix": 1,
+        "governance": 1,
+        "maintenance": 3,
+        "research": 23,
+        "site": 3
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": true
+      },
+      "open_pull_requests": [],
+      "domain_role": "jurisdiction-aware legal source and evidence reasoning"
+    },
+    "Footloose9/scientia-universalis": {
+      "default_branch": "main",
+      "branch_count": 70,
+      "branch_prefix_counts": {
+        "(root)": 2,
+        "ci": 1,
+        "codex": 2,
+        "docs": 9,
+        "engineering": 8,
+        "feat": 11,
+        "feature": 5,
+        "fix": 1,
+        "maintenance": 1,
+        "research": 26,
+        "review": 1,
+        "test": 3
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": true
+      },
+      "open_pull_requests": [],
+      "domain_role": "structural and mathematical research, falsification, and proof evidence"
+    },
+    "Footloose9/clawmas-repository-archaeologist": {
+      "default_branch": "main",
+      "branch_count": 36,
+      "branch_prefix_counts": {
+        "(root)": 1,
+        "ci": 1,
+        "codex": 12,
+        "docs": 5,
+        "engineering": 1,
+        "feat": 5,
+        "maintenance": 4,
+        "post-submission": 3,
+        "preservation": 2,
+        "research": 2
+      },
+      "common_branch_presence": {
+        "engineering/federation-capabilities-v1": true,
+        "docs/reconcile-governance-paths-r001": true,
+        "ci/validate-profile-reusable-20261220": true
+      },
+      "open_pull_requests": [],
+      "domain_role": "repository archaeology, restoration, preservation, and source qualification"
+    }
+  },
+  "capability_contract": {
+    "common_required": [
+      "canonical default branch and current head receipt",
+      "branch role classification",
+      "versioned evidence/provenance schema",
+      "deterministic validation gate",
+      "replay/idempotence behavior",
+      "protected-main publication boundary",
+      "explicit unknown/blocked/not-applicable states",
+      "cross-repository receipt reference"
+    ],
+    "domain_tracks": {
+      "hyperfabric": [
+        "chain and network identity",
+        "issued-asset identity",
+        "cross-chain mapping provenance",
+        "market/depth evidence",
+        "security and execution-plane separation"
+      ],
+      "legal": [
+        "jurisdiction",
+        "authority and source identity",
+        "citation and effective dates",
+        "version/hash lineage",
+        "conflict and qualification status"
+      ],
+      "agent": [
+        "provider/model/runtime identity",
+        "protocol and tool capability",
+        "normalized lifecycle trace",
+        "typed outcome",
+        "side-effect and cost boundary"
+      ],
+      "scientia": [
+        "challenge identity",
+        "observation and falsifier records",
+        "proof/evaluation status",
+        "artifact provenance",
+        "replayable deterministic evaluator"
+      ],
+      "acpx": [
+        "protocol/profile identity",
+        "session lifecycle",
+        "compatibility evidence",
+        "replay and recovery behavior"
+      ],
+      "rara": [
+        "source identity and pinned revision",
+        "historical/current classification",
+        "restoration evidence",
+        "rights and publication qualification"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "classification": "verified",
+      "finding": "All six scoped repositories use main as their default branch."
+    },
+    {
+      "id": "F-002",
+      "classification": "verified",
+      "finding": "All six repositories contain engineering/federation-capabilities-v1 and docs/reconcile-governance-paths-r001 branch names."
+    },
+    {
+      "id": "F-003",
+      "classification": "verified",
+      "finding": "Agent Conformance Lab has 984 evidence-prefixed branches in the observed inventory, requiring explicit evidence-branch lifecycle classification."
+    },
+    {
+      "id": "F-004",
+      "classification": "verified",
+      "finding": "Hyperfabric Evolution has 217 observed branches, including separate research, integration, QA, review, and chain-specific candidate families."
+    },
+    {
+      "id": "F-005",
+      "classification": "verified",
+      "finding": "The live PR search returned three open PRs in Agent Conformance Lab and none in the other five scoped repositories."
+    },
+    {
+      "id": "F-006",
+      "classification": "unknown",
+      "finding": "Branch head SHA freshness and branch-to-main ancestry were not captured in this first census and must be added by the deterministic reconciler."
+    }
+  ],
+  "next_phase": {
+    "name": "head_and_contract_reconciliation",
+    "required_inputs": [
+      "branch head SHA",
+      "main ancestry relationship",
+      "last workflow/evidence receipt",
+      "manifest and schema version",
+      "open candidate ownership and disposition"
+    ],
+    "non_destructive": true
+  }
+}
