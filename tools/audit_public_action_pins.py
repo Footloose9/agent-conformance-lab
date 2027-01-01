@@ -33,8 +33,24 @@ def api_json(path: str, token: str) -> object:
             "X-GitHub-Api-Version": "2022-11-28",
         },
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except HTTPError as error:
+        # All audited repositories are public.  The token is useful for rate
+        # limits but must not turn a public-read audit into an authorization
+        # prerequisite.
+        if error.code not in (401, 403):
+            raise
+        anonymous = urllib.request.Request(
+            API + path,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+        )
+        with urllib.request.urlopen(anonymous, timeout=30) as response:
+            return json.load(response)
 
 
 def raw_text(url: str) -> str:
