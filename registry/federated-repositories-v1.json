@@ -1,0 +1,65 @@
+{
+  "schema": "public-integrity.federated-repositories.v1",
+  "version": "federated-repositories-v1",
+  "default_branch": "main",
+  "tracked_refs": [
+    {
+      "name": "engineering/federation-capabilities-v1",
+      "role": "engineering"
+    },
+    {
+      "name": "docs/reconcile-governance-paths-r001",
+      "role": "governance"
+    }
+  ],
+  "repositories": [
+    {
+      "full_name": "Footloose9/acpx",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    },
+    {
+      "full_name": "Footloose9/agent-conformance-lab",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    },
+    {
+      "full_name": "Footloose9/clawmas-repository-archaeologist",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    },
+    {
+      "full_name": "Footloose9/hyperfabric-evolution",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    },
+    {
+      "full_name": "Footloose9/pro-se-legal-assistant",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    },
+    {
+      "full_name": "Footloose9/scientia-universalis",
+      "default_branch": "main",
+      "tracked_refs": [
+        {"name": "engineering/federation-capabilities-v1", "role": "engineering"},
+        {"name": "docs/reconcile-governance-paths-r001", "role": "governance"}
+      ]
+    }
+  ]
+}
