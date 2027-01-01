@@ -23,7 +23,7 @@
       "collect_state_events": false,
       "capability_manifest": "federation-capabilities.json",
       "profile": "conformance-profile.json",
-      "reviewed_head": "c346a6ece782b5169254f9f0717632d8d664d881"
+      "reviewed_head": "1dbe0cb47c188daeb6173499fc94faaa1d2e7061"
     },
     {
       "repository": "Footloose9/acpx",
