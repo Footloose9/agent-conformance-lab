@@ -117,10 +117,12 @@ jobs:
           : > resolved-heads.jsonl
           mapfile -t repositories < <(jq -r '.active_repositories[].repository | split("/")[-1]' registry/federation-manifest-v1.json)
           for repository in "${repositories[@]}"; do
-            head=$(gh api "repos/$FEDERATION_OWNER/$repository/git/ref/heads/main" --jq '.object.sha')
+            head=$(git ls-remote --exit-code "https://github.com/$FEDERATION_OWNER/$repository.git" refs/heads/main | awk '{print $1}')
             [[ "$head" =~ ^[0-9a-f]{40}$ ]]
             mkdir -p "federation-capabilities/$repository"
-            gh api "repos/$FEDERATION_OWNER/$repository/contents/federation-capabilities.json?ref=$head" --jq '.content' | tr -d '\n' | base64 --decode > "federation-capabilities/$repository/federation-capabilities.json"
+            curl --fail --location --silent --show-error --max-time 30 \
+              "https://raw.githubusercontent.com/$FEDERATION_OWNER/$repository/$head/federation-capabilities.json" \
+              > "federation-capabilities/$repository/federation-capabilities.json"
             jq -e --arg repository "$FEDERATION_OWNER/$repository" '.repository == $repository' "federation-capabilities/$repository/federation-capabilities.json" >/dev/null
             jq -cn --arg repository "$FEDERATION_OWNER/$repository" --arg head "$head" '{repository:$repository,head:$head}' >> resolved-heads.jsonl
           done
