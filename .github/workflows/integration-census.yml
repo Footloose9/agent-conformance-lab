@@ -668,7 +668,6 @@ jobs:
       - name: Recover pre-qualification evidence from source run
         if: ${{ github.event_name == 'workflow_dispatch' && (inputs.resume_from == 'qualification' || inputs.resume_from == 'finalize') }}
         uses: actions/download-artifact@v4.3.0
-        uses: actions/download-artifact@v4.3.0
         with:
           name: reconciliation-assembled
           path: base
