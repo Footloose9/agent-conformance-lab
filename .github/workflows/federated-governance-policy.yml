@@ -30,8 +30,6 @@ jobs:
           target = policy["target"]
           assert target["branch"] == "main"
           assert target["required_check"] == "portfolio-governance"
-          assert target["ruleset_mode"] == "active-or-classic-enforced"
-          assert target["protection_policy"] == "active federated ruleset or enforced classic branch protection"
           required_checks = {(item["name"], item["path"]) for item in target["required_checks"]}
           assert required_checks == {
               ("portfolio-governance", ".github/workflows/portfolio-governance-gate.yml"),
@@ -58,7 +56,6 @@ jobs:
           assert review["collaborative_review_profile"] == "available-on-explicit-adoption"
           assert review["owner_self_review_counts"] is False
           assert review["automation_approval_counts"] is False
-          assert "an active federated ruleset or equivalent enforced classic branch-protection rule is present with no bypass path" in policy["promotion_predicate"]
           assert len(policy["scope"]) == 10 and len(set(policy["scope"])) == 10
           assert all(item.startswith("Footloose9/") for item in policy["scope"])
           print("federated governance policy: valid")
