@@ -6,6 +6,8 @@ import argparse
 import base64
 import json
 import os
+import subprocess
+import tempfile
 import urllib.parse
 import urllib.request
 from urllib.error import HTTPError
@@ -105,26 +107,99 @@ def load_scope(path: Path) -> list[str]:
     return sorted(set(repositories))
 
 
-def audit_repository(repository: str, token: str, ref: str | None) -> dict[str, object]:
-    metadata = api_json(f"/repos/{repository}", token)
-    if metadata.get("private") is not False or metadata.get("visibility") != "public":
-        raise AuditError(f"{repository}: repository is not public")
-    branch = ref if ref else metadata.get("default_branch", "main")
-    files = action_files(repository, ".github/workflows", branch, token)
-    files.extend(action_files(repository, ".github/actions", branch, token))
-    try:
-        lockfile = content_text(repository, ".github/workflows/actions.lock", branch, token)
-    except HTTPError as error:
-        if error.code == 404:
-            lockfile = None
-        else:
-            raise
-    errors = validate_workflow_texts(files, lockfile)
-    if lockfile is None and any(path.startswith(".github/workflows/") and "uses:" in text for path, text in files):
-        errors.append({"path": ".github/workflows/actions.lock", "line": 0,
-                       "reference": "actions.lock", "reason": "workflow action lockfile is missing"})
-    return {"repository": repository, "ref": branch, "action_file_count": len(files), "errors": errors}
 
+
+GIT_TIMEOUT_SECONDS = 120
+
+
+def git_command(args, cwd):
+    environment = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=GIT_TIMEOUT_SECONDS,
+        env=environment,
+    )
+
+
+def default_branch(repository):
+    with tempfile.TemporaryDirectory() as tmp:
+        result = git_command(
+            ["ls-remote", "--symref", f"https://github.com/{repository}.git", "HEAD"],
+            tmp,
+        )
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[0] == "ref:" and fields[2] == "HEAD":
+            prefix = "refs/heads/"
+            if fields[1].startswith(prefix):
+                return fields[1][len(prefix):]
+    raise AuditError(f"{repository}: unresolved default branch")
+
+
+def local_action_files(root: Path) -> list[tuple[str, str]]:
+    files: list[tuple[str, str]] = []
+    for directory, allowed in (
+        (root / ".github" / "workflows", {".yml", ".yaml"}),
+        (root / ".github" / "actions", None),
+    ):
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file():
+                continue
+            if allowed is not None and path.suffix not in allowed:
+                continue
+            if allowed is None and path.name not in {"action.yml", "action.yaml"}:
+                continue
+            files.append((
+                path.relative_to(root).as_posix(),
+                path.read_text(encoding="utf-8"),
+            ))
+    return files
+
+
+def audit_snapshot(repository: str, root: Path, branch: str) -> dict[str, object]:
+    files = local_action_files(root)
+    lock_path = root / ".github" / "workflows" / "actions.lock"
+    lockfile = lock_path.read_text(encoding="utf-8") if lock_path.is_file() else None
+    errors = validate_workflow_texts(files, lockfile)
+    if lockfile is None and any(
+        path.startswith(".github/workflows/") and "uses:" in text
+        for path, text in files
+    ):
+        errors.append({
+            "path": ".github/workflows/actions.lock",
+            "line": 0,
+            "reference": "actions.lock",
+            "reason": "workflow action lockfile is missing",
+        })
+    return {
+        "repository": repository,
+        "ref": branch,
+        "action_file_count": len(files),
+        "errors": errors,
+    }
+
+def audit_repository(
+    repository: str,
+    token: str,
+    ref: str | None,
+    local_root: Path | None = None,
+) -> dict[str, object]:
+    branch = ref if ref else default_branch(repository)
+    if local_root is not None:
+        return audit_snapshot(repository, local_root, branch)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        git_command(["init"], root)
+        git_command(["remote", "add", "origin", f"https://github.com/{repository}.git"], root)
+        git_command(["fetch", "--depth=1", "--no-tags", "origin", branch], root)
+        git_command(["checkout", "--detach", "FETCH_HEAD"], root)
+        return audit_snapshot(repository, root, branch)
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -136,10 +211,17 @@ def main() -> int:
     if not token:
         raise SystemExit("GITHUB_TOKEN or GH_TOKEN is required")
     scope = load_scope(args.manifest)
-    results = [
-        audit_repository(repository, token, args.central_ref if repository == args.central_repository else None)
-        for repository in scope
-    ]
+    results = []
+    for repository in scope:
+        central = repository == args.central_repository
+        results.append(
+            audit_repository(
+                repository,
+                token,
+                args.central_ref if central else None,
+                Path.cwd() if central else None,
+            )
+        )
     errors = [error for result in results for error in result["errors"]]
     print(json.dumps({"schema": "public-integrity.public-action-pin-audit.v1", "repositories": results, "error_count": len(errors)}, sort_keys=True))
     return 1 if errors else 0
