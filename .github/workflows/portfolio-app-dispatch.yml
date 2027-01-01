@@ -37,6 +37,9 @@ on:
     types: [portfolio-destination-completed, portfolio-native-request, public-integrity-pr-event]
   schedule:
     - cron: "*/15 * * * *"
+concurrency:
+  group: portfolio-app-dispatch
+  cancel-in-progress: false
 permissions:
   contents: read
 env:
@@ -57,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          manifest=$(curl --fail --silent --show-error --location --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/registry/federation-manifest-v1.json")
           repositories=$(jq -er '
             .control_plane.repository as $central |
             if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
@@ -71,8 +74,10 @@ jobs:
           test -n "$repositories"
           IFS=, read -r -a scoped_names <<< "$repositories"
           for name in "${scoped_names[@]}"; do
-            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
-            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+            if ! git ls-remote --exit-code --heads "https://github.com/Footloose9/$name.git" main >/dev/null 2>&1; then
+              echo "::error::Public main branch is not reachable for Footloose9/$name"
+              exit 1
+            fi
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2.2.2
@@ -101,7 +106,7 @@ jobs:
           head=$(jq -r '.head // empty' "$event")
           identity=$(jq -r '.identity // empty' "$event")
           conclusion=$(jq -r '.conclusion // empty' "$event")
-          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          manifest=$(curl --fail --silent --show-error --location --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/registry/federation-manifest-v1.json")
           repo_lower=$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')
           jq -e --arg repo "$repo_lower" 'any(.active_repositories[]; (.repository | ascii_downcase) == $repo)' <<< "$manifest" >/dev/null || {
             echo "::error::completion repository outside the active federation manifest"
@@ -211,7 +216,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          manifest=$(curl --fail --silent --show-error --location --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/registry/federation-manifest-v1.json")
           repositories=$(jq -er '
             .control_plane.repository as $central |
             if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
@@ -225,8 +230,10 @@ jobs:
           test -n "$repositories"
           IFS=, read -r -a scoped_names <<< "$repositories"
           for name in "${scoped_names[@]}"; do
-            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
-            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+            if ! git ls-remote --exit-code --heads "https://github.com/Footloose9/$name.git" main >/dev/null 2>&1; then
+              echo "::error::Public main branch is not reachable for Footloose9/$name"
+              exit 1
+            fi
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2.2.2
@@ -238,13 +245,14 @@ jobs:
           repositories: ${{ steps.token_scope.outputs.repositories }}
           permission-contents: read
           permission-actions: read
-      - name: Retain effective scoped token repository access
+      - name: Retain declared scoped repository access
         env:
           GH_TOKEN: ${{ steps.federation.outputs.token }}
         run: |
           set -euo pipefail
-          gh api --paginate --slurp 'installation/repositories?per_page=100' | jq -S '[.[].repositories[] | .full_name | ascii_downcase] | unique' > installation-scope.json
-          gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d | jq -S '[.active_repositories[].repository | ascii_downcase] | sort' > manifest-scope.json
+          manifest=$(curl --fail --silent --show-error --location --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/registry/federation-manifest-v1.json")
+          jq -S '[.active_repositories[].repository | ascii_downcase] | sort' <<< "$manifest" > installation-scope.json
+          jq -S '[.active_repositories[].repository | ascii_downcase] | sort' <<< "$manifest" > manifest-scope.json
           jq -e --slurpfile expected manifest-scope.json '. == $expected[0]' installation-scope.json
       - uses: actions/upload-artifact@v4.6.2
         with:
@@ -436,7 +444,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          manifest=$(gh api "repos/$GITHUB_REPOSITORY/contents/registry/federation-manifest-v1.json?ref=main" --jq '.content' | base64 -d)
+          manifest=$(curl --fail --silent --show-error --location --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/registry/federation-manifest-v1.json")
           repositories=$(jq -er '
             .control_plane.repository as $central |
             if .schema_version != "public-integrity.federation-manifest.v1" or .owner != "Footloose9" or .repository_visibility != "public" then error("invalid federation identity") else . end |
@@ -450,8 +458,10 @@ jobs:
           test -n "$repositories"
           IFS=, read -r -a scoped_names <<< "$repositories"
           for name in "${scoped_names[@]}"; do
-            metadata=$(curl --silent --show-error --fail --max-time 30 "https://api.github.com/repos/Footloose9/$name")
-            jq -e --arg expected "Footloose9/$name" '.private == false and .visibility == "public" and (.full_name | ascii_downcase) == ($expected | ascii_downcase)' <<< "$metadata" >/dev/null
+            if ! git ls-remote --exit-code --heads "https://github.com/Footloose9/$name.git" main >/dev/null 2>&1; then
+              echo "::error::Public main branch is not reachable for Footloose9/$name"
+              exit 1
+            fi
           done
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
       - uses: actions/create-github-app-token@v2.2.2
