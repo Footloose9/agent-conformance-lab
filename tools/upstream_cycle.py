@@ -10,11 +10,21 @@ from tools.integration_census import REPOS, get, pages
 from tools.reconciliation_store import retain, load_retained
 from tools.upstream_assimilation import trial
 
+COMMAND_TIMEOUT_SECONDS = 30
+
 def remote_head(repository, branch):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("invalid repository identity")
     ref = "refs/heads/" + branch
-    rows = subprocess.check_output(["git", "ls-remote", "--exit-code", "https://github.com/" + repository + ".git", ref], text=True).splitlines()
+    result = subprocess.run(
+        ["git", "ls-remote", "--exit-code", "https://github.com/" + repository + ".git", ref],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=COMMAND_TIMEOUT_SECONDS,
+    )
+    rows = result.stdout.splitlines()
     matches = [row.split()[0] for row in rows if row.split()[1:] == [ref]]
     if len(matches) != 1 or not re.fullmatch(r"[0-9a-f]{40}", matches[0]):
         raise ValueError("unresolved remote revision")
@@ -25,7 +35,16 @@ def compare_git(repository, external, base, revision, object_store=None):
     with (tempfile.TemporaryDirectory() if object_store is None else nullcontext(str(object_store))) as tmp:
         env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1", "GIT_TERMINAL_PROMPT":"0"}
         def git(*args):
-            return subprocess.check_output(["git", "-C", tmp, "-c", "core.hooksPath=/dev/null", *args], env=env, text=True).strip()
+            result = subprocess.run(
+                ["git", "-C", tmp, "-c", "core.hooksPath=/dev/null", *args],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=env,
+                text=True,
+                timeout=COMMAND_TIMEOUT_SECONDS,
+            )
+            return result.stdout.strip()
         if not (Path(tmp) / "HEAD").is_file():
             git("init", "--bare")
         for repo, sha in ((repository, base), (external, revision)):
@@ -33,7 +52,13 @@ def compare_git(repository, external, base, revision, object_store=None):
                 raise ValueError("invalid source binding")
             # Fetch each exact revision from its declared source once per store.
             ref = "refs/observed/" + hashlib.sha256(repo.lower().encode()).hexdigest() + "/" + sha
-            if subprocess.run(["git", "-C", tmp, "show-ref", "--verify", "--quiet", ref], env=env).returncode != 0:
+            if subprocess.run(
+                ["git", "-C", tmp, "show-ref", "--verify", "--quiet", ref],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=COMMAND_TIMEOUT_SECONDS,
+            ).returncode != 0:
                 git("fetch", "--no-tags", "https://github.com/" + repo + ".git", sha + ":" + ref)
             if git("rev-parse", ref) != sha:
                 raise ValueError("source revision mismatch")
@@ -89,12 +114,20 @@ def _cycle(root, store):
             try:
                 if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", external):
                     raise ValueError("invalid external identity")
-                rows = subprocess.check_output(["git", "ls-remote", "--symref", "https://github.com/" + external + ".git", "HEAD"], text=True).splitlines()
+                result = subprocess.run(
+                    ["git", "ls-remote", "--symref", "https://github.com/" + external + ".git", "HEAD"],
+                    check=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    timeout=COMMAND_TIMEOUT_SECONDS,
+                )
+                rows = result.stdout.splitlines()
                 heads = [row.split()[0] for row in rows if len(row.split()) == 2 and row.split()[1] == "HEAD"]
                 if len(heads) != 1 or not re.fullmatch(r"[0-9a-f]{40}", heads[0]):
                     raise ValueError("unresolved external HEAD")
                 retain(root, {"schema":"portfolio-independent-research-observation.v1","external_repository":external,"destination":seed["destination"],"source_revision":heads[0],"authority":"research-only","rights_verified":False,"engineering_complete":False})
-            except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, TimeoutError, ValueError) as exc:
                 retain(root, {"schema":"portfolio-independent-research-failure.v1","external_repository":external,"destination":seed["destination"],"error_type":type(exc).__name__})
     # Reconcile independent observations into content-addressed destination work.
     destinations = {"RaRa":"clawmas-repository-archaeologist","Agent Conformance Lab":"agent-conformance-lab","ACPX":"acpx","Scientia Universalis":"scientia-universalis","Pro Se Legal Assistant":"pro-se-legal-assistant","Hyperfabric Evolution":"hyperfabric-evolution"}
