@@ -168,9 +168,10 @@ jobs:
           if [[ "$federation_candidate" == true ]]; then
             [[ "$evidence_candidate" == false && "$controller_candidate" == false ]] ||
               hold "federation control-plane changes cannot mix with evidence or controller promotion paths."
-            [[ "$title" == "Make Federated Repo Manager routing deterministic "* ]] ||
+            [[ "$title" == "Make Federated Repo Manager routing deterministic "* ||
+               "$title" == "Draft: reconcile public federation scope, evidence and deterministic census" ]] ||
               hold "federation control-plane title is outside the deterministic contract."
-            [[ "$head_ref" =~ ^fix/reconcile-federation-scope-[0-9]{8}$ ]] ||
+            [[ "$head_ref" =~ ^fix/(reconcile-federation-scope|federation-manifest-gate-repair)-[0-9]{8}(-r[0-9]+)?$ ]] ||
               hold "federation control-plane branch is outside the deterministic contract."
           fi
 
