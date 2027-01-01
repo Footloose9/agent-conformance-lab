@@ -1,0 +1,217 @@
+{
+  "schema": "public-integrity.federation-head-reconciliation.v1",
+  "reconciliation_id": "federation-head-reconciliation-r001-20261229",
+  "generated_on": "2026-12-29",
+  "evidence_class": "VERIFIED FACT",
+  "scope": [
+    "Footloose9/agent-conformance-lab",
+    "Footloose9/acpx",
+    "Footloose9/hyperfabric-evolution",
+    "Footloose9/pro-se-legal-assistant",
+    "Footloose9/scientia-universalis",
+    "Footloose9/clawmas-repository-archaeologist"
+  ],
+  "source": {
+    "branch_heads": "git ls-remote --heads executed on authorized The_Launchpad device",
+    "comparison": "GitHub compare commits",
+    "branch_mutation": false,
+    "branch_deletion": false,
+    "merge_or_close_action": false,
+    "workflow_receipts": "not captured in this pass"
+  },
+  "common_branch_refs": [
+    "engineering/federation-capabilities-v1",
+    "docs/reconcile-governance-paths-r001"
+  ],
+  "repositories": {
+    "Footloose9/agent-conformance-lab": {
+      "main_sha": "ec7efbf3e3b548b312915e4f2e3fbc3c4e915910",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "a6d2df9cbd6bd4e40848cc21b8c5d2e759a70ba8",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 13,
+            "behind_by": 478,
+            "total_commits": 13,
+            "merge_base": "321441ad96091da44f2499e250000c0cb1393f62"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "bf5cd1233128a13bdb0322f8b37e4d598eb0f97a",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 1221,
+            "total_commits": 1,
+            "merge_base": "72558f48bd22369cc6420ce398f92a8c9f836abf"
+          }
+        }
+      }
+    },
+    "Footloose9/acpx": {
+      "main_sha": "2fa8c2fc5a43bc2195dfd82348f1ad7a43be7d79",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "f1642785430f87bc346fe1ae4121cc934568d5a6",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 10,
+            "total_commits": 1,
+            "merge_base": "4c976efe7dba55133f786ebb1f34c99fda0ed8b4"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "aca3c949a433476bf733fd63c94b2f3dbd627a68",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 189,
+            "total_commits": 1,
+            "merge_base": "92b1f572236a2930fec5525e5d5d13ebedf069fc"
+          }
+        }
+      }
+    },
+    "Footloose9/hyperfabric-evolution": {
+      "main_sha": "878390bf706557be3b8c39b4a8ce52eb7a8f17b0",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "3d0c1169095c4c8736222789d2a7e819c9e6f8d6",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 74,
+            "total_commits": 1,
+            "merge_base": "f94ba3a99f4834bb89cc5f52c155b50ad7d1ad67"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "cfb93f4d99f94cf2c5353dd4417cba927b5fd48d",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 133,
+            "total_commits": 1,
+            "merge_base": "97b36b4f7f6265df4ec55ccc6693e948f9920054"
+          }
+        }
+      }
+    },
+    "Footloose9/pro-se-legal-assistant": {
+      "main_sha": "392d2ba258e53e99b67f68da081953460fff3587",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "c52574f775c830f58801250e8bff6b38b15c898a",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 27,
+            "total_commits": 1,
+            "merge_base": "2065ba3d58daaee1b22afb6ac9f2bf596da87aac"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "4fa8078bdf48f599e5fe848a49ac9c4d82d0253e",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 63,
+            "total_commits": 1,
+            "merge_base": "30ff138a0d3c91064a470dc0a87cd8be467b7edf"
+          }
+        }
+      }
+    },
+    "Footloose9/scientia-universalis": {
+      "main_sha": "6a091c31d3b359204d70f24195179874f45de19c",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "dfcadde971bcaf5fd6e841e41bd0915c651e2d8f",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 142,
+            "total_commits": 1,
+            "merge_base": "b7b04c39ebac8de9055f05a342b49356f9a1b979"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "493166b959d5ee74f525d6a53a2169e3da5299f3",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 232,
+            "total_commits": 1,
+            "merge_base": "c1ca32c9b66a12b042770a3e3918eb3777c22fbb"
+          }
+        }
+      }
+    },
+    "Footloose9/clawmas-repository-archaeologist": {
+      "main_sha": "8a81aede77eebfe9f19132980c8bf2361f2991b6",
+      "common_branches": {
+        "engineering/federation-capabilities-v1": {
+          "sha": "13b1a0472ff4a0ade380695362521342490a361c",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 34,
+            "total_commits": 1,
+            "merge_base": "919397acdc73333dcb8a94ea628483a5bf068e45"
+          }
+        },
+        "docs/reconcile-governance-paths-r001": {
+          "sha": "940e69746fe695d6283fd18b9db233f165a7755a",
+          "comparison_to_main": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 177,
+            "total_commits": 1,
+            "merge_base": "a74761e9e147a049a090a939e7454f7b2c8e3c3c"
+          }
+        }
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "H-001",
+      "classification": "verified",
+      "finding": "All twelve common federation branches are present and have independently recorded head SHAs."
+    },
+    {
+      "id": "H-002",
+      "classification": "verified",
+      "finding": "All twelve common federation branches are diverged from their repository main branch; none is an up-to-date fast-forward equivalent of main."
+    },
+    {
+      "id": "H-003",
+      "classification": "verified",
+      "finding": "The engineering federation branch is one commit ahead of main in five repositories and thirteen commits ahead in Agent Conformance Lab, while each remains behind main because main continued to advance."
+    },
+    {
+      "id": "H-004",
+      "classification": "verified",
+      "finding": "The governance-reconciliation branch is one commit ahead of main in all six repositories but substantially behind main, ranging from 63 to 1,221 commits behind."
+    },
+    {
+      "id": "H-005",
+      "classification": "design_constraint",
+      "finding": "Common branch names do not establish common implementation state, contract adoption, or safe promotion."
+    }
+  ],
+  "next_phase": {
+    "name": "candidate_selection_and_contract_readback",
+    "actions": [
+      "read the exact files changed by each common branch",
+      "identify whether the branch contains a reusable contract or only historical scaffolding",
+      "select at most one promotion candidate per repository and role",
+      "run repository-native deterministic gates before opening any promotion PR",
+      "leave non-selected branches preserved and classified"
+    ],
+    "automatic_merge": false,
+    "automatic_deletion": false
+  }
+}
