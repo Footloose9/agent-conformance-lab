@@ -2,6 +2,7 @@ import copy
 import json
 import os
 import unittest
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
@@ -99,6 +100,21 @@ class PublicFederationScopeTests(unittest.TestCase):
             self.assertEqual(public_inventory(1), [])
         request = opener.open.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer gh-token")
+
+    def test_public_inventory_falls_back_after_token_forbidden(self):
+        opener = MagicMock()
+        fallback = MagicMock()
+        fallback.__enter__.return_value.read.return_value = b'[]'
+        opener.open.side_effect = [
+            HTTPError("https://api.github.com/users/Footloose9/repos", 403, "forbidden", {}, None),
+            fallback,
+        ]
+        with (
+            patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}),
+            patch("tools.public_federation_scope.urllib.request.build_opener", return_value=opener),
+        ):
+            self.assertEqual(public_inventory(1), [])
+        self.assertIsNone(opener.open.call_args_list[1].args[0].get_header("Authorization"))
 
     def test_public_membership_rejects_missing_repository(self):
         with patch("tools.public_federation_scope.read_public_inventory", return_value={"footloose9/central"}):
