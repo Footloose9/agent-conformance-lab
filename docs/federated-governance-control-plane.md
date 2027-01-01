@@ -10,8 +10,8 @@ The control plane governs the ten active repositories in registry/federation-man
 
 1. Establish the same deterministic portfolio-governance check in every destination.
 2. Onboard and verify each repository's native .github/workflows/actions.lock.
-3. Create main governance rulesets, or equivalent enforced classic branch-protection rules, in Evaluate mode where supported.
-4. Activate the rulesets or enforce the equivalent classic protection after one observed verification cycle.
+3. Create main rulesets in Evaluate mode.
+4. Activate the rulesets after one observed verification cycle.
 5. Require an explicit promotion command from the sole repository owner after
    the automated profile has qualified the exact PR head.
 
