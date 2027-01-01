@@ -2,7 +2,7 @@
 on:
   push:
     branches: [main]
-    paths: ['tools/destination_evidence_projection.py', 'tools/reconciliation_store.py', 'tools/rara_publication.py', 'tools/upstream_publication.py', 'tests/test_destination_evidence_projection.py']
+    paths: ['tools/destination_evidence_projection.py', 'tools/reconciliation_store.py', 'tools/rara_publication.py', 'tools/upstream_publication.py', 'tools/public_federation_scope.py', 'tests/test_destination_evidence_projection.py', 'tests/test_public_federation_scope.py', '.github/workflows/portfolio-app-dispatch.yml']
   workflow_run:
     workflows: [Integration census]
     types: [completed]
@@ -168,6 +168,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     outputs:
       repositories: ${{ steps.scope.outputs.repositories }}
       destinations: ${{ steps.scope.outputs.destinations }}
