@@ -89,6 +89,17 @@ class PublicFederationScopeTests(unittest.TestCase):
         self.assertEqual(request.full_url, "https://api.github.com/users/Footloose9/repos?type=owner&per_page=100&page=1")
         self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
 
+    def test_public_inventory_accepts_gh_token_alias(self):
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value.read.return_value = b'[]'
+        with (
+            patch.dict(os.environ, {"GITHUB_TOKEN": "", "GH_TOKEN": "gh-token"}),
+            patch("tools.public_federation_scope.urllib.request.build_opener", return_value=opener),
+        ):
+            self.assertEqual(public_inventory(1), [])
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer gh-token")
+
     def test_public_membership_rejects_missing_repository(self):
         with patch("tools.public_federation_scope.read_public_inventory", return_value={"footloose9/central"}):
             with self.assertRaisesRegex(ValueError, "not verified public"):
