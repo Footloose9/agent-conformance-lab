@@ -1,8 +1,8 @@
 {
   "schema": "public-integrity.state-observation-receipt.v1",
-  "observation_id": "5bd37baba58c771efd4e05c6e69202585866e833edfb2d6cffe1b2334b712cb7",
+  "observation_id": "d85a1fad3de1cf9dad76dd2b6a8a11894c8dab4eafa98fa948bfacfba6a3b33f",
   "repository": "Footloose9/agent-conformance-lab",
   "revision": "afa7d85890f887bbc384dcebeee391d8628ed72e",
-  "heads_digest": "6d5422ec9628d1779e9190b4a118a3e49614726c8ee108abdaabf3d434934bba",
-  "dispatch": "not-needed"
+  "heads_digest": "1a11e06326e1d6bcfd34fd107d23cb7242059b7cc1d505c0d2d9d85bc8ec9243",
+  "dispatch": "accepted"
 }
