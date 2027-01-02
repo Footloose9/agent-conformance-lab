@@ -1,0 +1,2765 @@
+{
+  "capability_manifest_sha256": {
+    "Footloose9/acpx": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+    "Footloose9/agent-conformance-lab": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+    "Footloose9/clawmas-repository-archaeologist": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+    "Footloose9/hermes-agent": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+    "Footloose9/hermes-agent-self-evolution": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+    "Footloose9/hermes-paperclip-adapter": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+    "Footloose9/hyperfabric-evolution": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+    "Footloose9/openclaw": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+    "Footloose9/pro-se-legal-assistant": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+    "Footloose9/scientia-universalis": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda"
+  },
+  "execution_authority": "Public Integrity",
+  "failed": 0,
+  "failures": [],
+  "mode": "contract-exercise",
+  "pair_count": 100,
+  "passed": 100,
+  "receipts": [
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8f616c1e35822e2dc0228f1f0e075a4d6f211ca39c3c8c0e25581cbcb53b62e2",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "4f5199cac41cb057b8b33277ab27c490ce09af843612e017e6f1f57e20ed7d5e",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "9d2367ba58c0f644fd57cd285f7e2b5e886fd7eae4bab6f0ae999b3dcba6e5f2",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "bbe288c7ad1a83085accd18b9d5157571699fbdaf02dab7d40c455ea053f233f",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c23403a81b7bfb77f2b49c8aad854065839caa17b24e941d55479269e80373b7",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "72a893b63e68eac143f397806ea6c635806a7eaa59a1e8221b75d6d9d7500137",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "734d190e78636f022642d038be803c8e59aad186bdc0fac44ead647cbb2b65af",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "06adbe22926178854a03e540938191be8a43e37dd269f75f7d2ef7d2227a3995",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "347c929455eadcd9509641a39ba16f7da96f87d54f9746c8008d435b465f9b8e",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2cf300dfd5eb85d5840b06114f4b15ec863ad66349d64426a1e4c7e2fc13360f",
+      "mode": "contract-only",
+      "producer": "Footloose9/agent-conformance-lab",
+      "producer_capabilities": [
+        "destination-evidence-projection",
+        "integration-census",
+        "profile-validation",
+        "public-integrity-observer-contract",
+        "rara-reconciliation"
+      ],
+      "producer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "producer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "af4fbeea2a276798f4ba6c11f104951cfb9083278e44e477093b216b6c67d379",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "cd0615f76f6eb4caf708d0ac3af2420993d9e71898723482b835735f7937922c",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e9da7f687e51218fb0953b652b1a22d77ff2372734c48361fbdebbcf66c140ad",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "9f834cfaac552d234a69fa8f76209f0babaf4d8dc57c076d786097636477cc2f",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "50a7c03926aec3e9f7e6e47752e3d6089d2a41a2289c17250afe0c82c2286a0e",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "38a432dd32fdf276ee6ed342b31810e0afbd3034d2e5d0e7ba625b332d075652",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ada57a5b0c974be12eb966dc563cc01c2090c0ae7c0fc5b3ae8b863537de0b92",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "6de1b42428df82bd2f410ecb28f1e17884be8d9be81a21830e3fc80a2edb71a4",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ead76de995d5ff670d0a750b921b2be6f5eca0d470aea952aa80f145abbec221",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "a93197aa11a132ecefcba25602f056e0ae687fca5be527021aa95c96df17c187",
+      "mode": "contract-only",
+      "producer": "Footloose9/acpx",
+      "producer_capabilities": [
+        "acpx-check",
+        "acpx-conformance-run",
+        "acpx-docs-check"
+      ],
+      "producer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "producer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "fe53e328db8fd0d37c2ae65be83970cd3c34cad2142675ab0cd13c9945133e12",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8f8bb4fc5326777a706eccebe41b34a1f13fa77b6702e4f9917123ecebabe358",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "33003cc6b974a83b37d658fad926805a4417e32c90b4d04533b12157292e9c55",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f571346311b01c18991c6433a47b38e8058cb69c9cd2ede219907e2a6dda0b21",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2ad3faf1763bc3281e468949d330e1e19ed6249a50ed95a9e2eec4b43945c290",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7908298c20495b3de5dee7431da582868a7d025816d6ebaa333483af2e9468f0",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "bd6ea72fac545acbe5d687591381954ea106688f26bff80bd4c9b4b3e1c80146",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "484fc1269f25012839ee1f103248060eca139379a75d6645f84d265ed5b190b5",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "b26e4be2a7684b682070a864d6543924d34b36fa2b8830554f67929a825ef135",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "a9cc6148bac65d67b96fb2b6804699bb180680bdaec8276d9ef878530533ad05",
+      "mode": "contract-only",
+      "producer": "Footloose9/hyperfabric-evolution",
+      "producer_capabilities": [
+        "hyperfabric-javascript-tests",
+        "hyperfabric-python-tests",
+        "hyperfabric-site-syntax"
+      ],
+      "producer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "producer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8f2565efd712bda2b509b6584903d4f3c2e07f945fbd6c757753b4907681ee81",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e22b8a4d968ee7dee593529a31cb9c13f9b9541433370fbc1358c50e571251cb",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "94a4d1e7f6fe4ef2f85b51d6846c1eda525110c2783c900f36e14c36b630d1d7",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ac517eeabe312201b236f705d44c9c03cdcae3a345c5f68f3537b97cf2a120d4",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "1dcd0284de49958d9a90490a6dcc8f2e2f4a2a15228c39f427407701dcc18230",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7797f1d5137530c4a083e21a0d4332af77053ed875305da9b2f07731b302d7e9",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2a1a3aa229ea2fdfee52be5498244d6b652c347331ef194ba71488ffd2468b1a",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ddda0cce35ab4e19fd851b6c140763380956e2eaccb6dfd2781483e40949c26e",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8b0515c4084112ceec0119990feee7f64ab5943d8c9e1b6a690e882c9135c9e9",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "841b806ce75abcb1bec1fcc8e1d5f2c385ec6f1edbef114bcfe29f4119b501c9",
+      "mode": "contract-only",
+      "producer": "Footloose9/pro-se-legal-assistant",
+      "producer_capabilities": [
+        "pro-se-diff-hygiene",
+        "pro-se-site-tests",
+        "pro-se-workflow-syntax"
+      ],
+      "producer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "producer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "db0e970e36184358da03bee4683a7be0494cdacbe10a52efce0bdf60c342bc3f",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "61e7e12d262d99530b29a511dc70807dce14c8d5da52fd87def6165fe47e1174",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f26ac9c9c4a9b7c8c21b133c8e5c9334afd54ad0af23d8eff54a0da254fad1b0",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "fdfdf20e0df661d091170c943b96a31c0249bd405dd92dddc19e3be368055a4d",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8f0d6abb7828f641395def0f30942752ff4eee838fba55570cb10d5c7e6b5250",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "74bcc3d3db72ac30329a3124c3eefb9ce15d017964e6bed64368a7aec6260f62",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f2d5d493013be46a07103e149ec6081bb50626de8f50c60f28090d2849125533",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "aee46b5f06588ffe80d2bb1e5bd0f75f8d956850f6f6052b03730064b59d8550",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "fdb7558963292f7685e226ec16bf2fc26712f12a283b1ea78de90a5c90130d27",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "88f348b7795994e7bac2ae01d5f0bc904141b50daeaaeeeee60655ba3da2220b",
+      "mode": "contract-only",
+      "producer": "Footloose9/scientia-universalis",
+      "producer_capabilities": [
+        "scientia-atlas-syntax",
+        "scientia-tests"
+      ],
+      "producer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "producer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "13b23e0a27b3e9e53b74c69b3a01098fa2df060ce17f3b4df9b9d834045eb764",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e1c2356e00aa610881ff77cc3048fd561571cceb76680e2c03faa6edf6b23521",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "551bc19c04eeb59c5b95f89de66eb429bc967eeb95985350ff1daaa6b65b4cbe",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ac19f609e43f7e61c26712d3d96c7f0d8e0b95bb04f840c122aca95ef16669cb",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "444ba618d33a58d2ed2757da33d3f9ffba9d79be971b79732ac5424c44f9f591",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "96b0f28bcf53007fde5a4d84eca7b92c7a1c9a48c237f018445c8b98d3f2752a",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "35af651770dd796d4d2573b38469460774d54bfe57ced72e356ce3d9476bdc58",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "bce07fc29256b3ff8d282680fd912790b41ed46e26f0a823bfa7b484ad806a9f",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "d4be34378b3e8b7701ace9d878fbe5772c8b0cc3d6c46b7c9ddafc647bb60881",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ad0640ec748ac7a6e5dade01008bb9ce65c46ecd4b3437507f7dbf503f87ad38",
+      "mode": "contract-only",
+      "producer": "Footloose9/clawmas-repository-archaeologist",
+      "producer_capabilities": [
+        "rara-cli-contract",
+        "rara-synthetic-census",
+        "rara-unit-tests"
+      ],
+      "producer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "producer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "51ffb53f14451fc169830399dd65af922acb313d821c1ebff4e52c30ea916157",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "b668fa054db5bbbc5399e17ed4499b30462b0c9789e891aa8b27dc977dd06603",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e0072074db7aef7eec1f616ba8932f91c75a48bf3dcf7e6950acf65eeaf28137",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2f9801988e5b55a0da3f8e13a125b4cad4fe544de28832694b72f8fd78197ad6",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "034d9df1d6d4f1ac265c5e4d37fd60422ef1e9ebd658b2132eb0c98dfd383597",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "3e74e591cf7a2fbd7071d4ece1679b4c575cb9c0bed0e14220be2ff0182a5c9f",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2b01fc7900f01004ed214d9c8dab867f483eedf7bb1ec0e1114dc96bd4b8c4c6",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ce73c776e4a5690234790a90ba495319a06d96a81c1991a20af4cc30f83b336d",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8062fc6163ae042b2351b4463ce6f52bee2f6541853d8408140e7816c1b5b821",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "089f23f5c80e96f830b05323cd612553ffdd40041dcb0fe27609bb4406e12db2",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent",
+      "producer_capabilities": [
+        "hermes-agent-tests"
+      ],
+      "producer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "producer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7272d1a95ff63fde45db7e561853b5c0af29d2e8fcd2a9ab8c0618bd85d667d1",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "79cb0eba4b551fb192523a503b50bffaa4ee9d792e576c329a6d27a7228579b7",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e47bc87cab8e4c41ec22236998cc83b299033fc6388c5cd8acadcbadccc742cc",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "a109943fdd5054c5e3976470eddf86b6d9782283464b6d145b0555f59d13e234",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "5ce1fe65e2374f33bb4841a7b8c426af81ccda0e4fe8bc2c604e835b45fa28ba",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8f31843119579073dd011d455ace80aa9944cbad1180d578a2d85eb6a4400b8a",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "565a8a21c4d73fdcbb02f78ab3bc6768235d241fb3bb9d2752e38ce47abdcc41",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "7c5e5b00a9ac36ccb8b1a95dad0c1f39671b0a2908196528eb1fe03c3fb99032",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "04e00cc6a8796ba8dc9235acdf351bc8a0af8fc7e1740b41ebdafd3d59c6ad3b",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e1a23f3ab27a5700a31ef2a7418c6b3361c1c3d8eaf9e921e7a096deb38cb284",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-agent-self-evolution",
+      "producer_capabilities": [
+        "self-evolution-tests"
+      ],
+      "producer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "producer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "2df659ceec35226a343899cb7f70f847bb1edfc3ab47c25b147db4b4a99d5d86",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "689397bdd84a9f1ff1a8a12f78e2505ab37e869c8b7155f03ffbd87ef1209157",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "4b437549a4e38969b5df8c92dbff1007c49b4f567d8e670628037bae84c86d45",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f0456ddcc22e8fe230977d8b80f5469af694adf2d517fa04b93abe4eb90b09ad",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "f6535bb9671db9b733dfe76bdfa80f4e885f90e700f55d157742c65a76e618f5",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "130d19cce0d02bdc722dfce6ae099d930e80d8dcdda60e089476596ea785da91",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "bd0ae2ddeb7927b41d74b123913b9fd5b298f6fdd6bcf472f916f08eaeb9a416",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "0e6dbefa2f4681eac3fb97f14970dc12c41f616167b49d1b44093e3ff73c4035",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "4953c4af2cc516572083a6019bf78c4a9058985ec8a349075786e360bbd29a07",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "9f566df67a7ff662cbef154d542892049fe439073204450f126f989850e9065a",
+      "mode": "contract-only",
+      "producer": "Footloose9/hermes-paperclip-adapter",
+      "producer_capabilities": [
+        "paperclip-adapter-package"
+      ],
+      "producer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "producer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/agent-conformance-lab",
+      "consumer_capability_manifest_sha256": "9a87c446eb214a0dbfc5406d3f3fe60d2713818182c04085def76230c7f7ff8f",
+      "consumer_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8962802c2b77ebdf7410d7b4e657a226b3b87d15635cf2c7fa18a6bbf6994cf2",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/acpx",
+      "consumer_capability_manifest_sha256": "d41bf1020e16bcdde35dcbb5dc04a456f190259b588f4007fae3080e2acd4d7b",
+      "consumer_head": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "8e0731a8a6fde78c809502921dcb237af43323f5985b96047462b0b719acf858",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_capability_manifest_sha256": "30a7f1c8bbc91ece503ba85e7d7bb9e7262fb07614b64c7ed0204c3913e99b61",
+      "consumer_head": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "0997ace393e80fb024f879ade6ae950a1586168d632f1d6d60be7e850fb7cf6c",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_capability_manifest_sha256": "1021fbf8fa5f6cbbdbda8eae63206099ad587fd10e7e913081f33aabd0b302d7",
+      "consumer_head": "192f0027381434e00ed3d454820082472cec6a88",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "ab8ff0428c81edb598f6310cae7329529c2e8034133b95bd32f9488a36c069ee",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_capability_manifest_sha256": "dd27d145230b0519c84a5255234e396459b1e95c663dec208736f625bb545eda",
+      "consumer_head": "ca95c874f8636cda7618b11c04d963a259762f07",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "fba75b74100cd12377d340be785628941ffad8a5543cb9d1b26ca7b16ee05279",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_capability_manifest_sha256": "6fac9e2f40acfb7d7eb4fc9cd2a1d19571200a1da4448bf3b873349e51e91e99",
+      "consumer_head": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "c886958a66e2f0aa0a92ee0d80c74cd3e9f945909cf8c375114964d3b8e5d750",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent",
+      "consumer_capability_manifest_sha256": "61cf4681ceaf5d1312b329be9dc64a7b9b4106eeb44b5d5776cc8951e2041fe2",
+      "consumer_head": "802ec21633912be088a8a28f0a2d299d0236a3af",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "e9c39bebc34bac7bfaad38ee69105e2083de376eef507897c8532acb5623467e",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-agent-self-evolution",
+      "consumer_capability_manifest_sha256": "67a17afd61d37b9026368bb1e5e0ed41361af1d068e702a200d1b9a640d112b0",
+      "consumer_head": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "b3264e06002788ee1cf60ddecc70c9def557e1dcb621e4be9b71d5b890989e1a",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/hermes-paperclip-adapter",
+      "consumer_capability_manifest_sha256": "8ca466ed918adb4671ab50ea297618c00e7f15eb05c5c8560d5d2469b2e38847",
+      "consumer_head": "aad49838a033a2683a17b641dfe01a19a5376fad",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "095bd59c49d8a54c1a3b89b04c726f54cf8b3053ed0c10d59dcc984eaa8cc645",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    },
+    {
+      "checks": {
+        "consumer_head_bound": true,
+        "consumer_profile_present": true,
+        "producer_capabilities_declared": true,
+        "producer_capability_paths_present": true,
+        "producer_head_bound": true,
+        "promotion_blocked": true
+      },
+      "command_execution": "deferred-until-capability-adapter-qualified",
+      "consumer": "Footloose9/openclaw",
+      "consumer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "consumer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "execution": "contract-exercise",
+      "execution_authority": "Public Integrity dispatch after contract qualification",
+      "identity": "602229e953f4d029e32d7b41083d6ae1c79ba36c0480a8558b8cd8705219f158",
+      "mode": "contract-only",
+      "producer": "Footloose9/openclaw",
+      "producer_capabilities": [
+        "openclaw-tests"
+      ],
+      "producer_capability_manifest_sha256": "56ba3a39d21d00e3855a770f62836e3ef8e31ec81d453e62b1d2dddd3653ff1b",
+      "producer_head": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+      "schema": "public-integrity.federated-dogfood-receipt.v1",
+      "status": "passed"
+    }
+  ],
+  "repository_heads": {
+    "Footloose9/acpx": "6ebc4f213391e174a310c3c9e6dff32b1dd789c1",
+    "Footloose9/agent-conformance-lab": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+    "Footloose9/clawmas-repository-archaeologist": "213535406a8f8feeb7fd5ba2bbb31bf06d386ad9",
+    "Footloose9/hermes-agent": "802ec21633912be088a8a28f0a2d299d0236a3af",
+    "Footloose9/hermes-agent-self-evolution": "dca0654afb182b9a903bc6a4575c53774d8b29cc",
+    "Footloose9/hermes-paperclip-adapter": "aad49838a033a2683a17b641dfe01a19a5376fad",
+    "Footloose9/hyperfabric-evolution": "6392c1742d5146944f62f4d3c60b41d2116f0d4c",
+    "Footloose9/openclaw": "d7930a4912520947ccf3a46728731d9bbeaedbbb",
+    "Footloose9/pro-se-legal-assistant": "192f0027381434e00ed3d454820082472cec6a88",
+    "Footloose9/scientia-universalis": "ca95c874f8636cda7618b11c04d963a259762f07"
+  },
+  "schema": "public-integrity.federated-dogfood-receipts.v1"
+}

@@ -1,0 +1,54 @@
+{
+  "cross_repository_dependencies": [
+    {
+      "consumer": "Footloose9/acpx",
+      "consumer_path": ".github/workflows/profile-validation.yml",
+      "path": ".github/workflows/validate-profile-reusable.yml",
+      "provider": "Footloose9/agent-conformance-lab",
+      "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "status": "verified"
+    },
+    {
+      "consumer": "Footloose9/hyperfabric-evolution",
+      "consumer_path": ".github/workflows/profile-validation.yml",
+      "path": ".github/workflows/validate-profile-reusable.yml",
+      "provider": "Footloose9/agent-conformance-lab",
+      "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "status": "verified"
+    },
+    {
+      "consumer": "Footloose9/pro-se-legal-assistant",
+      "consumer_path": ".github/workflows/profile-validation.yml",
+      "path": ".github/workflows/validate-profile-reusable.yml",
+      "provider": "Footloose9/agent-conformance-lab",
+      "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "status": "verified"
+    },
+    {
+      "consumer": "Footloose9/scientia-universalis",
+      "consumer_path": ".github/workflows/profile-validation.yml",
+      "path": ".github/workflows/validate-profile-reusable.yml",
+      "provider": "Footloose9/agent-conformance-lab",
+      "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "status": "verified"
+    },
+    {
+      "consumer": "Footloose9/clawmas-repository-archaeologist",
+      "consumer_path": ".github/workflows/profile-validation.yml",
+      "path": ".github/workflows/validate-profile-reusable.yml",
+      "provider": "Footloose9/agent-conformance-lab",
+      "ref": "00a9f43f33d918ff34c6b5aabb55e4cb1c9eb525",
+      "status": "verified"
+    }
+  ],
+  "cross_repository_dependency_count": 5,
+  "dependency_schema": "public-integrity.federation-dependencies.v1",
+  "network_scopes": [
+    "disabled",
+    "package-registry-only"
+  ],
+  "repository_count": 10,
+  "schema": "public-integrity.federation-dependency-audit.v1",
+  "status": "verified",
+  "surface_count": 15
+}
