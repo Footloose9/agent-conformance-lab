@@ -1,11 +1,11 @@
 {
   "execution": {
     "attempt": "1",
-    "head": "c5e3760c69d5e45d26f2d37de398891123764585",
-    "run_id": "53109000781",
-    "trigger_attempt": null,
-    "trigger_head": null,
-    "trigger_run_id": null
+    "head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+    "run_id": "53326362836",
+    "trigger_attempt": 1,
+    "trigger_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+    "trigger_run_id": 53325239484
   },
   "receipts": [
     {
@@ -51,17 +51,6 @@
       "scope": "issue-content-only",
       "status": "completed",
       "work_key": "d9eec8f076495a8ad72578ac7f82d0cf4ebe1128b4f679a8162a6c7cbb5f5585"
-    },
-    {
-      "authority": "advisory",
-      "engineering_complete": false,
-      "execution_binding": "b38ed74cacffe5ebc32db93038b638c035ad243952ab6248b61d6d291ceeea84",
-      "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
-      "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
-      "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457",
-      "scope": "issue-content-only",
-      "status": "completed",
-      "work_key": "b46cb20981589aba77cd939ae9573aff6e71f7fca2f92b928a60e92dca537929"
     }
   ],
   "schema": "portfolio-work-receipts.v1"
