@@ -1,11 +1,11 @@
 {
   "execution": {
     "attempt": "1",
-    "head": "c5e3760c69d5e45d26f2d37de398891123764585",
-    "run_id": "53109000781",
-    "trigger_attempt": null,
-    "trigger_head": null,
-    "trigger_run_id": null
+    "head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+    "run_id": "53282520063",
+    "trigger_attempt": 1,
+    "trigger_head": "afa7d85890f887bbc384dcebeee391d8628ed72e",
+    "trigger_run_id": 53282422578
   },
   "receipts": [
     {
@@ -55,13 +55,13 @@
     {
       "authority": "advisory",
       "engineering_complete": false,
-      "execution_binding": "b38ed74cacffe5ebc32db93038b638c035ad243952ab6248b61d6d291ceeea84",
+      "execution_binding": "2df5dec31de65a2ecc033f32a7f02ab1246471fb201fc6e733b55b8af7cf8368",
       "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
       "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
       "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457",
       "scope": "issue-content-only",
       "status": "completed",
-      "work_key": "b46cb20981589aba77cd939ae9573aff6e71f7fca2f92b928a60e92dca537929"
+      "work_key": "733085f04e1e26847d0764de56d12870f470b81244a588a02652134fc72089cd"
     }
   ],
   "schema": "portfolio-work-receipts.v1"

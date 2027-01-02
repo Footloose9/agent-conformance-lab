@@ -194,8 +194,8 @@
       ],
       "dependencies": [],
       "engineering_complete": false,
-      "engineering_key": "79ef5868d2cba7514418d32a62c9c1a3fb9fe747c06ee03404ec276d944cab0c",
-      "execution_binding": "b38ed74cacffe5ebc32db93038b638c035ad243952ab6248b61d6d291ceeea84",
+      "engineering_key": "48667eeef23377e3ac4a9904f326bc8c7acc6e2ac43d183710cd1db547332005",
+      "execution_binding": "2df5dec31de65a2ecc033f32a7f02ab1246471fb201fc6e733b55b8af7cf8368",
       "federation_context": [],
       "historical_restoration_context": [],
       "issue": 1,
@@ -208,9 +208,9 @@
         "destination_native_ci"
       ],
       "schema": "portfolio-engineering-work.v1",
-      "source_head": "9933c18ab762f58229a09ca368a8dff7fce848b2",
+      "source_head": "2eec260334cd5dd5d83a4b2865d41b0c5d8d306f",
       "state": "source_discovery_required",
-      "work_key": "b46cb20981589aba77cd939ae9573aff6e71f7fca2f92b928a60e92dca537929"
+      "work_key": "733085f04e1e26847d0764de56d12870f470b81244a588a02652134fc72089cd"
     }
   ]
 }
