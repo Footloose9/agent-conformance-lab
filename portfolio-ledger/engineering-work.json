@@ -182,35 +182,6 @@
       "source_head": "192f0027381434e00ed3d454820082472cec6a88",
       "state": "source_discovery_required",
       "work_key": "d9eec8f076495a8ad72578ac7f82d0cf4ebe1128b4f679a8162a6c7cbb5f5585"
-    },
-    {
-      "advisory_receipts": [
-        {
-          "authority": "advisory",
-          "packet_sha256": "a1967040d697f9830ac8a09d8476f326ac9e7d002c29257279fe9d410ec9e912",
-          "result_sha256": "f9464375a24392b443bdc8a20e980501acd127bb77765fa5f747063c33a66823",
-          "review_key": "7d26e29ccf849b4e2f9cd588732be4c600786506fb34522230ba1ab07b1f3457"
-        }
-      ],
-      "dependencies": [],
-      "engineering_complete": false,
-      "engineering_key": "79ef5868d2cba7514418d32a62c9c1a3fb9fe747c06ee03404ec276d944cab0c",
-      "execution_binding": "b38ed74cacffe5ebc32db93038b638c035ad243952ab6248b61d6d291ceeea84",
-      "federation_context": [],
-      "historical_restoration_context": [],
-      "issue": 1,
-      "issue_body_sha256": "f78cadf6fc50853fe2cfc712ad377660214ea0243d7615cbd9f365e6ed8b9133",
-      "obligation_key": "89fc79b763f2debfb55a6bb0c2b3c251c42cf8fb4844166a707c86b2fdac98ba",
-      "repository": "footloose9/scientia-universalis",
-      "required_verification": [
-        "exact_destination_revision",
-        "independent_review",
-        "destination_native_ci"
-      ],
-      "schema": "portfolio-engineering-work.v1",
-      "source_head": "9933c18ab762f58229a09ca368a8dff7fce848b2",
-      "state": "source_discovery_required",
-      "work_key": "b46cb20981589aba77cd939ae9573aff6e71f7fca2f92b928a60e92dca537929"
     }
   ]
 }
