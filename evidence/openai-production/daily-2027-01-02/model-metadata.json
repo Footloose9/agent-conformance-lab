@@ -1,0 +1,24 @@
+{
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "high",
+  "request_configuration_digest": "sha256:7c69e7c38ee1f72a3ca901960e338c7649ffc01f91b7f64e78544a75e6f60e28",
+  "response_id": "resp_0474e3224fc7d1fc006b3907775d1087d0899a673f66c2f59d",
+  "returned_model": "gpt-5.6-luna",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 456,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 146,
+    "output_tokens_details": {
+      "reasoning_tokens": 100
+    },
+    "total_tokens": 602
+  }
+}
